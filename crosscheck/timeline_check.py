@@ -6,6 +6,7 @@ Sources:
                                    Approximate"; it is the planned sequence, not a measurement.
   crosscheck/callouts.json         launch-control callouts found in the webcast auto-captions
                                    (crosscheck/callouts.py; caption cue times, a few s resolution).
+                                   Frozen snapshot; top-level keys starting with "_" are metadata.
 Falcon "stage_sep" in flightreplay is the overlay switch to the stage 2 view, which comes after
 the physical separation; it is listed next to SpaceX "1st and 2nd stages separate" with that note.
 Launches come from data/launches.json (those with a crosscheck/spacex/<launch>.json); launches
@@ -33,6 +34,13 @@ def launches():
     cfg = json.load(open(os.path.join(ROOT, "data", "launches.json")))
     return [n for n, c in cfg.items() if not n.startswith("_") and isinstance(c, dict)
             and os.path.exists(os.path.join(ROOT, "crosscheck", "spacex", f"{n}.json"))]
+
+
+def load_callouts(path=None):
+    """callouts.json without its metadata keys (top-level keys starting with "_")."""
+    path = path or os.path.join(ROOT, "crosscheck", "callouts.json")
+    raw = json.load(open(path))
+    return {k: v for k, v in raw.items() if not k.startswith("_") and isinstance(v, dict)}
 
 
 def note(n, key, d, fam):
@@ -65,7 +73,7 @@ def fmt(t):
 
 
 def main():
-    calls = json.load(open(os.path.join(ROOT, "crosscheck", "callouts.json")))
+    calls = load_callouts()
     rows, sources, skipped = [], {}, []
     for n in launches():
         tj = os.path.join(ROOT, "runs", n, "telemetry.json")

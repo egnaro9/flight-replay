@@ -5,7 +5,9 @@ uses the unsigned clock (clock_abs) and a mode search that is robust to misreads
 countdown strips and holds. fit_segments / apply_segments give a piecewise time
 base (one offset per segment) that survives stream stalls and flags replays,
 short clock glitches and clockless footage whose gauge values do not continue
-the clocked footage around it.
+the clocked footage around it. Such a clockless run is high severity only when it
+looks like real data (a coherent run, like a replay); sparse junk readings are
+dropped with a plain warning.
 """
 import re
 
@@ -178,6 +180,29 @@ def _mark_clockless_jumps(t, off, has, reason, g):
             reason[run[cut[0]:cut[-1]]] = "clockless_jump"
 
 
+def _coherent_run(g, t, run):
+    """True when the strips in run (indices in video time order) contain more than
+    SHORT_RUN_S consecutive strips that each have a numeric speed slot (L1 or R1)
+    and are linked "ok" to the strip before them under the jump bound of _link.
+    Such a run looks like real data (for example a replay with the clock hidden);
+    anything else is junk."""
+    if g is None:
+        return False
+    spd = np.zeros(len(t), bool)
+    for s in SPEED_SLOTS:
+        spd |= np.isfinite(g[s][0])
+    best = cur = 0
+    for j, i in enumerate(run):
+        if not spd[i]:
+            cur = 0
+        elif cur and _link(g, t, run[j - 1], i) == "ok":
+            cur += 1
+        else:
+            cur = 1
+        best = max(best, cur)
+    return best > SHORT_RUN_S
+
+
 # ---------------------------------------------------------------- piecewise time base
 
 def _mode_offset(cand, tol):
@@ -225,14 +250,20 @@ def _classify(t, ca, segments, tol, bracket_s, gauges=None):
     return off, reason
 
 
-def _reason_runs(t, reason, name):
-    """(n, t_first, t_last) for every run of consecutive strips with the given
-    reason, in video time order."""
+def _reason_index_runs(t, reason, name):
+    """Index arrays (video time order) of every run of consecutive strips with the
+    given reason."""
     order = np.argsort(t, kind="stable")
     hit = np.array([x == name for x in reason[order]], bool)
     edges = np.flatnonzero(np.diff(np.r_[False, hit, False]))
-    return [(int(b - a), float(t[order[a]]), float(t[order[b - 1]]))
-            for a, b in zip(edges[::2], edges[1::2])]
+    return [order[a:b] for a, b in zip(edges[::2].tolist(), edges[1::2].tolist())]
+
+
+def _reason_runs(t, reason, name):
+    """(n, t_first, t_last) for every run of consecutive strips with the given
+    reason, in video time order."""
+    return [(int(len(r)), float(t[r[0]]), float(t[r[-1]]))
+            for r in _reason_index_runs(t, reason, name)]
 
 
 def _unbracketed_runs(t, reason):
@@ -272,7 +303,9 @@ def fit_segments(readings, tol=TOL_S, min_run=5):
     than GLITCH_MAX_N strips between two segments that agree with each other is a
     clock glitch: it is removed, its neighbours merge and its strips become
     clock_mismatch. When two segments overlap in mission time the one with fewer
-    strips is the replay (ties: the later one)."""
+    strips is the replay (ties: the later one). A clockless_jump run makes the
+    severity high only when it is coherent (see _coherent_run); otherwise it is
+    reported as clockless junk with severity warn."""
     t, ca = _t_and_clock(readings)
     gauges = _gauge_arrays(readings)
     m = np.isfinite(t) & np.isfinite(ca)
@@ -345,12 +378,19 @@ def fit_segments(readings, tol=TOL_S, min_run=5):
     for ta, tb_, err in glitches:
         warns.append(f"clock glitch: video t {ta:.0f} to {tb_:.0f} read a clock off by "
                      f"{err:+.0f} s; not used")
-    jump_runs = _reason_runs(t, reason, "clockless_jump")
-    for n_run, ta, tb_ in jump_runs:
-        warns.append(f"HIGH: clockless jump: {n_run} strips at video t {ta:.0f} to {tb_:.0f} "
-                     "have no readable clock and their gauge values do not continue the "
-                     "clocked strips around them (possibly a replay with the clock hidden); "
-                     "not used")
+    n_coherent, n_junk = 0, 0
+    for run in _reason_index_runs(t, reason, "clockless_jump"):
+        n_run, ta, tb_ = len(run), float(t[run[0]]), float(t[run[-1]])
+        if _coherent_run(gauges, t, run):
+            n_coherent += 1
+            warns.append(f"HIGH: clockless jump: {n_run} strips at video t {ta:.0f} to "
+                         f"{tb_:.0f} have no readable clock and their gauge values do not "
+                         "continue the clocked strips around them (possibly a replay with "
+                         "the clock hidden); not used")
+        else:
+            n_junk += 1
+            warns.append(f"clockless junk: {n_run} strips at video t {ta:.0f} to {tb_:.0f} "
+                         "have no readable clock and inconsistent gauge values; not used")
     bad = counts["clock_mismatch"] + counts["unbracketed"] + counts["clockless_jump"]
     if n and bad / n > UNUSABLE_FRAC:
         warns.append(f"{bad} of {n} strips ({100.0 * bad / n:.0f} percent) have a mission clock "
@@ -371,8 +411,7 @@ def fit_segments(readings, tol=TOL_S, min_run=5):
     with np.errstate(invalid="ignore"):
         fl = np.round(t - off) >= 0
     frac_fl = float((reason[fl] != "ok").mean()) if fl.any() else 0.0
-    high = (frac_fl > UNUSABLE_FRAC or any(s["replay"] for s in segs)
-            or counts["clockless_jump"] > 0)
+    high = (frac_fl > UNUSABLE_FRAC or any(s["replay"] for s in segs) or n_coherent > 0)
     if frac_fl > UNUSABLE_FRAC:
         warns.append(f"{100.0 * frac_fl:.0f} percent of in-flight strips cannot be placed on "
                      "the time base and are not used")
@@ -380,6 +419,7 @@ def fit_segments(readings, tol=TOL_S, min_run=5):
             "n_segments": len(segs), "fallback_mode": bool(fallback), "reason_counts": counts,
             "in_flight_unusable_frac": round(frac_fl, 4), "warnings": warns,
             "clock_glitches": [{"t0": a, "t1": b, "clock_error_s": e} for a, b, e in glitches],
+            "clockless_jump_runs": {"coherent": n_coherent, "junk": n_junk},
             "severity": "high" if high else ("warn" if warns else "ok")}
     return segs, info
 

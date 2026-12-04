@@ -57,9 +57,14 @@ should not be trusted without review, for example a stage 1 track faster than an
 forced `--family` that disagrees with the overlay, a replay, or more than 10 percent of the in-flight strips off the time base. The
 time base handles stream stalls and replays: it fits one clock offset per segment, warns when the
 offset changes (a stall or gap), and drops strips that repeat mission time already covered
-(a replay) or whose clock disagrees with the time base. Every warning is also stored in
+(a replay, taken to be the shorter of two overlapping segments) or whose clock disagrees with the
+time base. A short block of misread clocks between two agreeing segments is a clock glitch and
+only that block is dropped. A strip with no readable clock is placed only if consistent clocks
+lie on both sides within 300 s, and a clockless run longer than 10 strips must also continue the
+speed and altitude of the clocked strips on both sides; a coherent run that does not (for example
+a replay with the clock hidden) is dropped with a high-severity warning and exit 3. Every warning is also stored in
 `telemetry.json` (`warnings`, `meta.timebase`) and every strip's reason in `readings.csv`
-(`tb_reason`: `ok`, `clock_mismatch`, `unbracketed`, `replay`).
+(`tb_reason`: `ok`, `clock_mismatch`, `unbracketed`, `replay`, `clockless_jump`).
 
 ## How it works
 
@@ -67,7 +72,9 @@ offset changes (a stall or gap), and drops strips that repeat mission time alrea
    matcher (normalised correlation against a library of the overlay font) reads each digit;
    anything below 0.80 correlation is left unread rather than guessed.
 2. **Clean.** Each channel goes through range limits, a 6 g acceleration gate with a 1 s timing
-   allowance, a stuck-value detector, a continuity check from a trusted anchor run, and a
+   allowance (6 g over the time step plus 1 s, so a 1 s step between adjacent strips is gated at
+   about 12 g; the allowance is needed because restream frames lag unevenly, and limiting it to
+   exactly repeated frames failed on the 2023 webcast), a stuck-value detector, a continuity check from a trusted anchor run, and a
    leave-one-out quadratic residual test. Rejected values are replaced by interpolation and
    marked `filled`.
 3. **Derive.** Proper acceleration, dynamic pressure from the US Standard Atmosphere 1976,

@@ -5,10 +5,14 @@ overlay clock (runs/<name>/telemetry.json meta.clock_offset_s): mission t = vide
 Auto-caption cue start times are word-level for en-orig captions; a callout is said at or shortly
 after the event, so callout time is an upper bound on the event time, typically within a few s.
 Output stores only, per launch and event, the callout time (mission s) and a quote of at most
-8 words around the matched phrase: {launch: {event: {"mission_t": s, "quote": text}}}.
+8 words around the matched phrase: {launch: {event: {"mission_t": s, "quote": text}}}, plus a
+top-level "_snapshot" object that describes the source.
+
+The captions (crosscheck/captions/*.vtt) are not redistributed. Without them this script leaves
+the frozen crosscheck/callouts.json unchanged and exits 0.
 Usage: python crosscheck/callouts.py  -> crosscheck/callouts.json
 """
-import json, os, re, glob
+import datetime, json, os, re, glob, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATTERNS = {
@@ -16,11 +20,21 @@ PATTERNS = {
     "meco": r"\bmeco\b|\bmeeko\b|\bmeek ?o\b|main engine cut ?off",
     "stage_sep": r"stage sep|separation confirmed|hot stag",
     "ses1": r"second stage (engine )?(start|ignition)|ses ?1\b|ses one",
-    "seco": r"\bseco\b|\bsecko\b|second stage engine cut ?off|ship (engine )?cut ?off|\bshutdown\b|\bengine cut ?off",
+    # director edit (round 2, N6): a bare "shutdown" or "engine cutoff" does not say which engine, so SECO
+    # needs a phrase that names the second stage or ship
+    "seco": r"\bseco\b|\bsecko\b|second stage engine cut ?off|ship (engine )?cut ?off|second stage (engine )?shutdown",
 }
 ANTICIPATION = r"coming up|approaching|when we get|we expect|expect|in about|will |should |next|upcoming"
 MIN_T = {"max_q": 30, "meco": 100, "stage_sep": 100, "ses1": 100, "seco": 400}
 MAX_WORDS = 8
+NO_CAPTIONS_MSG = ("captions not found in crosscheck/captions; crosscheck/callouts.json is a "
+                   "frozen snapshot and was left unchanged")
+
+
+def snapshot():
+    return {"source": "webcast auto-captions (YouTube), cue times converted to mission time",
+            "generated": datetime.date.today().isoformat(),
+            "note": "frozen snapshot; captions are not redistributed"}
 
 
 def cues(path):
@@ -57,21 +71,33 @@ def quote(text, pat, n=MAX_WORDS):
     return " ".join(text[a:b] for a, b in spans[lo:hi + 1])
 
 
+def bare_shutdown(q):
+    """True when the quote is only the word "shutdown" (it does not say which engine)."""
+    return re.sub(r"[^a-z]", "", q.lower()) == "shutdown"
+
+
 def pick(hits):
     """One callout per event: the earliest cue that starts with the host-change marker '>>'
     (a new speaker, which is how the launch control callouts appear in the captions) and has the
-    keyword within its first 40 characters, not phrased as anticipation, after MIN_T."""
+    keyword within its first 40 characters, not phrased as anticipation, after MIN_T. A "seco"
+    candidate whose quote is only "shutdown." is never used."""
     out = {}
     for ev, hs in hits.items():
         c = [h for h in hs if h["text"].startswith("&gt;&gt;") and not h["anticipation"]
              and h["mission_t"] >= MIN_T[ev] and re.search(PATTERNS[ev], h["text"][:48])]
+        c = [(h, quote(h["text"], PATTERNS[ev])) for h in c]
+        if ev == "seco":
+            c = [(h, q) for h, q in c if not bare_shutdown(q)]
         if c:
-            best = min(c, key=lambda h: h["mission_t"])
-            out[ev] = {"mission_t": best["mission_t"], "quote": quote(best["text"], PATTERNS[ev])}
+            best, q = min(c, key=lambda x: x[0]["mission_t"])
+            out[ev] = {"mission_t": best["mission_t"], "quote": q}
     return out
 
 
 def main():
+    if not glob.glob(os.path.join(ROOT, "crosscheck", "captions", "*.vtt")):
+        print(NO_CAPTIONS_MSG)
+        return 0
     cfg = json.load(open(os.path.join(ROOT, "data", "launches.json")))
     res = {}
     for name in [n for n, c in cfg.items() if not n.startswith("_") and isinstance(c, dict)]:
@@ -98,12 +124,16 @@ def main():
                     if -30 <= mt <= 700:
                         hits.setdefault(ev, []).append({"mission_t": round(mt, 1), "anticipation": anticipation, "text": plain[:120]})
         res[name] = pick(hits)
-    json.dump(res, open(os.path.join(ROOT, "crosscheck", "callouts.json"), "w"), indent=1)
+    doc = {"_snapshot": snapshot()}
+    doc.update(res)
+    with open(os.path.join(ROOT, "crosscheck", "callouts.json"), "w") as f:
+        json.dump(doc, f, indent=1)
     for n, r in res.items():
         print(n)
         for ev, h in r.items():
             print(f"   {ev:9s} T+{h['mission_t']:7.1f}  {h['quote']}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

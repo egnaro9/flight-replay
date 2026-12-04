@@ -394,11 +394,12 @@ def test_falcon_left_only_pair_at_26000_goes_to_stage2():
     assert tr["stage1"]["speed_kmh"].max() < vehicles.STAGE1_MAX_KMH
 
 
-def test_falcon_left_only_pair_continuing_stage2_speed_goes_to_stage2():
+def test_falcon_left_only_pair_below_12000_after_separation_stays_stage1():
     tr = _falcon([_row(150, L1="10000", L2="101"), _row(151, L1="10100", L2="102")])
-    assert _at(tr["stage2"], 151)["source_slot"] == "L"
-    assert _at(tr["stage2"], 151)["speed_kmh"] == 10100.0
-    assert tr["stage1"]["mt"].max() == 149
+    assert _at(tr["stage1"], 150)["speed_kmh"] == 10000.0
+    r = _at(tr["stage1"], 151)
+    assert (r["source_slot"], r["speed_kmh"], r["alt_km"]) == ("L", 10100.0, 102.0)
+    assert tr["stage2"]["mt"].max() == 149
 
 
 def test_falcon_slow_left_only_pair_after_separation_stays_stage1():

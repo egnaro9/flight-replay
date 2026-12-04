@@ -52,17 +52,6 @@
    "note": "no stage 2 telemetry in this webcast"
   },
   {
-   "launch": "f9a",
-   "event": "seco",
-   "derived_t": null,
-   "spacex_t": null,
-   "spacex_text": null,
-   "callout_t": 524.1,
-   "derived_minus_spacex_s": null,
-   "derived_minus_callout_s": null,
-   "note": "no stage 2 telemetry in this webcast"
-  },
-  {
    "launch": "f9b",
    "event": "max_q",
    "derived_t": 71,

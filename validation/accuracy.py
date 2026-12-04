@@ -32,6 +32,11 @@ COLS = {"speed": ("speed_kmh", "speed_kmh_raw", "speed_status"), "alt": ("alt_km
         "g": ("g_overlay", "g_overlay", "g_status")}
 
 
+def fill_ok(truth, value, step):
+    """A filled value is correct within max(1 percent of truth, one display step) of truth."""
+    return abs(value - truth) <= max(0.01 * abs(truth), step)
+
+
 def truth_path(name, tag):
     return os.path.join(ROOT, "data", "truth", f"{name}_truth{tag}.json")
 
@@ -189,7 +194,7 @@ def evaluate(name, run_dir=None, sets=None, g=False):
                 if st == "read":
                     cls = "read_correct" if abs(val - tv) < 1e-6 else "read_wrong"
                 elif st == "filled" and field != "g":
-                    cls = "filled_correct" if abs(val - tv) <= max(0.01 * abs(tv), step) else "filled_wrong"
+                    cls = "filled_correct" if fill_ok(tv, val, step) else "filled_wrong"
                 else:
                     cls = "removed"
                 rows.append(dict(launch=name, set=SET_NAME[tag], video_t=vt, t=mt, vehicle=veh, field=field, truth=tv,

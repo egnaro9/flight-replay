@@ -1,4 +1,9 @@
 {
+ "_snapshot": {
+  "source": "webcast auto-captions (YouTube), cue times converted to mission time",
+  "generated": "2026-12-04",
+  "note": "frozen snapshot; captions are not redistributed"
+ },
  "f9a": {
   "max_q": {
    "mission_t": 68.4,
@@ -11,10 +16,6 @@
   "stage_sep": {
    "mission_t": 151.5,
    "quote": "main engine cut off. stage separation confirmed."
-  },
-  "seco": {
-   "mission_t": 524.1,
-   "quote": "shutdown."
   }
  },
  "nrol": {

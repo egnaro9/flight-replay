@@ -166,3 +166,5 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
 {"t": "2026-12-04 06:35:44", "purpose": "p12a red team round 2 fixes", "inp": 64328, "out": 64000, "est_usd": 3.074624}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "max_tokens", "est_usd": 0}
+{"t": "2026-12-04 06:51:20", "purpose": "p12b round 2 severity, callouts, tests", "inp": 40646, "out": 35098, "est_usd": 1.729088}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}

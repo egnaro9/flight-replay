@@ -108,10 +108,10 @@
    "raw_unread": 0,
    "raw_wrong_accepted_080": 0,
    "values": 182,
-   "read_correct": 180,
+   "read_correct": 182,
    "read_wrong": 0,
    "filled_correct": 0,
-   "filled_wrong": 2,
+   "filled_wrong": 0,
    "removed": 0,
    "timebase_excluded": 0,
    "g": {
@@ -290,10 +290,10 @@
    "raw_unread": 0,
    "raw_wrong_accepted_080": 0,
    "values": 399,
-   "read_correct": 397,
+   "read_correct": 399,
    "read_wrong": 0,
    "filled_correct": 0,
-   "filled_wrong": 2,
+   "filled_wrong": 0,
    "removed": 0,
    "timebase_excluded": 0,
    "g": {
@@ -331,10 +331,10 @@
   "raw_unread": 8,
   "raw_wrong_accepted_080": 2,
   "values": 1977,
-  "read_correct": 1963,
+  "read_correct": 1965,
   "read_wrong": 0,
   "filled_correct": 9,
-  "filled_wrong": 2,
+  "filled_wrong": 0,
   "removed": 3,
   "timebase_excluded": 1,
   "g": {
@@ -364,40 +364,7 @@
    "score": 0.927
   }
  ],
- "wrong_rows": [
-  {
-   "launch": "old23",
-   "set": "new launch, reader frozen",
-   "video_t": 834,
-   "t": 429,
-   "vehicle": "stage1",
-   "field": "speed",
-   "truth": 3904.0,
-   "raw": 3904.0,
-   "final": 3852.3925934169,
-   "status": "filled",
-   "raw_ok": true,
-   "result": "wrong",
-   "cls": "filled_wrong",
-   "timebase_excluded": false
-  },
-  {
-   "launch": "old23",
-   "set": "new launch, reader frozen",
-   "video_t": 839,
-   "t": 434,
-   "vehicle": "stage1",
-   "field": "speed",
-   "truth": 2971.0,
-   "raw": 2971.0,
-   "final": 3161.7804632893,
-   "status": "filled",
-   "raw_ok": true,
-   "result": "wrong",
-   "cls": "filled_wrong",
-   "timebase_excluded": false
-  }
- ],
+ "wrong_rows": [],
  "removed_rows": [
   {
    "launch": "ss13",
