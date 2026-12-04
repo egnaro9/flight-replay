@@ -44,10 +44,10 @@ After cleaning, per vehicle value, by final status:
 | Starship Flight 14 | new launch, reader frozen | 115 | 115 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | development | 139 | 139 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | reader holdout | 127 | 124 | 0 | 3 | 0 | 0 | 1 |
-| Starship Flight 13 | holdout launches, current code (in-sample after the NG-25 fix) | 224 | 223 | 0 | 0 | 0 | 1 | 0 |
+| Starship Flight 13 | holdout launches, current code (in-sample after the NG-25 fix) | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
 | Falcon 9 NG-25 | holdout launches, current code (in-sample after the NG-25 fix) | 284 | 276 | 0 | 6 | 0 | 2 | 0 |
 | Falcon 9 USSF-432 | holdout launches, current code (in-sample after the NG-25 fix) | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
-| **all** | | 1977 | 1965 | 0 | 9 | 0 | 3 | 1 |
+| **all** | | 1979 | 1967 | 0 | 9 | 0 | 3 | 1 |
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
@@ -65,10 +65,10 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | frozen (holdout) | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 268 | 4 | 6 | 0 | 6 | 0 |
 | frozen (holdout) | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
 | **frozen (holdout)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 687 | 4 | 6 | 0 | 7 | 0 |
-| current (in-sample) | Starship Flight 13 | 226 | 225 | 0 (0) | 1 | 224 | 223 | 0 | 0 | 0 | 1 | 0 |
+| current (in-sample) | Starship Flight 13 | 226 | 225 | 0 (0) | 1 | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
 | current (in-sample) | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 276 | 0 | 6 | 0 | 2 | 0 |
 | current (in-sample) | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
-| **current (in-sample)** | **all** | 852 | 843 | 1 (1) | 8 | 702 | 693 | 0 | 6 | 0 | 3 | 0 |
+| **current (in-sample)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 695 | 0 | 6 | 0 | 3 | 0 |
 
 ### Event times against SpaceX and the webcast
 
@@ -105,12 +105,12 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Starship Flight 15 | boostback_start | - | T+2:26 | - | booster readout hidden during boostback (overlay shows only the ship) |
 | Starship Flight 15 | boostback_end | - | T+3:02 | - | booster readout hidden during boostback (overlay shows only the ship) |
 | Starship Flight 15 | seco | T+8:11 | T+8:09 | - |  |
-| Starship Flight 13 | max_q | T+1:01 | T+0:58 | - | derived q at the SpaceX time is 98.3 percent of its peak |
-| Starship Flight 13 | meco | T+2:18 | T+2:18 | - |  |
-| Starship Flight 13 | stage_sep | T+2:25 | T+2:21 | - |  |
+| Starship Flight 13 | max_q | T+1:02 | T+0:58 | - | derived q at the SpaceX time is 97.9 percent of its peak |
+| Starship Flight 13 | meco | T+2:19 | T+2:18 | - |  |
+| Starship Flight 13 | stage_sep | T+2:26 | T+2:21 | - |  |
 | Starship Flight 13 | boostback_start | - | T+2:25 | - | booster readout hidden during boostback (overlay shows only the ship) |
 | Starship Flight 13 | boostback_end | - | T+3:03 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 13 | seco | T+8:07 | T+8:05 | - |  |
+| Starship Flight 13 | seco | T+8:08 | T+8:05 | - |  |
 | Falcon 9 NG-25 | max_q | T+1:11 | T+1:09 | - | derived q at the SpaceX time is 98.5 percent of its peak |
 | Falcon 9 NG-25 | meco | T+2:17 | T+2:13 | - | overlay G-FORCE below 1 g at T+2:16 |
 | Falcon 9 NG-25 | stage_sep | T+2:32 | T+2:17 | - | flightreplay value is the overlay switch to the stage 2 view, which comes after separation |
@@ -172,5 +172,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 229 tests.
+Test suite: 307 tests.
 

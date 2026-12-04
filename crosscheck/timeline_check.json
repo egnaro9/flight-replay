@@ -379,38 +379,38 @@
   {
    "launch": "ss13",
    "event": "max_q",
-   "derived_t": 61,
+   "derived_t": 62,
    "spacex_t": 58,
    "spacex_text": "Max Q (moment of peak aerodynamic stress on the rocket)",
    "callout_t": null,
-   "derived_minus_spacex_s": 3,
+   "derived_minus_spacex_s": 4,
    "derived_minus_callout_s": null,
    "q_95pct_window": [
-    56,
-    68
+    57,
+    69
    ],
-   "q_at_spacex_t_pct_of_peak": 98.3,
+   "q_at_spacex_t_pct_of_peak": 97.9,
    "note": ""
   },
   {
    "launch": "ss13",
    "event": "meco",
-   "derived_t": 138,
+   "derived_t": 139,
    "spacex_t": 138,
    "spacex_text": "Super Heavy MECO (most engines cut off)",
    "callout_t": null,
-   "derived_minus_spacex_s": 0,
+   "derived_minus_spacex_s": 1,
    "derived_minus_callout_s": null,
    "note": ""
   },
   {
    "launch": "ss13",
    "event": "stage_sep",
-   "derived_t": 145,
+   "derived_t": 146,
    "spacex_t": 141,
    "spacex_text": "Hot-staging (Starship Raptor ignition and stage separation)",
    "callout_t": null,
-   "derived_minus_spacex_s": 4,
+   "derived_minus_spacex_s": 5,
    "derived_minus_callout_s": null,
    "note": ""
   },
@@ -439,11 +439,11 @@
   {
    "launch": "ss13",
    "event": "seco",
-   "derived_t": 487,
+   "derived_t": 488,
    "spacex_t": 485,
    "spacex_text": "Starship engine cutoff",
    "callout_t": null,
-   "derived_minus_spacex_s": 2,
+   "derived_minus_spacex_s": 3,
    "derived_minus_callout_s": null,
    "note": ""
   },

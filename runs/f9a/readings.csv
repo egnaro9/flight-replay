@@ -388,8 +388,8 @@ t,clock_txt,clock_signed,cinema,L1,L1_present,L1_score,L2,L2_present,L2_score,R1
 1226,000610,,False,7905,True,0.98,63.2,True,0.985,3.0,True,0.985,,False,,370.0,370,True,ok
 1227,000611,,False,7829,True,0.963,62.2,True,0.979,4.2,True,0.98,,False,,371.0,371,True,ok
 1228,000612,372.0,False,7718,True,0.973,61.3,True,0.977,4.3,True,0.987,,False,,372.0,372,True,ok
-1229,,,False,,False,,,True,0.625,,False,,,False,,,373,True,ok
-1230,,,False,,True,0.283,4,True,0.84,4.3,True,0.926,,True,0.562,,374,True,ok
+1229,,,False,,False,,,True,0.625,,False,,,False,,,373,False,clockless_jump
+1230,,,False,,True,0.283,4,True,0.84,4.3,True,0.926,,True,0.562,,374,False,clockless_jump
 1231,000615,,False,7326,True,0.99,58.5,True,0.965,4.4,True,0.978,,False,,375.0,375,True,ok
 1232,000616,,False,7187,True,0.981,57.6,True,0.966,4.6,True,0.979,,False,,376.0,376,True,ok
 1233,000617,,False,7044,True,0.972,56.7,True,0.965,4.7,True,0.979,,False,,377.0,377,True,ok
