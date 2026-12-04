@@ -8,9 +8,12 @@ source_slot "stack" marks rows copied from the combined-vehicle readout into a
 track before that vehicle has its own readout. The pipeline keeps such rows in
 the booster (Starship) and stage2 (Falcon) tracks only up to MECO + 3 s.
 
-Falcon tracks also carry df.attrs["left_ambiguous"]: the number of frames after
-separation whose single (left) gauge pair matched neither stage or both and was
-not used. Read it with ambiguous_left_frames(tracks).
+Falcon, after separation: every gauge pair (left and right) is assigned by
+continuity with each stage's own recent readings, never by its side alone.
+Tracks carry df.attrs["left_ambiguous"] (frames with a gauge pair that could not
+be assigned and was not used; read it with ambiguous_left_frames(tracks)) and
+df.attrs["swapped"] (frames whose pairs were assigned to the stages on swapped
+sides; read it with swapped_frames(tracks)).
 """
 import re
 
@@ -23,7 +26,7 @@ SHIP_CONTINUITY = 0.06   # Starship layout (c): L reading is the ship if within 
 STAGE1_MAX_KMH = 12000   # Falcon: a left speed above this after separation is never stage 1
 CONFIRM_WINDOW_S = 5     # separation condition must recur within this many seconds
 STACK_SLOT = "stack"     # source_slot value of copied combined-vehicle rows
-# Falcon, left pair without a right pair after separation: fit against each stage's history
+# Falcon, gauge pairs after separation: fit against each stage's history
 LEFT_FIT_ABS_KMH = 30.0  # speed tolerance, absolute part
 LEFT_FIT_JITTER_S = 1.0  # timing jitter: tolerance grows by this many seconds of the rate
 LEFT_FIT_REL = 0.005     # tolerance part relative to the predicted value (speed and altitude)
@@ -161,13 +164,25 @@ def family_warnings(family, readings=None, tracks=None, meco_t=None):
     return out
 
 
-def ambiguous_left_frames(tracks):
-    """Number of Falcon frames after separation whose single gauge pair matched
-    neither stage or both and was not used (0 for Starship or when there are none)."""
+def _attr_max(tracks, key):
     n = 0
     for d in (tracks or {}).values():
-        n = max(n, int(getattr(d, "attrs", {}).get("left_ambiguous", 0) or 0))
+        n = max(n, int(getattr(d, "attrs", {}).get(key, 0) or 0))
     return n
+
+
+def ambiguous_left_frames(tracks):
+    """Number of Falcon frames after separation with a gauge pair (left or right)
+    that could not be assigned to one stage by continuity and was not used
+    (0 for Starship or when there are none)."""
+    return _attr_max(tracks, "left_ambiguous")
+
+
+def swapped_frames(tracks):
+    """Number of Falcon frames after separation whose gauge pairs were assigned,
+    by continuity, to the stages on swapped sides (stage 2 left or stage 1 right
+    while a right pair is shown). 0 for Starship or when there are none."""
+    return _attr_max(tracks, "swapped")
 
 
 def _predict(ts, vals, t):
@@ -212,6 +227,16 @@ def _fits(hist_v, hist_h, t, v, h):
     return used
 
 
+def _state(hist_v, hist_h, t, v, h):
+    """1: the pair fits the history; -1: there is history and the pair does not fit;
+    0: the stage has no recent history for the quantities of this pair."""
+    has = ((np.isfinite(v) and _predict(hist_v[0], hist_v[1], t) is not None)
+           or (np.isfinite(h) and _predict(hist_h[0], hist_h[1], t) is not None))
+    if not has:
+        return 0
+    return 1 if _fits(hist_v, hist_h, t, v, h) else -1
+
+
 def _left_owner(hist, t, v, h):
     """1 or 2: the stage a left-only pair belongs to; 0: ambiguous (both or neither)."""
     if np.isfinite(v) and v > STAGE1_MAX_KMH:
@@ -221,6 +246,72 @@ def _left_owner(hist, t, v, h):
     if f1 != f2:
         return 1 if f1 else 2
     return 0
+
+
+def _right_owner(hist, t, v, h, own1_recent):
+    """1 or 2: the stage a right-only pair belongs to; 0: not decidable.
+
+    Stage 2 history here includes the stack readings before separation (key 3).
+    A pair that fits both histories is stage 2 only while stage 1 has no own
+    readings since separation (its history is then the shared stack)."""
+    b1 = _state(hist[(1, "v")], hist[(1, "h")], t, v, h)
+    b2 = _state(hist[(3, "v")], hist[(3, "h")], t, v, h)
+    if b2 == 1 and b1 != 1:
+        return 2
+    if b1 == 1 and b2 != 1:
+        return 1
+    if b1 == 1 and b2 == 1:
+        return 0 if own1_recent else 2
+    return 2 if b2 == 0 else 0
+
+
+def _pair_layout(a1, a2, b1, b2, never1, own=False):
+    """Stages (left_to, right_to) for a frame with both pairs; 0 means not used.
+
+    a1, a2: _state of the left pair against stage 1 and stage 2; b1, b2: the same
+    for the right pair. never1: the left speed is above STAGE1_MAX_KMH.
+    - both pairs fit the default layout: default (also when both fit both stages:
+      the stages have not diverged beyond the fit tolerance yet).
+    - both pairs fit the swapped layout: swapped.
+    - no pair fits the swapped layout: default layout (a left speed above
+      STAGE1_MAX_KMH is then not used), except that nothing is used when own is
+      True: both stages have own readings since separation and each pair misses
+      its default stage's own readings (see _falcon).
+      A pair that fits both stages counts toward neither layout.
+    - one pair fits the swapped layout and none the default: that pair is assigned
+      swapped, the other is not used.
+    - anything else (both pairs point to the same stage, or one pair fits both and
+      the other neither): nothing is used."""
+    if never1:
+        a1 = -1
+    # director fix: a pair that fits both stages carries no layout evidence (right
+    # after separation the stages have not diverged yet), so it does not count
+    # toward either layout; it is still used under the layout the other pair gives.
+    left_both = a1 == 1 and a2 == 1
+    right_both = b1 == 1 and b2 == 1
+    d_fit = int(a1 == 1 and not left_both) + int(b2 == 1 and not right_both)
+    s_fit = int(a2 == 1 and not left_both) + int(b1 == 1 and not right_both)
+    if d_fit == 2:
+        return 1, 2
+    if s_fit == 2:
+        return 2, 1
+    if s_fit == 0 and own:
+        return 0, 0                               # both pairs miss their stages' own readings
+    if s_fit == 0:
+        # director fix: no evidence for the swapped layout, so the default side
+        # convention holds (as before round 4); readings at separation often jump
+        # away from the shared stack history, which is not evidence of anything.
+        return (0 if never1 else 1), 2
+    if d_fit == 0:
+        return (2 if a2 == 1 else 0), (1 if b1 == 1 else 0)
+    return 0, 0
+
+
+def _push(hist, key, t, v, h):
+    for q, x in (("v", v), ("h", h)):
+        if np.isfinite(x):
+            hist[(key, q)][0].append(t)
+            hist[(key, q)][1].append(float(x))
 
 
 def _falcon(d):
@@ -241,17 +332,20 @@ def _falcon(d):
     g = np.where(r1_g & ~after, r1, nan)
     g2 = np.where(r1_g, r1, nan)
     r1_speed = np.where(r1_int, r1, nan)
-    # after separation, a left pair with no right stage 2 speed or altitude is given
-    # to the stage whose own recent readings it continues (see _left_owner); a pair
-    # that continues both or neither is not used. Frames are walked in mission time
-    # order so that every assigned frame extends the history of its stage.
-    cand = (after & ~cin & ~r1_int & ~np.isfinite(r2)
-            & (np.isfinite(l1) | np.isfinite(l2)))
+    # After separation every gauge pair is assigned by continuity with the stages'
+    # own recent readings (see _left_owner, _right_owner, _pair_layout). Frames are
+    # walked in mission time order so that every assigned pair extends the history
+    # of its stage. History keys: 1 = stage 1 (stack, then own), 2 = stage 2 own
+    # readings only (used for left-only pairs, as before), 3 = stage 2 including
+    # the stack readings before separation (used when a right pair is shown).
+    # 4 = stage 1 own readings since separation only (director fix, see _pair_layout).
     v1, h1, v2, h2 = (np.full(n, np.nan) for _ in range(4))
+    slot1 = np.full(n, "L", object)
     slot2 = np.full(n, STACK_SLOT, object)
     own2 = np.zeros(n, bool)
-    hist = {(s, q): ([], []) for s in (1, 2) for q in ("v", "h")}
-    n_amb = 0
+    hist = {(s, q): ([], []) for s in (1, 2, 3, 4) for q in ("v", "h")}
+    n_amb = n_swap = 0
+    own1_t = None                                 # last own stage 1 reading after separation
     for i in range(n):
         t = int(mt[i])
         to1 = to2 = False
@@ -261,35 +355,61 @@ def _falcon(d):
         elif not after[i]:                        # combined stack on the left pair
             v1[i], h1[i], to1 = l1[i], l2[i], True
             v2[i], h2[i] = l1[i], l2[i]
-        elif cand[i]:
+            _push(hist, 3, t, l1[i], l2[i])
+        else:
             slot2[i] = "R"
-            who = _left_owner(hist, t, l1[i], l2[i])
-            if who == 1:
+            vr, hr = r1_speed[i], r2[i]
+            lp = bool(np.isfinite(l1[i]) or np.isfinite(l2[i]))
+            rp = bool(np.isfinite(vr) or np.isfinite(hr))
+            lt = rt = 0
+            unused = False
+            if lp and not rp:
+                lt = _left_owner(hist, t, l1[i], l2[i])
+                unused = lt == 0
+            elif rp and not lp:
+                recent = own1_t is not None and own1_t >= t - LEFT_HIST_S
+                rt = _right_owner(hist, t, vr, hr, recent)
+                unused = rt == 0
+                n_swap += int(rt == 1)
+            elif lp and rp:
+                never1 = bool(np.isfinite(l1[i]) and l1[i] > STAGE1_MAX_KMH)
+                a1 = _state(hist[(1, "v")], hist[(1, "h")], t, l1[i], l2[i])
+                a2 = _state(hist[(3, "v")], hist[(3, "h")], t, l1[i], l2[i])
+                b1 = _state(hist[(1, "v")], hist[(1, "h")], t, vr, hr)
+                b2 = _state(hist[(3, "v")], hist[(3, "h")], t, vr, hr)
+                # director fix: the "both pairs miss" guard uses only each stage's
+                # own readings since separation (key 4 = stage 1 own, key 2 = stage 2
+                # own), not the shared stack history before separation
+                own = (_state(hist[(4, "v")], hist[(4, "h")], t, l1[i], l2[i]) == -1
+                       and _state(hist[(2, "v")], hist[(2, "h")], t, vr, hr) == -1)
+                lt, rt = _pair_layout(a1, a2, b1, b2, never1, own)
+                unused = lt == 0 or rt == 0
+                n_swap += int(lt == 2 or rt == 1)
+            n_amb += int(unused)
+            if lt == 1:
                 v1[i], h1[i], to1 = l1[i], l2[i], True
-            elif who == 2:
+            elif lt == 2:
                 v2[i], h2[i], slot2[i], to2 = l1[i], l2[i], "L", True
-            else:
-                n_amb += 1
-        else:                                     # stage 1 left, stage 2 right
-            v1[i], h1[i], to1 = l1[i], l2[i], True
-            v2[i], h2[i], slot2[i], to2 = r1_speed[i], r2[i], "R", True
+            if rt == 1:
+                v1[i], h1[i], slot1[i], to1 = vr, hr, "R", True
+            elif rt == 2:
+                v2[i], h2[i], slot2[i], to2 = vr, hr, "R", True
         if to1:
-            for q, x in (("v", v1[i]), ("h", h1[i])):
-                if np.isfinite(x):
-                    hist[(1, q)][0].append(t)
-                    hist[(1, q)][1].append(float(x))
+            _push(hist, 1, t, v1[i], h1[i])
+            if after[i] and (np.isfinite(v1[i]) or np.isfinite(h1[i])):
+                own1_t = t
+                _push(hist, 4, t, v1[i], h1[i])
         if to2:
             own2[i] = bool(np.isfinite(v2[i]) or np.isfinite(h2[i]))
-            for q, x in (("v", v2[i]), ("h", h2[i])):
-                if np.isfinite(x):
-                    hist[(2, q)][0].append(t)
-                    hist[(2, q)][1].append(float(x))
-    s1 = _frame(mt, v1, h1, g, np.full(n, "L", object), sep)
+            _push(hist, 2, t, v2[i], h2[i])
+            _push(hist, 3, t, v2[i], h2[i])
+    s1 = _frame(mt, v1, h1, g, slot1, sep)
     out = {"stage1": s1}
     if own2.any():                                # no own stage 2 readings: no stage2 track
         out["stage2"] = _frame(mt, v2, h2, g2, slot2, sep)
     for df in out.values():
         df.attrs["left_ambiguous"] = int(n_amb)
+        df.attrs["swapped"] = int(n_swap)
     return out
 
 
@@ -329,11 +449,13 @@ def build_tracks(r, family):
 
     Rows copied from the combined-vehicle readout carry source_slot "stack"
     (Falcon stage2 before the overlay switch; Starship booster and ship before
-    the booster readout appears). Falcon: after separation a left pair shown
-    without a right pair goes to the stage whose own recent readings it continues
-    (stage2 rows of this kind carry source_slot "L"); a left speed above
-    STAGE1_MAX_KMH is always stage 2; a pair that continues both stages or neither
-    is not used and is counted (ambiguous_left_frames).
+    the booster readout appears). Falcon: after separation every gauge pair goes
+    to the stage whose own recent readings it continues, whatever side it is
+    shown on (stage2 rows read from the left carry source_slot "L", stage1 rows
+    read from the right carry "R"); a left speed above STAGE1_MAX_KMH is never
+    stage 1; a pair that cannot be decided is not used and is counted
+    (ambiguous_left_frames); frames assigned on swapped sides are counted
+    (swapped_frames).
     Only mt >= 0 is used; duplicate mt keep the first strip."""
     if family not in FAMILY_TRACKS:
         raise ValueError("family must be 'falcon' or 'starship'")

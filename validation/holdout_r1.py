@@ -44,6 +44,16 @@ def check_sha():
     return not probs, probs
 
 
+def time_check_of(summary):
+    """Time check record of one accuracy.score summary (None if there is no summary). ok is False
+    when a launch fails the check or when no launch could be checked at all."""
+    if not summary:
+        return None
+    per = {k: v["time_check"] for k, v in summary["by_launch"].items() if "time_check" in v}
+    return {"ok": bool(summary["total"]["time_check_ok"] and per),
+            "failed": list(summary["total"]["time_check_failed"]), "by_launch": per}
+
+
 def main():
     names = [n for n in accuracy.LAUNCHES if "_r1" in accuracy.SETS[n]]
     ok, probs = check_sha()
@@ -73,6 +83,11 @@ def main():
         fail |= bool(out["frozen"]["skipped_launches"])
     if names:
         out["current"] = accuracy.score(os.path.join(ROOT, "runs"), ["_r1"], names)[0]
+    # independent time check (run mission time against the truth clock readings): reported for
+    # both, a gate only for the current runs
+    out["time_check"] = {k: time_check_of(out[k]) for k in ("frozen", "current")}
+    if names and not (out["time_check"]["current"] or {}).get("ok", False):
+        fail = True
     os.makedirs(os.path.join(ROOT, "validation", "results"), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, "validation", "results", "holdout_r1.json"), "w"), indent=1)
     print("frozen sha ok:", ok, probs, "| launches:", names)
@@ -82,6 +97,14 @@ def main():
             print(f"{k:8s} raw {t['raw_correct']}/{t['raw_slots']} wrong {t['raw_wrong']} unread {t['raw_unread']} | values {t['values']} "
                   f"read ok {t['read_correct']} wrong {t['read_wrong']} filled ok {t['filled_correct']} wrong {t['filled_wrong']} "
                   f"removed {t['removed']} | skipped {out[k]['skipped_launches']}")
+    for k in ("frozen", "current"):
+        tc = out["time_check"][k]
+        if tc is None:
+            continue
+        gate = " (gate)" if k == "current" else " (reported only)"
+        print(f"{k:8s} time check {'ok' if tc['ok'] else 'FAILED'}{gate} failed: {tc['failed']}")
+        for key, v in tc["by_launch"].items():
+            print(f"   {key}: n {v['n']} median {v['median_s']} s, off {v['n_off']}, max {v['max_abs_s']} s")
     for n, r in out["runs"].items():
         print("  frozen run", n, "exit", r["exit_code"], "ok" if r["ok"] else "FAILED")
     return 1 if fail else 0

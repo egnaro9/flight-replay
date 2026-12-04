@@ -11,15 +11,26 @@ def spent():
         for l in open(LOG):
             s += json.loads(l)["est_usd"]
     return s
-def call(messages, purpose, system=None, max_tokens=8000, images=None, thinking=None, effort=None):
+def call(messages, purpose, system=None, max_tokens=8000, images=None, thinking=None, effort=None, partial_path=None):
     if spent() > CAP: raise RuntimeError("API spend cap reached")
     c = anthropic.Anthropic()
     kw = dict(model=MODEL, max_tokens=max_tokens, messages=messages)
     if system: kw["system"] = system
     if thinking is not None: kw["thinking"] = thinking
     if effort: kw["extra_body"] = {"output_config": {"effort": effort}}
-    with c.messages.stream(**kw) as st:
-        r = st.get_final_message()
+    part = partial_path and open(partial_path, "w")
+    try:
+        with c.messages.stream(**kw) as st:
+            for ev in st:
+                if part and ev.type == "text":       # keep streamed text if the connection drops
+                    part.write(ev.text); part.flush()
+            r = st.get_final_message()
+    except Exception as e:
+        with open(LOG, "a") as f:   # usage is not returned on a dropped stream; record the attempt
+            f.write(json.dumps(dict(t=time.strftime("%Y-%m-%d %H:%M:%S"), purpose=purpose + " (FAILED: " + type(e).__name__ + ", usage unknown)", inp=0, out=0, est_usd=0))+"\n")
+        raise
+    finally:
+        if part: part.close()
     u = r.usage
     est = (u.input_tokens*P_IN + u.output_tokens*P_OUT)/1e6
     with open(LOG, "a") as f:

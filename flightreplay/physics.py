@@ -705,6 +705,52 @@ def _status_ok(d, name):
     return np.isin(d[name].to_numpy(object).astype(str), ("read", "filled"))
 
 
+MAXQ_MARGIN_S = 10   # usable q samples must reach this far before and after the peak window
+MAXQ_GAP_S = 2       # longest allowed step between consecutive usable q samples in that span
+MAXQ_RULE = (f"also not reported unless usable q samples reach at least {MAXQ_MARGIN_S} s "
+             "before the window start and after the window end with no gap longer than "
+             f"{MAXQ_GAP_S} s between consecutive usable samples in that span, because the "
+             "true peak may then lie in the missing data")
+
+
+def maxq_coverage(tu, ta, tb):
+    """None if the usable q sample times tu cover the peak window ta..tb well enough
+    to trust it, else a short reason. Needs a sample at or before ta - MAXQ_MARGIN_S,
+    one at or after tb + MAXQ_MARGIN_S, and no step longer than MAXQ_GAP_S between
+    consecutive samples from the first of these to the second."""
+    tu = np.asarray(tu, float)
+    tu = np.unique(tu[np.isfinite(tu)])
+    win = f"T+{ta:.0f}..{tb:.0f}"
+    if not len(tu):
+        return "no usable dynamic pressure samples"
+    lo, hi = ta - MAXQ_MARGIN_S, tb + MAXQ_MARGIN_S
+    if tu[0] > lo:
+        return (f"usable data starts only {ta - tu[0]:.0f} s before the peak window ({win}); "
+                f"{MAXQ_MARGIN_S} s are required, the true peak may lie before the data")
+    if tu[-1] < hi:
+        return (f"usable data ends only {tu[-1] - tb:.0f} s after the peak window ({win}); "
+                f"{MAXQ_MARGIN_S} s are required, the true peak may lie after the data")
+    s = tu[(tu >= tu[tu <= lo][-1]) & (tu <= tu[tu >= hi][0])]
+    step = np.diff(s)
+    if len(step) and step.max() > MAXQ_GAP_S:
+        k = int(np.argmax(step))
+        return (f"gap of {step[k]:.0f} s without usable samples (T+{s[k]:.0f}..{s[k + 1]:.0f}) "
+                f"within {MAXQ_MARGIN_S} s of the peak window ({win}); the true peak may lie "
+                "in the gap")
+    return None
+
+
+def _maxq_reason(mt, usable, fin_q, i, a, b):
+    """None if the Max Q window a..b (peak index i) may be reported, else the reason."""
+    if i is None:
+        return "no usable dynamic pressure samples in T+0..150 s"
+    ta, tb = float(mt[a]), float(mt[b])
+    if a <= fin_q[0]:
+        return (f"the peak window (T+{ta:.0f}..{tb:.0f}) starts at the first dynamic pressure "
+                "sample; the true peak may lie before the data")
+    return maxq_coverage(mt[usable], ta, tb)
+
+
 def _event(key, label, t, value, vehicle, method, nd=2):
     val = None if value is None or not np.isfinite(value) else round(float(value), nd)
     return {"key": key, "label": label, "t": int(t), "value": val, "vehicle": vehicle,
@@ -799,7 +845,7 @@ def _peak_window(q, m, frac=0.99):
     return i, a, b
 
 
-def events(tracks, family):
+def events(tracks, family, notes=None):
     """Flight events from derived tracks: list of {key, label, t, value, vehicle, method}.
 
     value: max_q in kPa; meco, stage_sep, ses1, seco, peak_speed in km/h; apogee
@@ -808,7 +854,9 @@ def events(tracks, family):
     of q inside the window ("value_is": "window maximum"), which need not occur at
     t. A MECO time in attrs["meco_t"] of the first-stage track (set by the pipeline
     from the untrimmed stack readings) takes precedence over detection. Only events
-    actually found are returned, sorted by t."""
+    actually found are returned, sorted by t. max_q is omitted when the q samples
+    do not cover the peak window (see maxq_coverage); if notes is a list, a
+    "Max Q not reported: <reason>" string is appended to it in that case."""
     first, second = FAMILY_TRACKS[family]
     lead = first if first in tracks else next(iter(tracks), None)
     if lead is None:
@@ -822,9 +870,15 @@ def events(tracks, family):
          & _status_ok(d, "speed_status") & _status_ok(d, "alt_status"))
     fin_q = np.flatnonzero(np.isfinite(q))
     i, a, b = _peak_window(q, m) if m.any() else (None, None, None)
-    # a window that touches the first q sample of the track may be cut off by the
-    # start of the data (the true peak may lie before it): no max_q event then
-    if i is not None and a > fin_q[0]:
+    # a window that touches the first q sample, sits within MAXQ_MARGIN_S of either
+    # end of the usable data, or has a gap longer than MAXQ_GAP_S nearby may hide
+    # the true peak: no max_q event then, and the reason goes to notes
+    usable = np.asarray(np.isfinite(q) & _status_ok(d, "speed_status")
+                        & _status_ok(d, "alt_status"), bool)
+    why = _maxq_reason(mt, usable, fin_q, i, a, b)
+    if why is not None and notes is not None:
+        notes.append("Max Q not reported: " + why)
+    if why is None:
         t_mid = int(np.floor(0.5 * (mt[a] + mt[b]) + 0.5))
         e = _event("max_q", "Max Q (window midpoint)", t_mid, q[i], lead,
                    "midpoint of the contiguous window around the q_kpa peak where q is at "
@@ -833,7 +887,7 @@ def events(tracks, family):
                    "argmax time is ill-defined; value is the peak in kPa (the maximum inside "
                    "the window, not the value at the midpoint); not reported when the "
                    "window touches the first q sample of the track, because the peak may "
-                   "then lie before the data")
+                   "then lie before the data; " + MAXQ_RULE)
         e["value_is"] = "window maximum"
         e["window"] = [int(mt[a]), int(mt[b])]
         ev.append(e)

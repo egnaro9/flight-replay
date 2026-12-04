@@ -1,0 +1,102 @@
+Traceback (most recent call last):
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpcore2/_exceptions.py", line 12, in map_exceptions
+    yield
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpcore2/_backends/sync.py", line 128, in read
+    return self._sock.recv(max_bytes)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1285, in recv
+    return self.read(buflen)
+           ~~~~~~~~~^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1140, in read
+    return self._sslobj.read(len)
+           ~~~~~~~~~~~~~~~~~^^^^^
+TimeoutError: [Errno 110] Connection timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpx2/_transports/default.py", line 95, in map_httpcore_exceptions
+    yield
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpx2/_transports/default.py", line 121, in __iter__
+    yield from self._httpcore_stream
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpcore2/_sync/http11.py", line 317, in __iter__
+    raise exc
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpcore2/_sync/http11.py", line 309, in __iter__
+    for chunk in iterator:
+                 ^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpcore2/_sync/http11.py", line 194, in _receive_response_body
+    event = self._receive_event(timeout=timeout)
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpcore2/_sync/http11.py", line 206, in _receive_event
+    data = self._network_stream.read(self.READ_NUM_BYTES, timeout=timeout)
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpcore2/_backends/sync.py", line 126, in read
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpcore2/_exceptions.py", line 16, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore2.ReadTimeout: [Errno 110] Connection timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/_streaming.py", line 465, in iter_response_bytes
+    chunk = next(chunks, None)
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpx2/_models.py", line 905, in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ~~~~~~~~~~~~~^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpx2/_models.py", line 960, in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpx2/_client.py", line 138, in __iter__
+    yield from self._stream
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpx2/_transports/default.py", line 120, in __iter__
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/httpx2/_transports/default.py", line 112, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx2.ReadTimeout: [Errno 110] Connection timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/flight-replay/dev/fable/run_p14a.py", line 3, in <module>
+    r = fable.call([{"role": "user", "content": p}], "p14a gauge arbitration of short segments", max_tokens=64000, thinking={"type": "adaptive"}, effort="low")
+  File "/workspace/flight-replay/dev/fable/fable.py", line 22, in call
+    r = st.get_final_message()
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/lib/streaming/_messages.py", line 104, in get_final_message
+    self.until_done()
+    ~~~~~~~~~~~~~~~^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/lib/streaming/_messages.py", line 131, in until_done
+    consume_sync_iterator(self)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/_utils/_streams.py", line 6, in consume_sync_iterator
+    for _ in iterator:
+             ^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/lib/streaming/_messages.py", line 78, in __iter__
+    for item in self._iterator:
+                ^^^^^^^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/lib/streaming/_messages.py", line 142, in __stream__
+    for sse_event in self._raw_stream:
+                     ^^^^^^^^^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/_streaming.py", line 67, in __iter__
+    for item in self._iterator:
+                ^^^^^^^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/_streaming.py", line 94, in __stream__
+    for sse in iterator:
+               ^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/_streaming.py", line 73, in _iter_events
+    yield from self._decoder.iter_bytes(iter_response_bytes(self.response, self._client))
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/_streaming.py", line 353, in iter_bytes
+    for chunk in self._iter_chunks(iterator):
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/_streaming.py", line 364, in _iter_chunks
+    for chunk in iterator:
+                 ^^^^^^^^
+  File "/workspace/flight-replay/venv/lib/python3.13/site-packages/anthropic/_streaming.py", line 469, in iter_response_bytes
+    raise client._make_timeout_error(response.request, err) from err
+anthropic.APITimeoutError: Request to api.anthropic.com timed out

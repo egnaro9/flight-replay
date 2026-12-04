@@ -13,17 +13,18 @@ import pandas as pd
 
 from .charts import proof_chart
 from .glyphs import read_strips
-from .physics import (apply_boostback, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S, clean_track, derived, events,
-                      fill_altitude_model, find_meco, ground_track)
+from .physics import (apply_boostback, MAXQ_GAP_S, MAXQ_MARGIN_S, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S,
+                      clean_track, derived, events, fill_altitude_model, find_meco, ground_track)
 from .readings import assemble
 from .timebase import BRACKET_S, REPLAY_MIN_N, SWITCH_COST, TREND_WINDOW_S, add_mission_time, apply_segments, fit_offset, fit_segments
 from .vehicles import (FAMILY_TRACKS, ambiguous_left_frames, build_tracks, detect_family,
-                       family_warnings)
+                       family_warnings, swapped_frames)
 
 TOOL = "flightreplay 0.1.0"
 DROP_CLOCK_MISMATCH = True   # drop strips that cannot be placed on the time base
-ALWAYS_DROPPED = ("replay", "clockless_jump")   # never used, whatever DROP_CLOCK_MISMATCH says (p12a)
+ALWAYS_DROPPED = ("replay", "clockless_jump", "clock_ambiguous")   # never used, whatever DROP_CLOCK_MISMATCH says (p12a)
 G_STATUS_MIN, G_STATUS_MAX = -2.0, 10.0
+MIN_EVENT_STRIPS = 30   # fewer in-flight strips on the time base: no events, high severity
 SITES = {"slc4e": ("SLC-4E, Vandenberg", 34.632, -120.611),
          "slc40": ("SLC-40, Cape Canaveral", 28.5619, -80.5772),
          "lc39a": ("LC-39A, Kennedy", 28.6082, -80.6041),
@@ -88,7 +89,11 @@ ASSUMPTIONS = [
     "argmax sits on the 11 km kink of the standard atmosphere, so the argmax time is "
     "ill-defined. The Max Q time is the midpoint of the contiguous window around the peak where "
     "q is at least 99 percent of the peak (event field 'window'); the value is the peak q. Only "
-    "samples whose speed and altitude are read or filled are used.",
+    "samples whose speed and altitude are read or filled are used. Max Q is reported only when "
+    f"such samples reach at least {MAXQ_MARGIN_S} s before and after that window with no gap "
+    f"longer than {MAXQ_GAP_S} s between consecutive samples; otherwise it is omitted with a "
+    f"warning. No events at all are reported when fewer than {MIN_EVENT_STRIPS} in-flight "
+    "strips are on the time base (high severity).",
     "Boostback (director addition): the overlay gives only the speed magnitude, so downrange keeps "
     "growing through a boostback. A first stage burn of more than 1 g in magnitude starting 5 to "
     "120 s after MECO is taken as a boostback, and the horizontal speed is integrated with a "
@@ -354,6 +359,12 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     fam_warns = family_warnings(fam, readings=flight) if family != "auto" else []
     raw = build_tracks(flight, fam)
     n_ambiguous = ambiguous_left_frames(raw)
+    n_swapped = swapped_frames(raw)
+    if n_swapped:
+        warns.append(f"{n_swapped} frames after separation show the stages on swapped sides; "
+                     "assigned by continuity")
+        if severity == "ok":
+            severity = "warn"
     if n_ambiguous:
         warns.append(f"{n_ambiguous} frames after separation show one gauge pair that matches "
                      "neither stage or both; not used")
@@ -367,9 +378,20 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     if fam_warns:
         warns += fam_warns
         severity = "high"
-    ev = events(vehicles, fam)
+    # strips placed on the time base at mission time >= 0; too few cannot support any event
+    n_inflight = int(r.loc[r["mt"] >= 0, "clock_ok"].astype(bool).sum())
+    events_ok = n_inflight >= MIN_EVENT_STRIPS
+    ev_notes = []
+    ev = events(vehicles, fam, notes=ev_notes) if events_ok else []
+    if not events_ok:
+        warns.append(f"only {n_inflight} in-flight strips on the time base; no events reported")
+        severity = "high"
+    elif ev_notes:
+        warns += ev_notes
+        if severity == "ok":
+            severity = "warn"
     for vname, bb in (info.get("boostback") or {}).items():
-        if bb and bb.get("kind") == "burn":
+        if events_ok and bb and bb.get("kind") == "burn":
             d = vehicles[vname]
             for key, label, t in (("boostback_start", "Boostback start", bb["t_start"]),
                                   ("boostback_end", "Boostback end", bb["t_end"])):
@@ -409,7 +431,8 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
              "clock_mismatch_dropped": DROP_CLOCK_MISMATCH,
              "raw_track_rows": {v: int(len(t)) for v, t in raw.items()},
              "clean_stats": info["clean_stats"], "boostback": info.get("boostback"),
-             "falcon_ambiguous_left_frames": int(n_ambiguous)}
+             "falcon_ambiguous_left_frames": int(n_ambiguous),
+             "falcon_swapped_frames": int(n_swapped)}
     with open(out / "debug.json", "w", encoding="ascii") as f:
         json.dump(debug, f, indent=2)
     return doc

@@ -174,3 +174,19 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "max_tokens", "est_usd": 0}
 {"t": "2026-12-04 09:05:02", "purpose": "p13c layout change continuity", "inp": 14724, "out": 13367, "est_usd": 0.652472}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 11:51:25", "purpose": "p14a gauge arbitration of short segments (FAILED: APITimeoutError, usage unknown)", "inp": 0, "out": 0, "est_usd": 0}
+{"t": "2026-12-04 11:51:30", "purpose": "p14b swap, max q edges, tiny inputs, time check, bundle index, mutant tests (FAILED: APITimeoutError, usage unknown)", "inp": 0, "out": 0, "est_usd": 0}
+{"t": "2026-12-04 12:06:40", "purpose": "p14a gauge arbitration of short segments (FAILED: APITimeoutError, usage unknown)", "inp": 0, "out": 0, "est_usd": 0}
+{"t": "2026-12-04 12:06:22", "purpose": "p14b swap, max q edges, tiny inputs, time check, bundle index, mutant tests (FAILED: APITimeoutError, usage unknown)", "inp": 0, "out": 0, "est_usd": 0}
+{"t": "2026-12-04 12:22:24", "purpose": "p14b2 max q edges, tiny inputs, time check, bundle index", "inp": 30981, "out": 31209, "est_usd": 1.496208}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 12:23:54", "purpose": "p14a gauge arbitration of short segments", "inp": 24790, "out": 48000, "est_usd": 2.11832}
+{"note": "blocks", "types": ["thinking"], "stop": "max_tokens", "est_usd": 0}
+{"t": "2026-12-04 12:24:15", "purpose": "p14b1 swap rule and vehicle mutant tests", "inp": 25122, "out": 40000, "est_usd": 1.800976}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "max_tokens", "est_usd": 0}
+{"t": "2026-12-04 12:29:31", "purpose": "p14b3 vehicle mutant tests", "inp": 8075, "out": 2583, "est_usd": 0.16792}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 12:31:14", "purpose": "p14a2 gauge arbitration (diffs only)", "inp": 13632, "out": 15559, "est_usd": 0.731416}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 12:47:04", "purpose": "p14c timebase repro tests", "inp": 2905, "out": 5500, "est_usd": 0.24324}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}

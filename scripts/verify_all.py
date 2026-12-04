@@ -84,7 +84,7 @@ def main():
     tot = acc["total"]
     # fails if any final read or filled value disagrees with truth in any set, if a launch with truth has no
     # run, or if nothing was scored. raw_wrong is reported only and is not a criterion.
-    step("accuracy: zero read_wrong and zero filled_wrong after cleaning, all sets",
+    step("accuracy: zero read_wrong and zero filled_wrong after cleaning, all sets; independent clock time check ok",
          rc == 0 and tot["values"] > 0 and tot["read_wrong"] == 0 and tot["filled_wrong"] == 0 and not acc["skipped_launches"],
          f"read wrong {tot['read_wrong']}, filled wrong {tot['filled_wrong']} of {tot['values']} values; removed {tot['removed']}; "
          f"raw wrong {tot['raw_wrong']} of {tot['raw_slots']} slots (reported, not a criterion)")
@@ -98,7 +98,7 @@ def main():
               + (f"; current: read wrong {c['read_wrong']}, filled wrong {c['filled_wrong']}, removed {c['removed']}" if c else ""))
     # fails (script exit nonzero) if a frozen file differs from dev/freeze_r1/SHA256, a frozen run fails, or
     # no launch has a "_r1" truth set. The holdout numbers themselves are reported, not gated.
-    step("holdout_r1: frozen hash ok and frozen runs scored", rc == 0 and bool(hold) and hold["frozen_sha_ok"], hd or last(out))
+    step("holdout_r1: frozen hash ok, frozen runs scored, current-code clock time check ok", rc == 0 and bool(hold) and hold["frozen_sha_ok"], hd or last(out))
 
     rc, out, _ = sh([PY, "crosscheck/timeline_check.py"])
     tl = load("crosscheck/timeline_check.json")["rows"]

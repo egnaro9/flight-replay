@@ -15,7 +15,7 @@ strips by eye; no human checked the truth. Sets: "" development (reader and clea
   g        Falcon stage 1 G-force (truth R1 not an integer, before stage 2 appears) against g_overlay.
 Usage: python validation/accuracy.py [--runs DIR] [--out FILE] [--sets TAG,...]   ("dev" = tag "")
 """
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 import numpy as np, pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -121,6 +121,38 @@ def mission_t(meta, vt):
     return int(round(vt - meta["clock_offset_s"]))
 
 
+_CLOCK = re.compile(r"T([+-])(?:(\d+):)?(\d+):(\d\d)")
+TIME_CHECK_MAX_OFF = 0.10    # at most this share of strips may differ from the truth clock
+
+
+def clock_seconds(text):
+    """Signed mission seconds from a truth clock like 'T+00:01:23' or 'T-00:00:05'; None if unreadable."""
+    m = _CLOCK.fullmatch("".join(str(text).split())) if text is not None else None
+    if not m:
+        return None
+    s = int(m.group(2) or 0) * 3600 + int(m.group(3)) * 60 + int(m.group(4))
+    return -s if m.group(1) == "-" else s
+
+
+def time_check(meta, truth):
+    """Independent time check: d = mission_t(meta, video_t) - truth clock seconds over the truth
+    strips with a T+ clock. Fails when the median of d is not 0, when more than 10 percent of the
+    strips have d != 0, or when no strip has a T+ clock (nothing to check against)."""
+    d = []
+    for vt, s in truth.items():
+        text = "".join(str((s or {}).get("clock") or "").split())
+        c = clock_seconds(text)
+        if c is None or not text.startswith("T+"):
+            continue
+        d.append(mission_t(meta, int(vt)) - c)
+    if not d:
+        return {"n": 0, "median_s": None, "n_off": 0, "max_abs_s": None, "ok": False}
+    d = np.asarray(d, float)
+    med, n_off = float(np.median(d)), int((d != 0).sum())
+    return {"n": int(len(d)), "median_s": med, "n_off": n_off, "max_abs_s": int(np.abs(d).max()),
+            "ok": bool(med == 0 and n_off <= TIME_CHECK_MAX_OFF * len(d))}
+
+
 def _truth(name, tag):
     return {int(k): v for k, v in json.load(open(truth_path(name, tag)))["truth"].items()}
 
@@ -223,7 +255,7 @@ def _recs(d):
 def score(runs_dir=None, sets=None, launches=None):
     """Score every launch that has a run in runs_dir. Returns (summary dict, cleaned df, raw df, g df)."""
     runs_dir = runs_dir or os.path.join(ROOT, "runs")
-    C, R, G, skipped = [], [], [], []
+    C, R, G, skipped, tc = [], [], [], [], {}
     for name in (launches or LAUNCHES):
         if not _tags(name, sets):
             continue
@@ -231,6 +263,9 @@ def score(runs_dir=None, sets=None, launches=None):
         if not os.path.exists(os.path.join(rd, "telemetry.json")):
             skipped.append(name)
             continue
+        meta = json.load(open(os.path.join(rd, "telemetry.json")))["meta"]
+        for tag in _tags(name, sets):
+            tc[f"{name}/{SET_NAME[tag]}"] = time_check(meta, _truth(name, tag))
         C += evaluate(name, rd, sets)
         R += evaluate_raw(name, rd, sets)
         G += evaluate(name, rd, sets, g=True)
@@ -239,13 +274,19 @@ def score(runs_dir=None, sets=None, launches=None):
     for name in LAUNCHES:
         for lab in SET_NAME.values():
             sel = [d[(d.launch == name) & (d.set == lab)] for d in (c, r, g)]
-            if len(sel[0]) or len(sel[1]):
-                by_launch[f"{name}/{lab}"] = _summ(*sel)
+            key = f"{name}/{lab}"
+            if len(sel[0]) or len(sel[1]) or key in tc:
+                by_launch[key] = _summ(*sel)
+                if key in tc:
+                    by_launch[key]["time_check"] = tc[key]
     for lab in SET_NAME.values():
         sel = [d[d.set == lab] for d in (c, r, g)]
         if len(sel[0]) or len(sel[1]):
             by_set[lab] = _summ(*sel)
-    out = {"runs_dir": os.path.relpath(runs_dir, ROOT), "by_launch": by_launch, "by_set": by_set, "total": _summ(c, r, g),
+    total = _summ(c, r, g)
+    total["time_check_failed"] = [k for k, v in tc.items() if not v["ok"]]
+    total["time_check_ok"] = not total["time_check_failed"]
+    out = {"runs_dir": os.path.relpath(runs_dir, ROOT), "by_launch": by_launch, "by_set": by_set, "total": total,
            "raw_wrong_rows": _recs(r[r.result == "raw_wrong"][["launch", "set", "video_t", "slot", "truth", "read", "score"]]),
            "wrong_rows": _recs(c[c.result == "wrong"]), "removed_rows": _recs(c[c.result == "removed"]),
            "g_wrong_rows": _recs(g[g.result == "wrong"]), "fill_tolerance": FILL_TOLERANCE,
@@ -276,8 +317,12 @@ def main(argv=None):
         print("  ", x["cls"], x["launch"], x["vehicle"], x["field"], "T+", x["t"], "truth", x["truth"], "raw", x["raw"], "final", x["final"], x["status"])
     if out["skipped_launches"]:
         print("WARNING: no run for", out["skipped_launches"], file=sys.stderr)
-    return out
+    for k in out["total"]["time_check_failed"]:
+        v = out["by_launch"][k]["time_check"]
+        print(f"TIME CHECK FAILED {k}: mission time minus truth clock has median {v['median_s']} s, "
+              f"{v['n_off']} of {v['n']} strips off, max {v['max_abs_s']} s", file=sys.stderr)
+    return 0 if out["total"]["time_check_ok"] else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

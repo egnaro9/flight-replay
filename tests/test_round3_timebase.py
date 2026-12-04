@@ -269,22 +269,28 @@ def _alt_case(alt, shift, a=30, b=39):
 # ---------------------------------------------------------------- pins: clocked path
 
 def test_switch_cost_6_strip_block_at_end_is_not_worth_a_switch(monkeypatch):
-    r, info, blk = _with_end_block(6, 50)        # forward jump of 50 s, 6 strips
-    assert info["n_segments"] == 1
-    assert set(r.loc[blk, "tb_reason"]) == {"clock_mismatch"}
-    assert set(r.loc[~blk, "tb_reason"]) == {"ok"}
-    monkeypatch.setattr(timebase, "SWITCH_COST", 5)
-    r, info, blk = _with_end_block(6, 50)
-    assert info["n_segments"] == 2
-    assert set(r["tb_reason"]) == {"ok"}
+    # director edit (round 4, R3-3): a clock-only forward jump at the end cannot be told
+    # from a glitch without gauges, so it is not used and the run is high severity,
+    # whether or not the path takes the switch (SWITCH_COST 8 or 5)
+    for cost in (8, 5):
+        monkeypatch.setattr(timebase, "SWITCH_COST", cost)
+        r, info, blk = _with_end_block(6, 50)        # forward jump of 50 s, 6 strips
+        assert info["n_segments"] == 1
+        assert set(r.loc[blk, "tb_reason"]) == {"clock_ambiguous"}
+        assert set(r.loc[~blk, "tb_reason"]) == {"ok"}
+        assert info["severity"] == "high"
 
 
-def test_switch_cost_10_strip_forward_jump_at_end_is_a_stall():
+def test_switch_cost_10_strip_forward_jump_at_end_is_not_used_without_gauges():
+    # director edit (round 4, R3-3): replaces the round 3 test that kept these strips at
+    # mission time 350..359 as a stall; clock alone cannot decide, so they are not used
     r, info, blk = _with_end_block(10, 50)
-    assert info["n_segments"] == 2
-    assert set(r["tb_reason"]) == {"ok"}
-    assert r.loc[blk, "mt"].tolist() == list(range(350, 360))
-    assert sum(w.startswith("stream gap or stall") for w in info["warnings"]) == 1
+    assert info["n_segments"] == 1
+    assert set(r.loc[blk, "tb_reason"]) == {"clock_ambiguous"}
+    assert not r.loc[blk, "clock_ok"].any()
+    assert info["severity"] == "high"
+    assert sum(w.startswith("HIGH: ambiguous clock") for w in info["warnings"]) == 1
+    assert not any(w.startswith("stream gap or stall") for w in info["warnings"])
 
 
 def test_replay_min_n_35_strip_overlapping_block_is_a_replay():

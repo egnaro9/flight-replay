@@ -352,7 +352,8 @@ def test_bundle_good_then_malformed_writes_nothing(tmp_path, capsys):
     good.mkdir()
     bad.mkdir()
     (good / "telemetry.json").write_text(
-        json.dumps({"meta": {"name": "a", "title": "A", "family": "falcon"}}), encoding="utf-8")
+        json.dumps({"meta": {"name": "a", "title": "A", "family": "falcon"}, "vehicles": {}, "events": []}),
+        encoding="utf-8")   # round 4: data keys are required
     (bad / "telemetry.json").write_text("not json", encoding="utf-8")
     dest = tmp_path / "dest"
     assert cli.main(["bundle", str(good), str(bad), "-o", str(dest)]) == 2

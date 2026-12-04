@@ -24,6 +24,28 @@ class _UserError(Exception):
     """Input problem that is reported without a traceback."""
 
 
+RESERVED_MSG = "the run name 'index' is reserved; rerun with another --name"
+
+
+def _safe_name(name):
+    """File stem used by bundle for a run name."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", str(name))
+
+
+def _reserved(name):
+    """True if bundle would write this run to index.json (any letter case)."""
+    return _safe_name(name).strip().lower() == "index"
+
+
+def _effective_name(a):
+    """The run name the pipeline will use: --name, or the default from the input path."""
+    if a.name:
+        return a.name
+    if a.cmd == "from-strips":
+        return Path(a.strips_dir).name
+    return Path(a.video if a.cmd == "extract" else a.glyphs_csv).stem
+
+
 def _add_common(p):
     p.add_argument("-o", "--out", required=True, help="output directory")
     p.add_argument("--t0", type=int, default=None, help="first video second to use")
@@ -145,6 +167,10 @@ def _read_meta(src):
     for key in ("name", "title", "family"):
         if key not in meta:
             return None, f"meta has no {key}"
+    if not isinstance(doc.get("vehicles"), dict):
+        return None, "no vehicles object"
+    if not isinstance(doc.get("events"), list):
+        return None, "no events list"
     return meta, None
 
 
@@ -163,12 +189,15 @@ def _bundle(outs, dest):
         if meta is None:
             print(f"error: {src}: not a flightreplay telemetry.json ({reason})", file=sys.stderr)
             return 2
+        if _reserved(meta["name"]):
+            print(f"error: {src}: {RESERVED_MSG}", file=sys.stderr)
+            return 2
         metas.append((src, meta))
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     index = []
     for src, meta in metas:
-        fname = re.sub(r"[^A-Za-z0-9._-]", "_", str(meta["name"])) + ".json"
+        fname = _safe_name(meta["name"]) + ".json"
         if any(e["file"] == fname for e in index):
             print(f"warning: duplicate name {meta['name']!r}; {src} overwrites the earlier one",
                   file=sys.stderr)
@@ -260,6 +289,8 @@ def main(argv=None):
     if a.cmd == "bundle":
         return _bundle(a.outs, a.out)
     try:
+        if _reserved(_effective_name(a)):      # before any work: bundle could not hold this run
+            raise _UserError(RESERVED_MSG)
         _check_inputs(a)
         doc = run(video=a.video if a.cmd == "extract" else None,
                   glyphs_csv=a.glyphs_csv if a.cmd == "from-glyphs" else None,
