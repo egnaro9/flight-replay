@@ -381,3 +381,13 @@ R3-2 (a correctly clocked short delayed segment dropped as a glitch) and R3-3 (a
 - **Killed in this round by new behaviour tests** (they survived round 4's red team run or my first run): q07, q13, q17, q22 (p14d tests), q31, p17 (p14b3 tests), q34 (the pipeline ambiguous warning test), n08 and x02 and r12 (director tests: broken reader gate needs 90 percent, bundle meta keys, bundle data keys). r06 (swap branch removed) survived because the branch was dead code; the code was removed.
 - The earlier BUILD_LOG sentence "Equivalent mutants of the new rules" is replaced; no mutant is claimed equivalent without evidence.
 - **Pin tests deselected:** the 68 killed mutants that change a numeric constant were rerun with the four constant-pin tests (`test_left_fit_constants`, `test_min_event_strips_constant`, `test_maxq_coverage_function_and_constants`, `test_stage1_max_constant`) deselected: all 68 are still killed, so every constant is also covered by a behaviour assertion.
+
+## Round 4 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (first attempt) | 1:36 to 1:44 PM | 23/23, 377 tests, but the current-code NG-25 row had 27 values removed (24 more than before): the both-pairs-miss rule dropped real frames at the re-entry burn and stage 2 ignition. Outputs were not committed. The rule was removed (commit 62c811d) and the write was rerun. |
+| 2 | write (regenerates the README block; commit 48fa50d) | 2:00 to 2:08 PM | 23/23 passed, 377 tests |
+| 3 | `--check` | 2:12 to 2:20 PM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 2:22 to 2:30 PM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed; the independent clock time check passes. Current code on those launches is 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, time check ok, and is labelled in-sample. All-sets accuracy after the write: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed. Spend $55.97 at $8/$40 (117 successful calls; 4 timed-out calls logged at $0, and may have been billed).
