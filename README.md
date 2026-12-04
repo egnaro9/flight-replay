@@ -141,8 +141,11 @@ that the cleaning removes all three. Smaller misreads of the same kind can survi
 broken reader below).
 
 **Cross-checks** compare the derived events with SpaceX's published mission timelines
-(spacex.com) and the host callouts in the webcast captions (only the derived callout times and a
-short quote per event are kept), and propagate the state after SECO to an orbit compared with the
+(spacex.com) and the host callouts in the webcast captions. `crosscheck/callouts.json` is a frozen
+snapshot made on 2026-12-04 from the auto-captions, holding only the callout times and a short
+quote per event; the captions are not redistributed, so `crosscheck/callouts.py` leaves the
+snapshot unchanged when they are absent. A SECO callout must name the engine (a bare "shutdown"
+is not used). and propagate the state after SECO to an orbit compared with the
 published first orbit of the payloads (GCAT). SpaceX timelines are pre-launch nominal values, so
 differences of a few seconds are expected; the derived MECO matches the overlay's own G-force
 drop. On Falcon, the overlay STAGE 2 VIEW event is when the overlay switches to stage 2, which
