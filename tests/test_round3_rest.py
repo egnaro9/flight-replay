@@ -183,10 +183,10 @@ def test_s2left_stage2_alone_on_left_never_reaches_stage1(s2left_run, base_run):
         assert not any(AMBIGUOUS_TEXT in w for w in doc["warnings"])
 
 
+@pytest.mark.parametrize("s2left_run", [(1000, 1049)], indirect=True, ids=["50s"])
 def test_s2left_50_s_span_is_followed_on_stage2(s2left_run, base_run):
     (lo, hi), rc, out = s2left_run
-    if (lo, hi) != (1000, 1049):
-        pytest.skip("only the 50 s case")
+    assert (lo, hi) == (1000, 1049)
     base, _ = base_run
     s2, b2 = _veh(_tel(out), "stage2"), _veh(base, "stage2")
     n = 0
