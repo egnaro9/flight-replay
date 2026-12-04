@@ -185,3 +185,15 @@ Price source: https://platform.claude.com/docs/en/about-claude/pricing (read Dec
 | p11c | 1 | 54,626 | 52,184 | $2.52 |
 | p11d | 1 | 19,152 | 2,538 | $0.25 |
 | **total** | **105** | | | **$39.09** |
+
+## Round 1 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (first, before the in-sample relabel) | 4:38 to 4:56 AM | 23/23 passed, 203 tests |
+| 2 | write (regenerates the README block after the relabel; commit dac9a74) | about 5:04 to 5:18 AM | 23/23 passed, 203 tests |
+| 3 | `--check` | 5:19 to 5:32 AM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 5:42 to 5:54 AM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs. Between runs 2 and 3 nothing was edited. A `--check` started at 5:02 AM was killed by me after I changed verify_all.py (the in-sample relabel); it is not counted.
+
+Headline numbers: true holdout scored on the frozen cleaning, 704 values, read correct 687, read wrong 4, filled correct 6, removed 7 (the 4 wrong are one NG-25 vehicle-assignment error). The current code scores 0 wrong on the same launches, but it was changed after seeing them, so that is in-sample. Raw reader on all truth sets: 2333 of 2343 slots correct, 2 wrong accepted (scores 0.887 and 0.927), 8 unread. Mutation: 1531 of 1589 material mutants (96.4 percent). Broken readers: 4 detected, 2 not detected (glyph-8-as-6, stale-frame), control not detected as designed. Spend $39.09 at $8/$40.
