@@ -55,14 +55,24 @@ approximate ground track.
 one line without a traceback. `3`: the outputs were written but a high-severity warning means they
 should not be trusted without review, for example a stage 1 track faster than any first stage, a
 forced `--family` that disagrees with the overlay, a replay, or more than 10 percent of the in-flight strips off the time base. The
-time base handles stream stalls and replays: it fits one clock offset per segment, warns when the
-offset changes (a stall or gap), and drops strips that repeat mission time already covered
-(a replay, taken to be the shorter of two overlapping segments) or whose clock disagrees with the
-time base. A short block of misread clocks between two agreeing segments is a clock glitch and
-only that block is dropped. A strip with no readable clock is placed only if consistent clocks
-lie on both sides within 300 s, and a clockless run longer than 10 strips must also continue the
-speed and altitude of the clocked strips on both sides; a coherent run that does not (for example
-a replay with the clock hidden) is dropped with a high-severity warning and exit 3. Every warning is also stored in
+time base handles stream stalls and replays with one global step instead of local rules: it
+chooses the single path of clock offsets that agrees with the most clock readings, paying a cost of
+8 strips per offset change and keeping mission time strictly increasing, by dynamic programming over
+all clocked strips. Offset changes on the path are stalls or gaps (warning). Clocked strips off the
+path are dropped: a block of 30 or more that repeats mission time already covered is a replay
+(exit 3), a smaller block is a clock glitch. A strip with no readable clock is placed only if
+on-path clocks lie on both sides within 300 s, and every clockless run, of any length, must
+continue the gauge trend of the clocked strips on both sides (a quadratic fit over at most 6 strips
+within 20 s, tolerance 30 km/h or 0.3 km plus 1 s of the local rate plus 0.5 percent) and be
+continuous inside; across an overlay layout change a speed may continue in the other speed slot. A
+coherent run that does not (for example a replay with the clock hidden) is dropped with a
+high-severity warning and exit 3. Limits: a hidden-clock replay of data only a few seconds old can
+fall inside the tolerance and pass, and a glitch on the last strips of a webcast cannot be told from
+missing data, so those strips are lost. On Falcon, after separation a gauge pair shown alone on the left (the
+booster readout dropped) is given to the stage whose own recent readings (the last 6 within 20 s)
+it continues in speed and altitude; a pair that continues both stages or neither is not used and is
+counted in a warning, and a left speed above 12000 km/h is always stage 2. A stage 1 speed that rises
+more than 3000 km/h above its MECO value is flagged as a likely stage mix-up (exit 3). Every warning is also stored in
 `telemetry.json` (`warnings`, `meta.timebase`) and every strip's reason in `readings.csv`
 (`tb_reason`: `ok`, `clock_mismatch`, `unbracketed`, `replay`, `clockless_jump`).
 
@@ -145,7 +155,7 @@ broken reader below).
 snapshot made on 2026-12-04 from the auto-captions, holding only the callout times and a short
 quote per event; the captions are not redistributed, so `crosscheck/callouts.py` leaves the
 snapshot unchanged when they are absent. A SECO callout must name the engine (a bare "shutdown"
-is not used). and propagate the state after SECO to an orbit compared with the
+is not used). The cross-checks also propagate the state after SECO to an orbit compared with the
 published first orbit of the payloads (GCAT). SpaceX timelines are pre-launch nominal values, so
 differences of a few seconds are expected; the derived MECO matches the overlay's own G-force
 drop. On Falcon, the overlay STAGE 2 VIEW event is when the overlay switches to stage 2, which

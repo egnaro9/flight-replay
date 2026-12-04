@@ -271,13 +271,14 @@ def test_unusable_fraction_sets_high_severity(period, high):
     assert (info["severity"] == "high") == high
 
 
-def test_short_run_10_discontinuous_clockless_strips_are_used_unchecked():
+def test_short_discontinuous_clockless_run_is_rejected_at_any_length():
     df = _tb(300)
     m = _hide(df, 100, 109)
     df.loc[m, "L1"] += 5000.0
     r, info = _fit(df)
-    assert set(r["tb_reason"]) == {"ok"}
-    assert info["reason_counts"]["clockless_jump"] == 0
+    assert set(r.loc[m, "tb_reason"]) == {"clockless_jump"}
+    assert set(r.loc[~m, "tb_reason"]) == {"ok"}
+    assert info["severity"] == "high"
 
 
 def test_short_run_12_discontinuous_clockless_strips_are_clockless_jump():
@@ -322,11 +323,14 @@ def test_glitch_25_strip_off_clock_block_is_a_glitch():
     assert set(r.loc[~blk, "tb_reason"]) == {"ok"}
 
 
-def test_glitch_40_strip_off_clock_block_is_not_a_glitch():
+def test_glitch_40_strip_off_clock_block_is_a_replay():
     r, info, blk = _off_clock_block(40)
-    assert info["n_segments"] > 1
+    assert info["n_segments"] == 1
     assert not any(w.startswith("clock glitch") for w in info["warnings"])
-    assert "clock_mismatch" not in set(r.loc[blk, "tb_reason"])
+    assert any(w.startswith("replay") for w in info["warnings"])
+    assert set(r.loc[blk, "tb_reason"]) == {"replay"}
+    assert set(r.loc[~blk, "tb_reason"]) == {"ok"}
+    assert info["severity"] == "high"
 
 
 # ---------------------------------------------------------------- g. pins: vehicles, accuracy
@@ -391,16 +395,19 @@ def _r2_two_segments(rewind_to):
     return pd.DataFrame({"t": t, "clock_abs": ca})
 
 
-def test_overlap_of_9_s_is_a_replay_and_no_overlap_is_not():
-    # pins REPLAY_OVERLAP_S = 0 (a mutant with 30 would not flag a 9 s overlap)
+def test_rewind_of_10_s_keeps_the_continuation_and_drops_the_repeat():
     from flightreplay import timebase
-    df = _r2_two_segments(190)                   # mission 190..299 again: overlaps 190..199
+    df = _r2_two_segments(190)                   # mission 190..299 again: 190..199 repeat
     segs, info = timebase.fit_segments(df)
     r = timebase.apply_segments(df, segs)
-    assert set(r.loc[r["t"] >= 300, "tb_reason"]) == {"replay"}
-    assert any(w.startswith("replay") for w in info["warnings"])
-    assert info["severity"] == "high"
-    df = _r2_two_segments(200)                   # continues at 200: a stall, no overlap
+    rep = (r["t"] >= 300) & (r["t"] <= 309)
+    assert set(r.loc[rep, "tb_reason"]) == {"clock_mismatch"}
+    assert set(r.loc[~rep, "tb_reason"]) == {"ok"}
+    assert r.loc[~rep, "mt"].tolist() == list(range(300))
+    assert info["n_segments"] == 2
+    assert any(w.startswith("stream gap or stall") for w in info["warnings"])
+    assert not any(w.startswith("replay") for w in info["warnings"])
+    df = _r2_two_segments(200)                   # continues at 200: no overlap
     segs, info = timebase.fit_segments(df)
     r = timebase.apply_segments(df, segs)
     assert set(r["tb_reason"]) == {"ok"}

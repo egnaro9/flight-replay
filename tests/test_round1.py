@@ -376,12 +376,13 @@ def test_stage1_max_constant():
 
 
 def test_falcon_g_on_r1_after_separation_is_not_stage2_speed():
-    tr = _falcon([_row(mt, L1="3000", L2="60.0", R1="4.0") for mt in range(150, 155)])
+    tr = _falcon([_row(mt, L1=str(5000 - 20 * (mt - 100)), L2="%.1f" % (50 + 0.2 * (mt - 100)),
+                       R1="4.0") for mt in range(150, 155)])
     s2 = tr["stage2"]
     assert not (s2["speed_kmh"] == 4.0).any()
     r = _at(s2, 152)
     assert np.isnan(r["speed_kmh"]) and r["g_overlay"] == 4.0
-    assert _at(tr["stage1"], 152)["speed_kmh"] == 3000.0
+    assert _at(tr["stage1"], 152)["speed_kmh"] == 3960.0
     assert np.isnan(_at(tr["stage1"], 152)["g_overlay"])
 
 
@@ -395,11 +396,13 @@ def test_falcon_left_only_pair_at_26000_goes_to_stage2():
 
 
 def test_falcon_left_only_pair_below_12000_after_separation_stays_stage1():
+    # round 3 (R3-1): the 12000 km/h cutoff is gone; this pair continues the stage 2
+    # history, so it is stage 2 (name kept so the replacement is one for one)
     tr = _falcon([_row(150, L1="10000", L2="101"), _row(151, L1="10100", L2="102")])
-    assert _at(tr["stage1"], 150)["speed_kmh"] == 10000.0
-    r = _at(tr["stage1"], 151)
+    assert _at(tr["stage2"], 150)["speed_kmh"] == 10000.0
+    r = _at(tr["stage2"], 151)
     assert (r["source_slot"], r["speed_kmh"], r["alt_km"]) == ("L", 10100.0, 102.0)
-    assert tr["stage2"]["mt"].max() == 149
+    assert tr["stage1"]["mt"].max() == 149
 
 
 def test_falcon_slow_left_only_pair_after_separation_stays_stage1():

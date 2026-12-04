@@ -16,8 +16,9 @@ from .glyphs import read_strips
 from .physics import (apply_boostback, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S, clean_track, derived, events,
                       fill_altitude_model, find_meco, ground_track)
 from .readings import assemble
-from .timebase import BRACKET_S, GLITCH_MAX_N, SHORT_RUN_S, add_mission_time, apply_segments, fit_offset, fit_segments
-from .vehicles import FAMILY_TRACKS, build_tracks, detect_family, family_warnings
+from .timebase import BRACKET_S, REPLAY_MIN_N, SWITCH_COST, TREND_WINDOW_S, add_mission_time, apply_segments, fit_offset, fit_segments
+from .vehicles import (FAMILY_TRACKS, ambiguous_left_frames, build_tracks, detect_family,
+                       family_warnings)
 
 TOOL = "flightreplay 0.1.0"
 DROP_CLOCK_MISMATCH = True   # drop strips that cannot be placed on the time base
@@ -29,15 +30,18 @@ SITES = {"slc4e": ("SLC-4E, Vandenberg", 34.632, -120.611),
          "starbase": ("Starbase Pad, Texas", 25.9960, -97.1550)}
 ASSUMPTIONS = [
     "Overlay speed is treated as Earth-relative speed magnitude in km/h; overlay altitude in km.",
-    "Time base: mission time = video time - offset, with one offset per segment (piecewise). A "
-    "new segment starts only when at least 5 consecutive mission clock readings agree on a "
-    "different offset (stream gap or stall); isolated disagreeing readings are misreads and "
-    "are not used. A strip with an unreadable clock is used only if a consistent clock reading "
-    f"exists within {BRACKET_S} s before and after it in the same segment; a clockless run longer "
-    f"than {SHORT_RUN_S} strips must also be continuous in speed and altitude with the clocked "
-    "strips on both sides, or it is not used (clockless_jump, high severity). A segment shorter "
-    f"than {GLITCH_MAX_N} strips between two agreeing segments is a clock glitch and is not used. "
-    "When two segments overlap in mission time, the one with fewer strips is the replay and is not used.",
+    "Time base: mission time = video time - offset, with one offset per segment. The segments "
+    "are one global path chosen by dynamic programming over all clocked strips: it maximises "
+    f"the number of strips whose clock agrees with the path minus {SWITCH_COST} per offset change, "
+    "with mission time strictly increasing. An offset change is a stream gap or stall (warning). "
+    "Clocked strips off the path are not used: a block of at least "
+    f"{REPLAY_MIN_N} that repeats mission time already on the path is a replay (high severity), "
+    "smaller blocks are clock glitches. A strip with an unreadable clock is used only if "
+    f"on-path clocks lie within {BRACKET_S} s before and after it, and every such run, of any "
+    "length, must continue the gauge trend (speed and altitude, fitted on clocked strips within "
+    f"{TREND_WINDOW_S:.0f} s) on both sides and inside the run; across an overlay layout change a "
+    "speed may continue in the other speed slot. Runs that do not are not used (clockless_jump; "
+    "high severity when they hold 5 or more coherent speeds, a hidden-clock replay).",
     "Dynamic pressure uses US Standard Atmosphere 1976 density (zero above 86 km) and no wind.",
     "accel_g is the kinematic along-track acceleration d(speed)/dt (Savitzky-Golay, 7 s window).",
     "proper_g = accel_g + (g_local/g0)*sin(gamma), g_local = g0*(R/(R+h))^2: the acceleration an "
@@ -349,11 +353,17 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     warns, severity = list(tb["warnings"]), tb["severity"]
     fam_warns = family_warnings(fam, readings=flight) if family != "auto" else []
     raw = build_tracks(flight, fam)
+    n_ambiguous = ambiguous_left_frames(raw)
+    if n_ambiguous:
+        warns.append(f"{n_ambiguous} frames after separation show one gauge pair that matches "
+                     "neither stage or both; not used")
+        if severity == "ok":
+            severity = "warn"
 
     vehicles, fills, info = process_tracks(raw, fam, site_d, az)
     if not vehicles:
         raise RuntimeError("no vehicle track could be built from the readings")
-    fam_warns += family_warnings(fam, tracks=vehicles)
+    fam_warns += family_warnings(fam, tracks=vehicles, meco_t=info["meco_t"])
     if fam_warns:
         warns += fam_warns
         severity = "high"
@@ -398,7 +408,8 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
              "n_flight_strips_used": int(len(flight)), "n_clock_mismatch": n_mismatch,
              "clock_mismatch_dropped": DROP_CLOCK_MISMATCH,
              "raw_track_rows": {v: int(len(t)) for v, t in raw.items()},
-             "clean_stats": info["clean_stats"], "boostback": info.get("boostback")}
+             "clean_stats": info["clean_stats"], "boostback": info.get("boostback"),
+             "falcon_ambiguous_left_frames": int(n_ambiguous)}
     with open(out / "debug.json", "w", encoding="ascii") as f:
         json.dump(debug, f, indent=2)
     return doc

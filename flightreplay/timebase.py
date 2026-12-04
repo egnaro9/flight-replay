@@ -1,13 +1,13 @@
 """Time base: map video seconds to mission seconds using the on-screen mission clock.
 
-Mission time = video_t - offset. The clock sign glyph is rarely read, so the fit
-uses the unsigned clock (clock_abs) and a mode search that is robust to misreads,
-countdown strips and holds. fit_segments / apply_segments give a piecewise time
-base (one offset per segment) that survives stream stalls and flags replays,
-short clock glitches and clockless footage whose gauge values do not continue
-the clocked footage around it. Such a clockless run is high severity only when it
-looks like real data (a coherent run, like a replay); sparse junk readings are
-dropped with a plain warning.
+Mission time = video_t - offset. fit_segments chooses one global clocked path by
+dynamic programming: a sequence of runs, each with one offset, that maximises the
+number of clocked strips on the path minus SWITCH_COST per offset change, with
+mission time strictly increasing in video time. Stalls and catch-up jumps are
+offset changes on the path; replays and clock glitches cannot be on the path and
+are labelled per strip. Strips without a readable clock are placed only when
+bracketed by on-path clocks of the same run and when their gauge values continue
+the local trend of the clocked strips next to them.
 """
 import re
 
@@ -15,16 +15,25 @@ import numpy as np
 import pandas as pd
 
 TOL_S = 1.5
-BRACKET_S = 300    # director edit (was 10): a clockless strip is used when consistent clocks of the same segment lie on both sides within 300 s; a stall in between would have changed the offset
-REPLAY_OVERLAP_S = 0     # any mission time overlap with another segment is a replay (director edit, was 5)
+BRACKET_S = 300             # clockless strip needs on-path clocks of its run within this, both sides
 UNUSABLE_FRAC = 0.10
 UNBRACKETED_RUN_WARN = 10   # warn for every run of at least this many consecutive unbracketed strips
-SHORT_RUN_S = 10         # bracketed clockless runs longer than this many strips need gauge continuity
-GLITCH_MAX_N = 30        # a segment shorter than this between two agreeing segments is a clock glitch
-JUMP_KMH_PER_S = 6.0 * 9.80665 * 3.6   # 6 g in km/h per second
-JUMP_KM_PER_S = 3.0      # altitude change bound in km per second
-JUMP_PAD_S = 2.0         # seconds added to dt in the continuity bound
-JUMP_REL = 0.02          # plus 2 percent of the larger value
+SWITCH_COST = 8             # on-path strips one offset change must pay for
+REPLAY_MIN_N = 30           # off-path block of this many strips that repeats path mission time: replay
+GLITCH_WARN_MIN_N = 5       # off-path blocks shorter than this are single misreads: no warning
+MIN_RUN = 5                 # fewer on-path strips than this: "no readable clock run" warning
+TREND_N = 6                 # clocked strips per side used for the trend fit
+TREND_WINDOW_S = 20.0       # they must lie within this many seconds of the run edge
+TREND_JITTER_S = 1.0        # frame timing jitter: tolerance of 1 s times the local rate
+TREND_ABS_KMH = 30.0
+TREND_ABS_KM = 0.3
+TREND_REL = 0.005
+ALT_INT_STEP_KM = 1.0       # extra tolerance for altitudes displayed in whole km
+COHERENT_MIN_N = 5          # rejected run with this many consecutive continuous speeds: high severity
+NOCOMPARE_MAX_N = 3         # a run with nothing comparable passes only up to this length
+# Aliases so pipeline.py keeps importing; its text will be updated by the director.
+GLITCH_MAX_N = REPLAY_MIN_N
+SHORT_RUN_S = COHERENT_MIN_N
 SPEED_SLOTS, ALT_SLOTS = ("L1", "R1"), ("L2", "R2")
 GAUGE_SLOTS = ("L1", "L2", "R1", "R2")
 REASONS = ("ok", "clock_mismatch", "unbracketed", "replay", "clockless_jump")
@@ -77,7 +86,7 @@ def add_mission_time(readings, offset):
     return r
 
 
-# ---------------------------------------------------------------- gauge continuity
+# ---------------------------------------------------------------- gauges
 
 def _parse_gauge(x):
     """(value, is_integer) of one slot reading; (NaN, False) if not numeric."""
@@ -97,7 +106,7 @@ def _parse_gauge(x):
 
 def _gauge_arrays(readings):
     """Dict slot -> (values, is_integer) plus "cinema" -> bool array, or None when
-    the frame has none of the gauge columns (continuity cannot be evaluated)."""
+    the frame has none of the gauge columns (the trend cannot be evaluated)."""
     if not any(s in readings for s in GAUGE_SLOTS):
         return None
     n = len(readings)
@@ -116,106 +125,326 @@ def _gauge_arrays(readings):
     return out
 
 
-def _link(g, t, a, b):
-    """Gauge continuity between strips a and b: "ok", "jump" or "none" (no slot has a
-    comparable value in both). Speed slots need integer values on both sides and may
-    change by 6 g * (dt + 2 s) plus 2 percent of the larger value; altitude slots by
-    3 km/s * (dt + 2 s) plus 2 percent."""
-    cin = g["cinema"]
-    if cin[a] != cin[b]:
-        return "none"                       # different layouts: slots mean different things
-    slots = ("L1",) if cin[a] else GAUGE_SLOTS
-    dt = abs(float(t[b]) - float(t[a])) + JUMP_PAD_S
-    seen = False
-    for s in slots:
-        val, isint = g[s]
-        x, y = val[a], val[b]
-        if not (np.isfinite(x) and np.isfinite(y)):
-            continue
-        if s in SPEED_SLOTS:
-            if not (isint[a] and isint[b]):
-                continue
-            lim = JUMP_KMH_PER_S * dt
-        else:
-            lim = JUMP_KM_PER_S * dt
-        seen = True
-        if abs(y - x) > lim + JUMP_REL * max(abs(x), abs(y)):
-            return "jump"
-    return "ok" if seen else "none"
-
-
-def _mark_clockless_jumps(t, off, has, reason, g):
-    """Set reason "clockless_jump" (in place) on bracketed clockless runs longer than
-    SHORT_RUN_S strips whose gauge values do not continue the clocked strips on both
-    sides, and on inner parts of accepted runs that are cut off from both edges by a
-    jump. Runs with no gauge value at all, and runs that end before liftoff, carry
-    nothing that could be taken for a measurement and are left unchanged."""
-    order = np.argsort(t, kind="stable")
-    is_ok = np.array([x == "ok" for x in reason[order]], bool)
-    free = is_ok & ~has[order]
-    apos = np.flatnonzero(is_ok & has[order])
-    any_val = np.zeros(len(t), bool)
+def _comparable(g):
+    """Dict slot -> bool array: the value can be compared with a trend. Speed slots
+    need an integer (a decimal there is a G reading); in the cinematic layout only
+    L1 is used."""
+    out = {}
     for s in GAUGE_SLOTS:
+        val, isint = g[s]
+        ok = np.isfinite(val)
+        if s in SPEED_SLOTS:
+            ok = ok & isint
+        if s != "L1":
+            ok = ok & ~g["cinema"]
+        out[s] = ok
+    return out
+
+
+def _tol(slot, rate, pred, is_int):
+    if slot in SPEED_SLOTS:
+        base = TREND_ABS_KMH
+    else:
+        base = TREND_ABS_KM + (ALT_INT_STEP_KM if is_int else 0.0)
+    return base + TREND_JITTER_S * abs(rate) + TREND_REL * abs(pred)
+
+
+def _trend(x, y):
+    """(prediction at x = 0, slope at x = 0) from a quadratic fit (linear when only
+    3 points span under 3 s), or None with fewer than 3 points."""
+    if len(x) < 3:
+        return None
+    nu = len(np.unique(x))
+    if nu < 2:
+        return None
+    deg = 2 if (len(x) > 3 or float(np.ptp(x)) >= 3.0) else 1
+    deg = min(deg, nu - 1)
+    c = np.polyfit(x, y, deg)
+    return float(c[-1]), float(c[-2])
+
+
+def _check_clockless(t, off, idx, has, reason, g):
+    """Set reason "clockless_jump" (in place) on bracketed clockless runs that do not
+    continue the gauge trend of the on-path clocked strips next to them. Returns a
+    bool array marking strips where the run breaks from the strip before."""
+    n = len(t)
+    brk = np.zeros(n, bool)
+    order = np.argsort(t, kind="stable")
+    ts = t[order]
+    mt = t - off
+    cin = g["cinema"]
+    comp = _comparable(g)
+    any_val = np.zeros(n, bool)
+    # layout of a strip: cinema flag plus the set of slots holding a finite value
+    lay = cin.astype(np.int64) * 16
+    for bit, s in enumerate(GAUGE_SLOTS):
         any_val |= np.isfinite(g[s][0])
+        lay = lay + np.isfinite(g[s][0]).astype(np.int64) * (1 << bit)
+    is_ok = np.array([x == "ok" for x in reason], bool)
+    anchor = is_ok & has
+    free = (is_ok & ~has)[order]
     edges = np.flatnonzero(np.diff(np.r_[False, free, False]))
     for a, b in zip(edges[::2].tolist(), edges[1::2].tolist()):
-        if b - a <= SHORT_RUN_S:
-            continue
         run = order[a:b]
         if not any_val[run].any():
-            continue
-        if not (t[run[-1]] - off[run[-1]] >= -0.5):
-            continue
-        k = int(np.searchsorted(apos, a))
-        left = order[apos[k - 1]] if k > 0 else None
-        right = order[apos[k]] if k < len(apos) else None
-        good = (left is not None and right is not None
-                and _link(g, t, left, run[0]) == "ok"
-                and _link(g, t, run[-1], right) == "ok")
-        if not good:
-            reason[run] = "clockless_jump"
-            continue
-        cut = [j for j in range(1, len(run)) if _link(g, t, run[j - 1], run[j]) == "jump"]
-        if cut:
-            reason[run[cut[0]:cut[-1]]] = "clockless_jump"
+            continue                       # nothing that could be taken for a measurement
+        if not (mt[run[-1]] >= -0.5):
+            continue                       # ends before liftoff
+        # compare at the first and last run strips that show a comparable value
+        # (a blank frame at the edge, for example during an overlay switch, says nothing)
+        anyc = np.zeros(len(run), bool)
+        for s in GAUGE_SLOTS:
+            anyc |= comp[s][run]
+        hit = np.flatnonzero(anyc)
+        e0, e1 = (int(run[hit[0]]), int(run[hit[-1]])) if hit.size else (int(run[0]), int(run[-1]))
+        lo = int(np.searchsorted(ts, t[e0] - TREND_WINDOW_S, side="left"))
+        hi = int(np.searchsorted(ts, t[e1] + TREND_WINDOW_S, side="right"))
+        res, seed = {}, {}
+        for name, e, pool in (("before", e0, order[lo:a][::-1]), ("after", e1, order[b:hi])):
+            pool = pool[anchor[pool] & (idx[pool] == idx[e]) & (t[pool] != t[e])]
+            ref = pool[any_val[pool]][:1]      # nearest anchor showing any value
+            strict = (not any_val[e]) or len(ref) == 0 or lay[ref[0]] == lay[e]
+            ncmp = nbad = 0
+            if strict:
+                # same layout: every comparable slot must continue its own trend
+                pool = pool[cin[pool] == cin[e]]
+                for s in GAUGE_SLOTS:
+                    val, isint = g[s]
+                    p = pool[comp[s][pool]][:TREND_N]
+                    f = _trend(mt[p] - mt[e], val[p])
+                    if f is None:
+                        continue
+                    seed.setdefault(s, f[1])
+                    if not comp[s][e]:
+                        continue
+                    ncmp += 1
+                    if abs(val[e] - f[0]) > _tol(s, f[1], f[0], isint[e]):
+                        nbad += 1
+            elif cin[ref[0]] != cin[e]:
+                pass                       # cinematic switch: another view, not compared
+            else:
+                # the overlay switched layout: compare by quantity, not by slot
+                pool = pool[lay[pool] == lay[ref[0]]]
+                fits = {}
+                for s in GAUGE_SLOTS:
+                    p = pool[comp[s][pool]][:TREND_N]
+                    f = _trend(mt[p] - mt[e], g[s][0][p])
+                    if f is not None:
+                        fits[s] = f
+                nhit, spd_cmp, spd_hit = 0, False, False
+                for s in GAUGE_SLOTS:
+                    if not comp[s][e]:
+                        continue
+                    val, isint = g[s]
+                    group = SPEED_SLOTS if s in SPEED_SLOTS else ALT_SLOTS
+                    cands = [fits[q] for q in group if q in fits]
+                    if not cands:
+                        continue           # no same-quantity trend: not compared
+                    ncmp += 1
+                    hit = [f for f in cands
+                           if abs(val[e] - f[0]) <= _tol(s, f[1], f[0], isint[e])]
+                    if hit:
+                        nhit += 1
+                        seed.setdefault(s, hit[0][1])
+                    if s in SPEED_SLOTS:
+                        spd_cmp = True
+                        spd_hit = spd_hit or bool(hit)
+                if ncmp and (nhit == 0 or (spd_cmp and not spd_hit)):
+                    nbad = 1
+            res[name] = (ncmp, nbad)
+        # continuity inside the run
+        cuts, last, rate, plast = [], {}, dict(seed), None
+        for j, i in enumerate(run.tolist()):
+            bad = False
+            switched = (plast is not None and any_val[i] and lay[i] != lay[plast]
+                        and cin[i] == cin[plast])
+            if switched:
+                # layout change inside the run: a value may continue in another
+                # slot of the same quantity; a slot that changed vehicle is not
+                # a break as long as the speed (or anything, without speed) continues
+                new_rate, n_c, n_h, spd_cmp, spd_hit = {}, 0, 0, False, False
+                for s in GAUGE_SLOTS:
+                    if not comp[s][i]:
+                        continue
+                    val, isint = g[s]
+                    group = SPEED_SLOTS if s in SPEED_SLOTS else ALT_SLOTS
+                    compared, step = False, None
+                    for q in group:
+                        p, r = last.get(q), rate.get(q)
+                        if p is None or r is None:
+                            continue
+                        dt = float(t[i] - t[p])
+                        if not (0.0 < dt <= TREND_WINDOW_S):
+                            continue
+                        compared = True
+                        pv = float(g[q][0][p])
+                        pred = pv + r * dt
+                        if abs(val[i] - pred) <= _tol(s, r, pred, isint[i]):
+                            step = float(val[i] - pv) / dt
+                            break
+                    new_rate[s] = step
+                    if compared:
+                        n_c += 1
+                        n_h += step is not None
+                        if s in SPEED_SLOTS:
+                            spd_cmp = True
+                            spd_hit = spd_hit or step is not None
+                for s, r in new_rate.items():
+                    rate[s] = r
+                    last[s] = i
+                bad = n_c > 0 and (n_h == 0 or (spd_cmp and not spd_hit))
+            if any_val[i]:
+                plast = i
+            for s in GAUGE_SLOTS:
+                if switched or not comp[s][i]:
+                    continue
+                val, isint = g[s]
+                p = last.get(s)
+                if p is not None:
+                    dt = float(t[i] - t[p])
+                    if cin[p] == cin[i] and 0.0 < dt <= TREND_WINDOW_S:
+                        step = float(val[i] - val[p]) / dt
+                        r = rate.get(s)
+                        if r is None:
+                            rate[s] = step
+                        else:
+                            pred = float(val[p]) + r * dt
+                            if abs(val[i] - pred) > _tol(s, r, pred, isint[i]):
+                                bad = True
+                            else:
+                                rate[s] = step
+                    else:
+                        rate[s] = None     # layout change or long hole: rate unknown
+                last[s] = i
+            if bad and j > 0:
+                cuts.append(j)
+                brk[i] = True
+        bounds = [0] + cuts + [len(run)]
+        n_parts = len(bounds) - 1
+        for k in range(n_parts):
+            part = run[bounds[k]:bounds[k + 1]]
+            first, final = k == 0, k == n_parts - 1
+            ncmp = nbad = 0
+            if first:
+                ncmp += res["before"][0]
+                nbad += res["before"][1]
+            if final:
+                ncmp += res["after"][0]
+                nbad += res["after"][1]
+            if (not (first or final)) or nbad or (ncmp == 0 and len(part) > NOCOMPARE_MAX_N):
+                reason[part] = "clockless_jump"
+    return brk
 
 
-def _coherent_run(g, t, run):
-    """True when the strips in run (indices in video time order) contain more than
-    SHORT_RUN_S consecutive strips that each have a numeric speed slot (L1 or R1)
-    and are linked "ok" to the strip before them under the jump bound of _link.
-    Such a run looks like real data (for example a replay with the clock hidden);
-    anything else is junk."""
+def _coherent_run(g, run, brk):
+    """True when run holds COHERENT_MIN_N or more consecutive strips with a numeric
+    speed and no continuity break between them (looks like real data, a replay)."""
     if g is None:
         return False
-    spd = np.zeros(len(t), bool)
-    for s in SPEED_SLOTS:
-        spd |= np.isfinite(g[s][0])
+    comp = _comparable(g)
+    spd = comp["L1"] | comp["R1"]
     best = cur = 0
-    for j, i in enumerate(run):
+    for i in run:
         if not spd[i]:
             cur = 0
-        elif cur and _link(g, t, run[j - 1], i) == "ok":
+        elif cur and not brk[i]:
             cur += 1
         else:
             cur = 1
         best = max(best, cur)
-    return best > SHORT_RUN_S
+    return best >= COHERENT_MIN_N
 
 
-# ---------------------------------------------------------------- piecewise time base
-
-def _mode_offset(cand, tol):
-    """fit_offset logic on a set of candidates: 1 s mode refined by the median near it."""
-    vals, counts = np.unique(np.floor(cand + 0.5).astype(int), return_counts=True)
-    mode = float(vals[int(np.argmax(counts))])
-    return float(np.median(cand[np.abs(cand - mode) <= tol]))
-
+# ---------------------------------------------------------------- clocked path
 
 def _consistent(t, ca, off, tol):
     """Unsigned clock agrees with |t - off| (T+ and countdown strips alike)."""
     with np.errstate(invalid="ignore"):
         return np.isfinite(ca) & (np.abs(np.abs(t - off) - ca) <= tol)
+
+
+def _candidate_offsets(tc, cc, tol):
+    """Candidate offset set K from t - clock (T+) and t + clock (countdown) of the
+    clocked strips (video order): greedy 1 s mode clusters refined by the median.
+    Offsets that at most SWITCH_COST strips agree with can never be on the best
+    path next to another run and are pruned (the best supported one always stays).
+    Ordered by first supporting strip."""
+    cand = np.r_[tc - cc, tc + cc]
+    left = np.ones(len(cand), bool)
+    offs = []
+    while left.any():
+        vals, counts = np.unique(np.floor(cand[left] + 0.5).astype(np.int64), return_counts=True)
+        k = int(np.argmax(counts))
+        if offs and counts[k] * 4 <= SWITCH_COST:
+            break
+        mode = float(vals[k])
+        o = float(np.median(cand[left & (np.abs(cand - mode) <= tol)]))
+        offs.append(o)
+        left &= (np.abs(cand - o) > tol) & (np.abs(cand - mode) > 0.5)
+    sup, first = [], []
+    for o in offs:
+        c = _consistent(tc, cc, o, tol)
+        sup.append(int(c.sum()))
+        first.append(int(np.argmax(c)) if c.any() else len(tc))
+    keep = [k for k in range(len(offs)) if sup[k] > SWITCH_COST]
+    if not keep:
+        keep = [int(np.argmax(sup))]
+    keep.sort(key=lambda k: (first[k], offs[k]))
+    return [offs[k] for k in keep]
+
+
+def _best_path(tc, cc, offs, tol):
+    """Dynamic programme over (strip, offset) events. Returns the path as a list of
+    runs (offset, index of first on-path strip, index of last, number on path)."""
+    n, K = len(tc), len(offs)
+    o = np.asarray(offs, float)
+    M = tc[:, None] - o[None, :]
+    A = np.abs(np.abs(M) - cc[:, None]) <= tol
+    cost = float(SWITCH_COST) + 1e-6           # ties: fewer switches
+    non = np.zeros((n, K), np.int64)
+    nsw = np.zeros((n, K), np.int64)
+    key = np.full((n, K), -np.inf)
+    pj = np.full((n, K), -1, np.int64)
+    pk = np.full((n, K), -1, np.int64)
+    prev = [-1] * K
+    tcol = tc[:, None]
+    for i in range(n):
+        ks = np.flatnonzero(A[i]).tolist()
+        for k in ks:
+            j = prev[k]
+            if j >= 0:
+                on, sw, bj, bk = int(non[j, k]) + 1, int(nsw[j, k]), j, k
+            else:
+                on, sw, bj, bk = 1, 0, -1, -1
+            if K > 1 and i > 0:
+                c = np.where((M[:i] < M[i, k]) & (tcol[:i] < tc[i]), key[:i], -np.inf)
+                c[:, k] = -np.inf
+                jj, kk = divmod(int(np.argmax(c)), K)
+                if c[jj, kk] > -np.inf:
+                    on2, sw2 = int(non[jj, kk]) + 1, int(nsw[jj, kk]) + 1
+                    # on a tie switch here: the earlier offset keeps its strips
+                    if on2 - cost * sw2 >= on - cost * sw:
+                        on, sw, bj, bk = on2, sw2, jj, kk
+            non[i, k], nsw[i, k], pj[i, k], pk[i, k] = on, sw, bj, bk
+            key[i, k] = on - cost * sw
+        for k in ks:
+            prev[k] = i
+    if not np.isfinite(key).any():
+        return [(float(o[0]), 0, n - 1, 0)]
+    i, k = divmod(int(np.argmax(key)), K)
+    ev = []
+    while i >= 0:
+        ev.append((i, k))
+        i, k = int(pj[i, k]), int(pk[i, k])
+    ev.reverse()
+    runs = []
+    for i, k in ev:
+        if runs and runs[-1][0] == k:
+            runs[-1][2] = i
+            runs[-1][3] += 1
+        else:
+            runs.append([k, i, i, 1])
+    return [(float(o[k]), a, b, c) for k, a, b, c in runs]
 
 
 def _seg_index(t, segments):
@@ -224,17 +453,23 @@ def _seg_index(t, segments):
     return idx, np.array([s["offset"] for s in segments], float)[idx]
 
 
-def _classify(t, ca, segments, tol, bracket_s, gauges=None):
-    """(offset per strip, reason per strip) for the given segments. With gauges
-    (from _gauge_arrays) long bracketed clockless runs are checked for continuity."""
+def _label(t, ca, segments, tol, bracket_s, gauges):
+    """Deterministic labels for the given path segments. Returns a dict with "off",
+    "idx", "reason", "on" (on-path clocked strips), "blocks" (off-path clocked
+    blocks) and "brk"."""
+    n = len(t)
     idx, off = _seg_index(t, segments)
     has = np.isfinite(ca)
-    cons = _consistent(t, ca, off, tol)
-    reason = np.where(has & ~cons, "clock_mismatch", "ok").astype(object)
-    for k, s in enumerate(segments):
+    t_on1 = np.array([float(s["t_on1"]) if s.get("t_on1") is not None else np.inf
+                      for s in segments], float)[idx]
+    with np.errstate(invalid="ignore"):
+        on = _consistent(t, ca, off, tol) & (t <= t_on1)
+    reason = np.full(n, "ok", object)
+    reason[has & ~on] = "clock_mismatch"
+    for k in range(len(segments)):
         in_k = idx == k
         sub = np.flatnonzero(in_k & ~has)
-        tc, x = np.sort(t[in_k & cons]), t[sub]
+        tc, x = np.sort(t[in_k & on]), t[sub]
         br = np.zeros(len(x), bool)
         if len(tc) and len(x):
             i = np.searchsorted(tc, x)
@@ -243,11 +478,47 @@ def _classify(t, ca, segments, tol, bracket_s, gauges=None):
                 after = (i < len(tc)) & (tc[np.minimum(i, len(tc) - 1)] - x <= bracket_s)
             br = before & after
         reason[sub[~br]] = "unbracketed"
-        if s.get("replay"):
-            reason[in_k] = "replay"
+    # off-path clocked blocks: consecutive clocked strips agreeing on one other offset
+    order = np.argsort(t, kind="stable")
+    blocks, cur, cc = [], [], []
+
+    def flush():
+        if not cur:
+            return
+        o = float(np.median(cc))
+        ii = np.array(cur, int)
+        m0, m1 = int(np.round(t[ii].min() - o)), int(np.round(t[ii].max() - o))
+        rep = False
+        if len(ii) >= REPLAY_MIN_N:
+            for s in segments:
+                if s.get("mt0") is None or s.get("mt1") is None:
+                    continue
+                if min(m1, s["mt1"]) >= max(m0, s["mt0"]):
+                    rep = True
+                    break
+        if rep:
+            reason[ii] = "replay"
+        blocks.append({"idx": ii, "offset": o, "replay": rep, "mt0": m0, "mt1": m1,
+                       "t0": float(t[ii[0]]), "t1": float(t[ii[-1]]),
+                       "clock_error_s": float(off[ii[0]] - o)})
+
+    for i in order[has[order]].tolist():
+        if on[i]:
+            flush()
+            cur, cc = [], []
+            continue
+        c = float(t[i] - ca[i])
+        if cur and abs(c - float(np.median(cc))) <= tol:
+            cur.append(i)
+            cc.append(c)
+        else:
+            flush()
+            cur, cc = [i], [c]
+    flush()
+    brk = np.zeros(n, bool)
     if gauges is not None:
-        _mark_clockless_jumps(t, off, has, reason, gauges)
-    return off, reason
+        brk = _check_clockless(t, off, idx, has, reason, gauges)
+    return {"off": off, "idx": idx, "reason": reason, "on": on, "blocks": blocks, "brk": brk}
 
 
 def _reason_index_runs(t, reason, name):
@@ -259,53 +530,14 @@ def _reason_index_runs(t, reason, name):
     return [order[a:b] for a, b in zip(edges[::2].tolist(), edges[1::2].tolist())]
 
 
-def _reason_runs(t, reason, name):
-    """(n, t_first, t_last) for every run of consecutive strips with the given
-    reason, in video time order."""
-    return [(int(len(r)), float(t[r[0]]), float(t[r[-1]]))
-            for r in _reason_index_runs(t, reason, name)]
+def fit_segments(readings, tol=TOL_S, min_run=MIN_RUN):
+    """Piecewise time base from one global clocked path. Returns (segments, info).
 
-
-def _unbracketed_runs(t, reason):
-    """(n, t_first, t_last) for every run of consecutive unbracketed strips."""
-    return _reason_runs(t, reason, "unbracketed")
-
-
-def _merge_glitches(t, starts, offs, tol):
-    """Remove clock glitch segments: a segment with fewer than GLITCH_MAX_N strips
-    whose two neighbours agree on the offset within tol. The neighbours merge into
-    one segment. Returns (starts, offs, glitches) with glitches = [(t_first, t_last,
-    clock error in s)]."""
-    starts, offs, found = list(starts), list(offs), []
-    fin = t[np.isfinite(t)]
-    k = 1
-    while k < len(starts) - 1:
-        in_k = (fin >= starts[k]) & (fin < starts[k + 1])
-        if int(in_k.sum()) < GLITCH_MAX_N and abs(offs[k - 1] - offs[k + 1]) <= tol:
-            ta = float(fin[in_k].min()) if in_k.any() else float(starts[k])
-            tb_ = float(fin[in_k].max()) if in_k.any() else float(starts[k])
-            found.append((ta, tb_, float(offs[k - 1] - offs[k])))
-            del starts[k:k + 2]
-            del offs[k:k + 2]
-            k = max(k - 1, 1)
-        else:
-            k += 1
-    return starts, offs, found
-
-
-def fit_segments(readings, tol=TOL_S, min_run=5):
-    """Piecewise time base. Returns (segments, info).
-
-    Each segment is {"t0", "t1", "offset", "n_clock", "n_mismatch"} plus "mt0", "mt1"
-    (mission time range of its consistent clock readings) and "replay". A new segment
-    needs min_run consecutive clock readings agreeing on a different offset; isolated
-    disagreeing readings stay in the current segment as mismatches. A segment shorter
-    than GLITCH_MAX_N strips between two segments that agree with each other is a
-    clock glitch: it is removed, its neighbours merge and its strips become
-    clock_mismatch. When two segments overlap in mission time the one with fewer
-    strips is the replay (ties: the later one). A clockless_jump run makes the
-    severity high only when it is coherent (see _coherent_run); otherwise it is
-    reported as clockless junk with severity warn."""
+    Each segment is one path run: {"t0", "t1", "offset", "n_clock", "n_mismatch",
+    "mt0", "mt1", "replay" (always False), "t_on0", "t_on1", "n_on"}. Clocked strips
+    off the path are "replay" (block of REPLAY_MIN_N or more strips repeating mission
+    time the path covers, high severity) or "clock_mismatch". Clockless strips are
+    "ok", "unbracketed" or "clockless_jump" (see _check_clockless)."""
     t, ca = _t_and_clock(readings)
     gauges = _gauge_arrays(readings)
     m = np.isfinite(t) & np.isfinite(ca)
@@ -313,75 +545,52 @@ def fit_segments(readings, tol=TOL_S, min_run=5):
         raise ValueError("no readable mission clock in any strip; cannot fit the time base")
     order = np.argsort(t[m], kind="stable")
     tc, cc = t[m][order], ca[m][order]
-    cand = tc - cc
-    cur, starts, offs, pend = None, [], [], []
-    for k in range(len(tc)):
-        if cur is not None and abs(abs(tc[k] - cur) - cc[k]) <= tol:
-            pend = []                                  # agrees with the current segment
-            continue
-        if pend and abs(cand[k] - float(np.median(cand[pend]))) <= tol:
-            pend.append(k)
-        else:
-            pend = [k]
-        if len(pend) < min_run:
-            continue
-        new = _mode_offset(cand[pend], tol)
-        if cur is not None and abs(new - cur) <= tol:
-            continue
-        starts.append(float(tc[pend[0]]))
-        offs.append(new)
-        cur, pend = new, []
-    fallback = cur is None
-    if fallback:                                       # no consistent run: global mode
-        starts, offs = [float(tc[0])], [_mode_offset(cand, tol)]
-    starts, offs, glitches = _merge_glitches(t, starts, offs, tol)
-
-    segs = [{"t0": s, "offset": float(o)} for s, o in zip(starts, offs)]
-    idx, off = _seg_index(t, segs)
-    has, cons = np.isfinite(ca), _consistent(t, ca, off, tol)
-    n_in = []
+    offs = _candidate_offsets(tc, cc, tol)
+    runs = _best_path(tc, cc, offs, tol)
+    segs = []
+    for o, i0, i1, n_on in runs:
+        segs.append({"t0": float(tc[i0]), "t1": float(tc[i1]), "offset": float(o),
+                     "n_clock": 0, "n_mismatch": 0,
+                     "mt0": int(np.round(tc[i0] - o)) if n_on else None,
+                     "mt1": int(np.round(tc[i1] - o)) if n_on else None,
+                     "replay": False, "t_on0": float(tc[i0]), "t_on1": float(tc[i1]),
+                     "n_on": int(n_on)})
+    segs[0]["t0"] = float(np.nanmin(t))
+    lab = _label(t, ca, segs, tol, BRACKET_S, gauges)
+    off, idx, reason, on = lab["off"], lab["idx"], lab["reason"], lab["on"]
+    has = np.isfinite(ca)
     for k, s in enumerate(segs):
         in_k = (idx == k) & np.isfinite(t)
-        tk, mk = t[in_k], np.round(t[in_k & cons] - s["offset"])
-        n_in.append(int(in_k.sum()))
-        s.update({"t0": float(tk.min()), "t1": float(tk.max()),
-                  "n_clock": int((in_k & has).sum()),
-                  "n_mismatch": int((in_k & has & ~cons).sum()),
-                  "mt0": int(mk.min()) if len(mk) else None,
-                  "mt1": int(mk.max()) if len(mk) else None,
-                  "replay": False})
-    for k, s in enumerate(segs):
-        for j, e in enumerate(segs[:k]):
-            if s["replay"]:
-                break
-            if e["replay"] or s["mt0"] is None or e["mt0"] is None:
-                continue
-            if min(s["mt1"], e["mt1"]) - max(s["mt0"], e["mt0"]) > REPLAY_OVERLAP_S:
-                if n_in[k] <= n_in[j]:
-                    s["replay"] = True
-                else:
-                    e["replay"] = True
-    segs[0]["t0"] = float(np.nanmin(t))
+        if in_k.any():
+            s["t1"] = float(t[in_k].max())
+        s["n_clock"] = int((in_k & has).sum())
+        s["n_mismatch"] = int((in_k & has & ~on).sum())
+    n_on_total = int(sum(s["n_on"] for s in segs))
+    fallback = n_on_total < min_run
 
-    _, reason = _classify(t, ca, segs, tol, BRACKET_S, gauges)
     counts = {k: int((reason == k).sum()) for k in REASONS}
     n = int(len(t))
     warns = []
     for a, b in zip(segs[:-1], segs[1:]):
         warns.append(f"stream gap or stall: mission clock offset changed by "
                      f"{b['offset'] - a['offset']:+.0f} s at video t {b['t0']:.0f}")
-    for s in segs:
-        if s["replay"]:
-            warns.append(f"replay: video t {s['t0']:.0f} to {s['t1']:.0f} repeats mission time "
-                         f"{s['mt0']} to {s['mt1']} s that a longer part of the video also "
+    replays, glitches = [], []
+    for blk in lab["blocks"]:
+        rec = {"t0": blk["t0"], "t1": blk["t1"], "n": int(len(blk["idx"])),
+               "clock_error_s": blk["clock_error_s"]}
+        if blk["replay"]:
+            replays.append(rec)
+            warns.append(f"replay: video t {blk['t0']:.0f} to {blk['t1']:.0f} repeats mission "
+                         f"time {blk['mt0']} to {blk['mt1']} s that the time base already "
                          "covers; these strips are not used")
-    for ta, tb_, err in glitches:
-        warns.append(f"clock glitch: video t {ta:.0f} to {tb_:.0f} read a clock off by "
-                     f"{err:+.0f} s; not used")
+        elif len(blk["idx"]) >= GLITCH_WARN_MIN_N:
+            glitches.append(rec)
+            warns.append(f"clock glitch: video t {blk['t0']:.0f} to {blk['t1']:.0f} read a "
+                         f"clock off by {blk['clock_error_s']:+.0f} s; not used")
     n_coherent, n_junk = 0, 0
     for run in _reason_index_runs(t, reason, "clockless_jump"):
         n_run, ta, tb_ = len(run), float(t[run[0]]), float(t[run[-1]])
-        if _coherent_run(gauges, t, run):
+        if _coherent_run(gauges, run.tolist(), lab["brk"]):
             n_coherent += 1
             warns.append(f"HIGH: clockless jump: {n_run} strips at video t {ta:.0f} to "
                          f"{tb_:.0f} have no readable clock and their gauge values do not "
@@ -396,14 +605,15 @@ def fit_segments(readings, tol=TOL_S, min_run=5):
         warns.append(f"{bad} of {n} strips ({100.0 * bad / n:.0f} percent) have a mission clock "
                      "that disagrees with the time base or is unreadable without consistent "
                      "readings close by; they are not used")
-    for n_run, ta, tb_ in _unbracketed_runs(t, reason):
-        if n_run >= UNBRACKETED_RUN_WARN:
-            warns.append(f"{n_run} strips at video t {ta:.0f} to {tb_:.0f} have no readable "
+    for run in _reason_index_runs(t, reason, "unbracketed"):
+        if len(run) >= UNBRACKETED_RUN_WARN:
+            warns.append(f"{len(run)} strips at video t {float(t[run[0]]):.0f} to "
+                         f"{float(t[run[-1]]):.0f} have no readable "
                          "clock and no consistent clocks on both sides; not used. Normal before "
                          "the clock appears or after it goes away, but it can also be a replay "
-                         "with the clock hidden")  # director edit: wording
+                         "with the clock hidden")
     if fallback:
-        warns.append(f"no readable clock run: fewer than {min_run} consecutive agreeing mission "
+        warns.append(f"no readable clock run: fewer than {min_run} agreeing mission "
                      "clock readings; the time base uses the most common offset only")
     n_noclock = int((~has).sum())
     if n and n_noclock / n > 0.5:
@@ -411,14 +621,15 @@ def fit_segments(readings, tol=TOL_S, min_run=5):
     with np.errstate(invalid="ignore"):
         fl = np.round(t - off) >= 0
     frac_fl = float((reason[fl] != "ok").mean()) if fl.any() else 0.0
-    high = (frac_fl > UNUSABLE_FRAC or any(s["replay"] for s in segs) or n_coherent > 0)
+    high = frac_fl > UNUSABLE_FRAC or bool(replays) or n_coherent > 0
     if frac_fl > UNUSABLE_FRAC:
         warns.append(f"{100.0 * frac_fl:.0f} percent of in-flight strips cannot be placed on "
                      "the time base and are not used")
     info = {"offset": segs[0]["offset"], "n_strips": n, "n_clock": int(m.sum()),
-            "n_segments": len(segs), "fallback_mode": bool(fallback), "reason_counts": counts,
-            "in_flight_unusable_frac": round(frac_fl, 4), "warnings": warns,
-            "clock_glitches": [{"t0": a, "t1": b, "clock_error_s": e} for a, b, e in glitches],
+            "n_on_path": n_on_total, "n_segments": len(segs), "fallback_mode": bool(fallback),
+            "candidate_offsets": [float(x) for x in offs],
+            "reason_counts": counts, "in_flight_unusable_frac": round(frac_fl, 4),
+            "warnings": warns, "clock_glitches": glitches, "replays": replays,
             "clockless_jump_runs": {"coherent": n_coherent, "junk": n_junk},
             "severity": "high" if high else ("warn" if warns else "ok")}
     return segs, info
@@ -427,13 +638,15 @@ def fit_segments(readings, tol=TOL_S, min_run=5):
 def apply_segments(readings, segments, bracket_s=BRACKET_S):
     """Copy of readings with mt (int), clock_ok (bool) and tb_reason: "ok",
     "clock_mismatch", "unbracketed", "replay" or "clockless_jump". clock_ok is True
-    only for "ok"."""
+    only for "ok". Labels are recomputed from the segment dicts and match
+    fit_segments."""
     if not segments:
         raise ValueError("no time base segments; cannot assign mission time")
     r = readings.copy()
     t, ca = _t_and_clock(r)
-    off, reason = _classify(t, ca, list(segments), TOL_S, bracket_s, _gauge_arrays(r))
-    r["mt"] = np.round(t - off).astype(int)
+    lab = _label(t, ca, list(segments), TOL_S, bracket_s, _gauge_arrays(r))
+    reason = lab["reason"]
+    r["mt"] = np.round(t - lab["off"]).astype(int)
     r["clock_ok"] = np.array([x == "ok" for x in reason], bool)
     r["tb_reason"] = [str(x) for x in reason]
     return r

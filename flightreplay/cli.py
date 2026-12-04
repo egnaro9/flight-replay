@@ -130,20 +130,44 @@ def _first_missing(outs):
     return next((o for o in outs if _telemetry_path(o) is None), None)
 
 
+def _read_meta(src):
+    """(meta, None) from a telemetry.json, or (None, short reason) if it is not one."""
+    try:
+        with open(src, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (ValueError, OSError) as e:
+        return None, f"not valid JSON: {str(e)[:80]}"
+    if not isinstance(doc, dict):
+        return None, "top level is not an object"
+    meta = doc.get("meta")
+    if not isinstance(meta, dict):
+        return None, "no meta object"
+    for key in ("name", "title", "family"):
+        if key not in meta:
+            return None, f"meta has no {key}"
+    return meta, None
+
+
 def _bundle(outs, dest):
     """Copy the telemetry.json of each run into dest and write index.json.
-    Returns 0, or 2 (nothing written) when a run directory does not exist."""
+    Returns 0, or 2 (nothing written) when a run directory does not exist or a
+    telemetry.json is malformed."""
     bad = _first_missing(outs)
     if bad is not None:
         print(f"error: run directory not found: {bad}", file=sys.stderr)
         return 2
+    metas = []
+    for o in outs:
+        src = _telemetry_path(o)
+        meta, reason = _read_meta(src)
+        if meta is None:
+            print(f"error: {src}: not a flightreplay telemetry.json ({reason})", file=sys.stderr)
+            return 2
+        metas.append((src, meta))
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     index = []
-    for o in outs:
-        src = _telemetry_path(o)
-        with open(src, encoding="utf-8") as f:
-            meta = json.load(f)["meta"]
+    for src, meta in metas:
         fname = re.sub(r"[^A-Za-z0-9._-]", "_", str(meta["name"])) + ".json"
         if any(e["file"] == fname for e in index):
             print(f"warning: duplicate name {meta['name']!r}; {src} overwrites the earlier one",

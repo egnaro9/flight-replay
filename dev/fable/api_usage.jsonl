@@ -168,3 +168,9 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "max_tokens", "est_usd": 0}
 {"t": "2026-12-04 06:51:20", "purpose": "p12b round 2 severity, callouts, tests", "inp": 40646, "out": 35098, "est_usd": 1.729088}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 08:45:45", "purpose": "p13b stage assignment, bundle, max q edge", "inp": 40444, "out": 35824, "est_usd": 1.756512}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 08:50:19", "purpose": "p13a global time base", "inp": 38945, "out": 64000, "est_usd": 2.87156}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "max_tokens", "est_usd": 0}
+{"t": "2026-12-04 09:05:02", "purpose": "p13c layout change continuity", "inp": 14724, "out": 13367, "est_usd": 0.652472}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}

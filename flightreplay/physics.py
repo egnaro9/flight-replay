@@ -820,15 +820,20 @@ def events(tracks, family):
     mt, q = _col(d, "mt"), _col(d, "q_kpa")
     m = ((mt >= 0) & (mt <= 150) & np.isfinite(q)
          & _status_ok(d, "speed_status") & _status_ok(d, "alt_status"))
-    if m.any():
-        i, a, b = _peak_window(q, m)
+    fin_q = np.flatnonzero(np.isfinite(q))
+    i, a, b = _peak_window(q, m) if m.any() else (None, None, None)
+    # a window that touches the first q sample of the track may be cut off by the
+    # start of the data (the true peak may lie before it): no max_q event then
+    if i is not None and a > fin_q[0]:
         t_mid = int(np.floor(0.5 * (mt[a] + mt[b]) + 0.5))
         e = _event("max_q", "Max Q (window midpoint)", t_mid, q[i], lead,
                    "midpoint of the contiguous window around the q_kpa peak where q is at "
                    "least 99 percent of the peak, in T+0..150 s where speed and altitude are "
                    "both read or filled (USSA76, no wind); q is flat near its peak so the "
                    "argmax time is ill-defined; value is the peak in kPa (the maximum inside "
-                   "the window, not the value at the midpoint)")
+                   "the window, not the value at the midpoint); not reported when the "
+                   "window touches the first q sample of the track, because the peak may "
+                   "then lie before the data")
         e["value_is"] = "window maximum"
         e["window"] = [int(mt[a]), int(mt[b])]
         ev.append(e)
