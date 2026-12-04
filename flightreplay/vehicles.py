@@ -265,7 +265,7 @@ def _right_owner(hist, t, v, h, own1_recent):
     return 2 if b2 == 0 else 0
 
 
-def _pair_layout(a1, a2, b1, b2, never1, own=False):
+def _pair_layout(a1, a2, b1, b2, never1):
     """Stages (left_to, right_to) for a frame with both pairs; 0 means not used.
 
     a1, a2: _state of the left pair against stage 1 and stage 2; b1, b2: the same
@@ -274,9 +274,9 @@ def _pair_layout(a1, a2, b1, b2, never1, own=False):
       the stages have not diverged beyond the fit tolerance yet).
     - both pairs fit the swapped layout: swapped (handled by the d_fit == 0 case).
     - no pair fits the swapped layout: default layout (a left speed above
-      STAGE1_MAX_KMH is then not used), except that nothing is used when own is
-      True: both stages have own readings since separation and each pair misses
-      its default stage's own readings (see _falcon).
+      STAGE1_MAX_KMH is then not used). A pair that misses its stage's history is
+      still used there: during a burn change (ignition, boostback) a real pair can
+      leave the linear fit (NG-25 lost 24 values to a stricter rule).
       A pair that fits both stages counts toward neither layout.
     - one pair fits the swapped layout and none the default: that pair is assigned
       swapped, the other is not used.
@@ -295,8 +295,6 @@ def _pair_layout(a1, a2, b1, b2, never1, own=False):
         return 1, 2
     # (both pairs fit the swapped layout, s_fit == 2, needs no branch: neither pair counts
     # as fitting both stages then, so d_fit == 0 and the d_fit == 0 case below returns 2, 1)
-    if s_fit == 0 and own:
-        return 0, 0                               # both pairs miss their stages' own readings
     if s_fit == 0:
         # director fix: no evidence for the swapped layout, so the default side
         # convention holds (as before round 4); readings at separation often jump
@@ -338,12 +336,11 @@ def _falcon(d):
     # of its stage. History keys: 1 = stage 1 (stack, then own), 2 = stage 2 own
     # readings only (used for left-only pairs, as before), 3 = stage 2 including
     # the stack readings before separation (used when a right pair is shown).
-    # 4 = stage 1 own readings since separation only (director fix, see _pair_layout).
     v1, h1, v2, h2 = (np.full(n, np.nan) for _ in range(4))
     slot1 = np.full(n, "L", object)
     slot2 = np.full(n, STACK_SLOT, object)
     own2 = np.zeros(n, bool)
-    hist = {(s, q): ([], []) for s in (1, 2, 3, 4) for q in ("v", "h")}
+    hist = {(s, q): ([], []) for s in (1, 2, 3) for q in ("v", "h")}
     n_amb = n_swap = 0
     own1_t = None                                 # last own stage 1 reading after separation
     for i in range(n):
@@ -377,12 +374,7 @@ def _falcon(d):
                 a2 = _state(hist[(3, "v")], hist[(3, "h")], t, l1[i], l2[i])
                 b1 = _state(hist[(1, "v")], hist[(1, "h")], t, vr, hr)
                 b2 = _state(hist[(3, "v")], hist[(3, "h")], t, vr, hr)
-                # director fix: the "both pairs miss" guard uses only each stage's
-                # own readings since separation (key 4 = stage 1 own, key 2 = stage 2
-                # own), not the shared stack history before separation
-                own = (_state(hist[(4, "v")], hist[(4, "h")], t, l1[i], l2[i]) == -1
-                       and _state(hist[(2, "v")], hist[(2, "h")], t, vr, hr) == -1)
-                lt, rt = _pair_layout(a1, a2, b1, b2, never1, own)
+                lt, rt = _pair_layout(a1, a2, b1, b2, never1)
                 unused = lt == 0 or rt == 0
                 n_swap += int(lt == 2 or rt == 1)
             n_amb += int(unused)
@@ -398,7 +390,6 @@ def _falcon(d):
             _push(hist, 1, t, v1[i], h1[i])
             if after[i] and (np.isfinite(v1[i]) or np.isfinite(h1[i])):
                 own1_t = t
-                _push(hist, 4, t, v1[i], h1[i])
         if to2:
             own2[i] = bool(np.isfinite(v2[i]) or np.isfinite(h2[i]))
             _push(hist, 2, t, v2[i], h2[i])

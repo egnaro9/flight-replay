@@ -196,6 +196,11 @@ def test_ng25_exits_0_with_seco(tmp_path):
                    azimuth="44", name="ng25")
     assert rc == 0
     assert any(e["key"] == "seco" for e in _doc(out)["events"])
+    # director test (round 4 regression): the stage 1 re-entry burn and the stage 2 ignition
+    # leave the linear fit for a while; those frames must still be used (24 values were lost)
+    warn = [w for w in _doc(out)["warnings"] if "frames after separation show one gauge pair" in w]
+    assert all(int(w.split()[0]) <= 5 for w in warn)
+    assert not any("swapped sides" in w for w in _doc(out)["warnings"])
 
 
 # ---------------------------------------------------------------- F-N1: units
@@ -243,10 +248,14 @@ def test_swapped_pair_is_used_and_the_unmatched_pair_is_not():
     assert vehicles.swapped_frames(tr) == 1
 
 
-def test_pairs_fitting_neither_stage_are_not_used():
+def test_both_pairs_missing_their_histories_keep_the_usual_layout():
+    # director edit (round 4): p14b1 dropped both pairs here, which lost 24 real NG-25 values
+    # at the stage 1 re-entry burn and the stage 2 ignition; without evidence for a swap the
+    # side convention holds (a swap needs a pair that fits the other stage)
     tr = _build(_cont_rows() + [_row(150, L1="7000", L2="80.0", R1="3000", R2="30.0")])
-    assert 150 not in _mts(tr, "stage1") and 150 not in _mts(tr, "stage2")
-    assert vehicles.ambiguous_left_frames(tr) == 1
+    assert _at(tr["stage1"], 150)["speed_kmh"] == 7000.0
+    assert _at(tr["stage2"], 150)["speed_kmh"] == 3000.0
+    assert vehicles.ambiguous_left_frames(tr) == 0
 
 
 def test_stage1_burn_start_is_kept_when_the_right_pair_confirms_the_layout():
