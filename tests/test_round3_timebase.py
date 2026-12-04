@@ -476,3 +476,18 @@ def test_same_layout_hidden_clock_replay_is_still_rejected():
     reasons, info = _speed_case(lambda m: 100 * m, -1500)
     assert reasons == {"clockless_jump"}
     assert info["severity"] == "high"
+
+
+def test_cinematic_view_compares_only_l1():
+    # director test (round 3, kills mutant q15): in the cinematic layout only L1 is a
+    # gauge; another slot (here R1, which then shows altitude) is not compared, so a
+    # clockless run whose L1 continues is kept even though R1 jumps
+    df = _gf()
+    df["cinema"] = True
+    mt = (df["t"] - 100).to_numpy()
+    df["R1"] = [str(100 + int(m)) for m in mt]
+    m = _hide(df, 150, 159)
+    _bump(df, m, "R1", 5000)
+    r, _ = _fit(df)
+    assert set(r.loc[m, "tb_reason"]) == {"ok"}
+    assert set(r.loc[~m, "tb_reason"]) == {"ok"}

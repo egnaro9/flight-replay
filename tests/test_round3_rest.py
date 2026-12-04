@@ -388,3 +388,13 @@ def test_max_q_emitted_when_peak_is_inside_the_data():
 def test_f9b_base_run_still_has_max_q(base_run):
     _, doc = base_run
     assert any(e["key"] == "max_q" and e["value"] is not None for e in doc["events"])
+
+
+def test_left_pair_at_10000_continuing_stage1_stays_stage1():
+    # director test (round 3, kills mutant v10): a stage 1 speed of 10,000 km/h, below
+    # the 12,000 km/h hard limit, is assigned by continuity, not by speed
+    rows = _hist_rows(10000, 60.0, v2=20000, h2=150.0) + [_row(150, L1="10000", L2="60.0")]
+    tr = _build(rows)
+    assert _at(tr["stage1"], 150)["speed_kmh"] == 10000.0
+    assert 150 not in _mts(tr, "stage2")
+    assert vehicles.ambiguous_left_frames(tr) == 0

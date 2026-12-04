@@ -240,3 +240,66 @@ All times ET, Dec 4, 2026.
 | 3 | `--check` | 7:59 to 8:06 AM | 23/23 passed, no tracked file changed |
 
 Runs 2 and 3 are the two consecutive clean runs. Nothing was edited between them (the gap is an interruption while run 3 was already going). Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches remains 0 wrong and is labelled in-sample. Spend $43.89 at $8/$40 (107 calls).
+
+
+# Red team round 3
+
+All times ET, Dec 4, 2026.
+
+## Human input
+- 1 more relayed message at 8:36 AM: round 3 NOT APPROVED (N1, R3-1 to R3-7), with the guidance to replace the local time base rules by one global step, to check values against the gauges in both directions, and to give stage assignment a positive rule. One resume message after an interruption (9:26 AM) restated the existing scope. Direct input from Erik to the executor: 0.
+
+## Why a global time base instead of another patch
+Rounds 1 and 2 each added local thresholds (minimum segment length, glitch size, clockless run length, jump limits) and each round's repros found a new case between two of them. The thresholds interact: a stall followed by a catch-up looked like a glitch, a glitch on the last strips looked like a stall, three overlapping segments made "the shorter one is the replay" non-transitive. Round 3 replaces all of them with two principled steps:
+1. **One global clocked path.** Dynamic programming over all clocked strips chooses the sequence of clock offsets that agrees with the most clock readings, minus a cost of 8 strips per offset change, with mission time strictly increasing. Every clocked strip off that path is then labelled by what it is relative to the path: a block of 30 or more repeating covered mission time is a replay, a smaller block is a clock glitch. There is no pairwise segment comparison left to be non-transitive, and a glitch at the end is just an off-path block.
+2. **Every clockless run checked against the gauges, both sides.** A strip without a readable clock is used only between on-path clocks (300 s), and every such run, of any length, must continue the gauge trend fitted on the clocked strips next to it (quadratic over at most 6 strips within 20 s; tolerance 30 km/h or 0.3 km plus 1 s of the local rate plus 0.5 percent) on both sides and stay continuous inside. This replaced the "10 strips or fewer pass unchecked" rule behind N1.
+
+Stage assignment (R3-1) got the same treatment: a left-only gauge pair after separation goes to the stage whose own recent readings (last 6 within 20 s) it continues; both or neither means it is not used and is counted in a warning. The 12000 km/h value remains only as a hard limit (a left speed above it is never stage 1) and a family sanity check, and a stage 1 speed rising more than 3000 km/h above its MECO value is flagged high.
+
+## Timeline
+| Time | Step | Notes |
+|---|---|---|
+| 8:36 to 8:43 AM | Read the round 3 report and repro generators; wrote a repro evaluator (all rt2 and rt3 inputs against the f9b base run) and ran it on the round 2 code ("before"). | |
+| 8:39 to 8:50 AM | p13a: global DP time base plus two-sided gauge trend check, tests/test_round3_timebase.py. | Hit the 64,000-token output limit in its closing notes; code and tests were complete. |
+| 8:43 to 8:45 AM | p13b: positive Falcon stage rule, post-MECO rise check, bundle JSON errors exit 2, Max Q edge rule, tests/test_round3_rest.py. | |
+| 8:51 to 9:00 AM | Applied both; 305 tests run, 18 failed: one test helper bug, one test expectation, one real regression (ss14). | |
+| 9:01 to 9:05 AM | p13c: continuity across an overlay layout change (ss14). | |
+| 9:05 to 9:20 AM | Applied p13c plus two director edits, full tests, accuracy, holdout, repros. Commit 8c93228. | |
+| 9:15 to 9:47 AM | Mutation runs for the new rules (35 mutants), two director tests for survivors. | After the 9:26 AM interruption I missed that the first run was still going and started a second run of the unfinished mutants; clearing the shared work folder broke 3 of those runs (ERROR), which were rerun. |
+
+## What I accepted or fixed
+- **p13a** ($2.87): accepted. Director fixes in its tests: a read-only numpy array from pandas copy-on-write (`.to_numpy().copy()`); and the end-of-webcast glitch cases (video t 1285 to 1289) no longer require a SECO event, because those 5 strips are the only data after SECO (T+525), so SECO can be missing but must not be wrong.
+- **p13b** ($1.76): accepted. Its two replaced round 1 tests are the old 12000 km/h cutoff tests.
+- **ss14 regression, p13c** ($0.65): Starship's overlay moves the ship from the right to the left pair at video t 519 to 520 with no clock; slot by slot the run looked like a jump (the booster altitude 0.0 became the ship altitude 150). p13c compares by quantity across a layout change. Director edits on top: the trend is compared at the first and last run strips that show a comparable value (519 is blank), and a switch of the cinematic flag is still not compared (p13c had started comparing it, which broke p13a's own test).
+- **Director tests:** test_cinematic_view_compares_only_l1 (mutant q15, compare every slot in the cinematic view, survived all 305 tests) and test_left_pair_at_10000_continuing_stage1_stays_stage1 (mutant v10, STAGE1_MAX_KMH 8000, was killed only by a constant pin).
+- **Docs, director:** README time base and stage assignment paragraphs and the pipeline ASSUMPTIONS text rewritten for the new method, with its limits (a hidden-clock replay of data only seconds old can pass; a glitch on the last strips loses them). R3-7: the broken cross-checks sentence is restored.
+
+## Repro results (before = round 2 code, after = commit 8c93228; values wrong / values lost against the f9b base run, speed and altitude)
+| repro | before | after |
+|---|---|---|
+| instrep10 (10-strip hidden-clock replay) | exit 0, 10 + 19 wrong | exit 3, 0 wrong |
+| instrep10s2 | exit 0, 21 + 14 wrong | exit 3, 0 wrong |
+| instrep12 | exit 0, 12 + 23 wrong | exit 3, 0 wrong |
+| instrep20 | exit 0, 26 + 42 wrong | exit 3, 0 wrong |
+| s2left50 (R3-1) | exit 0, 39 + 48 wrong, spurious boostback events | exit 0, 0 wrong, no spurious events |
+| s2leftall (R3-1) | exit 0, 141 + 133 wrong | exit 0, 0 wrong |
+| stall_catchup (R3-2) | 2 + 2 wrong, 77 + 77 lost, MECO missing | 0 wrong, 41 + 41 lost (T+166 to 185, skipped by the stream), MECO at T+150 |
+| glitchend (R3-3) | exit 0, stall warning | exit 0, clock glitch warning, 5 + 5 lost |
+| glitchendneg (R3-3) | exit 3, stall and replay warnings | exit 0, clock glitch warning, 5 + 5 lost |
+| stall_longreplay (R3-4) | exit 2 without `--family`; with it exit 3, 202 + 202 lost, Max Q at T+101 | exit 3, replay warning, 0 wrong, 0 lost |
+| rblank | 0 wrong | 0 wrong |
+| noclk_coast, noclk_s2, noclk_sep, noclk60 | 0 wrong, 0 lost | 0 wrong, 0 lost |
+
+## Spend at the real price ($8 per million input, $40 per million output)
+| item | calls | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| before round 3 | 107 | | | $43.89 |
+| p13a (cut off in its closing notes) | 1 | 38,945 | 64,000 | $2.87 |
+| p13b | 1 | 40,444 | 35,824 | $1.76 |
+| p13c | 1 | 14,724 | 13,367 | $0.65 |
+| **total** | **110** | | | **$49.18** (exact sum of all calls; the rows round to $49.17) |
+
+## Mutation runs for round 3 (director harness outside the repository, 35 mutants, pytest -x)
+The red team's round 3 mutants p01 to p15 target code that no longer exists (their strings occur 0 times in the new timebase.py). Equivalent mutants of the new rules: SWITCH_COST 1 and 100, REPLAY_MIN_N 5 and 300, TREND_N 2, TREND_WINDOW_S 3, TREND_JITTER_S 10 (R3-5 p07), TREND_ABS_KMH 1000, TREND_ABS_KM 10 (p06), TREND_REL 0.10 (p08), COHERENT_MIN_N 1 and 1000, NOCOMPARE_MAX_N 1000, integer requirement off (p11), cinematic slot rule off and cinematic switch compared (p10), loose layout rule always, monotone constraint off (p14), prelaunch skip, BRACKET_S 5, the six LEFT_* constants, ambiguous pair to stage 1 or stage 2, STAGE1_MAX_KMH 8000 and 30000, POST_MECO_RISE_KMH 100 and 100000, Max Q edge rule off, bundle meta check off.
+- 33 of 35 killed in the first pass, q15 survived and v10 was killed only by a constant pin.
+- Mutants killed only by a constant pin were rerun with the pin tests deselected: all except v10 are killed by behaviour tests. With the two director tests, all 35 are killed by behaviour assertions.
