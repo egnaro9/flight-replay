@@ -303,3 +303,13 @@ Stage assignment (R3-1) got the same treatment: a left-only gauge pair after sep
 The red team's round 3 mutants p01 to p15 target code that no longer exists (their strings occur 0 times in the new timebase.py). Equivalent mutants of the new rules: SWITCH_COST 1 and 100, REPLAY_MIN_N 5 and 300, TREND_N 2, TREND_WINDOW_S 3, TREND_JITTER_S 10 (R3-5 p07), TREND_ABS_KMH 1000, TREND_ABS_KM 10 (p06), TREND_REL 0.10 (p08), COHERENT_MIN_N 1 and 1000, NOCOMPARE_MAX_N 1000, integer requirement off (p11), cinematic slot rule off and cinematic switch compared (p10), loose layout rule always, monotone constraint off (p14), prelaunch skip, BRACKET_S 5, the six LEFT_* constants, ambiguous pair to stage 1 or stage 2, STAGE1_MAX_KMH 8000 and 30000, POST_MECO_RISE_KMH 100 and 100000, Max Q edge rule off, bundle meta check off.
 - 33 of 35 killed in the first pass, q15 survived and v10 was killed only by a constant pin.
 - Mutants killed only by a constant pin were rerun with the pin tests deselected: all except v10 are killed by behaviour tests. With the two director tests, all 35 are killed by behaviour assertions.
+
+## Round 3 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (first attempt) | to 9:59 AM | 22/23: readme-test-count failed (307 passed plus 1 skipped collected as 308). The skip was removed (commit f42e5ce) and the write was rerun. |
+| 2 | write (regenerates the README block; commit 475ca30) | 10:08 to 10:16 AM | 23/23 passed, 307 tests |
+| 3 | `--check` | 10:17 to 10:25 AM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 10:25 to 10:36 AM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches is 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, and is labelled in-sample. All-sets accuracy after the write: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed (2 more Flight 13 values read correctly than a pre-write accuracy run that had used an older runs/ tree). Spend $49.18 at $8/$40 (110 calls).
