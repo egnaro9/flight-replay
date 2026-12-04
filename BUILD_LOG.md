@@ -313,3 +313,71 @@ The red team's round 3 mutants p01 to p15 target code that no longer exists (the
 | 4 | `--check` | 10:25 to 10:36 AM | 23/23 passed, no tracked file changed |
 
 Runs 3 and 4 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches is 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, and is labelled in-sample. All-sets accuracy after the write: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed (2 more Flight 13 values read correctly than a pre-write accuracy run that had used an older runs/ tree). Spend $49.18 at $8/$40 (110 calls).
+
+# Red team round 4
+
+All times ET, Dec 4, 2026.
+
+## Human input
+- 1 more relayed message at 11:32 AM: round 4 NOT APPROVED (R3-2, R3-3, F-N1 to F-N5), with the rule "when the clock alone can't decide, decide with the gauges; if still ambiguous, fail closed: mark the data unused, warn, nonzero exit; never use data at a wrong time with exit 0". Two resume messages after interruptions (12:22 PM, with the instruction to launch every Fable call with nohup, one finding per call, short diff outputs; and 1:12 PM). Direct input from Erik to the executor: 0.
+
+## Why gauge arbitration
+R3-2 (a correctly clocked short delayed segment dropped as a glitch) and R3-3 (a glitch at the end kept as a stall) are the same question seen from two sides: a short clock segment that disagrees with the main path. Clock alone cannot answer it, so round 4 asks the gauges: `_arbitrate` (timebase.py) takes every path run of fewer than 30 on-path strips and every off-path block of 5 to 29 strips and checks the gauge values at its edges against the trend of the on-path strips within 20 s on both sides, once at the time the claim gives and once at the time the alternative offset gives. Only the claim fits: real, used at its own clock. Only the alternative fits: glitch, not used. Neither or both fit, or nothing can be compared: reason `clock_ambiguous`, a `HIGH: ambiguous clock` warning, exit 3, strips never used. Director fixes found by the repros: a frozen frame (clock equal to the previous strip) is never gauge evidence, and a block whose claimed time is already covered is never arbitrated (glitch, or replay when its gauges fit the claim).
+
+## Timeline
+| Time | Step | Notes |
+|---|---|---|
+| 11:32 to 11:50 AM | Read REPORT_round4.md and the repros; wrote an evaluator that runs every rt4 input against the f9b base run ("before" on the round 3 code). | |
+| 11:51 AM, 12:06 PM | p14a (arbitration) and p14b (everything else) each timed out twice (APITimeoutError after 14 to 16 minutes). | usage unknown, logged as FAILED with cost 0 (the API may have billed part of them) |
+| 12:22 to 12:24 PM | p14b2 (Max Q, tiny inputs, time check, bundle name) done. p14a spent all 48,000 tokens thinking and returned no text. p14b1 (swap rule, vehicle tests) was cut off at 40,000 tokens inside its mutant tests. | $1.50, $2.12, $1.80 |
+| 12:28 to 12:50 PM | p14a2 (arbitration as diffs only, no thinking), p14b3 (vehicle mutant tests), p14c (timebase repro tests), all launched with nohup and one finding each. Applied, 352 tests passed, 14 new timebase tests. Commit 4633e90. | |
+| 12:50 PM to 1:12 PM | README and BUILD_LOG text, mutation runs (130 mutants), p14d (timebase mutant tests). | |
+
+## What I accepted or fixed
+- **p14b2** ($1.50): accepted. Director fixes: its tiny-input case clip28 had 30 in-flight strips (the half second offset puts mission time 26, 26, 28, 28 on 4 strips), so the case became clip27; the older bundle test needed the new required `vehicles` and `events` keys.
+- **p14b1** ($1.80): accepted without its mutant-test section (cut off). Its swap rule produced 20 "ambiguous" frames on the real f9b launch and failed 16 old tests (right after separation both pairs often fit both stages, and readings at separation jump away from the shared stack history). Director fixes in `_pair_layout`: a pair that fits both stages counts toward neither layout; without evidence for a swap the usual layout holds; nothing is used when both pairs miss the stages' own readings since separation (history key 4 for stage 1 own readings). A later check showed the explicit "both pairs fit the swapped layout" branch was dead code (neither pair can then fit both stages, so d_fit is 0 and the d_fit == 0 case returns the same result); I removed it.
+- **p14a** ($2.12): no output (all 48,000 tokens in thinking); not used. **p14a2** ($0.73): accepted. Director fixes: the dup (frozen frame) rule above and the covered-time rule above; the first one was needed because catchup18 had one frozen strip counted as evidence and came out ambiguous.
+- **p14b3, p14c, p14d** ($0.17, $0.24, $0.24): accepted. Director edits: catchup18 loses its first delayed strip (its frozen strip already holds that second); q22 test expects the strips beyond the covered span to be `clock_ambiguous`; the p14d q06 test no longer claims to kill q06 (it does not, see below).
+- **R3-3 test and README, director:** `test_switch_cost_10_strip_forward_jump_at_end_is_a_stall` encoded the wrong behaviour (strips placed at T+350 to 359 with exit 0). It is replaced by a test that the strips are not used (`clock_ambiguous`, high severity) and `test_switch_cost_6_strip_block_at_end_is_not_worth_a_switch` now asserts the same under SWITCH_COST 8 and 5. README "a glitch on the last strips ... those strips are lost" now states the real behaviour.
+- **F-N3:** `validation/accuracy.py` now compares each truth strip's own clock transcription with the run's mission time (median must be 0 and at most 10 percent of strips off), and returns 1 on a mismatch; `holdout_r1.py` fails only on the current code; `verify_all` shows a time check line. Measured: median 0 on every launch and truth set, frozen and current (f9b 3 of 60 strips off by 1 s, u432 2 of 97, ss13 1 of 100, ss15 holdout 1 strip off by 2 s). **Disclosure:** the round 2 release candidate (0ffd2a2) placed Flight 13 (ss13) one second early (offset 15 instead of 14). The round 3 time base changed it to 14, which is correct, and I did not report that change in the round 3 log. The frozen round 1 code had 14, so the frozen holdout is unaffected; the current-code Flight 13 row in round 2 was scored against a 1 s shifted time base.
+- **Edge case I did not fix:** when a stream skips mission time (the catchup repros skip T+153 to about T+176), events that need the skipped data move to the first data after the gap (stage separation at T+173 to 179 instead of 165, SES-1 at T+177 to 194 instead of 165). The data is not there; the stall warnings are printed. MECO is kept at T+150.
+
+## Repro results (before = commit 6ca3672, after = this round; values wrong / values lost against the f9b base run, speed and altitude)
+| repro | before | after |
+|---|---|---|
+| catchup12 (R3-2) | exit 0, 2 + 2 wrong, 51 + 51 lost, MECO and SES-1 lost, stage_sep T+173 | exit 0, 0 wrong, 69 + 69 lost (skipped stream), MECO T+150 |
+| catchup16 (R3-2) | exit 0, 2 + 2 wrong, 59 + 59 lost, stage_sep T+177 | exit 0, 0 wrong, 32 + 32 lost, MECO T+150 |
+| catchup18 | exit 0, 0 wrong, 34 + 34 lost | exit 0, 0 wrong, 34 + 34 lost (unchanged) |
+| glitchend10 (R3-3) | exit 0, data at T+621 to 630, SECO T+625 | exit 0, clock glitch warning, 10 strips unused, no SECO, no late events |
+| glitchend20 (R3-3) | exit 0, data at T+621 to 630, SECO T+625 | exit 3, `HIGH: ambiguous clock`, 20 strips unused |
+| glitchmid12 | exit 0, 24 lost | exit 0, 24 lost, clock glitch warning (unchanged) |
+| replay29 | exit 0, labelled clock glitch | exit 3, labelled replay |
+| swap30 (F-N1) | exit 0, no warning, 39 speed and 59 altitude wrong, spurious boostback | exit 0, warning "30 frames ... swapped sides; assigned by continuity", 0 wrong, no spurious boostback |
+| gapmaxq (F-N2) | Max Q at T+82 (true T+71) | Max Q omitted, warning "gap of 37 s without usable samples" |
+| clip67, clip41 (F-N2) | Max Q at the edge, events emitted | Max Q omitted with a warning (peak speed still given from the data) |
+| onestrip, fivestrips, clip1 (F-N2) | exit 0 with events | exit 3, no events, high severity |
+| bundle named index, meta-only telemetry.json (F-N4) | accepted | exit 2 |
+| stall_catchup, bothdrop_s2left, ir_c_lag3_n3 | unchanged: 0 wrong, 0 wrong, 1 altitude wrong (the disclosed limit) | unchanged |
+
+## Spend at the real price ($8 per million input, $40 per million output)
+| item | calls | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| before round 4 | 110 | | | $49.18 |
+| failed calls (timeouts) | 4 | unknown | unknown | $0 logged, may have been billed |
+| p14b2 | 1 | 30,981 | 31,209 | $1.50 |
+| p14a (thinking only) | 1 | 24,790 | 48,000 | $2.12 |
+| p14b1 (cut off) | 1 | 25,122 | 40,000 | $1.80 |
+| p14b3 | 1 | 8,075 | 2,583 | $0.17 |
+| p14a2 | 1 | 13,632 | 15,559 | $0.73 |
+| p14c | 1 | 2,905 | 5,500 | $0.24 |
+| p14d | 1 | 6,432 | 4,617 | $0.24 |
+| **total** | **117** | | | **$55.97** (exact sum of all calls) |
+
+## Mutation runs for round 4 (director harness outside the repository)
+130 mutants ran against the current code: the red team's round 4 list (q01 to q34), their round 2 and 3 lists, my round 3 mutants and 14 new ones for the round 4 code (r01 to r14). 22 of them no longer apply (their code text was replaced in round 3 or 4, or removed as dead code: r06) and are not counted. Of the other 108: **106 killed by test assertions, 2 survive**; the final status of each is below.
+- **Surviving, listed honestly:** `q06` (TREND_N 6 to 3) and `q23` (do not prune offsets supported by at most SWITCH_COST strips).
+  - q06: I tried to build a repro where the 6-strip trend fits and the 3-strip trend does not. With alternating reading noise, 3 strips came out more tolerant than 6, not less, so both values pass every repro and no assertion can tell them apart. TREND_N is a tuning constant without a behaviour that requires 6. Not claimed equivalent.
+  - q23: the pruning is a search shortcut (an offset with at most 8 supporting strips cannot beat paying 8 to switch to it). Evidence, not proof: with the mutant, `readings.csv` and `telemetry.csv` were byte identical to the real code on 81 inputs (the 72 rt4 repros and 9 launches; 5 of those fail on both with the same exit code). Not claimed equivalent.
+- **Killed in this round by new behaviour tests** (they survived round 4's red team run or my first run): q07, q13, q17, q22 (p14d tests), q31, p17 (p14b3 tests), q34 (the pipeline ambiguous warning test), n08 and x02 and r12 (director tests: broken reader gate needs 90 percent, bundle meta keys, bundle data keys). r06 (swap branch removed) survived because the branch was dead code; the code was removed.
+- The earlier BUILD_LOG sentence "Equivalent mutants of the new rules" is replaced; no mutant is claimed equivalent without evidence.
+- **Pin tests deselected:** the 68 killed mutants that change a numeric constant were rerun with the four constant-pin tests (`test_left_fit_constants`, `test_min_event_strips_constant`, `test_maxq_coverage_function_and_constants`, `test_stage1_max_constant`) deselected: all 68 are still killed, so every constant is also covered by a behaviour assertion.

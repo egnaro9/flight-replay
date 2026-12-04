@@ -60,21 +60,43 @@ chooses the single path of clock offsets that agrees with the most clock reading
 8 strips per offset change and keeping mission time strictly increasing, by dynamic programming over
 all clocked strips. Offset changes on the path are stalls or gaps (warning). Clocked strips off the
 path are dropped: a block of 30 or more that repeats mission time already covered is a replay
-(exit 3), a smaller block is a clock glitch. A strip with no readable clock is placed only if
+(exit 3), a smaller block is a clock glitch. When the clock alone cannot decide, the gauges do: a
+path run of fewer than 30 strips, and an off-path block of 5 to 29 strips that could sit at its own
+clock without breaking the order of mission time, is checked against the on-path gauge trend on
+both sides at the time its clock claims and at the time the alternative offset gives. If only the
+claimed time fits, the strips are used at their own clock (for example a short delayed segment
+after a stall); if only the alternative fits, they are a clock glitch and not used; if neither or
+both fit, or no gauge can be compared (a clock-only input, or a cinematic layout switch next to
+the block), the strips are not used, the reason is `clock_ambiguous`, a `HIGH: ambiguous clock`
+warning is printed and the exit code is 3. A strip whose clock repeats the previous reading (a
+frozen frame) is never used as gauge evidence. A short off-path block whose claimed time is
+already covered is never used either way; it is reported as a replay when its gauges fit its
+claimed time and as a clock glitch otherwise. A strip with no readable clock is placed only if
 on-path clocks lie on both sides within 300 s, and every clockless run, of any length, must
 continue the gauge trend of the clocked strips on both sides (a quadratic fit over at most 6 strips
 within 20 s, tolerance 30 km/h or 0.3 km plus 1 s of the local rate plus 0.5 percent) and be
 continuous inside; across an overlay layout change a speed may continue in the other speed slot. A
 coherent run that does not (for example a replay with the clock hidden) is dropped with a
 high-severity warning and exit 3. Limits: a hidden-clock replay of data only a few seconds old can
-fall inside the tolerance and pass, and a glitch on the last strips of a webcast cannot be told from
-missing data, so those strips are lost. On Falcon, after separation a gauge pair shown alone on the left (the
-booster readout dropped) is given to the stage whose own recent readings (the last 6 within 20 s)
-it continues in speed and altitude; a pair that continues both stages or neither is not used and is
-counted in a warning, and a left speed above 12000 km/h is always stage 2. A stage 1 speed that rises
-more than 3000 km/h above its MECO value is flagged as a likely stage mix-up (exit 3). Every warning is also stored in
-`telemetry.json` (`warnings`, `meta.timebase`) and every strip's reason in `readings.csv`
-(`tb_reason`: `ok`, `clock_mismatch`, `unbracketed`, `replay`, `clockless_jump`).
+fall inside the tolerance and pass; a glitch on the last strips of a webcast is used only if the
+gauges confirm it, otherwise it is a glitch (lost) or ambiguous (lost, exit 3), never placed at
+the wrong time; and when a stall's frozen frame already holds the first second of a delayed
+segment, that one strip is lost. On Falcon, after separation every gauge pair is given to the
+stage whose own recent readings (the last 6 within 20 s) it continues in speed and altitude, not
+by its side alone: if both pairs fit the stages on swapped sides they are assigned swapped, with a
+warning; a pair that fits both stages counts for neither layout; with no evidence of a swap the
+usual layout (stage 1 left, stage 2 right) holds, except that nothing is used when both pairs miss
+their stages' own readings. A left pair shown alone that continues both stages or neither is not
+used, and unused pairs are counted in a warning. A left speed above 12000 km/h is never stage 1.
+A stage 1 speed that rises more than 3000 km/h above its MECO value is flagged as a likely stage
+mix-up (exit 3). Max Q is reported only when usable dynamic pressure samples reach at least 10 s
+before and after the peak with no step longer than 2 s; otherwise it is omitted with a `Max Q not
+reported` warning. With fewer than 30 in-flight strips on the time base no events are reported at
+all (exit 3). The run name `index` is reserved (it would collide with `index.json` in a bundle),
+and `bundle` accepts a `telemetry.json` only if it has `meta`, `vehicles` and `events`. Every
+warning is also stored in `telemetry.json` (`warnings`, `meta.timebase`) and every strip's reason in
+`readings.csv` (`tb_reason`: `ok`, `clock_mismatch`, `unbracketed`, `replay`, `clockless_jump`,
+`clock_ambiguous`).
 
 ## How it works
 
@@ -132,6 +154,15 @@ differ in what they can show:
   launches and a fresh seed drawn. The frozen code's score on them is the out-of-sample result.
   The current code was then changed after seeing NG-25, so the current-code rows for these launches
   are in-sample again and are labelled that way; the headline holdout number is the frozen one.
+
+**Independent time check.** The accuracy scorer places each truth strip at mission time using the
+run's own clock offset, so on its own it cannot see a wrong offset. Since round 4 it also compares
+the clock that the truth transcription read on each strip with the mission time the run gives that
+strip, and fails (`validation/accuracy.py` exits 1, and so does `verify_all`) if the median
+difference is not 0 or more than 10 percent of the strips differ. **Disclosure:** the round 2
+release candidate placed Starship Flight 13 one second early (offset 15 s instead of 14 s); the
+round 3 time base corrected this as a side effect, and the change was not reported at the time.
+The frozen round 1 code had the correct offset, so the frozen holdout numbers are not affected.
 
 **Raw reading versus cleaned values.** The raw table scores every slot string the reader
 produced, before the time base or the cleaning removes anything. The cleaned table scores the

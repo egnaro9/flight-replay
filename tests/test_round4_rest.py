@@ -358,3 +358,52 @@ def test_default_name_index_is_rejected(tmp_path, capsys):
     assert cli.main(["from-glyphs", str(csv), "-o", str(out)]) == 2
     assert "reserved" in capsys.readouterr().err
     assert not out.exists()
+
+
+# ---------------------------------------------------------------- F-N5: broken reader gate (director test)
+
+def test_broken_reader_gate_needs_90_percent_of_material_faults_caught():
+    # kills n08 (MIN_RATE 0.0): 10 material faults with only 5 caught must not count as detected
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "broken_readers", Path(__file__).resolve().parents[1] / "validation" / "broken_readers.py")
+    br = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(br)
+    key = dict(set="s", vehicle="stage1", field="speed")
+    base = pd.DataFrame([dict(key, video_t=t, raw=str(1000 + t)) for t in range(10)])
+    rows = pd.DataFrame([dict(key, video_t=t, raw=str(5000 + t), truth=1000 + t, final=1000 + t,
+                              result="correct" if t < 5 else "wrong") for t in range(10)])
+    got = br.compare(base, rows)
+    assert got["material_faults"] == 10 and got["caught"] == 5
+    assert got["status"] == "not detected"
+    rows["result"] = "correct"
+    assert br.compare(base, rows)["status"] == "detected"
+
+
+@pytest.mark.parametrize("drop", ["vehicles", "events"])
+def test_bundle_rejects_a_doc_missing_one_data_key(drop, tmp_path, capsys):
+    # kills r12 (vehicles check removed): each data key is required on its own
+    run = tmp_path / "run"
+    run.mkdir()
+    doc = {"meta": {"name": "a", "title": "A", "family": "falcon"}, "vehicles": {}, "events": []}
+    del doc[drop]
+    (run / "telemetry.json").write_text(json.dumps(doc), encoding="utf-8")
+    dest = tmp_path / "dest"
+    assert cli.main(["bundle", str(run), "-o", str(dest)]) == 2
+    assert "not a flightreplay telemetry.json" in capsys.readouterr().err
+    assert not dest.exists()
+
+
+@pytest.mark.parametrize("drop", ["name", "title", "family"])
+def test_bundle_rejects_a_doc_whose_meta_misses_a_key(drop, tmp_path, capsys):
+    # kills x02 (meta key check removed): the index entry needs name, title and family
+    run = tmp_path / "run"
+    run.mkdir()
+    meta = {"name": "a", "title": "A", "family": "falcon"}
+    del meta[drop]
+    (run / "telemetry.json").write_text(
+        json.dumps({"meta": meta, "vehicles": {}, "events": []}), encoding="utf-8")
+    dest = tmp_path / "dest"
+    assert cli.main(["bundle", str(run), "-o", str(dest)]) == 2
+    assert f"meta has no {drop}" in capsys.readouterr().err
+    assert not dest.exists()

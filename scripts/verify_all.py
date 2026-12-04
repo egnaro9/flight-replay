@@ -210,6 +210,18 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
         L.append(f"| {nm(n)} | {s} | {_clean_cells(acc['by_launch'][k])} |")
     L.append(f"| **all** | | {_clean_cells(t)} |\n")
     L.append(f"A read value must equal truth exactly; {acc['fill_tolerance']}.\n")
+    # director edit (round 4, F-N3): independent clock time check per launch and truth set
+    tcs = [(k, acc["by_launch"][k].get("time_check")) for k, _, _ in keys]
+    tcs = [(k, v) for k, v in tcs if v]
+    if tcs:
+        n_strips = sum(v["n"] for _, v in tcs)
+        n_off = sum(v["n_off"] for _, v in tcs)
+        meds = sorted({v["median_s"] for _, v in tcs})
+        L.append(f"Independent clock time check (the run's mission time minus the clock the truth transcription read, {len(tcs)} launch and "
+                 f"truth set pairs, {n_strips} strips): median difference {', '.join(f'{m:g}' for m in meds)} s, "
+                 f"{n_off} strips off by 1 s or more, "
+                 + ("all checks pass." if t.get("time_check_ok") else "FAILED: " + ", ".join(t.get("time_check_failed", [])) + ".")
+                 + "\n")
     g = t["g"]
     L.append(f"G-force (Falcon stage 1 overlay readout): {g['values']} truth values, read correct {g['read_correct']}, "
              f"read wrong {g['read_wrong']}, removed {g['removed']}.\n")

@@ -272,7 +272,7 @@ def _pair_layout(a1, a2, b1, b2, never1, own=False):
     for the right pair. never1: the left speed is above STAGE1_MAX_KMH.
     - both pairs fit the default layout: default (also when both fit both stages:
       the stages have not diverged beyond the fit tolerance yet).
-    - both pairs fit the swapped layout: swapped.
+    - both pairs fit the swapped layout: swapped (handled by the d_fit == 0 case).
     - no pair fits the swapped layout: default layout (a left speed above
       STAGE1_MAX_KMH is then not used), except that nothing is used when own is
       True: both stages have own readings since separation and each pair misses
@@ -293,8 +293,8 @@ def _pair_layout(a1, a2, b1, b2, never1, own=False):
     s_fit = int(a2 == 1 and not left_both) + int(b1 == 1 and not right_both)
     if d_fit == 2:
         return 1, 2
-    if s_fit == 2:
-        return 2, 1
+    # (both pairs fit the swapped layout, s_fit == 2, needs no branch: neither pair counts
+    # as fitting both stages then, so d_fit == 0 and the d_fit == 0 case below returns 2, 1)
     if s_fit == 0 and own:
         return 0, 0                               # both pairs miss their stages' own readings
     if s_fit == 0:

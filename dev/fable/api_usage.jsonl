@@ -190,3 +190,5 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
 {"t": "2026-12-04 12:47:04", "purpose": "p14c timebase repro tests", "inp": 2905, "out": 5500, "est_usd": 0.24324}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 13:07:35", "purpose": "p14d timebase mutant tests", "inp": 6432, "out": 4617, "est_usd": 0.236136}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
