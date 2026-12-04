@@ -1,8 +1,8 @@
-import subprocess,sys,cv2,numpy as np
+import os,subprocess,sys,tempfile,cv2,numpy as np
 f,t0,t1,step,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]
 ims=[]
 for t in range(t0,t1,step):
-    p=f"/workspace/flight-replay/tmp/_s.png"
+    p=os.path.join(tempfile.gettempdir(), "_s.png")
     subprocess.run(["ffmpeg","-v","error","-y","-ss",str(t),"-i",f,"-frames:v","1","-vf","scale=384:-1",p])
     im=cv2.imread(p)
     if im is None: im=np.zeros((216,384,3),np.uint8)

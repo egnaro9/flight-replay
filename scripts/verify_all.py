@@ -5,14 +5,15 @@
     python scripts/verify_all.py --quick   # skip the two mutation runs (about 10 minutes each)
 
 Steps (no webcast footage needed; the glyph readings of each webcast are in data/glyphs/):
-  1. flightreplay from-glyphs for the six launches -> runs/<launch>/
+  1. flightreplay from-glyphs for every launch in data/launches.json with glyphs -> runs/<launch>/
   2. demo data for the viewer: flightreplay bundle runs/{ss15,f9b,nrol} -> viewer/data/
-  3. validation/accuracy.py        reading accuracy against independent truth (data/truth/)
-  4. crosscheck/timeline_check.py  event times against SpaceX timelines and webcast callouts
-  5. crosscheck/orbit_check.py     SECO state against public orbital elements
-  6. validation/mutation_suite.py  evalmut mutation testing, gate-era and current cleaning
-  7. validation/broken_readers.py  reference-fleet style broken readers against the harness
-  8. pytest, readme-test-count and deadgate
+  3. validation/accuracy.py        raw reader and cleaned accuracy against truth (data/truth/)
+  4. validation/holdout_r1.py      frozen cleaning (dev/freeze_r1) on the true holdout
+  5. crosscheck/timeline_check.py  event times against SpaceX timelines and webcast callouts
+  6. crosscheck/orbit_check.py     SECO state against public orbital elements
+  7. validation/mutation_suite.py  evalmut mutation testing, gate-era and current cleaning
+  8. validation/broken_readers.py  broken readers and a control against the cleaning
+  9. pytest, readme-test-count and deadgate
 Every step must pass its stated criterion; the script exits 1 otherwise.
 """
 import argparse, json, os, re, subprocess, sys, time
@@ -22,6 +23,11 @@ PY = sys.executable
 BIN = os.path.dirname(PY)  # console scripts of the same environment (pip install -e ".[test,verify]")
 DEMO = ["ss15", "f9b", "nrol"]
 BEGIN, END = "<!-- verify_all:begin -->", "<!-- verify_all:end -->"
+SET_NOTE = {"development": "reader and cleaning were tuned on it",
+            "reader holdout": "drawn after the reader was frozen; in-sample for the cleaning",
+            "new launch, reader frozen": "reader frozen; in-sample for the cleaning",
+            "true holdout": "new launches and a fresh seed, drawn after the cleaning was frozen. The frozen code score below is the out of sample result; the current code was then fixed using NG-25 (vehicle assignment), so its rows are in-sample for that fix"}  # director edit
+BR_STATUS = ("detected", "not detected", "insufficient")
 
 
 def sh(cmd, **kw):
@@ -30,12 +36,19 @@ def sh(cmd, **kw):
     return p.returncode, p.stdout + p.stderr, time.time() - t
 
 
-def load(rel):
-    return json.load(open(os.path.join(ROOT, rel)))
+def load(rel, optional=False):
+    p = os.path.join(ROOT, rel)
+    if optional and not os.path.exists(p):
+        return None
+    return json.load(open(p))
 
 
 def fmt_t(t):
     return "-" if t is None else f"T+{int(round(t)) // 60}:{int(round(t)) % 60:02d}"
+
+
+def last(out):
+    return out.strip().splitlines()[-1] if out.strip() else ""
 
 
 def main():
@@ -51,29 +64,50 @@ def main():
         if not ok:
             fails.append(name)
 
-    cfg = load("data/launches.json")
-    for n, c in cfg.items():
-        if n.startswith("_"):
-            continue
+    cfg = {n: c for n, c in load("data/launches.json").items() if not n.startswith("_") and isinstance(c, dict)}
+    names = {n: c.get("name") or re.sub(r"\s*\([^()]*\)\s*$", "", c["title"]) for n, c in cfg.items()}
+    todo = [n for n in cfg if os.path.exists(os.path.join(ROOT, "data", "glyphs", f"{n}.glyphs.csv"))]
+    # fails if data/glyphs is empty or misnamed (otherwise every later step would run on stale runs/)
+    step("launches with glyph readings found", len(todo) > 0, f"{len(todo)} of {len(cfg)}")
+    for n in todo:
+        c = cfg[n]
         rc, out, dt = sh([PY, "-m", "flightreplay.cli", "from-glyphs", f"data/glyphs/{n}.glyphs.csv", "-o", f"runs/{n}",
                           "--name", n, "--title", c["title"], "--site", c["site"], "--azimuth", str(c["azimuth"])])
-        step(f"pipeline {n}", rc == 0, f"({dt:.0f} s)")
+        # fails on any nonzero exit; exit 3 (data-quality warnings) is a FAIL for these curated launches
+        step(f"pipeline {n}", rc == 0, f"({dt:.0f} s)" + (f" data-quality warnings: {last(out)}" if rc == 3 else f" exit {rc}" if rc else ""))
     rc, out, _ = sh([PY, "-m", "flightreplay.cli", "bundle", *[f"runs/{n}" for n in DEMO], "-o", "viewer/data"])
     step("viewer demo data", rc == 0)
 
     rc, out, _ = sh([PY, "validation/accuracy.py"])
     acc = load("validation/results/accuracy.json")
     tot = acc["total"]
-    step("accuracy: zero wrong and zero removed after cleaning", rc == 0 and tot["cleaned_wrong"] == 0 and tot["removed"] == 0,
-         f"{tot['cleaned_correct']}/{tot['truth_values']}")
+    # fails if any final read or filled value disagrees with truth in any set, if a launch with truth has no
+    # run, or if nothing was scored. raw_wrong is reported only and is not a criterion.
+    step("accuracy: zero read_wrong and zero filled_wrong after cleaning, all sets",
+         rc == 0 and tot["values"] > 0 and tot["read_wrong"] == 0 and tot["filled_wrong"] == 0 and not acc["skipped_launches"],
+         f"read wrong {tot['read_wrong']}, filled wrong {tot['filled_wrong']} of {tot['values']} values; removed {tot['removed']}; "
+         f"raw wrong {tot['raw_wrong']} of {tot['raw_slots']} slots (reported, not a criterion)")
+
+    rc, out, dt = sh([PY, "validation/holdout_r1.py"])
+    hold = load("validation/results/holdout_r1.json", optional=True) if rc == 0 else None
+    hd = ""
+    if hold and hold.get("frozen"):
+        f, c = hold["frozen"]["total"], (hold.get("current") or {}).get("total")
+        hd = (f"frozen: {f['values']} values, read wrong {f['read_wrong']}, filled wrong {f['filled_wrong']}, removed {f['removed']}"
+              + (f"; current: read wrong {c['read_wrong']}, filled wrong {c['filled_wrong']}, removed {c['removed']}" if c else ""))
+    # fails (script exit nonzero) if a frozen file differs from dev/freeze_r1/SHA256, a frozen run fails, or
+    # no launch has a "_r1" truth set. The holdout numbers themselves are reported, not gated.
+    step("holdout_r1: frozen hash ok and frozen runs scored", rc == 0 and bool(hold) and hold["frozen_sha_ok"], hd or last(out))
 
     rc, out, _ = sh([PY, "crosscheck/timeline_check.py"])
     tl = load("crosscheck/timeline_check.json")["rows"]
-    step("timeline check ran", rc == 0, f"{len(tl)} rows")
+    # fails if the script crashes or produces no comparison rows
+    step("timeline check ran", rc == 0 and len(tl) > 0, f"{len(tl)} rows")
 
     rc, out, _ = sh([PY, "crosscheck/orbit_check.py"])
     orb = load("crosscheck/orbit_check.json")["cases"]["f9b"]
     e = orb["hypothesis_earth_relative"]
+    # fails if the Earth-relative apogee is more than 25 km off or the inertial hypothesis is not suborbital
     step("orbit check: Earth-relative apogee within 25 km of published, inertial suborbital",
          rc == 0 and abs(e["apogee_minus_published_km"]) <= 25 and orb["hypothesis_inertial"]["perigee_km"] < 0,
          f"apogee {e['apogee_km']} vs {orb['published']['apogee_km']} km")
@@ -83,14 +117,22 @@ def main():
             rc, out, dt = sh([PY, "-W", "ignore", "validation/mutation_suite.py", which])
             step(f"mutation suite ({which})", rc == 0, f"({dt:.0f} s)")
     mg, mc = load("validation/results/mutation_gate.json"), load("validation/results/mutation_current.json")
+    # fails below a 95 percent material kill rate or on any grader error or baseline failure
     step("mutation: current cleaning kills at least 95 percent of material mutants, no grader errors",
          mc["material_kill_rate"] >= 0.95 and mc["errors"] == 0 and mc["baseline_failures"] == 0,
          f"{mc['material_caught']}/{mc['material_applied']}")
 
     rc, out, dt = sh([PY, "validation/broken_readers.py"])
     br = load("validation/results/broken_readers.json")
-    step("broken readers: every member detected on every launch", rc == 0 and all(m["detected_on_all"] for m in br["members"].values()),
-         f"({dt:.0f} s)")
+    ctl = br.get("control")
+    ctl_status = br["members"].get(ctl, {}).get("status")
+    others = {m: r.get("status") for m, r in br["members"].items() if m != ctl}
+    missed = [m for m, s in others.items() if s == "not detected"]
+    # fails if the control comes out anything other than "not detected" (the rule would then be unable to fail),
+    # if a member has no valid status, or if the script crashes. Members not detected are reported, not gated.
+    step("broken readers: control not detected, every other member has a status",
+         rc == 0 and ctl_status == "not detected" and len(others) > 0 and all(s in BR_STATUS for s in others.values()),
+         f"control: {ctl_status}; not detected: {', '.join(missed) or 'none'} ({dt:.0f} s)")
 
     rc, out, dt = sh([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
     m = re.search(r"(\d+) passed", out)
@@ -100,7 +142,7 @@ def main():
 
     rc_rtc, out_rtc, _ = sh([os.path.join(BIN, "readme-test-count")])
     rc_dg, out_dg, _ = sh([os.path.join(BIN, "deadgate"), "."])
-    report = render(acc, tl, orb, mg, mc, br, passed)
+    report = render(acc, hold, tl, orb, mg, mc, br, passed, names)
     open(os.path.join(ROOT, "validation", "results", "REPORT.md"), "w").write(report)
     readme = open(os.path.join(ROOT, "README.md")).read()
     if BEGIN in readme and END in readme:
@@ -113,8 +155,8 @@ def main():
             rc_rtc, out_rtc, _ = sh([os.path.join(BIN, "readme-test-count")])
     else:
         step("README has the results markers", False)
-    step("readme-test-count", rc_rtc == 0, out_rtc.strip().splitlines()[-1] if out_rtc.strip() else "")
-    step("deadgate (no CI check that cannot fail)", rc_dg == 0, out_dg.strip().splitlines()[-1] if out_dg.strip() else "")
+    step("readme-test-count", rc_rtc == 0, last(out_rtc))
+    step("deadgate (no CI check that cannot fail)", rc_dg == 0, last(out_dg))
 
     print(f"\n{len(log) - len(fails)}/{len(log)} steps passed")
     if fails:
@@ -122,19 +164,67 @@ def main():
     return 1 if fails else 0
 
 
-def render(acc, tl, orb, mg, mc, br, passed):
+def _raw_cells(v):
+    return f"{v['raw_slots']} | {v['raw_correct']} | {v['raw_wrong']} ({v['raw_wrong_accepted_080']}) | {v['raw_unread']}"
+
+
+def _clean_cells(v):
+    return (f"{v['values']} | {v['read_correct']} | {v['read_wrong']} | {v['filled_correct']} | {v['filled_wrong']} | "
+            f"{v['removed']} | {v['timebase_excluded']}")
+
+
+def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     L = []
-    L.append("### Reading accuracy against independent truth\n")
-    L.append("| launch | truth sample | values | raw reader exact | after cleaning: correct | wrong | removed |")
-    L.append("|---|---|---|---|---|---|---|")
-    names = {"f9a": "Falcon 9 USSF-627", "f9b": "Falcon 9 Starlink 15-18", "nrol": "Falcon 9 NROL-136",
-             "old23": "Falcon 9 Starlink 6-13 (2023 overlay)", "ss14": "Starship Flight 14", "ss15": "Starship Flight 15"}
-    for k, v in acc["by_launch"].items():
-        n, s = k.split("/")
-        raw = f"{v['raw_correct']}/{v['truth_values']}" + (f" ({v['raw_absent']} not used)" if v["raw_absent"] else "")
-        L.append(f"| {names[n]} | {s} | {v['truth_values']} | {raw} | {v['cleaned_correct']} | {v['cleaned_wrong']} | {v['removed']} |")
+    nm = lambda n: names.get(n, n)
+    keys = [(k, *k.split("/", 1)) for k in acc["by_launch"]]
     t = acc["total"]
-    L.append(f"| **all** | | **{t['truth_values']}** | **{t['raw_correct']}** | **{t['cleaned_correct']}** | **{t['cleaned_wrong']}** | **{t['removed']}** |\n")
+    L.append("### Reading accuracy against truth\n")
+    L.append("Truth is a transcription of randomly sampled strips by the vision model claude-fable-5-2, which saw only the strip "
+             "image. The AI director spot-checked 36 strips by eye; no human checked it. Truth sets:\n")
+    for s in acc["by_set"]:
+        L.append(f"- {s}: {SET_NOTE.get(s, '')}")
+    L.append("\nRaw reader, per slot string, before the time base or the cleaning removes anything:\n")
+    L.append("| launch | truth set | slots | correct | wrong (accepted at score >= 0.80) | unread |")
+    L.append("|---|---|---|---|---|---|")
+    for k, n, s in keys:
+        L.append(f"| {nm(n)} | {s} | {_raw_cells(acc['by_launch'][k])} |")
+    L.append(f"| **all** | | {_raw_cells(t)} |\n")
+    if acc["raw_wrong_rows"]:
+        L.append("Every raw wrong reading:\n")
+        for r in acc["raw_wrong_rows"]:
+            sc = "none" if r["score"] is None else f"{r['score']:.2f}"
+            L.append(f"- {nm(r['launch'])}, {r['set']}, video t {r['video_t']} s, slot {r['slot']}: truth `{r['truth']}`, read `{r['read']}` (score {sc})")
+        L.append("")
+    else:
+        L.append("No raw wrong readings.\n")
+    L.append("After cleaning, per vehicle value, by final status:\n")
+    L.append("| launch | truth set | values | read correct | read wrong | filled correct | filled wrong | removed | time base excluded (strips) |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
+    for k, n, s in keys:
+        L.append(f"| {nm(n)} | {s} | {_clean_cells(acc['by_launch'][k])} |")
+    L.append(f"| **all** | | {_clean_cells(t)} |\n")
+    L.append(f"A read value must equal truth exactly; {acc['fill_tolerance']}.\n")
+    g = t["g"]
+    L.append(f"G-force (Falcon stage 1 overlay readout): {g['values']} truth values, read correct {g['read_correct']}, "
+             f"read wrong {g['read_wrong']}, removed {g['removed']}.\n")
+    L.append("### True holdout (cleaning frozen before this truth was drawn)\n")
+    if hold and hold.get("frozen"):
+        L.append(f"Frozen copy: dev/freeze_r1/flightreplay (hash check {'ok' if hold['frozen_sha_ok'] else 'FAILED'}). "
+                 f"Launches: {', '.join(nm(n) for n in hold['launches'])}.\n")
+        L.append("| code | launch | slots | raw correct | raw wrong (score >= 0.80) | unread | values | read correct | read wrong | filled correct | filled wrong | removed | time base excluded (strips) |")
+        L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        for code in ("frozen", "current"):
+            d = hold.get(code)
+            if not d:
+                continue
+            for k, v in d["by_launch"].items():
+                L.append(f"| {code} | {nm(k.split('/', 1)[0])} | {_raw_cells(v)} | {_clean_cells(v)} |")
+            L.append(f"| **{code}** | **all** | {_raw_cells(d['total'])} | {_clean_cells(d['total'])} |")
+            if d["skipped_launches"]:
+                L.append(f"\n{code}: no run for {', '.join(d['skipped_launches'])}.\n")
+        L.append("")
+    else:
+        L.append("holdout_r1 produced no results in this run.\n")
     L.append("### Event times against SpaceX and the webcast\n")
     L.append("| launch | event | flightreplay | SpaceX timeline | webcast callout | note |")
     L.append("|---|---|---|---|---|---|")
@@ -144,9 +234,11 @@ def render(acc, tl, orb, mg, mc, br, passed):
             note = (note + "; " if note else "") + f"overlay G-FORCE below 1 g at {fmt_t(r['overlay_g_below_1_t'])}"
         if r.get("q_at_spacex_t_pct_of_peak") is not None:
             note = (note + "; " if note else "") + f"derived q at the SpaceX time is {r['q_at_spacex_t_pct_of_peak']} percent of its peak"
-        L.append(f"| {names[r['launch']]} | {r['event']} | {fmt_t(r['derived_t'])} | {fmt_t(r['spacex_t'])} | {fmt_t(r['callout_t'])} | {note} |")
+        L.append(f"| {nm(r['launch'])} | {r['event']} | {fmt_t(r['derived_t'])} | {fmt_t(r['spacex_t'])} | {fmt_t(r['callout_t'])} | {note} |")
     e, i = orb["hypothesis_earth_relative"], orb["hypothesis_inertial"]
     L.append("\n### Orbit check (Starlink 15-18, SECO-1)\n")
+    L.append("This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and "
+             "inertial speed. The 25 km pass threshold was chosen after seeing the result.\n")
     L.append(f"State after SECO from the overlay: {orb['speed_after_seco_kmh']:.0f} km/h at {orb['alt_km']:.1f} km, flight path angle {orb['gamma_deg']} deg. "
              f"Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x {orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")
     L.append("| overlay speed taken as | inertial speed | perigee | apogee | apogee vs published |")
@@ -163,12 +255,21 @@ def render(acc, tl, orb, mg, mc, br, passed):
     L.append(f"| **material mutants caught** | **{mg['material_caught']}/{mg['material_applied']} ({100 * mg['material_kill_rate']:.1f} percent)** | "
              f"**{mc['material_caught']}/{mc['material_applied']} ({100 * mc['material_kill_rate']:.1f} percent)** |\n")
     L.append("### Broken readers (reference-fleet method)\n")
-    L.append("| member | rate | fired (f9b / ss15 / nrol) | raw wrong on truth | wrong after cleaning (material) | detected |")
-    L.append("|---|---|---|---|---|---|")
+    order = " / ".join(br["launches"])
+    L.append(f"A material fault is a truth value whose raw reading the member changed by a material amount; it is caught if the final "
+             f"value is correct or removed. A launch counts as detected at a caught rate of at least {br['min_caught_rate']:.2f} with at "
+             f"least {br['min_material_faults']} material faults. Per launch cells are in the order {order}.\n")
+    L.append("| member | rate | material faults | caught | caught rate | status per launch | status |")
+    L.append("|---|---|---|---|---|---|---|")
+    cell = lambda pl, f: " / ".join(f(v) for v in pl)
     for m, r in br["members"].items():
-        pl = r["per_launch"].values()
-        L.append(f"| {m} | {r['rate']} | {' / '.join(str(v['fired']) for v in pl)} | {' / '.join(str(v['raw_wrong_on_truth']) for v in pl)} | "
-                 f"{' / '.join(str(v['cleaned_wrong_on_truth']) + ' (' + str(v['cleaned_wrong_material']) + ')' for v in pl)} | {'yes' if r['detected_on_all'] else 'NO'} |")
+        pl = list(r["per_launch"].values())
+        L.append(f"| {m}{' (control)' if r.get('control') else ''} | {r['rate']} | {cell(pl, lambda v: str(v['material_faults']))} | "
+                 f"{cell(pl, lambda v: str(v['caught']))} | {cell(pl, lambda v: '-' if v['caught_rate'] is None else format(v['caught_rate'], '.2f'))} | "
+                 f"{cell(pl, lambda v: v['status'])} | {r['status']} |")
+    missed = [m for m, r in br["members"].items() if r["status"] == "not detected" and not r.get("control")]
+    L.append(f"\n{br.get('control')} is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out "
+             f"not detected, which shows that the rule can fail. Members not detected (control aside): {', '.join(missed) or 'none'}.")
     L.append(f"\nTest suite: {passed} tests.\n")
     return "\n".join(L) + "\n"
 

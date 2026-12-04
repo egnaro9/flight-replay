@@ -28,3 +28,6 @@ packages = ["flightreplay"]
 
 [tool.setuptools.package-data]
 flightreplay = ["templates.npz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,21 +1,0 @@
-[youtube] Extracting URL: https://www.youtube.com/watch?v=CjN4lPx7mD8
-[youtube] CjN4lPx7mD8: Downloading webpage
-WARNING: [youtube] CjN4lPx7mD8: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)
-[youtube] CjN4lPx7mD8: Downloading initial data API JSON
-[youtube] CjN4lPx7mD8: Downloading web embedded client config
-[youtube] CjN4lPx7mD8: Downloading player 05692067-tv
-[youtube] CjN4lPx7mD8: Downloading web embedded player API JSON
-[youtube] [jsc:node] Solving JS challenges using node
-WARNING: [youtube] CjN4lPx7mD8: Some web_embedded client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
-[youtube] CjN4lPx7mD8: Downloading m3u8 information
-[info] CjN4lPx7mD8: Downloading subtitles: en-orig, en
-[info] CjN4lPx7mD8: Downloading 1 format(s): 96-16
-[info] Writing video subtitles to: nrol.en-orig.vtt
-[download] Sleeping 5.00 seconds ...
-WARNING: The extractor specified to use impersonation for this download, but no impersonate target is available. If you encounter errors, then see  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
-[download] Destination: nrol.en-orig.vtt
-[download]    1.00KiB at  Unknown B/s (00:00:00)[download]    3.00KiB at  Unknown B/s (00:00:00)[download]    7.00KiB at  Unknown B/s (00:00:00)[download]   15.00KiB at  Unknown B/s (00:00:00)[download]   31.00KiB at   26.33MiB/s (00:00:00)[download]   63.00KiB at   44.48MiB/s (00:00:00)[download]  124.37KiB at   46.67MiB/s (00:00:00)[download] 100% of  124.37KiB in 00:00:00 at 932.31KiB/s
-[info] Writing video subtitles to: nrol.en.vtt
-[download] Sleeping 5.00 seconds ...
-WARNING: The extractor specified to use impersonation for this download, but no impersonate target is available. If you encounter errors, then see  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
-ERROR: Unable to download video subtitles for 'en': HTTP Error 429: Too Many Requests

@@ -14,7 +14,9 @@ import numpy as np
 import pandas as pd
 
 FAMILY_TRACKS = {"falcon": ("stage1", "stage2"), "starship": ("booster", "ship")}
+FIRST_STAGE_MAX_KMH = {"starship": 10000.0, "falcon": 12000.0}   # family sanity check
 SHIP_CONTINUITY = 0.06   # Starship layout (c): L reading is the ship if within 6 percent
+STAGE1_MAX_KMH = 12000   # Falcon: a left speed above this after separation is stage 2
 CONFIRM_WINDOW_S = 5     # separation condition must recur within this many seconds
 STACK_SLOT = "stack"     # source_slot value of copied combined-vehicle rows
 _NUM_RE = re.compile(r"\d+(?:\.\d+)?")
@@ -80,6 +82,33 @@ def detect_family(r):
     return "starship" if n_star > n_falc else "falcon"
 
 
+def family_warnings(family, readings=None, tracks=None):
+    """Plain-English warnings when the family looks wrong.
+
+    readings (optional, with mt): the overlay layout is compared with the family.
+    tracks (optional, dict of cleaned tracks): the first-stage peak speed is checked
+    against FIRST_STAGE_MAX_KMH. Any warning returned means severity "high"."""
+    out = []
+    if readings is not None:
+        try:
+            seen = detect_family(readings)
+        except (ValueError, KeyError):
+            seen = None
+        if seen is not None and seen != family:
+            out.append(f"family '{family}' requested but the overlay layout looks like "
+                       f"{seen.capitalize()}")
+    first = FAMILY_TRACKS[family][0]
+    d = (tracks or {}).get(first)
+    if d is not None and "speed_kmh" in d:
+        v = pd.to_numeric(d["speed_kmh"], errors="coerce").to_numpy(float)
+        lim = FIRST_STAGE_MAX_KMH[family]
+        if np.isfinite(v).any() and float(np.nanmax(v)) > lim:
+            out.append(f"{family.capitalize()} {first} track reaches {float(np.nanmax(v)):.0f} "
+                       f"km/h, above the {lim:.0f} km/h expected for a first stage; the "
+                       "vehicle family or the track assignment is probably wrong")
+    return out
+
+
 def _falcon(d):
     mt = d["mt"].to_numpy(int)
     l1, l2, r1, r2 = (_nums(d, s) for s in ("L1", "L2", "R1", "R2"))
@@ -88,20 +117,43 @@ def _falcon(d):
     r2_pres = d["R2_present"].to_numpy(bool)
     sep = _first_confirmed(mt, r1_int & r2_pres & ~cin)
     after = (mt >= sep) if sep is not None else np.zeros(len(d), bool)
-    nan = np.full(len(d), np.nan)
+    n = len(d)
+    nan = np.full(n, np.nan)
     stack = ~cin
-    # overlay G: one decimal, below 10, only before separation
-    g = np.where(stack & ~after & ~r1_int & np.isfinite(r1) & (r1 < 10), r1, nan)
-    s1 = _frame(mt, np.where(stack, l1, nan), np.where(stack, l2, nan), g,
-                np.full(len(d), "L", object), sep)
+    # overlay G: one decimal, below 10. Before separation it belongs to the stack
+    # (both tracks); after separation a non-integer R1 is the stage 2 G, never a speed.
+    r1_g = stack & ~r1_int & np.isfinite(r1) & (r1 < 10)
+    g = np.where(r1_g & ~after, r1, nan)
+    g2 = np.where(r1_g, r1, nan)
+    # after separation: a left pair is stage 2 (alone on the left, for example after
+    # SECO) when the right pair shows no stage 2 speed or altitude and the left speed
+    # is above STAGE1_MAX_KMH or continues the last stage 2 speed
+    left2 = np.zeros(n, bool)
+    last2 = np.nan
+    for i in np.flatnonzero(after):
+        if cin[i]:
+            if np.isfinite(l1[i]):
+                last2 = l1[i]
+        elif r1_int[i]:
+            last2 = r1[i]
+        elif np.isfinite(l1[i]) and not np.isfinite(r2[i]):
+            near = np.isfinite(last2) and abs(l1[i] - last2) <= SHIP_CONTINUITY * last2
+            if l1[i] > STAGE1_MAX_KMH or near:
+                left2[i] = True
+                last2 = l1[i]
+    s1m = stack & ~left2
+    s1 = _frame(mt, np.where(s1m, l1, nan), np.where(s1m, l2, nan), g,
+                np.full(n, "L", object), sep)
     out = {"stage1": s1}
-    c2, r2m = cin & after, stack & after
-    v2 = np.where(c2, l1, np.where(r2m, r1, np.where(stack, l1, nan)))
-    h2 = np.where(c2, r1, np.where(r2m, r2, np.where(stack, l2, nan)))
-    slot2 = np.where(c2, "cinema", np.where(r2m, "R", STACK_SLOT)).astype(object)
-    own2 = (c2 | r2m) & (np.isfinite(v2) | np.isfinite(h2))
+    c2, r2m = cin & after, stack & after & ~left2
+    r1_speed = np.where(r1_int, r1, nan)
+    v2 = np.where(c2 | left2, l1, np.where(r2m, r1_speed, np.where(stack, l1, nan)))
+    h2 = np.where(c2, r1, np.where(left2, l2, np.where(r2m, r2, np.where(stack, l2, nan))))
+    slot2 = np.where(c2, "cinema",
+                     np.where(left2, "L", np.where(r2m, "R", STACK_SLOT))).astype(object)
+    own2 = (c2 | r2m | left2) & (np.isfinite(v2) | np.isfinite(h2))
     if own2.any():                                # no own stage 2 readings: no stage2 track
-        out["stage2"] = _frame(mt, v2, h2, g, slot2, sep)
+        out["stage2"] = _frame(mt, v2, h2, g2, slot2, sep)
     return out
 
 
@@ -141,7 +193,8 @@ def build_tracks(r, family):
 
     Rows copied from the combined-vehicle readout carry source_slot "stack"
     (Falcon stage2 before the overlay switch; Starship booster and ship before
-    the booster readout appears). Only mt >= 0 is used; duplicate mt keep the
+    the booster readout appears). Falcon stage2 rows read from the left pair after
+    separation carry source_slot "L". Only mt >= 0 is used; duplicate mt keep the
     first strip."""
     if family not in FAMILY_TRACKS:
         raise ValueError("family must be 'falcon' or 'starship'")

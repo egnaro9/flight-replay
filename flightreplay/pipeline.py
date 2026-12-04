@@ -1,5 +1,6 @@
 """End-to-end pipeline: video (or strips) -> telemetry.csv, telemetry.json, chart.png."""
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -15,17 +16,24 @@ from .glyphs import read_strips
 from .physics import (apply_boostback, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S, clean_track, derived, events,
                       fill_altitude_model, find_meco, ground_track)
 from .readings import assemble
-from .timebase import add_mission_time, fit_offset
-from .vehicles import FAMILY_TRACKS, build_tracks, detect_family
+from .timebase import BRACKET_S, add_mission_time, apply_segments, fit_offset, fit_segments
+from .vehicles import FAMILY_TRACKS, build_tracks, detect_family, family_warnings
 
 TOOL = "flightreplay 0.1.0"
-DROP_CLOCK_MISMATCH = True   # drop strips whose clock disagrees with the time base (replays)
+DROP_CLOCK_MISMATCH = True   # drop strips that cannot be placed on the time base
+G_STATUS_MIN, G_STATUS_MAX = -2.0, 10.0
 SITES = {"slc4e": ("SLC-4E, Vandenberg", 34.632, -120.611),
          "slc40": ("SLC-40, Cape Canaveral", 28.5619, -80.5772),
          "lc39a": ("LC-39A, Kennedy", 28.6082, -80.6041),
          "starbase": ("Starbase Pad, Texas", 25.9960, -97.1550)}
 ASSUMPTIONS = [
     "Overlay speed is treated as Earth-relative speed magnitude in km/h; overlay altitude in km.",
+    "Time base: mission time = video time - offset, with one offset per segment (piecewise). A "
+    "new segment starts only when at least 5 consecutive mission clock readings agree on a "
+    "different offset (stream gap or stall); isolated disagreeing readings are misreads and "
+    "are not used. A strip with an unreadable clock is used only if a consistent clock reading "
+    f"exists within {BRACKET_S} s before and after it in the same segment. A segment whose "
+    "mission time range overlaps an earlier segment by more than 5 s is a replay and is not used.",
     "Dynamic pressure uses US Standard Atmosphere 1976 density (zero above 86 km) and no wind.",
     "accel_g is the kinematic along-track acceleration d(speed)/dt (Savitzky-Golay, 7 s window).",
     "proper_g = accel_g + (g_local/g0)*sin(gamma), g_local = g0*(R/(R+h))^2: the acceleration an "
@@ -44,6 +52,13 @@ ASSUMPTIONS = [
     "spherical Earth R = 6371 km.",
     "Ground track is a great circle from the launch site along a fixed initial azimuth (no "
     "steering, no Earth rotation correction); approximate only.",
+    "downrange_km, lat and lon are always derived, never read from the overlay. track_status is "
+    "'derived' normally and 'model' on spans where they depend on a modelled altitude "
+    "(alt_status 'model') or on an assumed boostback reversal (from boostback start to end, "
+    "for both the detected burn and the readout-gap case). Values after such a span carry its "
+    "accumulated error.",
+    "g_status: 'read' where the overlay G value is finite and within -2 to 10 g, 'dropped' where "
+    "a value outside that range was removed, 'absent' where the overlay shows no G value.",
     "Gaps up to 5 s in speed or altitude are PCHIP-interpolated (status 'filled').",
     "Cleaning assumes no real along-track acceleration above 6 g and no altitude rate above the "
     "speed: readings are accepted only if consistent with the last accepted reading (tolerance "
@@ -60,7 +75,12 @@ ASSUMPTIONS = [
     "Falcon stage_sep is the overlay switch to the stage 2 view, not the physical separation; "
     "ses1 is the first sustained stage 2 proper_g above 0.6 after MECO + 3 s.",
     "SECO needs at least 5 s below 0.25 g after the last sustained thrust, or at least 3 s if "
-    "the data ends there. Max Q uses only samples whose speed and altitude are read or filled.",
+    "the data ends there.",
+    "Max Q: dynamic pressure is flat near its peak (within 1 percent for 2 to 9 s) and its "
+    "argmax sits on the 11 km kink of the standard atmosphere, so the argmax time is "
+    "ill-defined. The Max Q time is the midpoint of the contiguous window around the peak where "
+    "q is at least 99 percent of the peak (event field 'window'); the value is the peak q. Only "
+    "samples whose speed and altitude are read or filled are used.",
     "Boostback (director addition): the overlay gives only the speed magnitude, so downrange keeps "
     "growing through a boostback. A first stage burn of more than 1 g in magnitude starting 5 to "
     "120 s after MECO is taken as a boostback, and the horizontal speed is integrated with a "
@@ -114,6 +134,10 @@ def resolve_site(site):
         lat, lon = (float(x) for x in key.split(","))
     except ValueError:
         raise ValueError(f"site must be one of {sorted(SITES)} or 'lat,lon', got {site!r}") from None
+    if not (math.isfinite(lat) and math.isfinite(lon) and -90.0 <= lat <= 90.0
+            and -180.0 <= lon <= 180.0):
+        raise ValueError(f"site 'lat,lon' needs finite lat in [-90, 90] and lon in [-180, 180], "
+                         f"got {site!r}")
     return {"name": f"{lat:.4f},{lon:.4f}", "lat": lat, "lon": lon}
 
 
@@ -130,6 +154,9 @@ def _vehicle_json(d):
     v["speed_status"] = [str(a) for a in d["speed_status"]]
     for col, nd in _NUM_COLS[2:]:
         v[col] = _num_list(d[col], nd)
+    for col in ("g_status", "track_status"):
+        if col in d:
+            v[col] = [str(a) for a in d[col]]
     return v
 
 
@@ -149,6 +176,37 @@ def _process(tr, kind):
     """clean -> altitude model fill -> derived for one raw track. Returns (df, fills)."""
     d, fl = fill_altitude_model(clean_track(tr, kind))
     return derived(d), fl
+
+
+def add_g_status(d):
+    """Add g_status next to g_overlay (in place): read, dropped (value outside
+    -2..10 g, g_overlay set to NaN) or absent. Returns d."""
+    if "g_overlay" not in d:
+        d["g_overlay"] = np.nan
+    g = pd.to_numeric(d["g_overlay"], errors="coerce").to_numpy(float)
+    fin = np.isfinite(g)
+    with np.errstate(invalid="ignore"):
+        good = fin & (g >= G_STATUS_MIN) & (g <= G_STATUS_MAX)
+    d["g_overlay"] = np.where(good, g, np.nan)
+    st = np.where(good, "read", np.where(fin, "dropped", "absent")).astype(object)
+    if "g_status" in d:
+        d["g_status"] = st
+    else:
+        d.insert(list(d.columns).index("g_overlay") + 1, "g_status", st)
+    return d
+
+
+def add_track_status(d, boostback=None):
+    """Add track_status for downrange_km, lat and lon (in place): 'model' where the
+    altitude is modelled or inside the assumed boostback reversal, else 'derived'."""
+    st = np.full(len(d), "derived", object)
+    if "alt_status" in d:
+        st[d["alt_status"].to_numpy(object).astype(str) == "model"] = "model"
+    if boostback:
+        mt = d["mt"].to_numpy(float)
+        st[(mt >= boostback["t_start"]) & (mt <= boostback["t_end"])] = "model"
+    d["track_status"] = st
+    return d
 
 
 def detect_stack_meco(raw, fam):
@@ -197,14 +255,18 @@ def process_tracks(raw, fam, site_d=None, az=None):
             continue
         tr.attrs["meco_t"] = meco_t
         d, fl = _process(tr, vname)
+        add_g_status(d)
+        bb = None
         if vname == first:
             d = apply_boostback(d, meco_t)
-            info.setdefault("boostback", {})[vname] = d.attrs.get("boostback")
+            bb = d.attrs.get("boostback")
+            info.setdefault("boostback", {})[vname] = bb
         if site_d is not None and az is not None:
             d["lat"], d["lon"] = ground_track(d["downrange_km"].to_numpy(float),
                                               site_d["lat"], site_d["lon"], az)
         else:
             d["lat"], d["lon"] = np.nan, np.nan
+        add_track_status(d, bb)
         fills += [{"vehicle": vname, **f} for f in fl]
         info["clean_stats"][vname] = d.attrs.get("clean_stats")
         vehicles[vname] = d
@@ -217,6 +279,10 @@ def read_glyphs_csv(path):
     return pd.read_csv(path, dtype={"text": "string", "kind": "string"})
 
 
+def _reason_counts(frame):
+    return {str(k): int(v) for k, v in frame["tb_reason"].value_counts().items()}
+
+
 def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto", name=None,
         title=None, site=None, azimuth=None, keep_strips=False, glyphs_csv=None):
     """Run the full pipeline and return the telemetry.json dict.
@@ -225,7 +291,8 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     earlier run: the per-strip glyph readings, which reproduce every later step
     without the footage). t0/t1 are video seconds (whole video
     if None; with strips_dir they filter strips by time). Writes telemetry.csv,
-    telemetry.json and chart.png, plus readings.csv and debug.json, into out_dir."""
+    telemetry.json and chart.png, plus readings.csv and debug.json, into out_dir.
+    doc["warnings"] and doc["meta"]["timebase"]["severity"] report data problems."""
     if sum(x is not None for x in (video, strips_dir, glyphs_csv)) != 1:
         raise ValueError("give exactly one of video, strips_dir or glyphs_csv")
     if family not in ("auto", "falcon", "starship"):
@@ -263,19 +330,29 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         readings = readings[readings["t"] >= int(t0)]
     if t1 is not None:
         readings = readings[readings["t"] <= int(t1)]
-    offset, tb = fit_offset(readings)
-    r = add_mission_time(readings, offset)
+    segments, tb = fit_segments(readings)
+    offset = segments[0]["offset"]
+    r = apply_segments(readings, segments)
     r.to_csv(out / "readings.csv", index=False)
     flight = r[r["mt"] >= 0]
     n_mismatch = int((~flight["clock_ok"]).sum())
+    reason_counts = {"all_strips": _reason_counts(r), "in_flight": _reason_counts(flight)}
     if DROP_CLOCK_MISMATCH:
         flight = flight[flight["clock_ok"]]
+    else:
+        flight = flight[flight["tb_reason"] != "replay"]
     fam = detect_family(flight) if family == "auto" else family
+    warns, severity = list(tb["warnings"]), tb["severity"]
+    fam_warns = family_warnings(fam, readings=flight) if family != "auto" else []
     raw = build_tracks(flight, fam)
 
     vehicles, fills, info = process_tracks(raw, fam, site_d, az)
     if not vehicles:
         raise RuntimeError("no vehicle track could be built from the readings")
+    fam_warns += family_warnings(fam, tracks=vehicles)
+    if fam_warns:
+        warns += fam_warns
+        severity = "high"
     ev = events(vehicles, fam)
     for vname, bb in (info.get("boostback") or {}).items():
         if bb and bb.get("kind") == "burn":
@@ -293,16 +370,23 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     csv[["vehicle"] + [c for c in csv.columns if c != "vehicle"]].to_csv(out / "telemetry.csv",
                                                                          index=False)
     proof_chart(vehicles, ev, title, out / "chart.png")
+    timebase_meta = {"segments": [{**s, "offset": round(float(s["offset"]), 2)} for s in segments],
+                     "warnings": list(tb["warnings"]), "severity": severity}
     doc = {"schema": "flightreplay/1",
            "meta": {"name": name, "title": title, "family": fam, "site": site_d,
                     "azimuth_deg": az, "clock_offset_s": round(float(offset), 2),
-                    "n_strips": int(n_strips), "assumptions": list(ASSUMPTIONS), "tool": TOOL},
+                    "n_strips": int(n_strips), "timebase": timebase_meta,
+                    "assumptions": list(ASSUMPTIONS), "tool": TOOL},
+           "warnings": warns,
            "events": ev,
            "vehicles": {v: _vehicle_json(d) for v, d in vehicles.items()},
            "fills": fills}
     with open(out / "telemetry.json", "w", encoding="ascii") as f:
         json.dump(doc, f, allow_nan=False)
-    debug = {"timebase": tb, "family": fam, "family_requested": family,
+    debug = {"timebase": tb, "timebase_segments": segments,
+             "timebase_reason_counts": reason_counts,
+             "warnings": warns, "severity": severity, "family_warnings": fam_warns,
+             "family": fam, "family_requested": family,
              "stage_sep_s": info["stage_sep_s"], "meco_s": info["meco_t"],
              "stack_trim_track": info["stack_trim_track"],
              "stack_rows_removed": info["stack_rows_removed"],

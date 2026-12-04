@@ -130,6 +130,8 @@ function buildFlight(raw, entry) {
       const ev = { key: String(e.key || ''), label: String(e.label || e.key || 'Event'), t: e.t, value: e.value, veh };
       ev.title = ev.label.toUpperCase();
       ev.short = SHORT[ev.key] || ev.title.slice(0, 10);
+      // director edit (red team L3): on Falcon this event is the overlay switch to the stage 2 view
+      if (ev.key === 'stage_sep' && family === 'falcon') { ev.short = 'S2 VIEW'; ev.title = 'STAGE 2 VIEW'; }
       ev.color = veh ? veh.color : '#a9bbd6';
       ev.valueText = eventValueText(ev);
       ev.quiet = false;
@@ -139,6 +141,10 @@ function buildFlight(raw, entry) {
   for (const ev of events) {
     if (ev.key === 'peak_speed') ev.quiet = events.some((o) => o !== ev && o.key !== 'peak_speed' && Math.abs(o.t - ev.t) <= 10);
   }
+  // director edit (red team L3): on Falcon the derived SES-1 is the same overlay switch; show one globe label
+  const s2v = events.find((e) => e.key === 'stage_sep' && family === 'falcon');
+  const ses = events.find((e) => e.key === 'ses1');
+  if (s2v && ses && ses.t === s2v.t) { ses.quiet = true; s2v.title = 'STAGE 2 VIEW, SES-1'; }
   const find = (k) => events.find((e) => e.key === k) || null;
 
   const sep = find('stage_sep') || find('meco');

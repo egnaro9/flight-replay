@@ -13,7 +13,7 @@
     "perigee_km": 245,
     "apogee_km": 256,
     "inc_deg": 70.0,
-    "epoch": "2026 Oct 31 (deploy 0507:48 UTC)",
+    "epoch": "2026 Nov 1 (GCAT orbit date ODate)",
     "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)"
    },
    "celestrak_current_reference": {

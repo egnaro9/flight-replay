@@ -1,114 +1,422 @@
 {
+ "runs_dir": "runs",
  "by_launch": {
   "f9a/development": {
-   "truth_values": 116,
-   "raw_correct": 116,
+   "raw_slots": 174,
+   "raw_correct": 174,
    "raw_wrong": 0,
-   "raw_absent": 0,
-   "cleaned_correct": 116,
-   "cleaned_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 116,
+   "read_correct": 116,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 0,
+   "g": {
+    "values": 58,
+    "read_correct": 58,
+    "read_wrong": 0,
+    "removed": 0
+   }
   },
-  "f9a/holdout": {
-   "truth_values": 116,
-   "raw_correct": 116,
+  "f9a/reader holdout": {
+   "raw_slots": 174,
+   "raw_correct": 174,
    "raw_wrong": 0,
-   "raw_absent": 0,
-   "cleaned_correct": 116,
-   "cleaned_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 116,
+   "read_correct": 116,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 0,
+   "g": {
+    "values": 58,
+    "read_correct": 58,
+    "read_wrong": 0,
+    "removed": 0
+   }
   },
   "f9b/development": {
-   "truth_values": 194,
-   "raw_correct": 194,
+   "raw_slots": 216,
+   "raw_correct": 216,
    "raw_wrong": 0,
-   "raw_absent": 0,
-   "cleaned_correct": 194,
-   "cleaned_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 194,
+   "read_correct": 194,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 0,
+   "g": {
+    "values": 16,
+    "read_correct": 16,
+    "read_wrong": 0,
+    "removed": 0
+   }
   },
-  "f9b/holdout": {
-   "truth_values": 184,
-   "raw_correct": 184,
+  "f9b/reader holdout": {
+   "raw_slots": 207,
+   "raw_correct": 207,
    "raw_wrong": 0,
-   "raw_absent": 0,
-   "cleaned_correct": 184,
-   "cleaned_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 184,
+   "read_correct": 184,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 0,
+   "g": {
+    "values": 20,
+    "read_correct": 20,
+    "read_wrong": 0,
+    "removed": 0
+   }
   },
-  "nrol/generalisation": {
-   "truth_values": 102,
-   "raw_correct": 102,
+  "nrol/new launch, reader frozen": {
+   "raw_slots": 153,
+   "raw_correct": 153,
    "raw_wrong": 0,
-   "raw_absent": 0,
-   "cleaned_correct": 102,
-   "cleaned_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 102,
+   "read_correct": 102,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 0,
+   "g": {
+    "values": 51,
+    "read_correct": 51,
+    "read_wrong": 0,
+    "removed": 0
+   }
   },
-  "old23/generalisation": {
-   "truth_values": 182,
+  "old23/new launch, reader frozen": {
+   "raw_slots": 182,
    "raw_correct": 182,
    "raw_wrong": 0,
-   "raw_absent": 0,
-   "cleaned_correct": 182,
-   "cleaned_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 182,
+   "read_correct": 182,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 0,
+   "g": {
+    "values": 0,
+    "read_correct": 0,
+    "read_wrong": 0,
+    "removed": 0
+   }
   },
-  "ss14/generalisation": {
-   "truth_values": 115,
-   "raw_correct": 115,
+  "ss14/new launch, reader frozen": {
+   "raw_slots": 119,
+   "raw_correct": 119,
    "raw_wrong": 0,
-   "raw_absent": 0,
-   "cleaned_correct": 115,
-   "cleaned_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 115,
+   "read_correct": 115,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 0,
+   "g": {
+    "values": 0,
+    "read_correct": 0,
+    "read_wrong": 0,
+    "removed": 0
+   }
   },
   "ss15/development": {
-   "truth_values": 139,
+   "raw_slots": 139,
    "raw_correct": 139,
    "raw_wrong": 0,
-   "raw_absent": 0,
-   "cleaned_correct": 139,
-   "cleaned_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 139,
+   "read_correct": 139,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 0,
+   "g": {
+    "values": 0,
+    "read_correct": 0,
+    "read_wrong": 0,
+    "removed": 0
+   }
   },
-  "ss15/holdout": {
-   "truth_values": 127,
-   "raw_correct": 124,
-   "raw_wrong": 0,
-   "raw_absent": 3,
-   "cleaned_correct": 127,
-   "cleaned_wrong": 0,
+  "ss15/reader holdout": {
+   "raw_slots": 127,
+   "raw_correct": 126,
+   "raw_wrong": 1,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 1,
+   "values": 127,
+   "read_correct": 124,
+   "read_wrong": 0,
+   "filled_correct": 3,
+   "filled_wrong": 0,
    "removed": 0,
-   "cleaned_accuracy": 1.0,
-   "coverage": 1.0
+   "timebase_excluded": 1,
+   "g": {
+    "values": 0,
+    "read_correct": 0,
+    "read_wrong": 0,
+    "removed": 0
+   }
+  },
+  "ss13/true holdout": {
+   "raw_slots": 226,
+   "raw_correct": 225,
+   "raw_wrong": 0,
+   "raw_unread": 1,
+   "raw_wrong_accepted_080": 0,
+   "values": 224,
+   "read_correct": 223,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
+   "removed": 1,
+   "timebase_excluded": 0,
+   "g": {
+    "values": 0,
+    "read_correct": 0,
+    "read_wrong": 0,
+    "removed": 0
+   }
+  },
+  "ng25/true holdout": {
+   "raw_slots": 335,
+   "raw_correct": 327,
+   "raw_wrong": 1,
+   "raw_unread": 7,
+   "raw_wrong_accepted_080": 1,
+   "values": 284,
+   "read_correct": 276,
+   "read_wrong": 0,
+   "filled_correct": 6,
+   "filled_wrong": 0,
+   "removed": 2,
+   "timebase_excluded": 0,
+   "g": {
+    "values": 29,
+    "read_correct": 29,
+    "read_wrong": 0,
+    "removed": 0
+   }
+  },
+  "u432/true holdout": {
+   "raw_slots": 291,
+   "raw_correct": 291,
+   "raw_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 194,
+   "read_correct": 194,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
+   "removed": 0,
+   "timebase_excluded": 0,
+   "g": {
+    "values": 97,
+    "read_correct": 97,
+    "read_wrong": 0,
+    "removed": 0
+   }
+  }
+ },
+ "by_set": {
+  "development": {
+   "raw_slots": 529,
+   "raw_correct": 529,
+   "raw_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 449,
+   "read_correct": 449,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
+   "removed": 0,
+   "timebase_excluded": 0,
+   "g": {
+    "values": 74,
+    "read_correct": 74,
+    "read_wrong": 0,
+    "removed": 0
+   }
+  },
+  "reader holdout": {
+   "raw_slots": 508,
+   "raw_correct": 507,
+   "raw_wrong": 1,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 1,
+   "values": 427,
+   "read_correct": 424,
+   "read_wrong": 0,
+   "filled_correct": 3,
+   "filled_wrong": 0,
+   "removed": 0,
+   "timebase_excluded": 1,
+   "g": {
+    "values": 78,
+    "read_correct": 78,
+    "read_wrong": 0,
+    "removed": 0
+   }
+  },
+  "new launch, reader frozen": {
+   "raw_slots": 454,
+   "raw_correct": 454,
+   "raw_wrong": 0,
+   "raw_unread": 0,
+   "raw_wrong_accepted_080": 0,
+   "values": 399,
+   "read_correct": 399,
+   "read_wrong": 0,
+   "filled_correct": 0,
+   "filled_wrong": 0,
+   "removed": 0,
+   "timebase_excluded": 0,
+   "g": {
+    "values": 51,
+    "read_correct": 51,
+    "read_wrong": 0,
+    "removed": 0
+   }
+  },
+  "true holdout": {
+   "raw_slots": 852,
+   "raw_correct": 843,
+   "raw_wrong": 1,
+   "raw_unread": 8,
+   "raw_wrong_accepted_080": 1,
+   "values": 702,
+   "read_correct": 693,
+   "read_wrong": 0,
+   "filled_correct": 6,
+   "filled_wrong": 0,
+   "removed": 3,
+   "timebase_excluded": 0,
+   "g": {
+    "values": 126,
+    "read_correct": 126,
+    "read_wrong": 0,
+    "removed": 0
+   }
   }
  },
  "total": {
-  "truth_values": 1275,
-  "raw_correct": 1272,
-  "raw_wrong": 0,
-  "raw_absent": 3,
-  "cleaned_correct": 1275,
-  "cleaned_wrong": 0,
-  "removed": 0
+  "raw_slots": 2343,
+  "raw_correct": 2333,
+  "raw_wrong": 2,
+  "raw_unread": 8,
+  "raw_wrong_accepted_080": 2,
+  "values": 1977,
+  "read_correct": 1965,
+  "read_wrong": 0,
+  "filled_correct": 9,
+  "filled_wrong": 0,
+  "removed": 3,
+  "timebase_excluded": 1,
+  "g": {
+   "values": 329,
+   "read_correct": 329,
+   "read_wrong": 0,
+   "removed": 0
+  }
  },
+ "raw_wrong_rows": [
+  {
+   "launch": "ss15",
+   "set": "reader holdout",
+   "video_t": 2871,
+   "slot": "L2",
+   "truth": "78.0",
+   "read": "76.0",
+   "score": 0.887
+  },
+  {
+   "launch": "ng25",
+   "set": "true holdout",
+   "video_t": 554,
+   "slot": "R1",
+   "truth": "252",
+   "read": "52",
+   "score": 0.927
+  }
+ ],
  "wrong_rows": [],
- "removed_rows": []
+ "removed_rows": [
+  {
+   "launch": "ss13",
+   "set": "true holdout",
+   "video_t": 425,
+   "t": 410,
+   "vehicle": "booster",
+   "field": "speed",
+   "truth": 0.0,
+   "raw": null,
+   "final": null,
+   "status": "missing",
+   "raw_ok": false,
+   "result": "removed",
+   "cls": "removed",
+   "timebase_excluded": false
+  },
+  {
+   "launch": "ng25",
+   "set": "true holdout",
+   "video_t": 569,
+   "t": 495,
+   "vehicle": "stage2",
+   "field": "speed",
+   "truth": 23700.0,
+   "raw": null,
+   "final": null,
+   "status": "missing",
+   "raw_ok": false,
+   "result": "removed",
+   "cls": "removed",
+   "timebase_excluded": false
+  },
+  {
+   "launch": "ng25",
+   "set": "true holdout",
+   "video_t": 569,
+   "t": 495,
+   "vehicle": "stage2",
+   "field": "alt",
+   "truth": 252.0,
+   "raw": null,
+   "final": null,
+   "status": "missing",
+   "raw_ok": false,
+   "result": "removed",
+   "cls": "removed",
+   "timebase_excluded": false
+  }
+ ],
+ "g_wrong_rows": [],
+ "fill_tolerance": "a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that",
+ "accept_score": 0.8,
+ "skipped_launches": []
 }

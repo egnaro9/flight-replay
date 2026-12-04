@@ -9,12 +9,12 @@ the flight back on a 3D globe.
 
 ![Starship Flight 15 replayed from its webcast overlay](docs/hero.gif)
 
-*Starship Flight 15, replayed from numbers read off the webcast. [Full quality video (MP4)](docs/demo.mp4).*
+*Starship Flight 15, replayed from numbers read off the webcast. Speed and the booster altitude are read; the ship altitude for 273 s (T+2:20 to T+6:52) is modelled because the overlay hides it (dotted), and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4).*
 
 ## Quick start
 
 ```bash
-git clone <this repository> flightreplay && cd flightreplay
+cd flightreplay    # your clone or download of this repository
 python -m venv venv && . venv/bin/activate
 pip install -e .
 flightreplay view
@@ -30,7 +30,9 @@ and the timeline is scrubbable. Drag to orbit the camera. URL options: `?flight=
 
 ## Your own launch
 
-Download the webcast yourself (for example with `yt-dlp`), then:
+flightreplay needs a local video file of the webcast. Use a copy you are permitted to have, for
+example a download offered by the publisher or your own recording for personal use, and check
+the platform's terms. This repository ships no footage and no download tool. Then:
 
 ```bash
 flightreplay extract webcast.mp4 -o out/myflight --title "Falcon 9 Starlink 15-18" --site slc4e --azimuth 155
@@ -47,6 +49,17 @@ Outputs in `out/myflight/`:
 
 Sites: `lc39a`, `slc40`, `slc4e`, `starbase`, or `lat,lon`. The site and azimuth only feed the
 approximate ground track.
+
+**Exit codes and warnings.** `0`: done (warnings, if any, are printed). `2`: a usage or input error
+(missing file, bad site or azimuth, a CSV without the expected columns, no ffprobe), reported in
+one line without a traceback. `3`: the outputs were written but a high-severity warning means they
+should not be trusted without review, for example a stage 1 track faster than any first stage, a
+forced `--family` that disagrees with the overlay, a replay, or more than 10 percent of the in-flight strips off the time base. The
+time base handles stream stalls and replays: it fits one clock offset per segment, warns when the
+offset changes (a stall or gap), and drops strips that repeat mission time already covered
+(a replay) or whose clock disagrees with the time base. Every warning is also stored in
+`telemetry.json` (`warnings`, `meta.timebase`) and every strip's reason in `readings.csv`
+(`tb_reason`: `ok`, `clock_mismatch`, `unbracketed`, `replay`).
 
 ## How it works
 
@@ -69,7 +82,9 @@ approximate ground track.
 **Measured versus modelled.** Speed, altitude and G are what the overlay shows. Everything else
 (acceleration, q, Max Q, downrange, the ground track, model spans) is derived and only as good
 as its assumptions: the azimuth is assumed for some flights, and downrange assumes a constant
-heading. The overlay speed is Earth-relative (it reads 0 on the pad, and the orbit check below
+heading. In `telemetry.csv`, `g_status` says whether G was read, dropped or absent, and
+`track_status` is `derived` where downrange, lat and lon come from read values and `model` where
+they rest on a modelled altitude or the boostback model. The overlay speed is Earth-relative (it reads 0 on the pad, and the orbit check below
 confirms it), and its G value is proper acceleration (about 1 g on the pad).
 
 ## How well it works
@@ -81,35 +96,75 @@ pip install -e ".[test,verify]"
 python scripts/verify_all.py
 ```
 
-It reruns all six pipelines from the saved readings, the accuracy evaluation, the SpaceX timeline
+It reruns every pipeline from the saved readings, the accuracy evaluation, the frozen-code holdout, the SpaceX timeline
 and orbit cross-checks, the mutation suite, the broken-reader fleet, the test suite,
 `readme-test-count` and `deadgate`, then rewrites the block below. CI runs it with `--check`,
 which fails if this README no longer matches.
 
-**Truth** is an independent transcription of randomly sampled frames: a vision model read each
-overlay strip from the image alone, and a sample was checked by eye. Three launches were used to
-build the reader; three more (NROL-136, the 2023 Starlink overlay and Starship Flight 14) were
-scored on frozen code. A *holdout* sample was drawn after the code was frozen.
+**Truth** is a transcription of randomly sampled overlay strips by the vision model
+claude-fable-5-2, which saw only the strip image. The AI director spot-checked 36 strips by eye;
+no human checked the truth. The sampling and transcription scripts are in `dev/gate/` and the
+truth files in `data/truth/`, so the truth can be re-derived or checked by hand. The truth sets
+differ in what they can show:
+
+- *development* and *reader holdout* (Starlink 15-18, USSF-627, Starship Flight 15) and *new
+  launch, reader frozen* (NROL-136, the 2023 Starlink overlay, Starship Flight 14) were all
+  available while the cleaning was being written, so they are **in-sample for the cleaning**.
+- *true holdout* (Starship Flight 13, Falcon 9 NG-25, Falcon 9 USSF-432): after red team round 1
+  the cleaning was frozen (`dev/freeze_r1/`, with SHA-256 hashes) and only then were three new
+  launches and a fresh seed drawn. The frozen code's score on them is the out-of-sample result.
+  The current code was then fixed using NG-25, so its rows for that launch are in-sample.
+
+**Raw reading versus cleaned values.** The raw table scores every slot string the reader
+produced, before the time base or the cleaning removes anything. The cleaned table scores the
+final per-vehicle values. A filled value counts as correct within the fill tolerance stated under
+the table, so "filled correct" is a looser claim than "read correct".
+
+**Known reader error the threshold does not stop.** On Starship Flight 15 the reader accepted
+three consecutive booster altitudes with an 8 read as a 6 (T+4:35 to T+4:37: 76.7, 76.3 and 76.0
+km where the truth at T+4:37 is 78.0 km), at correlation score 0.887. The reader cannot catch
+this: 0.887 is well above the 0.80 threshold, and an 8 and a 6 in this font differ by only a few
+pixels. The 0.80 threshold is a reject level for unreadable strips, not a guarantee that accepted
+digits are right. The cleaning does catch it: a 2.5 km drop in one second is far outside what the
+booster's speed allows, and all three values are removed and refilled. In the real run the T+4:37
+strip was first dropped by the time base (its clock froze), so the truth sample alone cannot show
+that; the test `test_h2_ss15_eight_read_as_six_run_is_removed_by_cleaning` puts it back and checks
+that the cleaning removes all three. Smaller misreads of the same kind can survive (see the 8-as-6
+broken reader below).
 
 **Cross-checks** compare the derived events with SpaceX's published mission timelines
-(spacex.com) and the host callouts in the webcast captions, and propagate the state after SECO
-to an orbit compared with the published first orbit of the payloads (GCAT). SpaceX timelines are
-pre-launch nominal values, so differences of a few seconds are expected; the derived MECO
-matches the overlay's own G-force drop. Derived Max Q lands 3 to 11 s after SpaceX's time. The
-dynamic pressure curve is flat near its peak: at SpaceX's time the derived q is already 96.9 to
-98.1 percent of its maximum, so the peak itself is only loosely defined by 1 s samples and an
-atmosphere model. The one large miss, Starship Flight 14 SECO 15 s late, is real: SpaceX reported
-that an engine shut down early on that flight and the ship burned longer to compensate.
+(spacex.com) and the host callouts in the webcast captions (only the derived callout times and a
+short quote per event are kept), and propagate the state after SECO to an orbit compared with the
+published first orbit of the payloads (GCAT). SpaceX timelines are pre-launch nominal values, so
+differences of a few seconds are expected; the derived MECO matches the overlay's own G-force
+drop. On Falcon, the overlay STAGE 2 VIEW event is when the overlay switches to stage 2, which
+comes after the actual separation; it is labelled that way in the viewer and the table.
+
+**Max Q is a measured bias, not a precise event.** Dynamic pressure uses the overlay speed
+(Earth-relative, which is close to airspeed because the atmosphere turns with the Earth), the
+overlay altitude and the US Standard Atmosphere 1976. The q curve is flat near its peak: at
+SpaceX's time the derived q is already 96.9 to 98.7 percent of its maximum, and shifting the
+altitude by 1 km moves the peak by 3 to 8 s. flightreplay therefore reports Max Q as the middle of
+the window where q is within 1 percent of its peak, and gives the window. On Falcon the Max Q
+difference to SpaceX (2 to 6 s late) is within 2 s of the MECO difference on the same launch
+(4 to 5 s late), so it is mostly a common offset between the nominal timeline and the flight, not a Max Q
+error. On Starship the derived Max Q is still 3 to 11 s later than SpaceX's nominal time while
+MECO agrees within 1 s; for Flight 15 the host callout (T+1:03) is within 1 s of the derived
+T+1:04. Treat Starship Max Q as late by up to about 10 s against the nominal timeline.
 
 **Mutation testing** ([evalmut](https://github.com/egnaro9/evalmut)): 240 trusted readings get
 planted reader faults (digit swaps, dropped digits, decimal shifts, frozen frames, clock skips,
 junk runs and more). A mutant is *caught* when the cleaning no longer reports the planted value as
 read. Only material faults count (at least 50 km/h or 1 percent of speed, 0.5 km or 1 percent of
-altitude). The *gate-era* column is the original cleaning, frozen before stage 2.
+altitude). The *gate-era* column is the original cleaning, frozen before stage 2. Separately, the
+test suite was checked against 18 single-line parameter mutants of the package (the red team's
+harness); `tests/test_round1.py` holds the targeted tests.
 
 **Broken readers** (the reference-fleet method): six deliberately faulty readers, each modelled on
 a real failure seen during development, rerun the full pipeline on three launches with seeded
-faults. Every one must be detectable.
+faults, plus one control. The rule can fail: a member is detected only if the cleaning catches at
+least 90 percent of its material faults on every launch with enough of them, and the control (a
+smooth 2 percent altitude bias that no cleaning step can see) must come out not detected.
 
 <!-- verify_all:begin -->
 ### Reading accuracy against independent truth
@@ -208,27 +263,34 @@ Test suite: 164 tests.
 
 ### What survives
 
-Mutants the current cleaning misses, and why:
+Mutants the current cleaning misses (counts in the table above), and why:
 
-- **Clock repeats and skips** (15 and 11): a repeated or skipped clock second shifts a value by
-  one second, which is physically plausible at the 1 s sample rate. These change the time of a
-  value, not the value, and stay within the gate by design.
-- **Junk runs** (18 of 230): a short run of wrong but smooth values that starts right at a gap
-  or at the start of a track has no trusted neighbour to be judged against.
-- **Digit swaps** (13, for example 8 read as 6) and **swapped fields** (1): a swap in a low digit
-  that lands within the local fit tolerance looks like real data.
+- **Clock repeats and skips**: a repeated or skipped clock second shifts a value by one second,
+  which is physically plausible at the 1 s sample rate. These change the time of a value, not the
+  value, and stay within the gate by design.
+- **Junk runs**: a short run of wrong but smooth values that starts right at a gap or at the start
+  of a track has no trusted neighbour to be judged against.
+- **Digit swaps** (for example 8 read as 6) and **swapped fields**: a swap in a low digit that lands
+  within the local fit tolerance looks like real data.
 
-Real readers produce faults of these kinds rarely; on the real launches the cleaned tracks have
-zero wrong values against truth. The broken-reader table shows the same: faults that survive
-cleaning are almost all small (the material count is in brackets).
+The broken-reader table shows the same pattern on full pipelines: the 8-as-6 and stale-frame
+readers are not detected, because some of their faults are small enough to pass every check. On
+the true holdout the frozen cleaning left 4 wrong values, all from one new NG-25 overlay layout
+(a G reading taken as stage 2 speed), which is a vehicle-assignment error rather than a reading
+error; it is fixed in the current code.
 
 ## Limitations
 
-- Tested on six SpaceX webcasts with the 2023 to 2026 overlays. Other overlay generations or
-  restreams with a different scale may need new font templates.
+- Tested on nine SpaceX webcasts with the 2023 to 2026 overlays. Other overlay generations or
+  restreams with a different scale may need new font templates, and new overlay layouts can
+  confuse the vehicle assignment (as NG-25 did).
+- The reader's 0.80 score threshold rejects unreadable strips; it does not guarantee that an
+  accepted digit is right. The cleaning catches large misreads, not small ones.
 - One reading per second. Events are resolved to about a second; SpaceX's timeline is nominal.
+  Max Q is loosely defined (see above).
 - The Starship ship altitude during the readout gap and the Starship boostback are models.
 - Ground tracks assume a launch azimuth and a constant heading, so they are approximate.
+- The truth is an AI transcription with an AI spot check, not a human-checked reference.
 - Not affiliated with or endorsed by SpaceX. No webcast footage is redistributed.
 
 ## Repository layout
@@ -237,20 +299,22 @@ cleaning are almost all small (the material count is in brackets).
 |---|---|
 | `flightreplay/` | the package: reader, cleaning, events, pipeline, CLI |
 | `viewer/` | static 3D viewer (three.js), with the demo flights in `viewer/data/` |
-| `data/` | derived glyph readings for six launches, truth samples, golden events |
-| `runs/` | pipeline outputs for the six launches |
+| `data/` | derived glyph readings for nine launches, truth samples, golden events |
+| `runs/` | pipeline outputs for the nine launches |
 | `validation/` | accuracy, mutation suite, broken readers and their results |
 | `crosscheck/` | SpaceX timelines, caption callouts, orbit check |
 | `scripts/verify_all.py` | the one command behind every number above |
-| `dev/` | build history: gate-era scripts, every prompt and raw model output, recording tools |
+| `dev/` | build history: gate-era scripts, every prompt and raw model output, recording tools, and `dev/freeze_r1/` (the frozen cleaning scored on the true holdout) |
 
 ## How this was built
 
-flightreplay was built overnight with **Grok Bot directing Claude Fable 5.2**. Grok Bot ran it
-around the clock with minimal input from Erik: it wrote the specs, reviewed and ran everything,
-verified each number, and wrote the glue; Fable wrote most of the code. Every prompt, every raw
-output, what was accepted or fixed, token usage and spend are in [BUILD_LOG.md](BUILD_LOG.md),
-and the prompts and outputs themselves are in `dev/fable/`.
+flightreplay was built in one overnight session starting Dec 3, 2026 at 11:50 PM ET, with
+**Grok Bot directing Claude Fable 5.2**. Grok Bot wrote the specs, reviewed and ran everything,
+verified each number and wrote the glue; Fable wrote most of the code. Erik's input was a
+go-ahead, the brief and its scope messages, one steering message, a resume after an interruption
+and the relay of an independent red team review; BUILD_LOG.md counts each one. Every prompt,
+every raw output, what was accepted or fixed, token usage and spend are in
+[BUILD_LOG.md](BUILD_LOG.md), and the prompts and outputs themselves are in `dev/fable/`.
 
 ## Credits
 

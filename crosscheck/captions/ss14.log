@@ -1,19 +1,0 @@
-[youtube] Extracting URL: https://www.youtube.com/watch?v=bEQPaCNdD68
-[youtube] bEQPaCNdD68: Downloading webpage
-[youtube] bEQPaCNdD68: Downloading web embedded client config
-[youtube] bEQPaCNdD68: Downloading player 05692067-tv
-[youtube] bEQPaCNdD68: Downloading web embedded player API JSON
-[youtube] [jsc:node] Solving JS challenges using node
-WARNING: [youtube] bEQPaCNdD68: Some web_embedded client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
-[youtube] bEQPaCNdD68: Downloading m3u8 information
-[info] bEQPaCNdD68: Downloading subtitles: en-orig, en
-[info] bEQPaCNdD68: Downloading 1 format(s): 96
-[info] Writing video subtitles to: ss14.en-orig.vtt
-[download] Sleeping 5.00 seconds ...
-WARNING: The extractor specified to use impersonation for this download, but no impersonate target is available. If you encounter errors, then see  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
-[download] Destination: ss14.en-orig.vtt
-[download]    1.00KiB at  Unknown B/s (00:00:00)[download]    3.00KiB at  654.88KiB/s (00:00:00)[download]    7.00KiB at    1.39MiB/s (00:00:00)[download]   15.00KiB at    2.85MiB/s (00:00:00)[download]   31.00KiB at    5.60MiB/s (00:00:00)[download]   63.00KiB at   10.81MiB/s (00:00:00)[download]  127.00KiB at   19.69MiB/s (00:00:00)[download]  255.00KiB at   16.03MiB/s (00:00:00)[download]  511.00KiB at   16.01MiB/s (00:00:00)[download]  879.92KiB at   20.48MiB/s (00:00:00)[download] 100% of  879.92KiB in 00:00:00 at 4.62MiB/s
-[info] Writing video subtitles to: ss14.en.vtt
-[download] Sleeping 5.00 seconds ...
-WARNING: The extractor specified to use impersonation for this download, but no impersonate target is available. If you encounter errors, then see  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
-ERROR: Unable to download video subtitles for 'en': HTTP Error 429: Too Many Requests

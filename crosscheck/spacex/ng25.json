@@ -1,0 +1,65 @@
+{
+ "source": "https://content.spacex.com/api/spacex-website/missions/ng25",
+ "page": "https://www.spacex.com/launches/ng25",
+ "mission_id": "ng25",
+ "retrieved": "2026-12-04",
+ "disclaimer": "All Times Approximate",
+ "timeline": [
+  {
+   "time": "00:01:09",
+   "description": "Max Q (moment of peak mechanical stress on the rocket)"
+  },
+  {
+   "time": "00:02:13",
+   "description": "1st stage main engine cutoff (MECO)"
+  },
+  {
+   "time": "00:02:17",
+   "description": "1st and 2nd stages separate"
+  },
+  {
+   "time": "00:02:21",
+   "description": "Stage 1 flip"
+  },
+  {
+   "time": "00:02:25",
+   "description": "2nd stage engine starts (SES-1)"
+  },
+  {
+   "time": "00:02:30",
+   "description": "Boostback burn starts"
+  },
+  {
+   "time": "00:02:53",
+   "description": "Fairing separation"
+  },
+  {
+   "time": "00:03:21",
+   "description": "Boostback burn ends"
+  },
+  {
+   "time": "00:05:50",
+   "description": "1st stage entry burn begins"
+  },
+  {
+   "time": "00:06:07",
+   "description": "1st stage entry burn ends"
+  },
+  {
+   "time": "00:07:12",
+   "description": "1st stage landing burn begins"
+  },
+  {
+   "time": "00:07:38",
+   "description": "1st stage lands at LZ-40"
+  },
+  {
+   "time": "00:08:33",
+   "description": "2nd stage engine cutoff (SECO-1)"
+  },
+  {
+   "time": "00:14:39",
+   "description": "Cygnus XL Deploys"
+  }
+ ]
+}

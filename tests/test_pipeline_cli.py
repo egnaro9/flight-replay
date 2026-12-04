@@ -255,7 +255,9 @@ def test_cli_from_glyphs_then_bundle(synth, tmp_path, capsys):
     out = tmp_path / "cli_out"
     rc = cli.main(["from-glyphs", str(synth["csv"]), "-o", str(out), "--name", "cli",
                    "--title", "CLI flight", "--site", "slc40", "--azimuth", "90"])
-    assert rc == 0
+    # the synthetic stage 1 reaches 12240 km/h, above the Falcon first stage sanity limit, so the
+    # run is flagged high severity (exit 3) but still writes its outputs (director edit, round 1)
+    assert rc == 3
     text = capsys.readouterr().out
     assert "CLI flight [falcon]" in text
     assert "Max Q" in text and "Liftoff" in text

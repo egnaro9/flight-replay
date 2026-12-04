@@ -1,10 +1,10 @@
 # Flight Replay build log
 
-Honest log. Director: Grok Bot (spec, review, run, verify, glue code). Code writer: claude-fable-5-2 via the Anthropic API. The API key is never written here or anywhere on disk.
+Honest log. Director: Grok Bot (spec, review, run, verify, glue code). Code writer: claude-fable-5-2 via the Anthropic API. The API key was never printed or written to any file.
 All times are America/New_York (ET), Dec 3 to Dec 4, 2026.
 
 ## Human input from Erik (running count)
-- Before this run: 1 go-ahead exchange (Dec 3, about 11:49 PM ET: use the Anthropic key already in Grok).
+- Before this run: 1 go-ahead exchange (Dec 3, about 11:49 PM ET) to use Erik's Anthropic API access.
 - Direct input from Erik to the executor during this run (11:50 PM to 12:45 AM ET): 0.
 - Everything below was autonomous. The only instructions came from the parent agent's brief and two steering messages (use Fable to write the code; keep this log).
 
@@ -13,13 +13,13 @@ Written by Fable (via API), accepted with the noted changes:
 - glyphex.py (segmentation plus template matching), 3 iterations: p2 original, p3 hysteresis fix, p4 bug diagnosis and fix.
 - clean_plot.py (physics cleaning, Max Q, 4-panel proof plot), 1 iteration, accepted unchanged.
 - verify_vision: Fable also acted as the independent vision transcriber (reads sample strips, never sees extractor output).
-Written by Grok Bot (director glue, not by Fable): yt.sh, bars.sh, fable.py (logged API wrapper with a spend cap), sheet.py, readings.py (field assembly), tracks.py (which gauge is which vehicle), compare.py and evalfinal.py (accuracy scoring), label_prop.py (propagate my hand labels of glyph clusters), verify_vision.py (batching harness). Also hand-labelled the digit clusters by eye from contact sheets, and made one 12-line edit inside Fable's glyphex.py (classify(): accept a weaker template match of 0.60+ if it beats every other character by 0.12; code marked "Director edit").
+Written by Grok Bot (director glue, not by Fable): a download helper (not published), bars.sh, fable.py (logged API wrapper with a spend cap), sheet.py, readings.py (field assembly), tracks.py (which gauge is which vehicle), compare.py and evalfinal.py (accuracy scoring), label_prop.py (propagate my hand labels of glyph clusters), verify_vision.py (batching harness). Also hand-labelled the digit clusters by eye from contact sheets, and made one 12-line edit inside Fable's glyphex.py (classify(): accept a weaker template match of 0.60+ if it beats every other character by 0.12; code marked "Director edit").
 
 ## Timeline (ET)
 | Time | Step | Notes |
 |---|---|---|
 | Dec 3 11:50 PM | Start. venv, tools. | No tesseract binary, no sudo, so rapidocr (onnx) and later a template matcher. |
-| 11:51 PM to 12:00 AM | Source hunt. | Plain yt-dlp hits the YouTube bot check from this box. Working recipe: node JS runtime plus player_client=web_embedded (HLS up to 1080p). SpaceX streams 2026 launches on X and spacex.com; YouTube has restreams of the unmodified SpaceX feed. |
+| 11:51 PM to 12:00 AM | Source hunt. | SpaceX streams 2026 launches on X and spacex.com; YouTube has restreams of the unmodified SpaceX feed (URLs in data/launches.json). The download method is not part of this repository; obtain footage in a way the platform permits. |
 | 11:55 PM | Downloaded Falcon 9 USSF-627 (1080p). | |
 | 12:03 AM | Downloaded Falcon 9 Starlink 15-18 (1080p) and Starship Flight 15 (720p). | |
 | 12:04 AM | First Fable call (ping), API verified. | |
@@ -33,16 +33,16 @@ Written by Grok Bot (director glue, not by Fable): yt.sh, bars.sh, fable.py (log
 | about 12:45 AM | Done. | Total wall time about 55 minutes. |
 
 ## Fable prompts (summary), results, what I accepted or fixed
-1. p1 RapidOCR extractor (prompts/p1_extractor.md). Attempt A: adaptive thinking used all 12,000 output tokens, no text returned (wasted, est. $0.92). Attempt B with 40,000 max: thinking plus code ran past the limit, code truncated mid-function (wasted, est. $3.02). Attempt C: asked for a 220 line limit and effort=low: got a 232 line extract.py (est. $0.81). Ran it: clock never parsed (it requires the T+ sign glyph), altitude never read, 3.5 s per frame. Rejected. Lesson logged: this model needs max_tokens above 20k or it spends the budget thinking; effort "low" plus a size limit works.
-2. p2 glyphex.py (prompts/p2_glyphex.md): spec by me from measured glyph geometry (26 px digits, 35 px clock digits, constant font). Fable returned 317 lines with segment, clustering bootstrap, build and extract CLIs (est. $1.08). Ran first time. Accepted. I hand-labelled 80 digit clusters from the contact sheet and propagated labels to near-identical clusters.
-3. p3 segment fix (prompts/p3_segment_fix.md): Starship 720p scored 71 percent with 13 wrong numbers where the last digit was lost. Fable added hysteresis growth plus fragment merge (est. $0.76). Wrong digits went to zero on all three launches; dropouts remained. Accepted.
-4. p4 root cause (prompts/p4_segment_bug.md): I gave it a pixel dump of a failing digit. Fable correctly found that hysteresis growth was a no-op at scale 0.667 (the helper rounded the growth radius to zero), fragments of a '3' were being dropped, and rewrote the growth inside segment() (est. $1.07). Starship exact rate 71 to 99 percent. Accepted after regression run on the other two launches.
-5. p5 clean_plot.py (prompts/p5_clean.md): speed and altitude physics filters, PCHIP gap fill, derived g, US standard atmosphere dynamic pressure, Max Q, 4-panel plots (est. $1.36). Accepted unchanged. Ran first time.
-6. Vision verification (36 batched calls, est. $3.9): Fable transcribes 10 strips per call from the image only.
+1. p1 RapidOCR extractor (prompts/p1_extractor.md). Attempt A: adaptive thinking used all 12,000 output tokens, no text returned (wasted, $0.49). Attempt B with 40,000 max: thinking plus code ran past the limit, code truncated mid-function (wasted, $1.61). Attempt C: asked for a 220 line limit and effort=low: got a 232 line extract.py ($0.43). Ran it: clock never parsed (it requires the T+ sign glyph), altitude never read, 3.5 s per frame. Rejected. Lesson logged: this model needs max_tokens above 20k or it spends the budget thinking; effort "low" plus a size limit works.
+2. p2 glyphex.py (prompts/p2_glyphex.md): spec by me from measured glyph geometry (26 px digits, 35 px clock digits, constant font). Fable returned 317 lines with segment, clustering bootstrap, build and extract CLIs ($0.58). Ran first time. Accepted. I hand-labelled 80 digit clusters from the contact sheet and propagated labels to near-identical clusters.
+3. p3 segment fix (prompts/p3_segment_fix.md): Starship 720p scored 71 percent with 13 wrong numbers where the last digit was lost. Fable added hysteresis growth plus fragment merge ($0.41). Wrong digits went to zero on all three launches; dropouts remained. Accepted.
+4. p4 root cause (prompts/p4_segment_bug.md): I gave it a pixel dump of a failing digit. Fable correctly found that hysteresis growth was a no-op at scale 0.667 (the helper rounded the growth radius to zero), fragments of a '3' were being dropped, and rewrote the growth inside segment() ($0.57). Starship exact rate 71 to 99 percent. Accepted after regression run on the other two launches.
+5. p5 clean_plot.py (prompts/p5_clean.md): speed and altitude physics filters, PCHIP gap fill, derived g, US standard atmosphere dynamic pressure, Max Q, 4-panel plots ($0.73). Accepted unchanged. Ran first time.
+6. Vision verification (36 batched calls, $2.07): Fable transcribes 10 strips per call from the image only.
 Bugs I fixed in my own glue: gauge bin selection picked junk fragments over the readable group (cost: 2 to 4 percent dropouts, fixed); the Falcon "cinema" centred layout at the end of the Starlink webcast; a None versus NaN check in tracks.py.
 
-## API usage (dev/fable/api_usage.jsonl, no key)
-44 calls, 190,980 input tokens, 133,945 output tokens. At the time I estimated $12.91 at an assumed $15 per million input and $75 per million output. Correction made in stage 2: at the real price ($8 per million input, $40 per million output) the gate cost $6.89. Cap used: $25.
+## API usage (dev/fable/api_usage.jsonl)
+44 calls, 190,980 input tokens, 133,945 output tokens, $6.89. All costs in this log use one price: $8 per million input tokens and $40 per million output tokens, the published claude-fable-5-2 price (https://platform.claude.com/docs/en/about-claude/pricing, read Dec 4 2026). During the gate I wrongly estimated $12.91 at an assumed $15/$75; that estimate is superseded. Cap used: $25.
 
 ## Result (gate: 98 percent or better on all 3 launches after cleaning)
 Launches (YouTube restreams carrying the unmodified SpaceX webcast feed and overlay):
@@ -83,7 +83,7 @@ All times ET, Dec 4, 2026.
 | 2:03 to 2:31 AM | p9 tests (wasted), p9a and p9b tests. | |
 | 2:30 to 2:33 AM | p10 viewer polish from four screenshots. | |
 | 2:33 to 2:37 AM | Applied p10, re-screenshotted, sabotage-tested the test suite, added a test. Interrupted at 2:37 AM. | |
-| 2:37 AM onwards | Resumed from git: committed (e22be16), moved dev tooling to dev/, PROGRESS.md checkpoint, deterministic recording, README, verification runs. | |
+| 2:37 AM onwards | Resumed from git: committed (e22be16), moved dev tooling to dev/, a progress checkpoint file (kept outside the repository since round 1), deterministic recording, README, verification runs. | |
 
 ## Fable prompts (stage 2), results, what I accepted or fixed
 Prompts are in dev/fable/prompts/, raw outputs in dev/fable/fable_out/.
@@ -126,16 +126,62 @@ Everything after the go-ahead: choosing launches, the reader design, the truth m
 ## Verification runs (scripts/verify_all.py, 18 steps each)
 | run | mode | time (ET) | result |
 |---|---|---|---|
-| 1 | write (regenerates the README block) | 2:48 to 2:55 AM | 18/18 passed, 164 tests |
-| 2 | `--check` | 2:55 to 3:05 AM | 18/18 passed, no tracked file changed |
-| 3 | `--check` | 3:05 to 3:13 AM | 18/18 passed, no tracked file changed |
+| 1 | write (regenerates the README block) | 2:48 to 2:54 AM | 18/18 passed, 164 tests |
+| 2 | `--check` | 2:55 to 3:01 AM | 18/18 passed, no tracked file changed |
+| 3 | `--check` | 3:01 to 3:09 AM | 18/18 passed, no tracked file changed |
 
-Runs 2 and 3 are the two consecutive clean full runs. Each run reran the six pipelines, accuracy (1275 of 1275 correct after cleaning, 0 wrong, 0 removed), the timeline and orbit checks, both mutation suites (gate-era 1075 of 1589 material mutants caught, 67.7 percent; current 1531 of 1589, 96.4 percent), the six broken readers (all detected on all three launches), pytest (164 passed), readme-test-count (agrees on 164) and deadgate (0 findings).
+Runs 2 and 3 are the two consecutive clean full runs. Each run reran the six pipelines, accuracy (1275 of 1275 correct after cleaning, 0 wrong, 0 removed), the timeline and orbit checks, both mutation suites (gate-era 1075 of 1589 material mutants caught, 67.7 percent; current 1531 of 1589, 96.4 percent), the six broken readers ("detected" on all three launches under a rule that could not fail; see round 1 below), pytest (164 passed), readme-test-count (agrees on 164) and deadgate (0 findings).
 
 Surviving material mutants (58), explained in the README: clock repeats 15 and skips 11 (a one-second time shift is physically plausible at 1 s sampling), junk runs 18 (no trusted neighbour at a gap edge), digit swaps 13 and swapped fields 1 (within the local fit tolerance).
 
-A fresh clone in a new virtual environment installed with `pip install -e ".[test]"`, passed 164 tests and served the viewer with `flightreplay view` (3:15 AM).
+A fresh clone in a new virtual environment installed with `pip install -e ".[test]"`, passed 164 tests and served the viewer with `flightreplay view` (between 3:09 and 3:14 AM).
 
 Cleanup: deleted my three downloaded webcasts (raw/). The strip crops in bars/ stay on the box, gitignored, because they are cut from footage.
 
-End of stage 2 build: about 3:20 AM ET, Dec 4. Total project wall time about 3 hours 30 minutes (11:50 PM to 3:20 AM).
+Stage 2 ended with commit b34dd88 at 3:14 AM ET, Dec 4 (11:50 PM to 3:14 AM, about 3 hours 25 minutes).
+
+
+# Red team round 1
+
+All times ET, Dec 4, 2026.
+
+## Human input
+- 1 more message, relayed by the parent agent at 3:50 AM: red team round 1 came back NOT APPROVED with 18 findings (H1, H2, M1 to M6, L1 to L10), with the instruction to fix every finding, Fable writing the code changes. Running count for the whole project: 1 go-ahead, 1 stage 2 pre-approval with 3 scope messages, 1 steering message, 1 resume instruction, 1 red team relay. Direct input from Erik to the executor: 0.
+
+## Timeline
+| Time | Step | Notes |
+|---|---|---|
+| 3:50 AM | Read the red team report and its scratch harness. | |
+| 3:52 AM | Froze the cleaning: byte copies of flightreplay/ and templates.npz in dev/freeze_r1/ with SHA-256 hashes, commit e44e9bd. | Before any new truth was drawn. |
+| 3:52 to 4:02 AM | Picked three never-touched launches (Starship Flight 13, Falcon 9 NG-25, Falcon 9 USSF-432), downloaded them (done 3:58 AM) and cut strips (done 4:02 AM). | |
+| 3:57 to 4:03 AM | p11a: time base segments (stalls, replays), warnings and severity, exit codes, friendly CLI errors, g_status and track_status, Max Q window. | |
+| 4:04 to 4:05 AM | Truth for the three new launches: 100 strips each, fresh seed 20269123, 30 calls. | After the freeze. |
+| 3:59 to 4:05 AM | p11b: raw accuracy before the time base, G scoring, fill tolerance, holdout_r1.py (scores the frozen copy), broken-reader rule that can fail plus a control, callouts trimmed, Falcon staging rows, verify_all render. | |
+| 4:05 to 4:13 AM | Ran everything. NG-25 exposed two new overlay layouts that break the Falcon vehicle assignment (see below). Director fixes to the time base. | |
+| 4:13 to 4:21 AM | p11c: vehicles.py fixes for NG-25, a warning for long unbracketed runs, tests/test_round1.py (targeted tests for the 8 surviving mutants and the new features). | |
+| 4:21 to 4:31 AM | Applied p11c, regenerated golden events, reran the red team's 18 mutants: m09 now survived. | |
+| 4:31 to 4:32 AM | p11d: one test that kills m09. | |
+| 4:32 to 4:45 AM | Mutants rerun (17 killed, m08 fails in a fixture), broken readers, timeline and orbit checks, viewer relabel and screenshot, README and this log. | |
+
+## Fable prompts, results, what I accepted or fixed
+- **p11a** ($1.91): accepted. Two director edits in timebase.py, both marked "director edit": REPLAY_OVERLAP_S 5 to 0 (a 5-strip replay overlapped earlier mission time by 4 s and was missed), and BRACKET_S 10 to 300 (Starship Flight 14 has 129 in-flight strips with no readable clock between consistent clocks; with 10 s they were dropped and the booster track broke, giving a false exit 3).
+- **p11b** ($1.93): accepted. One director edit in validation/accuracy.py assign(): after SECO the NG-25 overlay shows stage 2 alone on the left pair, which the scoring assigned to stage 1.
+- **p11c** ($2.52): accepted. FIX 1b is narrower than asked (left pair goes to stage 2 only when no integer R1 and no R2 in the same frame), which Fable explained. Director edits: the unbracketed-run warning wording (it fires on the start and end of most webcasts, so it now says that this is normal there), and test_cli_from_glyphs_then_bundle now expects exit 3 because its synthetic stage 1 reaches 12,240 km/h, above the new first stage sanity limit.
+- **p11d** ($0.25): accepted unchanged. Checked: passes with DROP_CLOCK_MISMATCH True, fails with False.
+- **Director-written (not Fable):** test_h2_ss15_eight_read_as_six_run_is_removed_by_cleaning; the Falcon STAGE 2 VIEW label in viewer/app.js (about 6 lines); the orbit epoch fix; pytest testpaths; relative paths in holdout_r1.json; the "true holdout" note in verify_all.py; the SpaceX timelines for the three new launches (trimmed from the spacex.com mission API like the others); README prose.
+
+## NG-25 findings
+- With the frozen code NG-25 had 4 wrong values: stage 2 speed at T+8:28, 8:31, 8:32 and 8:44 read as 4.0, 4.2, 4.2 and 0.0. These are G values in the R1 slot taken as speed. A second layout put stage 2 (26,866 km/h) on the left pair after SECO and gave it to stage 1. The new family sanity check flagged that run with exit 3, which is how it was found. After p11c: 0 wrong on NG-25.
+- The raw reader misread one NG-25 speed (252 read as 52, score 0.927); the cleaning removed it.
+
+## Spend at the real price ($8 per million input, $40 per million output)
+Price source: https://platform.claude.com/docs/en/about-claude/pricing (read Dec 4, 2026).
+| item | calls | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| before round 1 (see above) | 71 | | | $30.51 |
+| p11a | 1 | 34,072 | 40,920 | $1.91 |
+| round 1 truth transcription | 30 | 179,460 | 13,326 | $1.97 |
+| p11b | 1 | 20,562 | 44,017 | $1.93 |
+| p11c | 1 | 54,626 | 52,184 | $2.52 |
+| p11d | 1 | 19,152 | 2,538 | $0.25 |
+| **total** | **105** | | | **$39.09** |

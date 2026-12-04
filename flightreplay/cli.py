@@ -1,13 +1,27 @@
 """Command line interface: flightreplay extract | from-strips | from-glyphs | bundle | view."""
 import argparse
 import json
+import math
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 from .charts import fmt_t
-from .pipeline import SITES, run
+from .pipeline import SITES, resolve_site, run
+
+GLYPH_COLS = ("t", "kind", "cx", "cy", "text", "value", "min_score", "n_glyphs")
+EPILOG = ("exit codes: 0 = success (warnings, if any, are printed to stderr); "
+          "2 = usage or input error, nothing useful written; "
+          "3 = outputs written but a high-severity warning applies (unreliable time base, "
+          "replay, or vehicle family mismatch).")
+
+
+class _UserError(Exception):
+    """Input problem that is reported without a traceback."""
 
 
 def _add_common(p):
@@ -21,6 +35,62 @@ def _add_common(p):
                    help=f"launch site: one of {', '.join(sorted(SITES))} or lat,lon")
     p.add_argument("--azimuth", type=float, default=None, help="launch azimuth in degrees")
     p.add_argument("--keep-strips", action="store_true", help="keep the temporary strip images")
+
+
+def _check_glyphs(path):
+    p = Path(path)
+    if not p.is_file():
+        raise _UserError(f"glyphs CSV not found: {p}")
+    if p.stat().st_size == 0:
+        raise _UserError(f"glyphs CSV is empty: {p}")
+    try:
+        head = pd.read_csv(p, nrows=1)
+    except Exception as e:      # unreadable or not a CSV at all
+        raise _UserError(f"cannot read {p} as a CSV file ({e})") from None
+    missing = [c for c in GLYPH_COLS if c not in head.columns]
+    if missing:
+        raise _UserError(f"{p} is not a glyphs.csv: missing column(s) {', '.join(missing)} "
+                         f"(needs {','.join(GLYPH_COLS)})")
+    if len(head) == 0:
+        raise _UserError(f"glyphs CSV has a header but no rows: {p}")
+
+
+def _check_strips(path):
+    p = Path(path)
+    if not p.is_dir():
+        raise _UserError(f"strips directory not found: {p}")
+    if not any(p.glob("*.png")):
+        raise _UserError(f"no png files in strips directory: {p}")
+
+
+def _check_video(path):
+    p = Path(path)
+    if not p.is_file():
+        raise _UserError(f"video file not found: {p}")
+    for tool in ("ffmpeg", "ffprobe"):
+        if shutil.which(tool) is None:
+            raise _UserError(f"{tool} not found on PATH; install FFmpeg to use 'extract'")
+    try:
+        q = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                            "-of", "default=noprint_wrappers=1:nokey=1", str(p)],
+                           capture_output=True, text=True)
+        dur = float(q.stdout.strip().splitlines()[0]) if q.returncode == 0 else math.nan
+    except (OSError, ValueError, IndexError):
+        dur = math.nan
+    if not (math.isfinite(dur) and dur > 0):
+        raise _UserError(f"ffprobe could not read a duration from {p}; is it a video file?")
+
+
+def _check_inputs(a):
+    resolve_site(a.site)                      # ValueError with a clear message on bad input
+    if a.azimuth is not None and not (math.isfinite(a.azimuth) and 0.0 <= a.azimuth < 360.0):
+        raise _UserError(f"--azimuth must be a finite number in [0, 360), got {a.azimuth}")
+    if a.cmd == "from-glyphs":
+        _check_glyphs(a.glyphs_csv)
+    elif a.cmd == "from-strips":
+        _check_strips(a.strips_dir)
+    else:
+        _check_video(a.video)
 
 
 def _summary(doc):
@@ -117,15 +187,17 @@ def _view(outs, port, open_browser):
 def main(argv=None):
     """Entry point for the flightreplay command."""
     ap = argparse.ArgumentParser(prog="flightreplay",
-                                 description="Telemetry from SpaceX webcast overlays.")
+                                 description="Telemetry from SpaceX webcast overlays.",
+                                 epilog=EPILOG)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("extract", help="video file to telemetry")
+    p = sub.add_parser("extract", help="video file to telemetry", epilog=EPILOG)
     p.add_argument("video")
     _add_common(p)
-    p = sub.add_parser("from-strips", help="directory of strip images to telemetry")
+    p = sub.add_parser("from-strips", help="directory of strip images to telemetry", epilog=EPILOG)
     p.add_argument("strips_dir")
     _add_common(p)
-    p = sub.add_parser("from-glyphs", help="glyphs.csv from an earlier run to telemetry (no footage needed)")
+    p = sub.add_parser("from-glyphs", help="glyphs.csv from an earlier run to telemetry (no footage needed)",
+                       epilog=EPILOG)
     p.add_argument("glyphs_csv")
     _add_common(p)
     p = sub.add_parser("bundle", help="collect telemetry.json files for the viewer")
@@ -141,13 +213,25 @@ def main(argv=None):
     if a.cmd == "bundle":
         _bundle(a.outs, a.out)
         return 0
-    doc = run(video=a.video if a.cmd == "extract" else None,
-              glyphs_csv=a.glyphs_csv if a.cmd == "from-glyphs" else None,
-              strips_dir=a.strips_dir if a.cmd == "from-strips" else None,
-              out_dir=a.out, t0=a.t0, t1=a.t1, family=a.family, name=a.name, title=a.title,
-              site=a.site, azimuth=a.azimuth, keep_strips=a.keep_strips)
+    try:
+        _check_inputs(a)
+        doc = run(video=a.video if a.cmd == "extract" else None,
+                  glyphs_csv=a.glyphs_csv if a.cmd == "from-glyphs" else None,
+                  strips_dir=a.strips_dir if a.cmd == "from-strips" else None,
+                  out_dir=a.out, t0=a.t0, t1=a.t1, family=a.family, name=a.name, title=a.title,
+                  site=a.site, azimuth=a.azimuth, keep_strips=a.keep_strips)
+    except (_UserError, ValueError, RuntimeError) as e:
+        print(f"flightreplay: error: {e}", file=sys.stderr)
+        return 2
     _summary(doc)
     print(f"wrote {Path(a.out) / 'telemetry.json'}, telemetry.csv, chart.png")
+    for w in doc.get("warnings") or []:
+        print(f"warning: {w}", file=sys.stderr)
+    severity = (doc.get("meta", {}).get("timebase") or {}).get("severity", "ok")
+    if severity == "high":
+        print("warning: high severity; outputs were written but should not be trusted "
+              "without review (exit code 3)", file=sys.stderr)
+        return 3
     return 0
 
 

@@ -6,19 +6,22 @@ Sources:
                                    Approximate"; it is the planned sequence, not a measurement.
   crosscheck/callouts.json         launch-control callouts found in the webcast auto-captions
                                    (crosscheck/callouts.py; caption cue times, a few s resolution).
-Comparison is done on comparable events only. Falcon "stage_sep" in flightreplay is the overlay
-switch, not the physical separation, so Falcon separation is not compared; SES-1 is.
+Falcon "stage_sep" in flightreplay is the overlay switch to the stage 2 view, which comes after
+the physical separation; it is listed next to SpaceX "1st and 2nd stages separate" with that note.
+Launches come from data/launches.json (those with a crosscheck/spacex/<launch>.json); launches
+without runs/<launch>/telemetry.json are skipped.
 Usage: python crosscheck/timeline_check.py -> crosscheck/timeline_check.json (+ table on stdout)
 """
 import json, os, re
+import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIRST = {"falcon": "stage1", "starship": "booster"}
-LAUNCHES = ["f9a", "f9b", "nrol", "old23", "ss14", "ss15"]
 MAP = [  # (regex on the SpaceX description, event key, families)
     (r"^Max Q", "max_q", ("falcon", "starship")),
     (r"MECO", "meco", ("falcon", "starship")),
     (r"Hot-staging", "stage_sep", ("starship",)),
+    (r"1st (and|&) 2nd stages? separate", "stage_sep", ("falcon",)),
     (r"SES-1", "ses1", ("falcon",)),
     (r"[Bb]oostback burn (begins|start)", "boostback_start", ("falcon", "starship")),
     (r"[Bb]oostback burn (ends|shutdown)", "boostback_end", ("falcon", "starship")),
@@ -26,7 +29,15 @@ MAP = [  # (regex on the SpaceX description, event key, families)
 ]
 
 
-def note(n, key, d):
+def launches():
+    cfg = json.load(open(os.path.join(ROOT, "data", "launches.json")))
+    return [n for n, c in cfg.items() if not n.startswith("_") and isinstance(c, dict)
+            and os.path.exists(os.path.join(ROOT, "crosscheck", "spacex", f"{n}.json"))]
+
+
+def note(n, key, d, fam):
+    if d and key == "stage_sep" and fam == "falcon":
+        return "flightreplay value is the overlay switch to the stage 2 view, which comes after separation"
     if d and key == "ses1" and "ignition may be earlier" in d.get("method", ""):
         return "derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound"
     if n == "ss14" and key == "seco":
@@ -34,7 +45,7 @@ def note(n, key, d):
                 "longer than planned (SpaceX mission page)")
     if d is None and n.startswith("ss") and key.startswith("boostback"):
         return "booster readout hidden during boostback (overlay shows only the ship)"
-    if d is None and n in ("f9a", "nrol") and key in ("ses1", "seco"):
+    if d is None and n in ("f9a", "nrol") and key in ("stage_sep", "ses1", "seco"):
         return "no stage 2 telemetry in this webcast"
     if d is None and n == "old23" and key == "seco":
         return "webcast ends before SECO-1"
@@ -55,23 +66,28 @@ def fmt(t):
 
 def main():
     calls = json.load(open(os.path.join(ROOT, "crosscheck", "callouts.json")))
-    rows = []
-    for n in LAUNCHES:
-        doc = json.load(open(os.path.join(ROOT, "runs", n, "telemetry.json")))
+    rows, sources, skipped = [], {}, []
+    for n in launches():
+        tj = os.path.join(ROOT, "runs", n, "telemetry.json")
+        if not os.path.exists(tj):
+            skipped.append(n)
+            continue
+        doc = json.load(open(tj))
         fam = doc["meta"]["family"]
+        tel = pd.read_csv(os.path.join(ROOT, "runs", n, "telemetry.csv"))
         ev = {}
         for e in doc["events"]:
             ev.setdefault(e["key"], e)
         sx = json.load(open(os.path.join(ROOT, "crosscheck", "spacex", f"{n}.json")))
+        sources[n] = sx["page"]
         pub = {}
         for item in sx["timeline"]:
             for pat, key, fams in MAP:
                 if fam in fams and re.search(pat, item["description"]) and key not in pub:
                     pub[key] = (hms(item["time"]), item["description"])
-        co = calls.get(n, {}).get("callouts", {})
+        co = calls.get(n, {})
+        co = co.get("callouts", co)                    # also accepts the older nested format
         for key in ("max_q", "meco", "stage_sep", "ses1", "boostback_start", "boostback_end", "seco"):
-            if key == "stage_sep" and fam == "falcon":
-                continue
             d = ev.get(key)
             p = pub.get(key)
             c = co.get(key) if key in ("max_q", "meco", "seco") or (key == "stage_sep" and fam == "starship") else None
@@ -80,8 +96,6 @@ def main():
             dt = d["t"] if d else None
             extra = {}
             if key == "meco" and fam == "falcon":
-                import pandas as pd
-                tel = pd.read_csv(os.path.join(ROOT, "runs", n, "telemetry.csv"))
                 g = tel[tel.vehicle == "stage1"].set_index("t")["g_overlay"].loc[90:200].dropna()
                 hi = g[g >= 2.0]
                 if len(hi):
@@ -91,8 +105,6 @@ def main():
                         extra = {"overlay_g_below_1_t": int(low.index.min()),
                                  "overlay_g_note": "first second the overlay's own G-FORCE readout is below 1.0 g after MECO (independent of the speed-derived event)"}
             if key == "max_q" and d:
-                import pandas as pd
-                tel = pd.read_csv(os.path.join(ROOT, "runs", n, "telemetry.csv"))
                 q = tel[tel.vehicle == FIRST[fam]].set_index("t")["q_kpa"].loc[0:150]
                 win = q[q >= 0.95 * q.max()].index
                 extra = {"q_95pct_window": [int(win.min()), int(win.max())]}
@@ -103,13 +115,15 @@ def main():
                          "callout_t": c["mission_t"] if c else None,
                          "derived_minus_spacex_s": (dt - p[0]) if (d and p) else None,
                          "derived_minus_callout_s": round(dt - c["mission_t"], 1) if (d and c) else None,
-                         **extra, "note": note(n, key, d)})
-    json.dump({"rows": rows, "sources": {n: json.load(open(os.path.join(ROOT, "crosscheck", "spacex", f"{n}.json")))["page"] for n in LAUNCHES}},
+                         **extra, "note": note(n, key, d, fam)})
+    json.dump({"rows": rows, "sources": sources, "skipped_no_run": skipped},
               open(os.path.join(ROOT, "crosscheck", "timeline_check.json"), "w"), indent=1)
     print(f"{'launch':6s} {'event':16s} {'derived':>8s} {'SpaceX':>8s} {'callout':>8s} {'d-SpX':>6s} {'d-call':>6s}")
     for r in rows:
         print(f"{r['launch']:6s} {r['event']:16s} {fmt(r['derived_t']):>8s} {fmt(r['spacex_t']):>8s} {fmt(r['callout_t']):>8s} "
               f"{'' if r['derived_minus_spacex_s'] is None else r['derived_minus_spacex_s']:>6} {'' if r['derived_minus_callout_s'] is None else r['derived_minus_callout_s']:>6} {r.get('q_at_spacex_t_pct_of_peak', '')}{('G<1 at ' + fmt(r['overlay_g_below_1_t'])) if r.get('overlay_g_below_1_t') else ''} {r['note']}")
+    if skipped:
+        print("skipped (no run):", ", ".join(skipped))
     return rows
 
 

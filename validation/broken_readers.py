@@ -1,17 +1,22 @@
-"""Reference-fleet style check of the accuracy harness (method of github.com/egnaro9/reference-fleet).
+"""Reference-fleet style check of the cleaning layer (method of github.com/egnaro9/reference-fleet).
 
-Each member below is the real glyph reader broken in exactly one documented way at a stated,
-seeded rate. The defect is injected into the reader's output (the per-strip glyph readings in
-data/glyphs/<launch>.glyphs.csv) with a sha256 PRF over (member, seed, launch, strip time, group),
-so the same seed always breaks the same readings and the fired count is a constant, not a sample.
-The pipeline is then re-run on the broken readings and scored by validation/accuracy.py against
-the independent truth. The harness DETECTS a member if the raw accuracy on the truth sample
-falls below 100 percent (or the clock offset changes). We also report whether the cleaning
-layer still ends with zero wrong values (cleaned_wrong), which is the stronger property.
-A member must be tellable: every injected change differs from the clean reading.
+Each member is the real glyph reader broken in one documented way at a stated, seeded rate. The
+defect is injected into the reader output (data/glyphs/<launch>.glyphs.csv) with a sha256 PRF over
+(member, seed, launch, strip time, group), so the same seed always breaks the same readings. The
+pipeline is re-run on the broken readings and scored by validation/accuracy.py.
+
+Rule: a "material fault" is a truth value whose raw value in the broken run differs from the raw
+value in the clean run by a material amount (speed: at least max(50 km/h, 1 percent of truth);
+altitude: at least max(0.5 km, 1 percent of truth); both raw values must exist). It is "caught"
+if the broken run's final value for it is correct or removed (not a wrong read or filled value).
+caught_rate = caught / material faults. A launch is "detected" if caught_rate >= 0.90, "not
+detected" below that, and "insufficient" with fewer than 5 material faults. A member is "not
+detected" if any launch is, "detected" if at least one launch is and none is not detected.
+The rule can fail: the CONTROL member altitude-bias-2pct (every altitude times 1.02 from T+120 s,
+a smooth error the cleaning cannot see) must come out "not detected".
 Usage: python validation/broken_readers.py -> validation/results/broken_readers.json
 """
-import hashlib, json, os, sys, tempfile, warnings
+import contextlib, hashlib, io, json, os, sys, tempfile, warnings
 import numpy as np, pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,6 +26,9 @@ from flightreplay.pipeline import read_glyphs_csv, run  # noqa: E402
 
 SEED = 20261204
 LAUNCHES = ["f9b", "ss15", "nrol"]
+CONTROL = "altitude-bias-2pct"
+MIN_FAULTS, MIN_RATE = 5, 0.90
+KEY = ["set", "video_t", "vehicle", "field"]
 
 
 def prf(*parts):
@@ -62,10 +70,12 @@ MEMBERS = {
     "digit-doubler": (m_extra_digit, 0.05, "gauge", "a glyph split in two by thresholding"),
     "stale-frame": (None, 0.08, "strip", "Starlink 6-13 (2023) restream: repeated frames shift readings by 1 s"),
     "slot-swapper": (None, 0.05, "strip", "end-of-webcast centred layout put altitude into the speed slot (fixed at the gate)"),
+    CONTROL: (None, 1.0, "control", "CONTROL, not a real defect: a smooth 2 percent altitude bias from T+120 s that no "
+                                    "plausibility check can see; it must come out not detected"),
 }
 
 
-def corrupt(groups, member, launch):
+def corrupt(groups, member, launch, ctx=None):
     fn, rate, scope, _ = MEMBERS[member]
     g = groups.copy()
     fired = 0
@@ -81,6 +91,28 @@ def corrupt(groups, member, launch):
             fired += 1
         return g, fired
     ts = sorted(g["t"].unique())
+    if scope == "control":
+        # altitude groups are found through the clean run's slot strings and accuracy.assign()
+        meta, readings = ctx
+        fam = accuracy.LAUNCHES[launch]
+        for t in ts:
+            r = readings.get(int(t))
+            if r is None or accuracy.mission_t(meta, int(t)) < 120:
+                continue
+            items = accuracy.assign(fam, {k: (r.get(k) if accuracy._flag(r.get(k + "_present", "True")) else None)
+                                          for k in accuracy.SLOTS})
+            targets = {v for _, f, v in items if f == "alt"} - {v for _, f, v in items if f == "speed"}
+            for i in g.index[(g["t"] == t) & (g["kind"] == "gauge") & g["text"].notna()]:
+                txt = str(g.at[i, "text"])
+                v = _num(txt)
+                if v not in targets:
+                    continue
+                new = f"{v * 1.02:.{len(txt.split('.')[1]) if '.' in txt else 0}f}"
+                if new != txt:
+                    g.at[i, "text"] = new
+                    g.at[i, "value"] = _num(new)
+                    fired += 1
+        return g, fired
     if member == "stale-frame":
         parts, prev = [], None
         for t in ts:
@@ -111,17 +143,38 @@ def corrupt(groups, member, launch):
 
 
 def score(launch, glyph_df, cfg):
+    """Run the pipeline on glyph_df; returns (meta, accuracy rows, readings by video t)."""
     with tempfile.TemporaryDirectory() as td:
-        p = os.path.join(td, "g.csv")
+        p, od = os.path.join(td, "g.csv"), os.path.join(td, "o")
         glyph_df.to_csv(p, index=False)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            import contextlib, io
             with contextlib.redirect_stdout(io.StringIO()):
-                doc = run(glyphs_csv=p, out_dir=os.path.join(td, "o"), name=launch, title=cfg["title"],
-                          site=cfg["site"], azimuth=cfg["azimuth"])
-        rows = pd.DataFrame(accuracy.evaluate(launch, os.path.join(td, "o")))
-    return doc["meta"]["clock_offset_s"], rows
+                doc = run(glyphs_csv=p, out_dir=od, name=launch, title=cfg["title"], site=cfg["site"], azimuth=cfg["azimuth"])
+        rows = pd.DataFrame(accuracy.evaluate(launch, od), columns=accuracy.CCOLS)
+        readings = accuracy._readings(od)
+    return doc["meta"], rows, readings
+
+
+def _thr(d):
+    rel = 0.01 * d.truth.abs().astype(float)
+    return np.where(d.field == "speed", np.maximum(50.0, rel), np.maximum(0.5, rel))
+
+
+def compare(base_rows, rows):
+    """Material faults of a broken run against the clean run, and how many the cleaning caught."""
+    m = rows.merge(base_rows[KEY + ["raw"]], on=KEY, suffixes=("", "_clean"))
+    fault = ((m.raw.astype(float) - m.raw_clean.astype(float)).abs() >= _thr(m)).to_numpy()   # NaN on either side: no fault
+    n = int(fault.sum())
+    caught = int((fault & m.result.isin(["correct", "removed"]).to_numpy()).sum())
+    rate = round(caught / n, 4) if n else None
+    wrong = rows[rows.result == "wrong"]
+    # status can be "not detected": it is whenever fewer than 90 percent of the material faults are caught (see the control)
+    status = "insufficient" if n < MIN_FAULTS else ("detected" if rate >= MIN_RATE else "not detected")
+    return {"truth_values": int(len(rows)), "material_faults": n, "caught": caught, "caught_rate": rate,
+            "cleaned_wrong_on_truth": int(len(wrong)),
+            "cleaned_wrong_material": int(((wrong.final.astype(float) - wrong.truth.astype(float)).abs() >= _thr(wrong)).sum()),
+            "removed_on_truth": int((rows.result == "removed").sum()), "status": status}
 
 
 def main():
@@ -129,38 +182,32 @@ def main():
     base = {}
     for n in LAUNCHES:
         g = read_glyphs_csv(os.path.join(ROOT, "data", "glyphs", f"{n}.glyphs.csv"))
-        off, rows = score(n, g, cfgs[n])
-        base[n] = (g, off, rows)
-    out = {"seed": SEED, "launches": LAUNCHES, "clean_reader": {}, "members": {}}
-    for n, (_, off, rows) in base.items():
-        out["clean_reader"][n] = {"raw_wrong": int((rows.raw.notna() & ~rows.raw_ok).sum()),
-                                  "cleaned_wrong": int((rows.result == "wrong").sum()), "clock_offset_s": off}
+        meta, rows, rd = score(n, g, cfgs[n])
+        if rd is None:
+            raise FileNotFoundError(f"the pipeline wrote no readings.csv for {n}; the control member needs it")
+        base[n] = (g, meta, rows, rd)
+    out = {"seed": SEED, "launches": LAUNCHES, "control": CONTROL, "min_material_faults": MIN_FAULTS, "min_caught_rate": MIN_RATE,
+           "clean_reader": {}, "members": {}}
+    for n, (_, meta, rows, _) in base.items():
+        out["clean_reader"][n] = {"raw_wrong": int((rows.raw.notna() & ~rows.raw_ok.astype(bool)).sum()),
+                                  "cleaned_wrong": int((rows.result == "wrong").sum()), "clock_offset_s": meta["clock_offset_s"]}
     for m, (_, rate, scope, origin) in MEMBERS.items():
-        res = {"rate": rate, "scope": scope, "real_origin": origin, "per_launch": {}}
-        det_all = True
-        for n, (g0, off0, _) in base.items():
-            g, fired = corrupt(g0, m, n)
-            off, rows = score(n, g, cfgs[n])
-            raw_wrong = int((rows.raw.notna() & ~rows.raw_ok).sum())
-            detected = raw_wrong > 0 or off != off0
-            det_all &= detected
-            res["per_launch"][n] = {"fired": fired, "truth_values": int(len(rows)), "raw_wrong_on_truth": raw_wrong,
-                                    "cleaned_wrong_on_truth": int((rows.result == "wrong").sum()),
-                                    "removed_on_truth": int((rows.result == "removed").sum()),
-                                    "cleaned_wrong_material": int(sum(1 for _, r in rows[rows.result == "wrong"].iterrows()
-                                                                      if abs(r.final - r.truth) >= (max(50.0, 0.01 * abs(r.truth)) if r.field == "speed" else max(0.5, 0.01 * abs(r.truth))))),
-                                    "cleaned_wrong_max_rel_err": round(float(((rows[rows.result == "wrong"].final - rows[rows.result == "wrong"].truth).abs()
-                                                                              / rows[rows.result == "wrong"].truth.abs().clip(lower=1)).max()), 4) if (rows.result == "wrong").any() else 0.0,
-                                    "clock_offset_s": off, "detected": bool(detected)}
-        res["detected_on_all"] = bool(det_all)
+        res = {"rate": rate, "scope": scope, "real_origin": origin, "control": m == CONTROL, "per_launch": {}}
+        for n, (g0, meta0, rows0, rd0) in base.items():
+            g, fired = corrupt(g0, m, n, (meta0, rd0))
+            meta, rows, _ = score(n, g, cfgs[n])
+            res["per_launch"][n] = {"fired": fired, **compare(rows0, rows), "clock_offset_s": meta["clock_offset_s"],
+                                    "clock_offset_changed": bool(meta["clock_offset_s"] != meta0["clock_offset_s"])}
+        st = [v["status"] for v in res["per_launch"].values()]
+        res["status"] = "not detected" if "not detected" in st else ("detected" if "detected" in st else "insufficient")
         out["members"][m] = res
     os.makedirs(os.path.join(ROOT, "validation", "results"), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, "validation", "results", "broken_readers.json"), "w"), indent=1)
     print("clean reader:", out["clean_reader"])
     for m, r in out["members"].items():
-        cells = "  ".join(f"{n}: fired {v['fired']:3d} raw-wrong {v['raw_wrong_on_truth']:3d} clean-wrong {v['cleaned_wrong_on_truth']:2d} (material {v['cleaned_wrong_material']}) removed {v['removed_on_truth']:2d}"
-                          for n, v in r["per_launch"].items())
-        print(f"{m:20s} rate {r['rate']:.2f} detected_all={r['detected_on_all']}  {cells}")
+        cells = "  ".join(f"{n}: fired {v['fired']:3d} faults {v['material_faults']:3d} caught {v['caught']:3d} "
+                          f"wrong-material {v['cleaned_wrong_material']} [{v['status']}]" for n, v in r["per_launch"].items())
+        print(f"{m:20s} rate {r['rate']:.2f} {r['status']:13s} {cells}")
     return out
 
 

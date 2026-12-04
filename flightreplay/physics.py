@@ -783,13 +783,27 @@ def _first_recovery(mt, pg, t0, need_dip, within=None):
     return None
 
 
+def _peak_window(q, m, frac=0.99):
+    """(i_peak, a, b): argmax of q over mask m and the inclusive index range of the
+    contiguous masked window around it where q >= frac * peak."""
+    i = int(np.flatnonzero(m)[np.argmax(q[m])])
+    thr = frac * q[i]
+    a = b = i
+    while a > 0 and m[a - 1] and q[a - 1] >= thr:
+        a -= 1
+    while b < len(q) - 1 and m[b + 1] and q[b + 1] >= thr:
+        b += 1
+    return i, a, b
+
+
 def events(tracks, family):
     """Flight events from derived tracks: list of {key, label, t, value, vehicle, method}.
 
     value: max_q in kPa; meco, stage_sep, ses1, seco, peak_speed in km/h; apogee
-    in km. A MECO time in attrs["meco_t"] of the first-stage track (set by the
-    pipeline from the untrimmed stack readings) takes precedence over detection.
-    Only events actually found are returned, sorted by t."""
+    in km. max_q also has "window": [t_start, t_end], the span where q is within 1
+    percent of the peak; its t is the window midpoint. A MECO time in attrs["meco_t"]
+    of the first-stage track (set by the pipeline from the untrimmed stack readings)
+    takes precedence over detection. Only events actually found are returned, sorted by t."""
     first, second = FAMILY_TRACKS[family]
     lead = first if first in tracks else next(iter(tracks), None)
     if lead is None:
@@ -802,10 +816,15 @@ def events(tracks, family):
     m = ((mt >= 0) & (mt <= 150) & np.isfinite(q)
          & _status_ok(d, "speed_status") & _status_ok(d, "alt_status"))
     if m.any():
-        i = np.flatnonzero(m)[np.argmax(q[m])]
-        ev.append(_event("max_q", "Max Q", mt[i], q[i], lead,
-                         "peak q_kpa in T+0..150 s where speed and altitude are both read or "
-                         "filled (USSA76, no wind); value kPa"))
+        i, a, b = _peak_window(q, m)
+        t_mid = int(np.floor(0.5 * (mt[a] + mt[b]) + 0.5))
+        e = _event("max_q", "Max Q", t_mid, q[i], lead,
+                   "midpoint of the contiguous window around the q_kpa peak where q is at "
+                   "least 99 percent of the peak, in T+0..150 s where speed and altitude are "
+                   "both read or filled (USSA76, no wind); q is flat near its peak so the "
+                   "argmax time is ill-defined; value is the peak in kPa")
+        e["window"] = [int(mt[a]), int(mt[b])]
+        ev.append(e)
     meco_t = None
     if first in tracks:
         d = tracks[first]

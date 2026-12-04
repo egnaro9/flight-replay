@@ -22,7 +22,7 @@ def _text_files():
     files = []
     for d in SCAN_DIRS:
         files += [p for p in _walk(ROOT / d) if p.suffix.lower() in TEXT_EXT]
-    for doc in ("README.md", "BUILD_LOG.md", "PROGRESS.md", "pyproject.toml"):
+    for doc in ("README.md", "BUILD_LOG.md", "pyproject.toml"):
         if (ROOT / doc).is_file():
             files.append(ROOT / doc)
     return files

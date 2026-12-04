@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MU, OMEGA, RE_EQ = 398600.4418, 7.2921159e-5, 6378.137
 CASES = {
     "f9b": {"mission": "Starlink 15-18", "cospar": "2026-246", "inc_deg": 70.00, "southbound": True,
-            "gcat": {"perigee_km": 245, "apogee_km": 256, "inc_deg": 70.00, "epoch": "2026 Oct 31 (deploy 0507:48 UTC)",
+            "gcat": {"perigee_km": 245, "apogee_km": 256, "inc_deg": 70.00, "epoch": "2026 Nov 1 (GCAT orbit date ODate)",
                      "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)"},
             "celestrak_current": {"perigee_km": 362, "apogee_km": 366, "inc_deg": 70.00,
                                   "source": "https://celestrak.org/pub/satcat.csv (STARLINK-38432, 2026-246A, current, after orbit raising)"}},

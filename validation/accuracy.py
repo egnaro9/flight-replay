@@ -1,26 +1,53 @@
-"""Reading accuracy of the shipped pipeline against independent truth (director code).
+"""Reading accuracy of the shipped pipeline against independent truth.
 
-Truth: strips sampled at random (fixed seeds) and transcribed by a vision model that never saw the
-extractor output (out/<launch>_truth*.json, made by verify_vision.py). Each truth strip gives the
-gauge slot strings L1, L2, R1, R2. This script maps slots to vehicles with its own layout rules
-(written independently of flightreplay/vehicles.py) and compares with runs/<launch>/telemetry.csv:
+Truth (data/truth/<launch>_truth<tag>.json) is a transcription of randomly sampled strips by the
+vision model claude-fable-5-2, which saw only the strip image. The AI director spot-checked 36
+strips by eye; no human checked the truth. Sets: "" development (reader and cleaning tuned on it),
+"_holdout" reader holdout and "_gen" new launch, reader frozen (both in-sample for the cleaning),
+"_r1" true holdout (drawn after the cleaning was frozen; out of sample for both).
 
-  raw      the extracted reading before cleaning equals the truth value (exact); raw_absent
-           counts truth values whose strip was not used (e.g. excluded by the time base check
-           because the clock on that strip was misread) and raw_wrong real misreads
-  cleaned  the final value with status read or filled equals the truth value (read: exact,
-           filled: within 1 percent or one display step); 'model' altitude never counts as read
-  wrong    a final read/filled value that disagrees with truth
-  removed  truth exists but cleaning removed the value (dropped or missing)
-Usage: python validation/accuracy.py   -> validation/results/accuracy.json and accuracy_rows.csv
+  raw      per slot string (L1, L2, R1, R2) from runs/<launch>/readings.csv, before any time base
+           filtering: raw_correct (equal after stripping spaces), raw_wrong, raw_unread.
+  cleaned  per vehicle value from telemetry.csv, by final status: read_correct / read_wrong (a read
+           must equal truth exactly), filled_correct / filled_wrong, removed (dropped, model, missing).
+  Fill tolerance: a filled value is correct if within max(1 percent of truth, one display step) of
+  truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, else 0.1 km.
+  g        Falcon stage 1 G-force (truth R1 not an integer, before stage 2 appears) against g_overlay.
+Usage: python validation/accuracy.py [--runs DIR] [--out FILE] [--sets TAG,...]   ("dev" = tag "")
 """
-import json, os, glob
+import argparse, json, os, sys
 import numpy as np, pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LAUNCHES = {"f9a": "falcon", "f9b": "falcon", "nrol": "falcon", "old23": "falcon", "ss14": "starship", "ss15": "starship"}
-SETS = {"f9a": ["", "_holdout"], "f9b": ["", "_holdout"], "ss15": ["", "_holdout"], "nrol": ["_gen"], "old23": ["_gen"], "ss14": ["_gen"]}
-SET_NAME = {"": "development", "_holdout": "holdout", "_gen": "generalisation"}
+SET_NAME = {"": "development", "_holdout": "reader holdout", "_gen": "new launch, reader frozen", "_r1": "true holdout"}
+SLOTS = ("L1", "L2", "R1", "R2")
+ACCEPT_SCORE = 0.80
+FILL_TOLERANCE = ("a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; "
+                  "one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that")
+CLS = ("read_correct", "read_wrong", "filled_correct", "filled_wrong", "removed")
+CCOLS = ["launch", "set", "video_t", "t", "vehicle", "field", "truth", "raw", "final", "status", "raw_ok", "result", "cls",
+         "timebase_excluded"]
+RCOLS = ["launch", "set", "video_t", "slot", "truth", "read", "score", "result", "timebase_excluded"]
+COLS = {"speed": ("speed_kmh", "speed_kmh_raw", "speed_status"), "alt": ("alt_km", "alt_km_raw", "alt_status"),
+        "g": ("g_overlay", "g_overlay", "g_status")}
+
+
+def truth_path(name, tag):
+    return os.path.join(ROOT, "data", "truth", f"{name}_truth{tag}.json")
+
+
+def tables():
+    cfg = json.load(open(os.path.join(ROOT, "data", "launches.json")))
+    fam, sets = {}, {}
+    for n, c in cfg.items():
+        if n.startswith("_") or not isinstance(c, dict):
+            continue
+        fam[n] = c.get("family") or ("starship" if "Starship" in c.get("title", "") else "falcon")
+        sets[n] = list(c["truth_sets"]) if "truth_sets" in c else [t for t in SET_NAME if os.path.exists(truth_path(n, t))]
+    return fam, sets
+
+
+LAUNCHES, SETS = tables()
 
 
 def num(x):
@@ -34,12 +61,24 @@ def is_int(x):
     return isinstance(x, str) and x.strip().isdigit()
 
 
+def _txt(x):
+    return "" if x is None else "".join(str(x).split())
+
+
+def _flag(x):
+    return str(x).strip().lower() not in ("false", "0")
+
+
 def assign(family, s):
     """List of (vehicle, field, value) from one truth strip, by layout."""
-    L1, L2, R1, R2 = (None if s.get(k) in (None, "") else str(s.get(k)) for k in ("L1", "L2", "R1", "R2"))
+    L1, L2, R1, R2 = (None if s.get(k) in (None, "") else str(s.get(k)) for k in SLOTS)
     out = []
     if family == "falcon":
-        if L1 and L2:
+        if L1 and L2 and num(L1) > 12000 and not (R1 and R2 and is_int(R1)):
+            # director edit (round 1): after SECO the NG-25 overlay shows stage 2 alone on the left
+            # (G on the right); no first stage reaches 12,000 km/h, so this pair is stage 2
+            out += [("stage2", "speed", num(L1)), ("stage2", "alt", num(L2))]
+        elif L1 and L2:
             out += [("stage1", "speed", num(L1)), ("stage1", "alt", num(L2))]
             if R1 and R2 and is_int(R1):
                 out += [("stage2", "speed", num(R1)), ("stage2", "alt", num(R2))]
@@ -62,69 +101,176 @@ def assign(family, s):
     return [o for o in out if np.isfinite(o[2])]
 
 
-def evaluate(name, run_dir=None):
-    """Accuracy rows for one launch from run_dir (default runs/<name>)."""
-    fam = LAUNCHES[name]
+def g_items(family, s):
+    """Falcon stage 1 G-force: stage 1 layout with a non-integer R1 (caller checks 'before stage 2')."""
+    L1, L2, R1 = (None if s.get(k) in (None, "") else str(s.get(k)) for k in ("L1", "L2", "R1"))
+    if family == "falcon" and L1 and L2 and R1 and not is_int(R1) and np.isfinite(num(R1)):
+        return [("stage1", "g", num(R1))]
+    return []
+
+
+def mission_t(meta, vt):
+    for s in (meta.get("timebase") or {}).get("segments") or []:
+        if s["t0"] <= vt <= s["t1"]:
+            return int(round(vt - s["offset"]))
+    return int(round(vt - meta["clock_offset_s"]))
+
+
+def _truth(name, tag):
+    return {int(k): v for k, v in json.load(open(truth_path(name, tag)))["truth"].items()}
+
+
+def _tags(name, sets):
+    return [t for t in SETS.get(name, []) if sets is None or t in sets]
+
+
+def _readings(run_dir):
+    p = os.path.join(run_dir, "readings.csv")
+    if not os.path.exists(p):
+        return None
+    d = pd.read_csv(p, dtype=str, keep_default_na=False)
+    return {int(float(r["t"])): r for r in d.to_dict("records")}
+
+
+def _excluded(r):
+    """True if the time base rejected this strip (clock_ok False, or tb_reason not 'ok' when present)."""
+    if r is None:
+        return False
+    return (not _flag(r.get("clock_ok", "True"))) or ("tb_reason" in r and str(r["tb_reason"]).strip() != "ok")
+
+
+def evaluate_raw(name, run_dir=None, sets=None):
+    """One row per truth slot string, compared with readings.csv at the same video t."""
     run_dir = run_dir or os.path.join(ROOT, "runs", name)
+    rd = _readings(run_dir)
+    if rd is None:
+        raise FileNotFoundError(os.path.join(run_dir, "readings.csv"))
     rows = []
-    if True:
-        doc = json.load(open(os.path.join(run_dir, "telemetry.json")))
-        off = doc["meta"]["clock_offset_s"]
-        tel = pd.read_csv(os.path.join(run_dir, "telemetry.csv"))
-        idx = {(v, int(t)): r for v, t, r in zip(tel.vehicle, tel.t, tel.to_dict("records"))}
-        for tag in SETS[name]:
-            tr = json.load(open(os.path.join(ROOT, "data", "truth", f"{name}_truth{tag}.json")))["truth"]
-            for vt, s in tr.items():
-                mt = int(round(int(vt) - off))
-                if mt < 0:
+    for tag in _tags(name, sets):
+        for vt, s in _truth(name, tag).items():
+            r = rd.get(vt)
+            for k in SLOTS:
+                tv = _txt(s.get(k))
+                if not tv:
                     continue
-                for veh, field, tv in assign(fam, s):
-                    col = "speed_kmh" if field == "speed" else "alt_km"
-                    r = idx.get((veh, mt))
-                    raw = r[col + "_raw"] if r else np.nan
-                    val = r[col] if r else np.nan
-                    st = r[field + "_status" if field == "speed" else "alt_status"] if r else "no_row"
-                    step = 1.0 if (field == "speed" or tv >= 100) else 0.1
-                    if st == "read":
-                        res = "correct" if abs(val - tv) < 1e-6 else "wrong"
-                    elif st == "filled":
-                        res = "correct" if abs(val - tv) <= max(0.01 * abs(tv), step) else "wrong"
-                    else:
-                        res = "removed"
-                    rows.append(dict(launch=name, set=SET_NAME[tag], video_t=int(vt), t=mt, vehicle=veh, field=field,
-                                     truth=tv, raw=raw, final=val, status=st, raw_ok=bool(np.isfinite(raw) and abs(raw - tv) < 1e-6),
-                                     result=res))
+                txt = _txt(r.get(k)) if r is not None and _flag(r.get(k + "_present", "True")) else ""
+                res = "raw_unread" if not txt else ("raw_correct" if txt == tv else "raw_wrong")
+                rows.append(dict(launch=name, set=SET_NAME[tag], video_t=vt, slot=k, truth=tv, read=txt,
+                                 score=num(r.get(k + "_score")) if r is not None else np.nan, result=res,
+                                 timebase_excluded=_excluded(r)))
     return rows
 
 
-def main():
+def evaluate(name, run_dir=None, sets=None, g=False):
+    """Cleaned accuracy rows (speed, altitude) for one launch; g=True returns the G-force rows instead."""
+    fam = LAUNCHES[name]
+    run_dir = run_dir or os.path.join(ROOT, "runs", name)
+    meta = json.load(open(os.path.join(run_dir, "telemetry.json")))["meta"]
+    tel = pd.read_csv(os.path.join(run_dir, "telemetry.csv"))
+    idx = {(v, int(t)): r for v, t, r in zip(tel.vehicle, tel.t, tel.to_dict("records"))}
+    rd = _readings(run_dir) or {}
+    t_s2 = min((vt for tag in SETS[name] for vt, s in _truth(name, tag).items()
+                if any(o[0] == "stage2" for o in assign(fam, s))), default=float("inf"))
     rows = []
+    for tag in _tags(name, sets):
+        for vt, s in _truth(name, tag).items():
+            mt = mission_t(meta, vt)
+            if mt < 0:
+                continue
+            items = (g_items(fam, s) if vt < t_s2 else []) if g else assign(fam, s)
+            for veh, field, tv in items:
+                col, rawcol, stcol = COLS[field]
+                r = idx.get((veh, mt))
+                val, raw = (num(r.get(col)), num(r.get(rawcol))) if r else (np.nan, np.nan)
+                st = r.get(stcol) if r else "no_row"
+                if not isinstance(st, str):           # g_status missing in old runs
+                    st = ("read" if np.isfinite(val) else "absent") if field == "g" else "no_status"
+                step = 1.0 if (field == "speed" or tv >= 100) else 0.1
+                if st == "read":
+                    cls = "read_correct" if abs(val - tv) < 1e-6 else "read_wrong"
+                elif st == "filled" and field != "g":
+                    cls = "filled_correct" if abs(val - tv) <= max(0.01 * abs(tv), step) else "filled_wrong"
+                else:
+                    cls = "removed"
+                rows.append(dict(launch=name, set=SET_NAME[tag], video_t=vt, t=mt, vehicle=veh, field=field, truth=tv,
+                                 raw=raw, final=val, status=st, raw_ok=bool(np.isfinite(raw) and abs(raw - tv) < 1e-6),
+                                 result=cls.split("_")[-1], cls=cls, timebase_excluded=_excluded(rd.get(vt))))
+    return rows
+
+
+def _summ(c, r, g):
+    cnt = lambda d, col, k: int((d[col] == k).sum())
+    w = r[r.result == "raw_wrong"]
+    ex = r[r.timebase_excluded.astype(bool)]
+    out = {"raw_slots": len(r), **{k: cnt(r, "result", k) for k in ("raw_correct", "raw_wrong", "raw_unread")},
+           "raw_wrong_accepted_080": int((w.score.astype(float) >= ACCEPT_SCORE).sum()),
+           "values": len(c), **{k: cnt(c, "cls", k) for k in CLS},
+           # truth strips (with at least one truth slot string) that the time base rejected
+           "timebase_excluded": int(len(ex[["launch", "set", "video_t"]].drop_duplicates())),
+           "g": {"values": len(g), **{k: cnt(g, "cls", k) for k in ("read_correct", "read_wrong", "removed")}}}
+    return out
+
+
+def _recs(d):
+    return json.loads(d.to_json(orient="records"))
+
+
+def score(runs_dir=None, sets=None, launches=None):
+    """Score every launch that has a run in runs_dir. Returns (summary dict, cleaned df, raw df, g df)."""
+    runs_dir = runs_dir or os.path.join(ROOT, "runs")
+    C, R, G, skipped = [], [], [], []
+    for name in (launches or LAUNCHES):
+        if not _tags(name, sets):
+            continue
+        rd = os.path.join(runs_dir, name)
+        if not os.path.exists(os.path.join(rd, "telemetry.json")):
+            skipped.append(name)
+            continue
+        C += evaluate(name, rd, sets)
+        R += evaluate_raw(name, rd, sets)
+        G += evaluate(name, rd, sets, g=True)
+    c, r, g = pd.DataFrame(C, columns=CCOLS), pd.DataFrame(R, columns=RCOLS), pd.DataFrame(G, columns=CCOLS)
+    by_launch, by_set = {}, {}
     for name in LAUNCHES:
-        rows += evaluate(name)
-    d = pd.DataFrame(rows)
-    os.makedirs(os.path.join(ROOT, "validation", "results"), exist_ok=True)
-    d.to_csv(os.path.join(ROOT, "validation", "results", "accuracy_rows.csv"), index=False)
-    summ = {}
-    for (name, sset), g in d.groupby(["launch", "set"]):
-        c, w, rm = (int((g.result == k).sum()) for k in ("correct", "wrong", "removed"))
-        summ[f"{name}/{sset}"] = {"truth_values": len(g), "raw_correct": int(g.raw_ok.sum()),
-                                  "raw_wrong": int((g.raw.notna() & ~g.raw_ok).sum()), "raw_absent": int(g.raw.isna().sum()),
-                                  "cleaned_correct": c,
-                                  "cleaned_wrong": w, "removed": rm,
-                                  "cleaned_accuracy": round(c / (c + w), 4) if c + w else None,
-                                  "coverage": round((c + w) / len(g), 4)}
-    tot = {"truth_values": len(d), "raw_correct": int(d.raw_ok.sum()),
-           "raw_wrong": int((d.raw.notna() & ~d.raw_ok).sum()), "raw_absent": int(d.raw.isna().sum()),
-           "cleaned_correct": int((d.result == "correct").sum()), "cleaned_wrong": int((d.result == "wrong").sum()),
-           "removed": int((d.result == "removed").sum())}
-    out = {"by_launch": summ, "total": tot, "wrong_rows": d[d.result == "wrong"].to_dict("records"),
-           "removed_rows": d[d.result == "removed"].to_dict("records")}
-    json.dump(out, open(os.path.join(ROOT, "validation", "results", "accuracy.json"), "w"), indent=1, default=str)
-    for k, v in summ.items():
-        print(f"{k:24s} truth {v['truth_values']:4d}  raw ok {v['raw_correct']:4d} wrong {v['raw_wrong']} absent {v['raw_absent']}  cleaned ok {v['cleaned_correct']:4d}  wrong {v['cleaned_wrong']}  removed {v['removed']}")
-    print("TOTAL", tot)
-    for r in out["wrong_rows"] + out["removed_rows"]:
-        print("  ", r["result"], r["launch"], r["vehicle"], r["field"], "T+", r["t"], "truth", r["truth"], "raw", r["raw"], "final", r["final"], r["status"])
+        for lab in SET_NAME.values():
+            sel = [d[(d.launch == name) & (d.set == lab)] for d in (c, r, g)]
+            if len(sel[0]) or len(sel[1]):
+                by_launch[f"{name}/{lab}"] = _summ(*sel)
+    for lab in SET_NAME.values():
+        sel = [d[d.set == lab] for d in (c, r, g)]
+        if len(sel[0]) or len(sel[1]):
+            by_set[lab] = _summ(*sel)
+    out = {"runs_dir": os.path.relpath(runs_dir, ROOT), "by_launch": by_launch, "by_set": by_set, "total": _summ(c, r, g),
+           "raw_wrong_rows": _recs(r[r.result == "raw_wrong"][["launch", "set", "video_t", "slot", "truth", "read", "score"]]),
+           "wrong_rows": _recs(c[c.result == "wrong"]), "removed_rows": _recs(c[c.result == "removed"]),
+           "g_wrong_rows": _recs(g[g.result == "wrong"]), "fill_tolerance": FILL_TOLERANCE,
+           "accept_score": ACCEPT_SCORE, "skipped_launches": skipped}
+    return out, c, r, g
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", default=os.path.join(ROOT, "runs"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "validation", "results", "accuracy.json"))
+    ap.add_argument("--sets", default=None, help='comma separated tags, e.g. "_r1" or "dev,_holdout"')
+    a = ap.parse_args(argv)
+    sets = None if a.sets is None else ["" if s in ("dev", "development") else s for s in a.sets.split(",")]
+    out, c, r, g = score(os.path.abspath(a.runs), sets)
+    od, stem = os.path.dirname(os.path.abspath(a.out)), os.path.splitext(os.path.basename(a.out))[0]
+    os.makedirs(od, exist_ok=True)
+    pd.concat([c, g]).to_csv(os.path.join(od, stem + "_rows.csv"), index=False)
+    r.to_csv(os.path.join(od, "raw_rows.csv" if stem == "accuracy" else stem + "_raw_rows.csv"), index=False)
+    json.dump(out, open(a.out, "w"), indent=1)
+    for k, v in list(out["by_launch"].items()) + [("TOTAL", out["total"])]:
+        print(f"{k:34s} raw {v['raw_correct']}/{v['raw_slots']} wrong {v['raw_wrong']} (score>=0.80: {v['raw_wrong_accepted_080']}) "
+              f"unread {v['raw_unread']} | values {v['values']} read ok {v['read_correct']} wrong {v['read_wrong']} "
+              f"filled ok {v['filled_correct']} wrong {v['filled_wrong']} removed {v['removed']} tb-excluded {v['timebase_excluded']} | g {v['g']}")
+    for x in out["raw_wrong_rows"]:
+        print("   raw_wrong", x["launch"], x["set"], "video t", x["video_t"], x["slot"], "truth", x["truth"], "read", x["read"], "score", x["score"])
+    for x in out["wrong_rows"] + out["removed_rows"]:
+        print("  ", x["cls"], x["launch"], x["vehicle"], x["field"], "T+", x["t"], "truth", x["truth"], "raw", x["raw"], "final", x["final"], x["status"])
+    if out["skipped_launches"]:
+        print("WARNING: no run for", out["skipped_launches"], file=sys.stderr)
     return out
 
 

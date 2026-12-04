@@ -15,3 +15,5 @@ dev/gate/runs_*.log
 *.egg-info/
 .pytest_cache/
 !docs/demo.mp4
+PROGRESS.md
+runs_frozen/
