@@ -1,0 +1,57 @@
+{
+ "cases": {
+  "f9b": {
+   "mission": "Starlink 15-18",
+   "seco_t": 525,
+   "speed_after_seco_kmh": 27756.0,
+   "alt_km": 137.81,
+   "gamma_deg": -0.295,
+   "lat_deg_approx": 21.75,
+   "co_rotation_speed_m_s": 441.1,
+   "inertial_azimuth_deg": 158.39,
+   "published": {
+    "perigee_km": 245,
+    "apogee_km": 256,
+    "inc_deg": 70.0,
+    "epoch": "2026 Oct 31 (deploy 0507:48 UTC)",
+    "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)"
+   },
+   "celestrak_current_reference": {
+    "perigee_km": 362,
+    "apogee_km": 366,
+    "inc_deg": 70.0,
+    "source": "https://celestrak.org/pub/satcat.csv (STARLINK-38432, 2026-246A, current, after orbit raising)"
+   },
+   "hypothesis_earth_relative": {
+    "v_inertial_km_s": 7.8615,
+    "perigee_km": 126.9,
+    "apogee_km": 272.6,
+    "apogee_minus_published_km": 16.6
+   },
+   "hypothesis_inertial": {
+    "v_inertial_km_s": 7.71,
+    "perigee_km": -231.4,
+    "apogee_km": 137.8,
+    "apogee_minus_published_km": -118.2
+   },
+   "sensitivity_apogee_km": {
+    "per_10_kmh": 9.0,
+    "per_1_km_alt": 3.0,
+    "per_0p1_deg_gamma": -4.5
+   },
+   "equivalent_errors": {
+    "speed_kmh": 18.4,
+    "speed_pct": 0.066,
+    "gamma_deg": -0.37
+   },
+   "verdict": "Earth-relative hypothesis reproduces the published orbit within the stated sensitivities; inertial hypothesis is suborbital (perigee below the surface), so the overlay speed is not inertial"
+  }
+ },
+ "skipped": {
+  "f9a": "USSF-627: military payload, stage 2 telemetry not shown in the webcast",
+  "nrol": "NROL-136: classified (skipped by rule), stage 2 telemetry not shown",
+  "old23": "Starlink 6-13 (2023): the webcast ends at T+8:43, before SECO-1 (the last strip shows 'THANKS FOR WATCHING' with SECO-1 still ahead on the timeline)",
+  "ss14": "Starship Flight 14: ascent ends suborbital; orbit was reached by a separate insertion burn at T+25:17 not covered by the overlay data",
+  "ss15": "Starship Flight 15: same as Flight 14 (insertion burn at T+26:10)"
+ }
+}

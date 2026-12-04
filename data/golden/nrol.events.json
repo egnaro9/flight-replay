@@ -1,0 +1,47 @@
+{
+ "events": [
+  {
+   "key": "liftoff",
+   "t": 0,
+   "value": null,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "max_q",
+   "t": 67,
+   "value": 34.47,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "meco",
+   "t": 134,
+   "value": 6094.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "peak_speed",
+   "t": 135,
+   "value": 6111.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "boostback_start",
+   "t": 155,
+   "value": 5637.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "boostback_end",
+   "t": 204,
+   "value": 2062.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "apogee",
+   "t": 242,
+   "value": 116.0,
+   "vehicle": "stage1"
+  }
+ ],
+ "clock_offset_s": 913.0
+}

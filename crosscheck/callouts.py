@@ -14,7 +14,7 @@ PATTERNS = {
     "meco": r"\bmeco\b|\bmeeko\b|\bmeek ?o\b|main engine cut ?off",
     "stage_sep": r"stage sep|separation confirmed|hot stag",
     "ses1": r"second stage (engine )?(start|ignition)|ses ?1\b|ses one",
-    "seco": r"\bseco\b|\bsecko\b|\bsec ?o\b|second stage engine cut ?off|engine cut ?off|ship (engine )?cut ?off",
+    "seco": r"\bseco\b|\bsecko\b|second stage engine cut ?off|ship (engine )?cut ?off|\bshutdown\b|\bengine cut ?off",
 }
 
 
@@ -35,6 +35,25 @@ def cues(path):
         words = re.findall(r"<(\d+):(\d+):(\d+)\.(\d+)><c>\s*([^<]*)</c>", raw)
         plain = re.sub(r"<[^>]+>", "", raw)
         out.append((t0, plain.lower(), [(int(a) * 3600 + int(b) * 60 + int(c) + int(d) / 1000, w.lower()) for a, b, c, d, w in words]))
+    return out
+
+
+MIN_T = {"max_q": 30, "meco": 100, "stage_sep": 100, "ses1": 100, "seco": 400}
+
+
+def pick(hits):
+    """One callout per event: the earliest cue that starts with the host-change marker '>>'
+    (a new speaker, which is how the launch control callouts appear in the captions) and has the
+    keyword within its first 40 characters, not phrased as anticipation, after MIN_T."""
+    out = {}
+    for ev, hs in hits.items():
+        c = [h for h in hs if h["text"].startswith("&gt;&gt;") and not h["anticipation"]
+             and h["mission_t"] >= MIN_T[ev] and re.search(PATTERNS[ev], h["text"][:48])]
+        if ev == "meco" and not c:
+            continue
+        if c:
+            best = min(c, key=lambda h: h["mission_t"])
+            out[ev] = {"mission_t": best["mission_t"], "text": best["text"]}
     return out
 
 
@@ -65,12 +84,14 @@ def main():
                         hits.setdefault(ev, []).append({"mission_t": round(mt, 1), "word_timed": tw is not None,
                                                   "anticipation": anticipation, "text": plain[:120]})
         res[name] = {"caption_file": os.path.basename(files[0]), "clock_offset_s": off, "hits": hits}
+    for n, r in res.items():
+        r["callouts"] = pick(r.get("hits", {}))
     json.dump(res, open(os.path.join(ROOT, "crosscheck", "callouts.json"), "w"), indent=1)
     for n, r in res.items():
         print(n, r.get("status", ""))
-        for ev, hs in r.get("hits", {}).items():
-            for h in hs:
-                print(f"   {ev:9s} T+{h['mission_t']:7.1f} {'w' if h['word_timed'] else 'c'} {'ANTIC' if h['anticipation'] else '     '} {h['text']}")
+        for ev, h in r.get("callouts", {}).items():
+            if True:
+                print(f"   {ev:9s} T+{h['mission_t']:7.1f}  {h['text']}")
 
 
 if __name__ == "__main__":

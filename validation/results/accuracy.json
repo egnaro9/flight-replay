@@ -1,0 +1,114 @@
+{
+ "by_launch": {
+  "f9a/development": {
+   "truth_values": 116,
+   "raw_correct": 116,
+   "raw_wrong": 0,
+   "raw_absent": 0,
+   "cleaned_correct": 116,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  },
+  "f9a/holdout": {
+   "truth_values": 116,
+   "raw_correct": 116,
+   "raw_wrong": 0,
+   "raw_absent": 0,
+   "cleaned_correct": 116,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  },
+  "f9b/development": {
+   "truth_values": 194,
+   "raw_correct": 194,
+   "raw_wrong": 0,
+   "raw_absent": 0,
+   "cleaned_correct": 194,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  },
+  "f9b/holdout": {
+   "truth_values": 184,
+   "raw_correct": 184,
+   "raw_wrong": 0,
+   "raw_absent": 0,
+   "cleaned_correct": 184,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  },
+  "nrol/generalisation": {
+   "truth_values": 102,
+   "raw_correct": 102,
+   "raw_wrong": 0,
+   "raw_absent": 0,
+   "cleaned_correct": 102,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  },
+  "old23/generalisation": {
+   "truth_values": 182,
+   "raw_correct": 182,
+   "raw_wrong": 0,
+   "raw_absent": 0,
+   "cleaned_correct": 182,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  },
+  "ss14/generalisation": {
+   "truth_values": 115,
+   "raw_correct": 115,
+   "raw_wrong": 0,
+   "raw_absent": 0,
+   "cleaned_correct": 115,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  },
+  "ss15/development": {
+   "truth_values": 139,
+   "raw_correct": 139,
+   "raw_wrong": 0,
+   "raw_absent": 0,
+   "cleaned_correct": 139,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  },
+  "ss15/holdout": {
+   "truth_values": 127,
+   "raw_correct": 124,
+   "raw_wrong": 0,
+   "raw_absent": 3,
+   "cleaned_correct": 127,
+   "cleaned_wrong": 0,
+   "removed": 0,
+   "cleaned_accuracy": 1.0,
+   "coverage": 1.0
+  }
+ },
+ "total": {
+  "truth_values": 1275,
+  "raw_correct": 1272,
+  "raw_wrong": 0,
+  "raw_absent": 3,
+  "cleaned_correct": 1275,
+  "cleaned_wrong": 0,
+  "removed": 0
+ },
+ "wrong_rows": [],
+ "removed_rows": []
+}

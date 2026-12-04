@@ -1,0 +1,65 @@
+{
+ "events": [
+  {
+   "key": "liftoff",
+   "t": 0,
+   "value": null,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "max_q",
+   "t": 71,
+   "value": 35.09,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "meco",
+   "t": 150,
+   "value": 7986.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "peak_speed",
+   "t": 151,
+   "value": 8012.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "stage_sep",
+   "t": 165,
+   "value": 7827.0,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "ses1",
+   "t": 165,
+   "value": 7974.0,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "apogee",
+   "t": 261,
+   "value": 114.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "apogee",
+   "t": 374,
+   "value": 151.0,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "seco",
+   "t": 525,
+   "value": 27748.0,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "peak_speed",
+   "t": 529,
+   "value": 27757.0,
+   "vehicle": "stage2"
+  }
+ ],
+ "clock_offset_s": 759.0
+}

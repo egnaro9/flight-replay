@@ -9,7 +9,6 @@ import cv2
 import numpy as np
 
 GH, GW = 24, 20          # normalised glyph size (rows, cols) -> 480-vector
-RELAX_SCORE, RELAX_MARGIN = 0.60, 0.12
 MIN_SCORE = 0.80
 CLUSTER_THR = 0.92
 WORKERS = 8
@@ -254,18 +253,19 @@ def load_lib(path):
 
 
 def classify(v, lib):
-    """Best normalised correlation against the library. Returns (char, score).
-    Director edit: also accept a weaker match (>= RELAX_SCORE) when it beats the best
-    template of any OTHER character by at least RELAX_MARGIN."""
+    """Best normalised correlation against the library. Returns (char, score), or
+    ("?", score) below MIN_SCORE.
+
+    History: a director edit at the gate added a relaxed acceptance (score >= 0.60 with a
+    0.12 margin over other characters). Its margin test compared a Python list with a
+    string, so it never fired; the test suite found this on Dec 4 2026. All published
+    accuracy numbers were measured with the strict MIN_SCORE rule only, so the dead code
+    was removed rather than fixed."""
     vec, lab = lib
     sc = vec @ v
     i = int(sc.argmax())
     score = float(sc[i])
     if score >= MIN_SCORE:
-        return lab[i], score
-    other = sc[lab != lab[i]]
-    margin = score - float(other.max()) if len(other) else 1.0
-    if score >= RELAX_SCORE and margin >= RELAX_MARGIN:
         return lab[i], score
     return "?", score
 

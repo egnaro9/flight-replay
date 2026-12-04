@@ -1,0 +1,61 @@
+{
+ "source": "https://content.spacex.com/api/spacex-website/missions/sl-15-18",
+ "page": "https://www.spacex.com/launches/sl-15-18",
+ "mission_id": "sl-15-18",
+ "retrieved": "2026-12-04",
+ "disclaimer": "All Times Approximate",
+ "timeline": [
+  {
+   "time": "00:01:08",
+   "description": "Max Q (moment of peak mechanical stress on the rocket)"
+  },
+  {
+   "time": "00:02:26",
+   "description": "1st stage main engine cutoff (MECO)"
+  },
+  {
+   "time": "00:02:29",
+   "description": "1st and 2nd stages separate"
+  },
+  {
+   "time": "00:02:36",
+   "description": "2nd stage engine starts (SES-1)"
+  },
+  {
+   "time": "00:02:58",
+   "description": "Fairing separation"
+  },
+  {
+   "time": "00:06:01",
+   "description": "1st stage entry burn begins"
+  },
+  {
+   "time": "00:06:24",
+   "description": "1st stage entry burn ends"
+  },
+  {
+   "time": "00:07:58",
+   "description": "1st stage landing burn begins"
+  },
+  {
+   "time": "00:08:20",
+   "description": "1st stage landing"
+  },
+  {
+   "time": "00:08:39",
+   "description": "2nd stage engine cutoff (SECO-1)"
+  },
+  {
+   "time": "00:53:07",
+   "description": "2nd stage engine starts (SES-2)"
+  },
+  {
+   "time": "00:53:08",
+   "description": "2nd stage engine cutoff (SECO-2)"
+  },
+  {
+   "time": "01:01:59",
+   "description": "Starlink satellites deploy"
+  }
+ ]
+}

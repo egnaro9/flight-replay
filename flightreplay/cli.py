@@ -1,4 +1,4 @@
-"""Command line interface: flightreplay extract | from-strips | bundle."""
+"""Command line interface: flightreplay extract | from-strips | from-glyphs | bundle | view."""
 import argparse
 import json
 import re
@@ -71,6 +71,49 @@ def _bundle(outs, dest):
     print(f"bundled {len(index)} flight(s) into {dest}")
 
 
+VIEWER_DIR = Path(__file__).resolve().parent.parent / "viewer"
+
+
+def _view(outs, port, open_browser):
+    """Serve the static viewer; with run directories, show those flights instead of the demo data."""
+    import functools
+    import http.server
+    import tempfile
+    import threading
+    import webbrowser
+    if not (VIEWER_DIR / "index.html").exists():
+        print(f"viewer not found at {VIEWER_DIR}; run from a clone of the repository", file=sys.stderr)
+        return 2
+    data_dir = VIEWER_DIR / "data"
+    if outs:
+        data_dir = Path(tempfile.mkdtemp(prefix="flightreplay_view_"))
+        _bundle(outs, data_dir)
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def translate_path(self, path):
+            clean = path.split("?", 1)[0].split("#", 1)[0]
+            if clean.startswith("/data/"):
+                return str(data_dir / Path(clean[len("/data/"):]).name)
+            return super().translate_path(path)
+
+        def log_message(self, *args):
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port),
+                                            functools.partial(Handler, directory=str(VIEWER_DIR)))
+    url = f"http://127.0.0.1:{httpd.server_address[1]}/"
+    print(f"Flight Replay viewer at {url}  (Ctrl+C to stop)")
+    if open_browser:
+        threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0
+
+
 def main(argv=None):
     """Entry point for the flightreplay command."""
     ap = argparse.ArgumentParser(prog="flightreplay",
@@ -82,14 +125,24 @@ def main(argv=None):
     p = sub.add_parser("from-strips", help="directory of strip images to telemetry")
     p.add_argument("strips_dir")
     _add_common(p)
+    p = sub.add_parser("from-glyphs", help="glyphs.csv from an earlier run to telemetry (no footage needed)")
+    p.add_argument("glyphs_csv")
+    _add_common(p)
     p = sub.add_parser("bundle", help="collect telemetry.json files for the viewer")
     p.add_argument("outs", nargs="+", help="output directories (or telemetry.json paths)")
     p.add_argument("-o", "--out", required=True, help="viewer data directory")
+    p = sub.add_parser("view", help="open the 3D viewer (demo flights, or the given output directories)")
+    p.add_argument("outs", nargs="*", help="output directories (or telemetry.json paths) to show")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--no-open", action="store_true", help="do not open a browser")
     a = ap.parse_args(argv)
+    if a.cmd == "view":
+        return _view(a.outs, a.port, not a.no_open)
     if a.cmd == "bundle":
         _bundle(a.outs, a.out)
         return 0
     doc = run(video=a.video if a.cmd == "extract" else None,
+              glyphs_csv=a.glyphs_csv if a.cmd == "from-glyphs" else None,
               strips_dir=a.strips_dir if a.cmd == "from-strips" else None,
               out_dir=a.out, t0=a.t0, t1=a.t1, family=a.family, name=a.name, title=a.title,
               site=a.site, azimuth=a.azimuth, keep_strips=a.keep_strips)

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flightreplay - launch telemetry replay</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="stage"></div>
+  <div id="shade"></div>
+  <div id="labels"></div>
+
+  <header id="titleblock">
+    <div class="tb-row"><span id="badge" class="badge"></span><span class="brand">FLIGHTREPLAY</span></div>
+    <h1 id="title"></h1>
+    <div id="subtitle"></div>
+    <div id="legend"></div>
+  </header>
+
+  <nav id="topbar" class="ctl">
+    <select id="flight-select" class="btn" aria-label="Flight"></select>
+    <button id="btn-cine" class="btn" type="button" title="Cinematic camera (C)">CINEMATIC</button>
+    <button id="btn-charts" class="btn" type="button" title="Toggle charts panel">CHARTS</button>
+    <button id="btn-info" class="btn round" type="button" title="About this replay">?</button>
+  </nav>
+
+  <aside id="charts" class="glass">
+    <div class="ch-top"><span>TELEMETRY</span><span class="ch-sub">webcast overlay</span></div>
+    <div id="charts-body"></div>
+    <div class="ch-axis"><span id="ch-t0"></span><span id="ch-t1"></span></div>
+  </aside>
+
+  <div id="toasts"></div>
+
+  <section id="deck">
+    <div id="veh-first" class="veh-slot"></div>
+    <div id="center">
+      <div id="clock">T-00:00:05</div>
+      <div id="caption"><span id="cap-now"></span><span id="cap-next"></span></div>
+      <div id="qrow">
+        <span class="q-label">DYNAMIC PRESSURE</span>
+        <span class="q-bar"><i id="q-fill"></i></span>
+        <span class="q-val"><b id="q-num">--</b> kPa</span>
+        <span id="q-tag">MAX Q</span>
+      </div>
+    </div>
+    <div id="veh-upper" class="veh-slot"></div>
+  </section>
+
+  <footer id="timeline">
+    <div id="transport" class="ctl">
+      <button id="btn-play" class="btn icon" type="button" title="Play / pause (Space)" aria-label="Play or pause">
+        <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+      </button>
+      <button id="btn-restart" class="btn icon" type="button" title="Restart (R)" aria-label="Restart">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h2v11H3zM13.5 2.5v11L6 8z"/></svg>
+      </button>
+      <div id="speeds" class="seg"></div>
+    </div>
+    <div id="tl">
+      <div id="tl-flags"></div>
+      <div id="tl-track"><div id="tl-fill"></div><div id="tl-head"></div></div>
+      <div id="tl-ends"><span id="tl-start"></span><span id="tl-end"></span></div>
+    </div>
+  </footer>
+
+  <div id="endcard" class="glass"></div>
+
+  <div id="info">
+    <div class="info-card glass">
+      <button id="info-close" class="btn round" type="button" aria-label="Close">x</button>
+      <div id="info-body"></div>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">LOADING TELEMETRY</div>
+  </div>
+
+  <div id="error" hidden>
+    <div class="error-card glass">
+      <h2>Could not load the replay</h2>
+      <p id="error-msg"></p>
+      <p>This viewer has to be served over http. Run <code>flightreplay view</code>
+      (or <code>python -m http.server</code> inside the viewer folder) and open the printed address.</p>
+    </div>
+  </div>
+</div>
+<script>
+if (location.protocol === 'file:') {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('error-msg').textContent = 'The page was opened directly from disk (file://).';
+  document.getElementById('error').hidden = false;
+}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

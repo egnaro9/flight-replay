@@ -7,6 +7,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from numpy.lib.stride_tricks import sliding_window_view
 from scipy.interpolate import PchipInterpolator
 from scipy.optimize import brentq
 from scipy.signal import savgol_filter
@@ -19,19 +20,38 @@ A_MAX_G, V_MAX_KMH, H_MAX_KM = 6.0, 32000.0, 450.0
 MAX_GAP_S, SG_WIN, SG_POLY = 5, 7, 2
 ALT_RATE_WIN = 21        # Savitzky-Golay window (s) for the altitude rate
 GAMMA_SMOOTH_S = 9       # centred rolling mean on gamma
-GAMMA_WIN_S = 10         # window before an altitude gap used to estimate gamma_a
+GAMMA_WIN_S = 10         # window before/after an altitude gap used to estimate gamma
 EXTRAP_MAX_S = 30        # cap for constant-gamma extrapolation without right anchor
 V_MIN_KMS = 0.05         # below this speed gamma is undefined (vertical near liftoff)
-MAX_SPEED_HOLE_S, MAX_SPEED_HOLE_FRAC = 30, 0.2
+MAX_SPEED_HOLE_S, MAX_SPEED_HOLE_FRAC = 30, 0.4
 MECO_HI, MECO_LO, MECO_WITHIN_S, MECO_FALLBACK_LIMIT_S = 1.2, 0.6, 5, 400
-SECO_AFTER_S, SECO_HI, SECO_LO, SECO_QUIET_S, SECO_LAG_S = 300, 0.6, 0.25, 15, 10
+MECO_MIN_S = 90          # the first sustained drop at or after this time is MECO
+SECO_AFTER_S, SECO_HI, SECO_LO, SECO_QUIET_S, SECO_LAG_S = 300, 0.6, 0.25, 5, 10
+SECO_QUIET_END_S = 3     # quiet run may be this short if it lasts to the end of data
 SUSTAIN_S = 5
+RECOVER_G = 0.6          # proper g level for hot staging / second stage engine start
+HOT_STAGE_WITHIN_S = 60  # hot staging is searched this long after MECO
+STACK_KEEP_S = 3         # copied stack rows are kept up to MECO + this
 TRACK_KINDS = ("stage1", "stage2", "booster", "ship")
+
+# cleaning: forward-gated continuity
+ANCHOR_MIN_N, ANCHOR_EARLY_S = 5, 30
+REANCHOR_N, REANCHOR_AHEAD_S = 8, 10
+ISLAND_MAX_N = 15        # short segment accepted after a gap is undone on re-anchor
+V_ROUND_MS = 1.0 / 3.6   # display rounding of speed (1 km/h) in m/s
+# cleaning: leave-one-out local fit
+LOO_WIN_S, LOO_MIN_N, LOO_SIDE_N, LOO_PASSES = 6, 5, 2, 3
+V_TOL_KMH, V_TOL_REL = 40.0, 0.005
+H_TOL_KM, H_TOL_REL = 0.4, 0.006
+KINK_G, KINK_PAD_S, KINK_TOL_X = 1.0, 4, 3.0
+STUCK_N = 3
+GATE_JITTER_S = 1.0     # gate allows one second of frame-timing jitter (stale restream frames)
 
 # US Standard Atmosphere 1976, geopotential layers up to 86 km geometric
 R_USSA, GMR, R_AIR = 6356.766, 34.163195, 287.053
 _HB = np.array([0.0, 11.0, 20.0, 32.0, 47.0, 51.0, 71.0, 84.852])
 _LR = np.array([-6.5, 0.0, 1.0, 2.8, 0.0, -2.8, -2.0])
+_HALF_PI = np.pi / 2.0
 
 
 def _layer_bases():
@@ -134,20 +154,203 @@ def _sg_rate(y, win, shrink=False):
     return d
 
 
-def _alt_step(a, b):
-    """Display resolution (km) shared by two altitude readings."""
+def _alt_step(*vals):
+    """Display resolution (km) shared by the given finite altitude readings."""
     for s in (1.0, 0.1):
-        if all(abs(x / s - round(x / s)) < 1e-6 for x in (a, b)):
+        if all(abs(x / s - round(x / s)) < 1e-6 for x in vals):
             return s
     return 0.0
+
+
+def _speed_step(*vals):
+    return 1.0
+
+
+# ---------------------------------------------------------------- cleaning
+
+def _anchor_run(c, idx, cons):
+    """Inclusive positions (i, j) in idx of the trusted anchor run, or None.
+    A run is a chain of readings at most MAX_GAP_S apart, each consistent with
+    the next. The earliest run wins if it starts within ANCHOR_EARLY_S of the
+    first reading, otherwise the longest."""
+    if len(idx) < ANCHOR_MIN_N:
+        return None
+    link = np.array([(c[b] - c[a] <= MAX_GAP_S) and cons(a, b)
+                     for a, b in zip(idx[:-1], idx[1:])], bool)
+    cand = [(i, j) for i, j in runs(link) if j - i + 1 >= ANCHOR_MIN_N]
+    if not cand:
+        return None
+    i, j = cand[0]
+    if c[idx[i]] - c[idx[0]] <= ANCHOR_EARLY_S:
+        return i, j
+    return max(cand, key=lambda r: r[1] - r[0])
+
+
+def _walk(c, order, start, cons, keep):
+    """Walk away from the anchor through 'order' (grid indices in walking order).
+    A reading is accepted only if consistent with the last accepted one. The
+    chain re-anchors on REANCHOR_N consecutive mutually consistent rejects when
+    no reading in the following REANCHOR_AHEAD_S would fit the old chain."""
+    order = [int(k) for k in order]
+    last, seg, protected, pend = int(start), [], True, []
+    for pos, k in enumerate(order):
+        if cons(last, k):
+            if abs(c[k] - c[last]) > MAX_GAP_S:
+                seg, protected = [], False
+            keep[k] = True
+            seg.append(k)
+            last, pend = k, []
+            continue
+        pend = pend + [k] if (pend and cons(pend[-1], k)) else [k]
+        if len(pend) < REANCHOR_N:
+            continue
+        fits_old = False
+        for m in order[pos + 1:]:
+            if abs(c[m] - c[k]) > REANCHOR_AHEAD_S:
+                break
+            if cons(last, m):
+                fits_old = True
+                break
+        if fits_old:
+            continue
+        if not protected and 0 < len(seg) < ISLAND_MAX_N:
+            keep[np.array(seg, int)] = False       # short island accepted across a gap
+        keep[np.array(pend, int)] = True
+        seg, protected, last, pend = list(pend), False, k, []
+
+
+def _gate(c, ok, cons):
+    """Forward-gated continuity from a trusted anchor run. Returns a keep-mask;
+    unchanged ok if no anchor run exists."""
+    idx = np.flatnonzero(ok)
+    anc = _anchor_run(c, idx, cons)
+    if anc is None:
+        return ok.copy()
+    i, j = anc
+    keep = np.zeros(len(ok), bool)
+    keep[idx[i:j + 1]] = True
+    _walk(c, idx[j + 1:], idx[j], cons, keep)
+    _walk(c, idx[:i][::-1], idx[i], cons, keep)
+    return keep
+
+
+def _stuck(c, y, ok, step_fn, abs_tol, rel_tol, cons=None):
+    """Flag all but the first sample of a run of at least STUCK_N identical
+    consecutive readings when the bracketing readings imply a change across the
+    run above 2 display steps and above the tolerance. With cons, the reading
+    before the run must be consistent with the run start (pre-gate use)."""
+    ok = ok.copy()
+    idx = np.flatnonzero(ok)
+    if len(idx) < STUCK_N + 2:
+        return ok
+    vals = y[idx]
+    same = np.r_[False, (vals[1:] == vals[:-1]) & (np.diff(c[idx]) <= MAX_GAP_S)]
+    for i, j in runs(same):
+        a, b = i - 1, j - 1                        # first and last position of the run
+        if b - a + 1 < STUCK_N or a == 0 or b == len(idx) - 1:
+            continue
+        p, q = idx[a - 1], idx[b + 1]
+        if cons is not None and not cons(p, idx[a]):
+            continue
+        rate = (y[q] - y[p]) / (c[q] - c[p])
+        change = abs(rate) * (c[idx[b]] - c[idx[a]])
+        step = step_fn(y[p], vals[a], y[q]) or 0.1
+        if change > 2.0 * step and change > max(abs_tol, rel_tol * abs(vals[a])):
+            ok[idx[a + 1:b + 1]] = False
+    return ok
+
+
+def _kink_mask(c, y, ok, thresh):
+    """True within KINK_PAD_S of a sharp slope change: median of the 3 one-second
+    differences before a sample versus after it differ by more than thresh.
+    Needs 3 consecutive accepted readings on each side; robust to one misread."""
+    n = len(c)
+    mask = np.zeros(n, bool)
+    if n < 7:
+        return mask
+    d = np.diff(np.where(ok, y, np.nan))
+    win = sliding_window_view(d, 3)
+    fin = np.isfinite(win).all(axis=1)
+    med = np.where(fin, np.median(np.where(np.isfinite(win), win, 0.0), axis=1), np.nan)
+    with np.errstate(invalid="ignore"):
+        hit = np.flatnonzero(np.abs(med[3:] - med[:-3]) > thresh) + 3
+    for i in hit:
+        mask[max(i - KINK_PAD_S, 0):i + KINK_PAD_S + 1] = True
+    return mask
+
+
+def _loo_filter(c, y, ok, abs_tol, rel_tol, step_fn, kink):
+    """Leave-one-out quadratic fit residual filter. Each accepted reading is
+    compared with a quadratic fitted to the other accepted readings within
+    LOO_WIN_S. Only the worst flagged reading per window is removed per pass."""
+    ok = ok.copy()
+    for _ in range(LOO_PASSES):
+        idx = np.flatnonzero(ok)
+        if len(idx) < LOO_MIN_N + 1:
+            break
+        t, yy = c[idx], y[idx]
+        lo = np.searchsorted(t, t - LOO_WIN_S, side="left")
+        hi = np.searchsorted(t, t + LOO_WIN_S, side="right")
+        score = np.zeros(len(idx))
+        for p in range(len(idx)):
+            a, b = int(lo[p]), int(hi[p])
+            if p - a < LOO_SIDE_N or b - p - 1 < LOO_SIDE_N or b - a - 1 < LOO_MIN_N:
+                continue
+            sel = np.r_[a:p, p + 1:b]
+            x, w = t[sel] - t[p], yy[sel]
+            coef = np.polyfit(x, w, 2)
+            scale = 1.4826 * float(np.median(np.abs(w - np.polyval(coef, x))))
+            tol = max(abs_tol, rel_tol * abs(yy[p])) + 3.0 * scale
+            tol = max(tol, 1.05 * step_fn(yy[p], *w))   # one display step is never a misread
+            if kink[idx[p]]:
+                tol *= KINK_TOL_X
+            score[p] = abs(yy[p] - coef[2]) / tol
+        flag = np.flatnonzero(score > 1.0)
+        if not len(flag):
+            break
+        drop = [idx[p] for p in flag if score[p] >= score[lo[p]:hi[p]].max()]
+        ok[np.array(drop, int)] = False
+    return ok
+
+
+def _clean_channel(c, y, ok, cons, mono, step_fn, abs_tol, rel_tol, kink, kink_thresh=None, gate_cons=None):
+    """Full cleaning chain for one channel. mono = (t_until, rel, abs) or None.
+    Returns (keep-mask, kink mask, stats)."""
+    stats = {"valid": int(ok.sum())}
+    cur = _neighbour_outliers(ok, lambda a, b: not cons(a, b))
+    stats["neighbour"] = int(ok.sum() - cur.sum())
+    n_prev = int(cur.sum())
+    if mono is not None:
+        w = np.flatnonzero(cur & (c <= mono[0]))
+        cur[w[~_mono_keep(y[w], mono[1], mono[2])]] = False
+    stats["monotonic"] = n_prev - int(cur.sum())
+    n_prev = int(cur.sum())
+    cur = _stuck(c, y, cur, step_fn, abs_tol, rel_tol, cons)
+    n_stuck = n_prev - int(cur.sum())
+    n_prev = int(cur.sum())
+    cur = _gate(c, cur, gate_cons or cons)
+    stats["gate"] = n_prev - int(cur.sum())
+    n_prev = int(cur.sum())
+    cur = _stuck(c, y, cur, step_fn, abs_tol, rel_tol)
+    stats["stuck"] = n_stuck + n_prev - int(cur.sum())
+    n_prev = int(cur.sum())
+    if kink is None:
+        kink = _kink_mask(c, y, cur, kink_thresh)
+    cur = _loo_filter(c, y, cur, abs_tol, rel_tol, step_fn, kink)
+    stats["residual"] = n_prev - int(cur.sum())
+    stats["kept"] = int(cur.sum())
+    return cur, kink, stats
 
 
 def clean_track(df, track_kind):
     """Clean one raw track (columns mt, speed_kmh, alt_km, g_overlay, source_slot).
 
-    Speed: range, 6 g against both neighbours, early-ascent monotonicity.
-    Altitude: range, vertical rate against speed, early monotonicity.
-    Gaps up to MAX_GAP_S are PCHIP-filled. Status values: read, filled, dropped, missing.
+    Per channel: range; consistency against both neighbours (speed 6 g, altitude
+    vertical rate against speed); early-ascent monotonicity; stuck-run detector;
+    forward-gated continuity from a trusted anchor run; leave-one-out local
+    quadratic residual filter (tolerance widened near acceleration kinks).
+    Gaps up to MAX_GAP_S are PCHIP-filled. Status values: read, filled, dropped,
+    missing. Per-filter drop counts are stored in attrs["clean_stats"].
     """
     if track_kind not in TRACK_KINDS:
         raise ValueError(f"track_kind must be one of {TRACK_KINDS}")
@@ -164,26 +367,42 @@ def clean_track(df, track_kind):
     t_asc = max(c[0], 0.0)
 
     ms = rv / 3.6
+
+    def v_cons(a, b):
+        return abs(ms[b] - ms[a]) <= A_MAX_G * G0 * abs(c[b] - c[a]) + V_ROUND_MS
+
+    def v_gate(a, b):
+        # Director change: real stale or repeated restream frames shift a reading by one
+        # second, which made correct booster entry-burn readings (about 6 g) fail a strict
+        # 6 g gate on the 2023 webcast. The gate tolerates one second of timing jitter.
+        return abs(ms[b] - ms[a]) <= A_MAX_G * G0 * (abs(c[b] - c[a]) + GATE_JITTER_S) + V_ROUND_MS
+
     ok = np.isfinite(rv) & (rv >= 0) & (rv <= V_MAX_KMH)
-    ok = _neighbour_outliers(ok, lambda a, b: abs(ms[b] - ms[a]) / (c[b] - c[a]) > A_MAX_G * G0)
-    if early:
-        w = np.flatnonzero(ok & (c <= t_asc + 120))
-        ok[w[~_mono_keep(rv[w], 0.015, 0.0)]] = False
+    ok, kink, st_v = _clean_channel(c, rv, ok, v_cons,
+                                    (t_asc + 120, 0.015, 0.0) if early else None,
+                                    _speed_step, V_TOL_KMH, V_TOL_REL, None,
+                                    KINK_G * G0 * 3.6, gate_cons=v_gate)
     v, vs = _fill(c, rv, ok)
     vk = v / 3600.0
 
-    def too_steep(a, b):
+    def h_cons(a, b):
+        if a > b:
+            a, b = b, a
         span = vk[a:b + 1]
-        if np.isnan(span).any():
-            return False
-        lim = 1.05 * span.max() * (c[b] - c[a]) + 0.2 + _alt_step(rh[a], rh[b])
-        return abs(rh[b] - rh[a]) > lim
+        fin = np.isfinite(span)
+        if not fin.any():
+            return True
+        dt = c[b] - c[a]
+        vmax = span[fin].max()
+        if not fin.all():                  # speed may have grown inside the hole
+            vmax += A_MAX_G * G0 * dt / 1000.0
+        lim = 1.05 * vmax * dt + 0.2 + _alt_step(rh[a], rh[b])
+        return abs(rh[b] - rh[a]) <= lim
 
     ok = np.isfinite(rh) & (rh >= 0) & (rh <= H_MAX_KM)
-    ok = _neighbour_outliers(ok, too_steep)
-    if early:
-        w = np.flatnonzero(ok & (c <= t_asc + 90))
-        ok[w[~_mono_keep(rh[w], 0.0, 0.15)]] = False
+    ok, _, st_h = _clean_channel(c, rh, ok, h_cons,
+                                 (t_asc + 90, 0.0, 0.15) if early else None,
+                                 _alt_step, H_TOL_KM, H_TOL_REL, kink)
     h, hs = _fill(c, rh, ok)
 
     g = np.full(n, np.nan)
@@ -195,31 +414,46 @@ def clean_track(df, track_kind):
                         "speed_kmh": v, "alt_km": h, "speed_status": vs, "alt_status": hs,
                         "g_overlay": g, "source_slot": slot})
     out.attrs = dict(df.attrs)
+    out.attrs["clean_stats"] = {"speed": st_v, "alt": st_h}
     return out
 
 
-def _gamma_before(c, h, v, a):
-    """Flight path angle (rad) from a linear fit of altitude over the GAMMA_WIN_S
-    seconds ending at index a: sin gamma = (dh/dt) / v. NaN if not estimable."""
-    idx = np.arange(max(a - GAMMA_WIN_S, 0), a + 1)
+# ---------------------------------------------------------------- altitude model
+
+def _gamma_fit(c, h, v, idx, ref):
     idx = idx[np.isfinite(h[idx]) & np.isfinite(v[idx])]
     if len(idx) < 3:
         return np.nan
     vm = v[idx].mean() / 3600.0
     if vm < 0.01:
         return np.nan
-    slope = np.polyfit(c[idx] - c[a], h[idx], 1)[0]
+    slope = np.polyfit(c[idx] - c[ref], h[idx], 1)[0]
     return float(np.arcsin(np.clip(slope / vm, -1.0, 1.0)))
 
 
+def _gamma_before(c, h, v, a):
+    """Flight path angle (rad) from a linear fit of altitude over the GAMMA_WIN_S
+    seconds ending at index a: sin gamma = (dh/dt) / v. NaN if not estimable."""
+    return _gamma_fit(c, h, v, np.arange(max(a - GAMMA_WIN_S, 0), a + 1), a)
+
+
+def _gamma_after(c, h, v, b):
+    """Mirror of _gamma_before over the GAMMA_WIN_S seconds starting at index b."""
+    return _gamma_fit(c, h, v, np.arange(b, min(b + GAMMA_WIN_S, len(h) - 1) + 1), b)
+
+
 def _speed_through(seg):
-    """Speed (km/s) over a gap for integration. Short interior holes are linearly
-    interpolated. Returns (array, n_interpolated) or (None, 0) if not usable."""
+    """Speed (km/s) over a gap for integration only. Holes of at most
+    MAX_SPEED_HOLE_S each and MAX_SPEED_HOLE_FRAC in total are linearly
+    interpolated (held flat at the ends). Returns (array, n_interpolated) or
+    (None, 0) if not usable."""
     fin = np.isfinite(seg)
     if fin.all():
         return seg / 3600.0, 0
+    if fin.sum() < 2:
+        return None, 0
     holes = runs(~fin)
-    if (not fin[0] or not fin[-1] or (~fin).sum() > MAX_SPEED_HOLE_FRAC * len(seg)
+    if ((~fin).sum() > MAX_SPEED_HOLE_FRAC * len(seg)
             or max(j - i for i, j in holes) > MAX_SPEED_HOLE_S):
         return None, 0
     x = np.arange(len(seg), dtype=float)
@@ -232,8 +466,8 @@ def _climb(vk, gam):
     return np.r_[0.0, np.cumsum(0.5 * (rate[1:] + rate[:-1]))]
 
 
-def _root(f):
-    for lo, hi in ((-30.0, 60.0), (-89.0, 89.0)):
+def _root(f, brackets=((-30.0, 60.0), (-89.0, 89.0))):
+    for lo, hi in brackets:
         if f(lo) * f(hi) <= 0:
             return float(brentq(f, lo, hi))
     return None
@@ -242,11 +476,19 @@ def _root(f):
 def fill_altitude_model(df):
     """Fill altitude gaps longer than MAX_GAP_S by integrating dh/dt = v sin(gamma).
 
-    Bridged gaps: gamma linear in time from gamma_a (before the gap) to gamma_b,
-    solved so the integral reaches the right anchor. Trailing gaps: constant
-    gamma_a for at most EXTRAP_MAX_S. Filled samples get alt_status "model".
-    Returns (df, fills) with fills = [{t_a, t_b, gamma_a_deg, gamma_b_deg, kind,
-    speed_interp_s}]. Gaps that cannot be filled raise a warning and stay NaN."""
+    Model fill: dh/dt = v sin(gamma), v = overlay speed (Earth-relative, km/h), gamma a smooth quadratic in time matched to the measured flight path angle before and after the gap and to the altitude readings at both ends. Not a measurement.
+
+    Bridged gaps: gamma(tau) = gamma_a + (gamma_b - gamma_a) tau + k tau (1 - tau)
+    with gamma_a, gamma_b from linear altitude fits over GAMMA_WIN_S before and
+    after the gap and the curvature k solved so the integral reaches the right
+    anchor (kind "bridge_quadratic"). If gamma_b is not estimable or no root
+    exists, gamma is linear in time with gamma_b solved (kind "bridge_linear").
+    Speed holes inside a gap (each at most MAX_SPEED_HOLE_S, total at most 40
+    percent) are bridged linearly for the integration only. Trailing gaps:
+    constant gamma_a for at most EXTRAP_MAX_S (kind "extrapolation"). Filled
+    samples get alt_status "model". Returns (df, fills) with fills = [{t_a, t_b,
+    kind, gamma_a_deg, gamma_b_deg, gamma_mid_deg, speed_interp_s}]. Gaps that
+    cannot be filled raise a warning and stay NaN."""
     out = df.copy()
     out.attrs = dict(df.attrs)
     c = out["mt"].to_numpy(float)
@@ -266,9 +508,10 @@ def fill_altitude_model(df):
                 continue
             h[a + 1:a + m] = h[a] + _climb(seg[:m] / 3600.0, np.full(m, ga))[1:]
             status[a + 1:a + m] = "model"
+            ga_deg = round(float(np.degrees(ga)), 3)
             fills.append({"t_a": int(c[a]), "t_b": int(c[a + m - 1]), "kind": "extrapolation",
-                          "gamma_a_deg": round(float(np.degrees(ga)), 3),
-                          "gamma_b_deg": round(float(np.degrees(ga)), 3), "speed_interp_s": 0})
+                          "gamma_a_deg": ga_deg, "gamma_b_deg": ga_deg,
+                          "gamma_mid_deg": ga_deg, "speed_interp_s": 0})
             continue
         if j - i <= MAX_GAP_S:
             continue
@@ -278,24 +521,41 @@ def fill_altitude_model(df):
             continue
         tau = (c[a:b + 1] - c[a]) / (c[b] - c[a])
         target = h[b] - h[a]
-        if np.isfinite(ga):
-            def profile(gb_deg):
-                return ga + (np.radians(gb_deg) - ga) * tau
-        else:                                        # no gamma_a estimate: constant gamma
-            def profile(gb_deg):
-                return np.full(len(tau), np.radians(gb_deg))
-        gb = _root(lambda x: float(_climb(vk, profile(x))[-1] - target))
-        if gb is None:
-            warnings.warn(f"altitude gap T+{int(c[a])}..{int(c[b])} s not filled: no gamma_b root")
-            continue
-        h[a + 1:b] = h[a] + _climb(vk, profile(gb))[1:-1]
+        gb_m = _gamma_after(c, h, v, b)
+        kind, gam = None, None
+        if np.isfinite(ga) and np.isfinite(gb_m):
+            def quad(k_deg):
+                g = ga + (gb_m - ga) * tau + np.radians(k_deg) * tau * (1.0 - tau)
+                return np.clip(g, -_HALF_PI, _HALF_PI)
+            k = _root(lambda x: float(_climb(vk, quad(x))[-1] - target),
+                      ((-45.0, 45.0), (-180.0, 180.0), (-400.0, 400.0)))
+            if k is not None:
+                kind, gam = "bridge_quadratic", quad(k)
+        if kind is None:
+            if np.isfinite(ga):
+                def profile(gb_deg):
+                    return ga + (np.radians(gb_deg) - ga) * tau
+            else:                                    # no gamma_a estimate: constant gamma
+                def profile(gb_deg):
+                    return np.full(len(tau), np.radians(gb_deg))
+            gb = _root(lambda x: float(_climb(vk, profile(x))[-1] - target))
+            if gb is None:
+                warnings.warn(f"altitude gap T+{int(c[a])}..{int(c[b])} s not filled: "
+                              "no gamma root")
+                continue
+            kind, gam = "bridge_linear", profile(gb)
+        h[a + 1:b] = h[a] + _climb(vk, gam)[1:-1]
         status[a + 1:b] = "model"
-        fills.append({"t_a": int(c[a]), "t_b": int(c[b]), "kind": "bridge",
-                      "gamma_a_deg": round(float(np.degrees(ga)) if np.isfinite(ga) else gb, 3),
-                      "gamma_b_deg": round(gb, 3), "speed_interp_s": n_interp})
+        fills.append({"t_a": int(c[a]), "t_b": int(c[b]), "kind": kind,
+                      "gamma_a_deg": round(float(np.degrees(gam[0])), 3),
+                      "gamma_b_deg": round(float(np.degrees(gam[-1])), 3),
+                      "gamma_mid_deg": round(float(np.degrees(np.interp(0.5, tau, gam))), 3),
+                      "speed_interp_s": n_interp})
     out["alt_km"], out["alt_status"] = h, status
     return out, fills
 
+
+# ---------------------------------------------------------------- derived
 
 def derived(df):
     """Add accel_g, gamma_deg, proper_g, q_kpa, downrange_km to a cleaned track.
@@ -336,6 +596,82 @@ def derived(df):
     return out
 
 
+BOOST_G, BOOST_MIN_S, BOOST_AFTER_S, BOOST_WITHIN_S, BOOST_MERGE_S = 1.0, 5, 5, 120, 8
+
+
+def apply_boostback(df, meco_t):
+    """Signed downrange for a first stage that flies a boostback burn (director code).
+
+    The overlay shows only the speed magnitude, so downrange_km integrates |v_h| and keeps
+    growing during and after a boostback. A boostback is a sustained burn (proper_g above
+    BOOST_G in magnitude for at least BOOST_MIN_S s; it is negative while the burn still opposes the velocity) starting between MECO + 5 s and MECO + 120 s. During
+    it the horizontal velocity reverses; the reversal is taken at the speed minimum inside the
+    burn, after which the horizontal speed is integrated with a negative sign (towards the
+    launch site). Adds attrs["boostback"] = {t_start, t_end, t_flip} or None. Approximate: the
+    real reversal is when the horizontal component, not the magnitude, passes through zero."""
+    out = df.copy()
+    out.attrs = dict(df.attrs)
+    out.attrs["boostback"] = None
+    if meco_t is None or "proper_g" not in out:
+        return out
+    mt = out["mt"].to_numpy(float)
+    pg = out["proper_g"].to_numpy(float)
+    v = out["speed_kmh"].to_numpy(float)
+    win = (mt >= meco_t + BOOST_AFTER_S) & (mt <= meco_t + BOOST_WITHIN_S)
+    burn = win & np.nan_to_num(np.abs(pg) > BOOST_G)   # thrust opposes velocity first, so |proper_g|
+    merged = []
+    for a, b in runs(burn):              # proper_g passes through zero at the reversal: merge
+        if merged and a - merged[-1][1] <= BOOST_MERGE_S:
+            merged[-1] = (merged[-1][0], b)
+        else:
+            merged.append((a, b))
+    rr = [(i, j) for i, j in merged if j - i >= BOOST_MIN_S]
+    if not rr:
+        return _boostback_in_gap(out, meco_t)
+    i, j = rr[0]
+    seg = np.where(np.isfinite(v[i:j]), v[i:j], np.inf)
+    if not np.isfinite(seg).any():
+        return out
+    k = i + int(np.argmin(seg))
+    dr = out["downrange_km"].to_numpy(float)
+    step = np.r_[0.0, np.diff(dr)]
+    step[k + 1:] *= -1.0
+    fin = np.isfinite(dr)
+    signed = np.full(len(dr), np.nan)
+    signed[fin] = np.cumsum(np.where(np.isfinite(step), step, 0.0))[fin] + (dr[fin][0] if fin.any() else 0.0)
+    out["downrange_km"] = signed
+    out.attrs["boostback"] = {"t_start": int(mt[i]), "t_end": int(mt[j - 1]), "t_flip": int(mt[k]), "kind": "burn"}
+    return out
+
+
+def _boostback_in_gap(out, meco_t):
+    """Boostback hidden in a readout gap (Starship: the booster readout appears only after the
+    boostback). If the speed is missing for at least 20 s starting within 10 s after MECO + 3 s
+    and the speed after the gap is below 60 percent of the speed before it, the horizontal
+    velocity is assumed to reverse linearly inside the gap: its integrand goes from +v_h before
+    to -v_h after, and stays negative afterwards. Marked attrs["boostback"]["kind"] = "gap"."""
+    mt = out["mt"].to_numpy(float)
+    v = out["speed_kmh"].to_numpy(float)
+    dr = out["downrange_km"].to_numpy(float)
+    for i, j in runs(~np.isfinite(v)):
+        if i == 0 or j >= len(v) or not (meco_t <= mt[i] <= meco_t + 13) or j - i < 20:
+            continue
+        if not v[j] < 0.6 * v[i - 1]:
+            continue
+        step = np.r_[0.0, np.diff(dr)]
+        sa = step[i - 1] if i >= 2 else 0.0
+        sb = step[j + 1] if j + 1 < len(step) else sa
+        n = j - i + 1
+        step[i:j + 1] = sa + (-abs(sb) - sa) * (np.arange(1, n + 1) / n)
+        step[j + 1:] = -np.abs(step[j + 1:])
+        fin = np.isfinite(dr)
+        signed = np.cumsum(np.where(np.isfinite(step), step, 0.0)) + (dr[fin][0] if fin.any() else 0.0)
+        out["downrange_km"] = np.where(fin, signed, np.nan)
+        out.attrs["boostback"] = {"t_start": int(mt[i]), "t_end": int(mt[j]), "t_flip": int(mt[i] + n // 2), "kind": "gap"}
+        return out
+    return out
+
+
 def ground_track(downrange_km, lat0, lon0, azimuth_deg):
     """Great-circle destination on a sphere (R = 6371 km) for each downrange
     distance along a fixed initial azimuth. Returns (lat, lon) arrays in degrees."""
@@ -346,6 +682,8 @@ def ground_track(downrange_km, lat0, lon0, azimuth_deg):
     return np.degrees(np.arcsin(sin_p2)), (np.degrees(l2) + 180.0) % 360.0 - 180.0
 
 
+# ---------------------------------------------------------------- events
+
 def _col(d, name):
     if name not in d:
         return np.full(len(d), np.nan)
@@ -355,6 +693,13 @@ def _col(d, name):
 def _at(d, name, t):
     y = _col(d, name)[d["mt"].to_numpy() == t]
     return float(y[0]) if len(y) and np.isfinite(y[0]) else None
+
+
+def _status_ok(d, name):
+    """True where the status column is read or filled (all True if absent)."""
+    if name not in d:
+        return np.ones(len(d), bool)
+    return np.isin(d[name].to_numpy(object).astype(str), ("read", "filled"))
 
 
 def _event(key, label, t, value, vehicle, method, nd=2):
@@ -369,28 +714,81 @@ def _sustained(pg, i, level):
 
 
 def _find_meco(mt, pg, limit):
-    for i in np.flatnonzero((mt <= limit) & (pg > MECO_HI))[::-1]:
-        if np.any(pg[i + 1:i + 1 + MECO_WITHIN_S] < MECO_LO) and _sustained(pg, i, MECO_HI):
-            return int(i)
-    return None
+    """Index of MECO: last sample above MECO_HI of the first sustained drop
+    (sustained > MECO_HI, then < MECO_LO within MECO_WITHIN_S) at or after
+    MECO_MIN_S; if there is none that late, of the last such drop. Later drops
+    (boostback or entry burn cutoff) are therefore not taken for MECO."""
+    with np.errstate(invalid="ignore"):
+        cand = [int(i) for i in np.flatnonzero((mt <= limit) & (pg > MECO_HI))
+                if np.any(pg[i + 1:i + 1 + MECO_WITHIN_S] < MECO_LO)
+                and _sustained(pg, i, MECO_HI)]
+        if not cand:
+            return None
+        late = [i for i in cand if mt[i] >= MECO_MIN_S]
+        if not late:
+            return cand[-1]
+        i = late[0]
+        j = i + 1 + int(np.argmax(pg[i + 1:i + 1 + MECO_WITHIN_S] < MECO_LO))
+        hi = np.flatnonzero(pg[i:j] > MECO_HI)
+    return int(i + hi[-1]) if len(hi) else i
+
+
+def find_meco(d, limit=None):
+    """Mission second of MECO from the proper_g of a derived track, or None."""
+    mt, pg = _col(d, "mt"), _col(d, "proper_g")
+    i = _find_meco(mt, pg, MECO_FALLBACK_LIMIT_S if limit is None else limit)
+    return None if i is None else int(mt[i])
 
 
 def _find_seco(mt, pg):
-    for i in np.flatnonzero((mt > SECO_AFTER_S) & (pg > SECO_HI))[::-1]:
-        if not _sustained(pg, i, SECO_HI):
-            continue
-        for j in range(i + 1, i + 1 + SECO_LAG_S):
-            w = pg[j:j + SECO_QUIET_S]
-            if (len(w) == SECO_QUIET_S and w[0] < SECO_LO and not np.any(w >= SECO_LO)
-                    and np.isfinite(w).sum() >= 10):
-                return int(i)
+    """Index of the last sustained sample above SECO_HI after SECO_AFTER_S that
+    is followed within SECO_LAG_S by a quiet run (< SECO_LO) of SECO_QUIET_S, or
+    of at least SECO_QUIET_END_S if the quiet lasts to the end of data."""
+    fin = np.flatnonzero(np.isfinite(pg))
+    if not len(fin):
+        return None
+    end = int(fin[-1]) + 1
+    with np.errstate(invalid="ignore"):
+        for i in np.flatnonzero((mt > SECO_AFTER_S) & (pg > SECO_HI))[::-1]:
+            if not _sustained(pg, i, SECO_HI):
+                continue
+            for j in range(i + 1, min(i + 1 + SECO_LAG_S, end)):
+                w = pg[j:min(j + SECO_QUIET_S, end)]
+                if not (w[0] < SECO_LO) or np.any(w >= SECO_LO):
+                    continue
+                if len(w) == SECO_QUIET_S and np.isfinite(w).sum() >= SECO_QUIET_S - 1:
+                    return int(i)
+                if SECO_QUIET_END_S <= len(w) < SECO_QUIET_S and np.isfinite(w).all():
+                    return int(i)
+    return None
+
+
+def _first_recovery(mt, pg, t0, need_dip, within=None):
+    """Index of the first sample after t0 with proper g above RECOVER_G that
+    stays above it for SUSTAIN_S. With need_dip the search starts only after a
+    sample below RECOVER_G has been seen."""
+    sel = mt > t0
+    if within is not None:
+        sel &= mt <= t0 + within
+    armed = not need_dip
+    with np.errstate(invalid="ignore"):
+        for i in np.flatnonzero(sel):
+            if not armed:
+                armed = bool(pg[i] < RECOVER_G)
+                continue
+            if pg[i] > RECOVER_G:
+                w = pg[i:i + SUSTAIN_S]
+                if np.isfinite(w).sum() >= SUSTAIN_S - 1 and not np.any(w <= RECOVER_G):
+                    return int(i)
     return None
 
 
 def events(tracks, family):
     """Flight events from derived tracks: list of {key, label, t, value, vehicle, method}.
 
-    value: max_q in kPa; meco, stage_sep, seco, peak_speed in km/h; apogee in km.
+    value: max_q in kPa; meco, stage_sep, ses1, seco, peak_speed in km/h; apogee
+    in km. A MECO time in attrs["meco_t"] of the first-stage track (set by the
+    pipeline from the untrimmed stack readings) takes precedence over detection.
     Only events actually found are returned, sorted by t."""
     first, second = FAMILY_TRACKS[family]
     lead = first if first in tracks else next(iter(tracks), None)
@@ -401,29 +799,56 @@ def events(tracks, family):
     ev = [_event("liftoff", "Liftoff", 0, None, lead, "mission clock zero from timebase fit")]
     d = tracks[lead]
     mt, q = _col(d, "mt"), _col(d, "q_kpa")
-    m = (mt >= 0) & (mt <= 150) & np.isfinite(q)
+    m = ((mt >= 0) & (mt <= 150) & np.isfinite(q)
+         & _status_ok(d, "speed_status") & _status_ok(d, "alt_status"))
     if m.any():
         i = np.flatnonzero(m)[np.argmax(q[m])]
         ev.append(_event("max_q", "Max Q", mt[i], q[i], lead,
-                         "peak q_kpa in T+0..150 s (USSA76, no wind); value kPa"))
+                         "peak q_kpa in T+0..150 s where speed and altitude are both read or "
+                         "filled (USSA76, no wind); value kPa"))
+    meco_t = None
     if first in tracks:
         d = tracks[first]
-        mt, pg = _col(d, "mt"), _col(d, "proper_g")
-        i = _find_meco(mt, pg, sep + 10 if sep is not None else MECO_FALLBACK_LIMIT_S)
-        if i is not None:
-            ev.append(_event("meco", "MECO", mt[i], _col(d, "speed_kmh")[i], first,
-                             "last proper_g > 1.2 followed within 5 s by < 0.6; value km/h", 1))
-    if sep is not None:
-        ev.append(_event("stage_sep", "Hot staging" if family == "starship" else "Stage separation",
-                         sep, _at(tracks[lead], "speed_kmh", sep), second if second in tracks else lead,
-                         "first overlay readings of the second vehicle; value km/h", 1))
+        meco_t = d.attrs.get("meco_t")
+        if meco_t is None:
+            meco_t = find_meco(d, sep + 10 if sep is not None else None)
+        if meco_t is not None:
+            ev.append(_event("meco", "MECO", meco_t, _at(d, "speed_kmh", meco_t), first,
+                             "first sustained proper_g > 1.2 followed within 5 s by < 0.6 at or "
+                             "after T+90 s (last sample above 1.2); value km/h", 1))
+    if family == "starship":
+        if meco_t is not None and second in tracks:
+            d = tracks[second]
+            mt, pg = _col(d, "mt"), _col(d, "proper_g")
+            i = _first_recovery(mt, pg, meco_t, True, HOT_STAGE_WITHIN_S)
+            if i is not None:
+                ev.append(_event("stage_sep", "Hot staging", mt[i], _col(d, "speed_kmh")[i],
+                                 second, "ship acceleration recovery after booster MECO", 1))
+    else:
+        if sep is not None:
+            ev.append(_event("stage_sep", "Stage separation (overlay switch)", sep,
+                             _at(tracks[lead], "speed_kmh", sep),
+                             second if second in tracks else lead,
+                             "overlay switch to stage 2 view (not the physical separation)", 1))
+        if meco_t is not None and second in tracks:
+            d = tracks[second]
+            mt, pg = _col(d, "mt"), _col(d, "proper_g")
+            i = _first_recovery(mt, pg, meco_t + STACK_KEEP_S, False)
+            if i is not None:
+                method = ("first stage 2 proper_g > 0.6 sustained 5 s after MECO + 3 s; "
+                          "value km/h")
+                if i == 0 or not np.isfinite(pg[i - 1]):
+                    method += "; stage 2 data starts here, ignition may be earlier"
+                ev.append(_event("ses1", "SES-1", mt[i], _col(d, "speed_kmh")[i], second,
+                                 method, 1))
     if second in tracks:
         d = tracks[second]
         mt, pg = _col(d, "mt"), _col(d, "proper_g")
         i = _find_seco(mt, pg)
         if i is not None:
             ev.append(_event("seco", "SECO", mt[i], _col(d, "speed_kmh")[i], second,
-                             "last proper_g > 0.6 after T+300 s followed by 15 s < 0.25; value km/h", 1))
+                             "last sustained proper_g > 0.6 after T+300 s followed by at least "
+                             "5 s < 0.25 (or at least 3 s to end of data); value km/h", 1))
     for name, d in tracks.items():
         mt, v, h = _col(d, "mt"), _col(d, "speed_kmh"), _col(d, "alt_km")
         if np.isfinite(v).any():

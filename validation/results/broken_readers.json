@@ -1,0 +1,237 @@
+{
+ "seed": 20261204,
+ "launches": [
+  "f9b",
+  "ss15",
+  "nrol"
+ ],
+ "clean_reader": {
+  "f9b": {
+   "raw_wrong": 0,
+   "cleaned_wrong": 0,
+   "clock_offset_s": 759.0
+  },
+  "ss15": {
+   "raw_wrong": 0,
+   "cleaned_wrong": 0,
+   "clock_offset_s": 2594.0
+  },
+  "nrol": {
+   "raw_wrong": 0,
+   "cleaned_wrong": 0,
+   "clock_offset_s": 913.0
+  }
+ },
+ "members": {
+  "glyph-8-as-6": {
+   "rate": 0.15,
+   "scope": "gauge",
+   "real_origin": "Starship Flight 15 holdout: altitude 78.0 read as 76.0 (gate evaluation)",
+   "per_launch": {
+    "f9b": {
+     "fired": 75,
+     "truth_values": 378,
+     "raw_wrong_on_truth": 19,
+     "cleaned_wrong_on_truth": 10,
+     "removed_on_truth": 6,
+     "clock_offset_s": 759.0,
+     "detected": true
+    },
+    "ss15": {
+     "fired": 60,
+     "truth_values": 266,
+     "raw_wrong_on_truth": 4,
+     "cleaned_wrong_on_truth": 2,
+     "removed_on_truth": 0,
+     "clock_offset_s": 2594.0,
+     "detected": true
+    },
+    "nrol": {
+     "fired": 34,
+     "truth_values": 102,
+     "raw_wrong_on_truth": 6,
+     "cleaned_wrong_on_truth": 4,
+     "removed_on_truth": 0,
+     "clock_offset_s": 913.0,
+     "detected": true
+    }
+   },
+   "detected_on_all": true
+  },
+  "last-digit-dropper": {
+   "rate": 0.1,
+   "scope": "gauge",
+   "real_origin": "gate development run: 3082 read as 308, 26517 as 2651",
+   "per_launch": {
+    "f9b": {
+     "fired": 110,
+     "truth_values": 378,
+     "raw_wrong_on_truth": 26,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 3,
+     "clock_offset_s": 759.0,
+     "detected": true
+    },
+    "ss15": {
+     "fired": 116,
+     "truth_values": 266,
+     "raw_wrong_on_truth": 16,
+     "cleaned_wrong_on_truth": 1,
+     "removed_on_truth": 2,
+     "clock_offset_s": 2594.0,
+     "detected": true
+    },
+    "nrol": {
+     "fired": 59,
+     "truth_values": 102,
+     "raw_wrong_on_truth": 3,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 0,
+     "clock_offset_s": 913.0,
+     "detected": true
+    }
+   },
+   "detected_on_all": true
+  },
+  "decimal-dropper": {
+   "rate": 0.15,
+   "scope": "gauge",
+   "real_origin": "the 4 px decimal dot can be lost by the area filter",
+   "per_launch": {
+    "f9b": {
+     "fired": 89,
+     "truth_values": 378,
+     "raw_wrong_on_truth": 16,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 7,
+     "clock_offset_s": 759.0,
+     "detected": true
+    },
+    "ss15": {
+     "fired": 41,
+     "truth_values": 266,
+     "raw_wrong_on_truth": 8,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 0,
+     "clock_offset_s": 2594.0,
+     "detected": true
+    },
+    "nrol": {
+     "fired": 120,
+     "truth_values": 102,
+     "raw_wrong_on_truth": 2,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 0,
+     "clock_offset_s": 913.0,
+     "detected": true
+    }
+   },
+   "detected_on_all": true
+  },
+  "digit-doubler": {
+   "rate": 0.05,
+   "scope": "gauge",
+   "real_origin": "a glyph split in two by thresholding",
+   "per_launch": {
+    "f9b": {
+     "fired": 85,
+     "truth_values": 378,
+     "raw_wrong_on_truth": 20,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 0,
+     "clock_offset_s": 759.0,
+     "detected": true
+    },
+    "ss15": {
+     "fired": 74,
+     "truth_values": 266,
+     "raw_wrong_on_truth": 14,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 2,
+     "clock_offset_s": 2594.0,
+     "detected": true
+    },
+    "nrol": {
+     "fired": 53,
+     "truth_values": 102,
+     "raw_wrong_on_truth": 2,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 0,
+     "clock_offset_s": 913.0,
+     "detected": true
+    }
+   },
+   "detected_on_all": true
+  },
+  "stale-frame": {
+   "rate": 0.08,
+   "scope": "strip",
+   "real_origin": "Starlink 6-13 (2023) restream: repeated frames shift readings by 1 s",
+   "per_launch": {
+    "f9b": {
+     "fired": 48,
+     "truth_values": 378,
+     "raw_wrong_on_truth": 27,
+     "cleaned_wrong_on_truth": 22,
+     "removed_on_truth": 1,
+     "clock_offset_s": 759.0,
+     "detected": true
+    },
+    "ss15": {
+     "fired": 56,
+     "truth_values": 266,
+     "raw_wrong_on_truth": 11,
+     "cleaned_wrong_on_truth": 9,
+     "removed_on_truth": 0,
+     "clock_offset_s": 2594.0,
+     "detected": true
+    },
+    "nrol": {
+     "fired": 47,
+     "truth_values": 102,
+     "raw_wrong_on_truth": 8,
+     "cleaned_wrong_on_truth": 6,
+     "removed_on_truth": 0,
+     "clock_offset_s": 913.0,
+     "detected": true
+    }
+   },
+   "detected_on_all": true
+  },
+  "slot-swapper": {
+   "rate": 0.05,
+   "scope": "strip",
+   "real_origin": "end-of-webcast centred layout put altitude into the speed slot (fixed at the gate)",
+   "per_launch": {
+    "f9b": {
+     "fired": 19,
+     "truth_values": 378,
+     "raw_wrong_on_truth": 12,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 0,
+     "clock_offset_s": 759.0,
+     "detected": true
+    },
+    "ss15": {
+     "fired": 16,
+     "truth_values": 266,
+     "raw_wrong_on_truth": 4,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 0,
+     "clock_offset_s": 2594.0,
+     "detected": true
+    },
+    "nrol": {
+     "fired": 20,
+     "truth_values": 102,
+     "raw_wrong_on_truth": 8,
+     "cleaned_wrong_on_truth": 0,
+     "removed_on_truth": 0,
+     "clock_offset_s": 913.0,
+     "detected": true
+    }
+   },
+   "detected_on_all": true
+  }
+ }
+}

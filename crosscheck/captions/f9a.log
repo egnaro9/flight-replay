@@ -3,4 +3,17 @@
 [youtube] 1jhH0mR5ICA: Downloading web embedded client config
 [youtube] 1jhH0mR5ICA: Downloading player 05692067-tv
 [youtube] 1jhH0mR5ICA: Downloading web embedded player API JSON
-ERROR: [youtube] 1jhH0mR5ICA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+[youtube] [jsc:node] Solving JS challenges using node
+WARNING: [youtube] 1jhH0mR5ICA: Some web_embedded client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+[youtube] 1jhH0mR5ICA: Downloading m3u8 information
+[info] 1jhH0mR5ICA: Downloading subtitles: en-orig, en
+[info] 1jhH0mR5ICA: Downloading 1 format(s): 96-21
+[info] Writing video subtitles to: f9a.en-orig.vtt
+[download] Sleeping 5.00 seconds ...
+WARNING: The extractor specified to use impersonation for this download, but no impersonate target is available. If you encounter errors, then see  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
+[download] Destination: f9a.en-orig.vtt
+[download]    1.00KiB at  Unknown B/s (00:00:00)[download]    3.00KiB at  Unknown B/s (00:00:00)[download]    7.00KiB at  Unknown B/s (00:00:00)[download]   15.00KiB at   12.60MiB/s (00:00:00)[download]   31.00KiB at   21.96MiB/s (00:00:00)[download]   63.00KiB at    7.51MiB/s (00:00:00)[download]  127.00KiB at   13.63MiB/s (00:00:00)[download]  153.04KiB at   15.44MiB/s (00:00:00)[download] 100% of  153.04KiB in 00:00:00 at 1.58MiB/s
+[info] Writing video subtitles to: f9a.en.vtt
+[download] Sleeping 5.00 seconds ...
+WARNING: The extractor specified to use impersonation for this download, but no impersonate target is available. If you encounter errors, then see  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
+ERROR: Unable to download video subtitles for 'en': HTTP Error 429: Too Many Requests

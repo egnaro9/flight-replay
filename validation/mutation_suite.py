@@ -38,7 +38,7 @@ def _eq(a, b):
 
 
 def _validator_gate():
-    sys.path.insert(0, os.path.join(ROOT, "frozen_20261204"))
+    sys.path.insert(0, os.path.join(ROOT, "dev", "gate", "frozen_20261204"))
     cp = importlib.import_module("clean_plot")
 
     def v(track):
@@ -211,10 +211,12 @@ def build_cases(validate, grader):
             g = g[g.t >= 0].sort_values("t")
             tr = {"t": [int(x) for x in g.t], "speed": [None if pd.isna(x) else float(x) for x in g.speed_kmh_raw],
                   "alt": [None if pd.isna(x) else float(x) for x in g.alt_km_raw], "family": fam, "kind": veh}
-            st = validate(tr)
-            for key, col in (("speed", 0), ("alt", 1)):
+            # anchors: readings the shipped pipeline kept as 'read' (from the saved run), so the
+            # gate and current validators are measured on the same cases
+            stat = {"speed": list(g.speed_status), "alt": list(g.alt_status)}
+            for key in ("speed", "alt"):
                 ok = [k for k, t in enumerate(tr["t"]) if t >= 5 and 1 <= k < len(tr["t"]) - 8 and tr[key][k] is not None
-                      and tr[key][k] > 0 and st.get(t, ("x", "x"))[col] == "read"]
+                      and tr[key][k] > 0 and stat[key][k] == "read"]
                 for i in rnd.sample(ok, min(N_ANCHORS, len(ok))):
                     txt = json.dumps(dict(tr, anchor=i, field=key))
                     cases.append(EvalCase(f"{name}/{veh}/{key}/T+{tr['t'][i]}", grader, GradeInput(text=txt, expected=txt),

@@ -1,71 +1,71 @@
 {
  "validator": "current",
- "cases": 288,
+ "cases": 240,
  "baseline_failures": 0,
- "applied": 2567,
+ "applied": 2101,
  "errors": 0,
- "material_applied": 1965,
- "material_caught": 1346,
- "material_kill_rate": 0.685,
- "immaterial_applied": 602,
- "immaterial_caught": 8,
- "evalmut_blind_spots": 619,
- "evalmut_coverage_gaps": 594,
+ "material_applied": 1589,
+ "material_caught": 1531,
+ "material_kill_rate": 0.9635,
+ "immaterial_applied": 512,
+ "immaterial_caught": 59,
+ "evalmut_blind_spots": 58,
+ "evalmut_coverage_gaps": 453,
  "by_operator": {
   "clock_repeat": {
-   "material": "0/64",
-   "immaterial": "0/179"
+   "material": "40/55",
+   "immaterial": "7/148"
   },
   "clock_skip": {
-   "material": "0/63",
-   "immaterial": "0/170"
+   "material": "42/53",
+   "immaterial": "11/147"
   },
   "decimal_shift": {
-   "material": "143/144",
+   "material": "120/120",
    "immaterial": "0/0"
   },
   "drop_last_digit": {
-   "material": "277/280",
-   "immaterial": "6/8"
+   "material": "232/232",
+   "immaterial": "7/8"
   },
   "extra_digit": {
-   "material": "278/279",
+   "material": "231/231",
    "immaterial": "0/0"
   },
   "junk_run": {
-   "material": "89/286",
+   "material": "212/230",
    "immaterial": "0/0"
   },
   "stuck_value": {
-   "material": "0/211",
-   "immaterial": "0/65"
+   "material": "167/167",
+   "immaterial": "19/57"
   },
   "swap_0_8": {
-   "material": "38/48",
-   "immaterial": "0/24"
+   "material": "41/43",
+   "immaterial": "3/20"
   },
   "swap_1_7": {
-   "material": "115/129",
-   "immaterial": "0/21"
+   "material": "101/101",
+   "immaterial": "6/14"
   },
   "swap_3_8": {
-   "material": "54/63",
-   "immaterial": "0/18"
+   "material": "37/40",
+   "immaterial": "2/16"
   },
   "swap_5_6": {
-   "material": "23/38",
-   "immaterial": "0/36"
+   "material": "24/25",
+   "immaterial": "2/36"
   },
   "swap_6_8": {
-   "material": "25/37",
-   "immaterial": "0/40"
+   "material": "34/37",
+   "immaterial": "0/26"
   },
   "swap_8_6": {
-   "material": "30/48",
-   "immaterial": "2/41"
+   "material": "28/32",
+   "immaterial": "2/40"
   },
   "swapped_fields": {
-   "material": "274/275",
+   "material": "222/223",
    "immaterial": "0/0"
   }
  }

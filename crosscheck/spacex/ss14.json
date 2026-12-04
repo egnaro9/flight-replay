@@ -1,0 +1,101 @@
+{
+ "source": "https://content.spacex.com/api/spacex-website/missions/starship-flight-14",
+ "page": "https://www.spacex.com/launches/starship-flight-14",
+ "mission_id": "starship-flight-14",
+ "retrieved": "2026-12-04",
+ "disclaimer": "All Times Approximate",
+ "timeline": [
+  {
+   "time": "00:00:00",
+   "description": "Liftoff"
+  },
+  {
+   "time": "00:00:58",
+   "description": "Max Q (moment of peak aerodynamic stress on the rocket)"
+  },
+  {
+   "time": "00:02:20",
+   "description": "Super Heavy MECO (most engines cut off)"
+  },
+  {
+   "time": "00:02:22",
+   "description": "Hot-staging (Starship Raptor ignition and stage separation)"
+  },
+  {
+   "time": "00:02:27",
+   "description": "Super Heavy boostback burn start"
+  },
+  {
+   "time": "00:03:07",
+   "description": "Super Heavy boostback burn shutdown"
+  },
+  {
+   "time": "00:06:36",
+   "description": "Super Heavy landing burn start"
+  },
+  {
+   "time": "00:07:01",
+   "description": "Super Heavy landing burn shutdown"
+  },
+  {
+   "time": "00:08:11",
+   "description": "Starship engine cutoff"
+  },
+  {
+   "time": "00:25:17",
+   "description": "Starship orbital insertion burn start"
+  },
+  {
+   "time": "00:25:36",
+   "description": "Starship orbital insertion burn shutdown"
+  },
+  {
+   "time": "00:34:07",
+   "description": "Payload deploy start"
+  },
+  {
+   "time": "01:04:39",
+   "description": "Payload deploy complete"
+  },
+  {
+   "time": "08:52:37",
+   "description": "Deorbit burn start"
+  },
+  {
+   "time": "08:52:48",
+   "description": "Deorbit burn shutdown"
+  },
+  {
+   "time": "09:28:56",
+   "description": "Starship entry"
+  },
+  {
+   "time": "09:47:29",
+   "description": "Starship is transonic"
+  },
+  {
+   "time": "09:48:07",
+   "description": "Starship is subsonic"
+  },
+  {
+   "time": "09:50:11",
+   "description": "Landing burn start"
+  },
+  {
+   "time": "09:50:13",
+   "description": "Landing flip"
+  },
+  {
+   "time": "09:50:21",
+   "description": "Landing burn 3 to 2 engines"
+  },
+  {
+   "time": "09:50:28",
+   "description": "Landing burn 2 to 1 engine"
+  },
+  {
+   "time": "09:50:30",
+   "description": "An exciting landing!"
+  }
+ ]
+}

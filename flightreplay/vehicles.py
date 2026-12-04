@@ -2,7 +2,11 @@
 
 Input is the readings frame from readings.assemble() after timebase.add_mission_time().
 Each track has columns mt, speed_kmh, alt_km, g_overlay, source_slot and carries
-df.attrs["stage_sep"] (mission second of separation, or None).
+df.attrs["stage_sep"] (mission second of the overlay switch to two vehicles, or None).
+
+source_slot "stack" marks rows copied from the combined-vehicle readout into a
+track before that vehicle has its own readout. The pipeline keeps such rows in
+the booster (Starship) and stage2 (Falcon) tracks only up to MECO + 3 s.
 """
 import re
 
@@ -12,6 +16,7 @@ import pandas as pd
 FAMILY_TRACKS = {"falcon": ("stage1", "stage2"), "starship": ("booster", "ship")}
 SHIP_CONTINUITY = 0.06   # Starship layout (c): L reading is the ship if within 6 percent
 CONFIRM_WINDOW_S = 5     # separation condition must recur within this many seconds
+STACK_SLOT = "stack"     # source_slot value of copied combined-vehicle rows
 _NUM_RE = re.compile(r"\d+(?:\.\d+)?")
 _INT_RE = re.compile(r"\d+")
 
@@ -89,11 +94,15 @@ def _falcon(d):
     g = np.where(stack & ~after & ~r1_int & np.isfinite(r1) & (r1 < 10), r1, nan)
     s1 = _frame(mt, np.where(stack, l1, nan), np.where(stack, l2, nan), g,
                 np.full(len(d), "L", object), sep)
+    out = {"stage1": s1}
     c2, r2m = cin & after, stack & after
     v2 = np.where(c2, l1, np.where(r2m, r1, np.where(stack, l1, nan)))
     h2 = np.where(c2, r1, np.where(r2m, r2, np.where(stack, l2, nan)))
-    slot2 = np.where(c2, "cinema", np.where(r2m, "R", "L")).astype(object)
-    return {"stage1": s1, "stage2": _frame(mt, v2, h2, g, slot2, sep)}
+    slot2 = np.where(c2, "cinema", np.where(r2m, "R", STACK_SLOT)).astype(object)
+    own2 = (c2 | r2m) & (np.isfinite(v2) | np.isfinite(h2))
+    if own2.any():                                # no own stage 2 readings: no stage2 track
+        out["stage2"] = _frame(mt, v2, h2, g, slot2, sep)
+    return out
 
 
 def _starship(d):
@@ -110,7 +119,7 @@ def _starship(d):
             if rn[i] or np.isfinite(r2[i]):
                 bv[i] = sv[i] = r1[i]
                 bh[i] = sh[i] = r2[i]
-                bs[i] = ss[i] = "R"
+                bs[i] = ss[i] = STACK_SLOT
                 if rn[i]:
                     last_ship = r1[i]
         elif rn[i]:                               # layout (b): ship speed on R1, booster on L
@@ -127,10 +136,13 @@ def _starship(d):
 
 
 def build_tracks(r, family):
-    """Dict of raw tracks: Falcon -> stage1, stage2; Starship -> booster, ship.
+    """Dict of raw tracks: Falcon -> stage1 and (only if stage 2 has own readings)
+    stage2; Starship -> booster, ship.
 
-    Before separation both tracks hold the same stack readings. Only mt >= 0 is
-    used; duplicate mt keep the first strip."""
+    Rows copied from the combined-vehicle readout carry source_slot "stack"
+    (Falcon stage2 before the overlay switch; Starship booster and ship before
+    the booster readout appears). Only mt >= 0 is used; duplicate mt keep the
+    first strip."""
     if family not in FAMILY_TRACKS:
         raise ValueError("family must be 'falcon' or 'starship'")
     d = _prep(r)

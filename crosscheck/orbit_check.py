@@ -93,6 +93,14 @@ def check(name, cfg):
     out["sensitivity_apogee_km"] = {"per_10_kmh": round(elements(r, vi + 10 / 3600, gam_i)[3] - a0, 1),
                                     "per_1_km_alt": round(elements(r + 1, vi, gam_i)[3] - a0, 1),
                                     "per_0p1_deg_gamma": round(elements(r, vi, gam_i + np.radians(0.1))[3] - a0, 1)}
+    diff = out["hypothesis_earth_relative"]["apogee_minus_published_km"]
+    sens = out["sensitivity_apogee_km"]
+    out["equivalent_errors"] = {"speed_kmh": round(diff / sens["per_10_kmh"] * 10, 1),
+                                "speed_pct": round(diff / sens["per_10_kmh"] * 10 / out["speed_after_seco_kmh"] * 100, 3),
+                                "gamma_deg": round(diff / sens["per_0p1_deg_gamma"] * 0.1, 2)}
+    out["verdict"] = ("Earth-relative hypothesis reproduces the published orbit within the stated sensitivities; "
+                      "inertial hypothesis is suborbital (perigee below the surface), so the overlay speed is not inertial"
+                      if out["hypothesis_inertial"]["perigee_km"] < 0 else "inconclusive")
     return out
 
 

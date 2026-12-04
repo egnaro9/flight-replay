@@ -9,10 +9,16 @@ description = "Recover launch telemetry (speed, altitude, G, Max Q, ground track
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
-dependencies = ["numpy", "pandas", "scipy", "matplotlib", "opencv-python-headless"]
+dependencies = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "matplotlib>=3.8", "opencv-python-headless>=4.8"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+# Erik Hill's evaluation tools, pinned to the commits this repository was verified with
+verify = [
+    "evalmut @ git+https://github.com/egnaro9/evalmut@6343acdbdf0049d24890e8359f46bd0ff1fa6816",
+    "deadgate @ git+https://github.com/egnaro9/deadgate@097fdb8772593d17d5f501273d5eb0cbeb92d1d6",
+    "readme-test-count @ git+https://github.com/egnaro9/readme-test-count@6e8a0f2ede656257e65f124d95eaf438d06d3001",
+]
 
 [project.scripts]
 flightreplay = "flightreplay.cli:main"

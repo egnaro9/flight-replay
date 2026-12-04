@@ -1,0 +1,45 @@
+{
+ "source": "https://content.spacex.com/api/spacex-website/missions/ussf627",
+ "page": "https://www.spacex.com/launches/ussf627",
+ "mission_id": "ussf627",
+ "retrieved": "2026-12-04",
+ "disclaimer": "All Times Approximate",
+ "timeline": [
+  {
+   "time": "00:01:07",
+   "description": "Max Q (moment of peak mechanical stress on the rocket)"
+  },
+  {
+   "time": "00:02:25",
+   "description": "1st stage main engine cutoff (MECO)"
+  },
+  {
+   "time": "00:02:29",
+   "description": "1st and 2nd stages separate"
+  },
+  {
+   "time": "00:02:36",
+   "description": "2nd stage engine starts (SES-1)"
+  },
+  {
+   "time": "00:02:56",
+   "description": "Fairing separation"
+  },
+  {
+   "time": "00:06:03",
+   "description": "1st stage entry burn begins"
+  },
+  {
+   "time": "00:06:26",
+   "description": "1st stage entry burn ends"
+  },
+  {
+   "time": "00:08:00",
+   "description": "1st stage landing burn begins"
+  },
+  {
+   "time": "00:08:22",
+   "description": "1st stage landing"
+  }
+ ]
+}

@@ -9,3 +9,8 @@ crops/
 *.ytdl
 flightreplay.egg-info/
 runs/*/debug.json
+crosscheck/captions/*.vtt
+crosscheck/sources/
+dev/gate/runs_*.log
+*.egg-info/
+.pytest_cache/

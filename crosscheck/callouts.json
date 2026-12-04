@@ -1,18 +1,389 @@
 {
  "f9a": {
-  "status": "no captions"
+  "caption_file": "f9a.en-orig.vtt",
+  "clock_offset_s": 856.0,
+  "hits": {
+   "max_q": [
+    {
+     "mission_t": 43.7,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "throttling down its engines to prepare for max q, which is the point of maximum"
+    },
+    {
+     "mission_t": 46.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "for max q, which is the point of maximum"
+    },
+    {
+     "mission_t": 46.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "for max q, which is the point of maximum aerodynamic"
+    },
+    {
+     "mission_t": 52.9,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "have the vehicle engines throttling down in preparation for max q, which is the"
+    },
+    {
+     "mission_t": 53.9,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "in preparation for max q, which is the"
+    },
+    {
+     "mission_t": 54.3,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "in preparation for max q, which is the point of maximum aerodynamic pressure."
+    },
+    {
+     "mission_t": 61.0,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "we heard that call out that the vehicle is now supersonic. now max q occurs when"
+    },
+    {
+     "mission_t": 62.4,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "is now supersonic. now max q occurs when"
+    },
+    {
+     "mission_t": 62.4,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "is now supersonic. now max q occurs when the combination of speed and air"
+    },
+    {
+     "mission_t": 68.4,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; max q."
+    },
+    {
+     "mission_t": 69.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; max q."
+    },
+    {
+     "mission_t": 70.9,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; max q. &gt;&gt; and there's that call out for max q."
+    },
+    {
+     "mission_t": 72.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; and there's that call out for max q."
+    },
+    {
+     "mission_t": 72.2,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "&gt;&gt; and there's that call out for max q. now coming up next, we're going to have"
+    }
+   ],
+   "meco": [
+    {
+     "mission_t": 77.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "succession, and these are main engine cutoff, stage separation, second engine"
+    },
+    {
+     "mission_t": 82.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "start, and then fairing separation. main engine cutoff or meco is when all"
+    },
+    {
+     "mission_t": 84.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "main engine cutoff or meco is when all"
+    },
+    {
+     "mission_t": 84.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "main engine cutoff or meco is when all nine engines on the first stage shut"
+    },
+    {
+     "mission_t": 149.7,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; main engine cut off."
+    },
+    {
+     "mission_t": 151.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; main engine cut off."
+    },
+    {
+     "mission_t": 151.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; main engine cut off. &gt;&gt; stage separation confirmed."
+    }
+   ],
+   "stage_sep": [
+    {
+     "mission_t": 77.9,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "succession, and these are main engine cutoff, stage separation, second engine"
+    },
+    {
+     "mission_t": 79.7,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "cutoff, stage separation, second engine"
+    },
+    {
+     "mission_t": 79.7,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "cutoff, stage separation, second engine start, and then fairing separation."
+    },
+    {
+     "mission_t": 88.3,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "down, and this is then followed by stage separation where the first and second"
+    },
+    {
+     "mission_t": 151.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; main engine cut off. &gt;&gt; stage separation confirmed."
+    },
+    {
+     "mission_t": 163.7,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; and there we heard the call outs for miko, stage separation, and ses-1. and"
+    },
+    {
+     "mission_t": 166.3,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "miko, stage separation, and ses-1. and"
+    },
+    {
+     "mission_t": 166.3,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "miko, stage separation, and ses-1. and coming up next will be fairing"
+    },
+    {
+     "mission_t": 183.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "and &gt;&gt; separation confirmed."
+    },
+    {
+     "mission_t": 185.3,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; separation confirmed."
+    },
+    {
+     "mission_t": 185.3,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; separation confirmed. &gt;&gt; and there's that confirmation of fairing"
+    },
+    {
+     "mission_t": 210.7,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "california. and shortly ago, we had a successful stage separation."
+    },
+    {
+     "mission_t": 212.1,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "successful stage separation."
+    },
+    {
+     "mission_t": 212.1,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "successful stage separation. up next will be the booster landing."
+    }
+   ],
+   "seco": [
+    {
+     "mission_t": 79.5,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "succession, and these are main engine cutoff, stage separation, second engine"
+    },
+    {
+     "mission_t": 82.4,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "start, and then fairing separation. main engine cutoff or meco is when all"
+    },
+    {
+     "mission_t": 84.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "main engine cutoff or meco is when all"
+    },
+    {
+     "mission_t": 84.8,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "main engine cutoff or meco is when all nine engines on the first stage shut"
+    },
+    {
+     "mission_t": 149.9,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; main engine cut off."
+    },
+    {
+     "mission_t": 151.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; main engine cut off."
+    },
+    {
+     "mission_t": 151.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; main engine cut off. &gt;&gt; stage separation confirmed."
+    },
+    {
+     "mission_t": 388.9,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; stage one entry burn shutdown."
+    },
+    {
+     "mission_t": 390.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; stage one entry burn shutdown."
+    },
+    {
+     "mission_t": 390.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; stage one entry burn shutdown. &gt;&gt; and there was that call out for entry"
+    },
+    {
+     "mission_t": 392.4,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; and there was that call out for entry burn shutdown signifying the completion"
+    },
+    {
+     "mission_t": 394.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "burn shutdown signifying the completion"
+    },
+    {
+     "mission_t": 394.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "burn shutdown signifying the completion of the first stage entry burn."
+    },
+    {
+     "mission_t": 522.4,
+     "word_timed": true,
+     "anticipation": true,
+     "text": "and coming up shortly, we should be hearing a call out for seco 1."
+    },
+    {
+     "mission_t": 523.3,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "hearing a call out for seco 1."
+    },
+    {
+     "mission_t": 523.3,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "hearing a call out for seco 1. &gt;&gt; shutdown."
+    },
+    {
+     "mission_t": 524.1,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; shutdown."
+    },
+    {
+     "mission_t": 524.1,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; shutdown. &gt;&gt; and there it is right on time."
+    }
+   ],
+   "ses1": [
+    {
+     "mission_t": 100.9,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "toward orbit, and this is also known as second engine start one or ses one."
+    },
+    {
+     "mission_t": 102.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "second engine start one or ses one."
+    },
+    {
+     "mission_t": 102.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "second engine start one or ses one. and then shortly thereafter, the two"
+    }
+   ]
+  },
+  "callouts": {
+   "max_q": {
+    "mission_t": 68.4,
+    "text": "&gt;&gt; max q."
+   },
+   "meco": {
+    "mission_t": 149.7,
+    "text": "&gt;&gt; main engine cut off."
+   },
+   "stage_sep": {
+    "mission_t": 151.5,
+    "text": "&gt;&gt; main engine cut off. &gt;&gt; stage separation confirmed."
+   },
+   "seco": {
+    "mission_t": 524.1,
+    "text": "&gt;&gt; shutdown."
+   }
+  }
  },
  "f9b": {
-  "status": "no captions"
+  "status": "no captions",
+  "callouts": {}
  },
  "nrol": {
-  "status": "no captions"
+  "status": "no captions",
+  "callouts": {}
  },
  "old23": {
-  "status": "no captions"
+  "status": "no captions",
+  "callouts": {}
  },
  "ss14": {
-  "status": "no captions"
+  "status": "no captions",
+  "callouts": {}
  },
  "ss15": {
   "caption_file": "ss15.en-orig.vtt",
@@ -60,12 +431,34 @@
    ],
    "seco": [
     {
+     "mission_t": 180.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "seconds. and we've got boost back shutdown."
+    },
+    {
+     "mission_t": 188.7,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "shutdown. it is now on its way back to us here at starbase."
+    },
+    {
      "mission_t": 495.4,
      "word_timed": false,
      "anticipation": false,
      "text": "engine cut off. and beautiful views there."
     }
    ]
+  },
+  "callouts": {
+   "max_q": {
+    "mission_t": 63.2,
+    "text": "&gt;&gt; max q. &gt;&gt; and we are through the area of maximum"
+   },
+   "stage_sep": {
+    "mission_t": 151.2,
+    "text": "&gt;&gt; stage separation. [applause]"
+   }
   }
  }
 }
