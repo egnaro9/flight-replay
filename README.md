@@ -113,7 +113,8 @@ differ in what they can show:
 - *true holdout* (Starship Flight 13, Falcon 9 NG-25, Falcon 9 USSF-432): after red team round 1
   the cleaning was frozen (`dev/freeze_r1/`, with SHA-256 hashes) and only then were three new
   launches and a fresh seed drawn. The frozen code's score on them is the out-of-sample result.
-  The current code was then fixed using NG-25, so its rows for that launch are in-sample.
+  The current code was then changed after seeing NG-25, so the current-code rows for these launches
+  are in-sample again and are labelled that way; the headline holdout number is the frozen one.
 
 **Raw reading versus cleaned values.** The raw table scores every slot string the reader
 produced, before the time base or the cleaning removes anything. The cleaned table scores the
@@ -174,7 +175,8 @@ Truth is a transcription of randomly sampled strips by the vision model claude-f
 - development: reader and cleaning were tuned on it
 - reader holdout: drawn after the reader was frozen; in-sample for the cleaning
 - new launch, reader frozen: reader frozen; in-sample for the cleaning
-- true holdout: new launches and a fresh seed, drawn after the cleaning was frozen. The frozen code score below is the out of sample result; the current code was then fixed using NG-25 (vehicle assignment), so its rows are in-sample for that fix
+- true holdout: new launches and a fresh seed, drawn after the cleaning was frozen. Only the frozen-code score is out of sample
+- holdout launches, current code (in-sample after the NG-25 fix): the same launches scored on the current code, which was changed after seeing them
 
 Raw reader, per slot string, before the time base or the cleaning removes anything:
 
@@ -189,9 +191,9 @@ Raw reader, per slot string, before the time base or the cleaning removes anythi
 | Starship Flight 14 | new launch, reader frozen | 119 | 119 | 0 (0) | 0 |
 | Starship Flight 15 | development | 139 | 139 | 0 (0) | 0 |
 | Starship Flight 15 | reader holdout | 127 | 126 | 1 (1) | 0 |
-| Starship Flight 13 | true holdout | 226 | 225 | 0 (0) | 1 |
-| Falcon 9 NG-25 | true holdout | 335 | 327 | 1 (1) | 7 |
-| Falcon 9 USSF-432 | true holdout | 291 | 291 | 0 (0) | 0 |
+| Starship Flight 13 | holdout launches, current code (in-sample after the NG-25 fix) | 226 | 225 | 0 (0) | 1 |
+| Falcon 9 NG-25 | holdout launches, current code (in-sample after the NG-25 fix) | 335 | 327 | 1 (1) | 7 |
+| Falcon 9 USSF-432 | holdout launches, current code (in-sample after the NG-25 fix) | 291 | 291 | 0 (0) | 0 |
 | **all** | | 2343 | 2333 | 2 (2) | 8 |
 
 Every raw wrong reading:
@@ -212,9 +214,9 @@ After cleaning, per vehicle value, by final status:
 | Starship Flight 14 | new launch, reader frozen | 115 | 115 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | development | 139 | 139 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | reader holdout | 127 | 124 | 0 | 3 | 0 | 0 | 1 |
-| Starship Flight 13 | true holdout | 224 | 223 | 0 | 0 | 0 | 1 | 0 |
-| Falcon 9 NG-25 | true holdout | 284 | 276 | 0 | 6 | 0 | 2 | 0 |
-| Falcon 9 USSF-432 | true holdout | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
+| Starship Flight 13 | holdout launches, current code (in-sample after the NG-25 fix) | 224 | 223 | 0 | 0 | 0 | 1 | 0 |
+| Falcon 9 NG-25 | holdout launches, current code (in-sample after the NG-25 fix) | 284 | 276 | 0 | 6 | 0 | 2 | 0 |
+| Falcon 9 USSF-432 | holdout launches, current code (in-sample after the NG-25 fix) | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
 | **all** | | 1977 | 1965 | 0 | 9 | 0 | 3 | 1 |
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
@@ -223,18 +225,20 @@ G-force (Falcon stage 1 overlay readout): 329 truth values, read correct 329, re
 
 ### True holdout (cleaning frozen before this truth was drawn)
 
+**Headline holdout result: the frozen rows.** The current rows are shown for comparison only. The vehicle assignment was changed after seeing these results (NG-25), so they are in-sample, not a holdout score.
+
 Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flight 13, Falcon 9 NG-25, Falcon 9 USSF-432.
 
 | code | launch | slots | raw correct | raw wrong (score >= 0.80) | unread | values | read correct | read wrong | filled correct | filled wrong | removed | time base excluded (strips) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| frozen | Starship Flight 13 | 226 | 225 | 0 (0) | 1 | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
-| frozen | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 268 | 4 | 6 | 0 | 6 | 0 |
-| frozen | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
-| **frozen** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 687 | 4 | 6 | 0 | 7 | 0 |
-| current | Starship Flight 13 | 226 | 225 | 0 (0) | 1 | 224 | 223 | 0 | 0 | 0 | 1 | 0 |
-| current | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 276 | 0 | 6 | 0 | 2 | 0 |
-| current | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
-| **current** | **all** | 852 | 843 | 1 (1) | 8 | 702 | 693 | 0 | 6 | 0 | 3 | 0 |
+| frozen (holdout) | Starship Flight 13 | 226 | 225 | 0 (0) | 1 | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
+| frozen (holdout) | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 268 | 4 | 6 | 0 | 6 | 0 |
+| frozen (holdout) | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
+| **frozen (holdout)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 687 | 4 | 6 | 0 | 7 | 0 |
+| current (in-sample) | Starship Flight 13 | 226 | 225 | 0 (0) | 1 | 224 | 223 | 0 | 0 | 0 | 1 | 0 |
+| current (in-sample) | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 276 | 0 | 6 | 0 | 2 | 0 |
+| current (in-sample) | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
+| **current (in-sample)** | **all** | 852 | 843 | 1 (1) | 8 | 702 | 693 | 0 | 6 | 0 | 3 | 0 |
 
 ### Event times against SpaceX and the webcast
 

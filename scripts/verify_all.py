@@ -26,7 +26,8 @@ BEGIN, END = "<!-- verify_all:begin -->", "<!-- verify_all:end -->"
 SET_NOTE = {"development": "reader and cleaning were tuned on it",
             "reader holdout": "drawn after the reader was frozen; in-sample for the cleaning",
             "new launch, reader frozen": "reader frozen; in-sample for the cleaning",
-            "true holdout": "new launches and a fresh seed, drawn after the cleaning was frozen. The frozen code score below is the out of sample result; the current code was then fixed using NG-25 (vehicle assignment), so its rows are in-sample for that fix"}  # director edit
+            "true holdout": "new launches and a fresh seed, drawn after the cleaning was frozen. Only the frozen-code score is out of sample",
+            "holdout launches, current code (in-sample after the NG-25 fix)": "the same launches scored on the current code, which was changed after seeing them"}  # director edit
 BR_STATUS = ("detected", "not detected", "insufficient")
 
 
@@ -176,13 +177,18 @@ def _clean_cells(v):
 def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     L = []
     nm = lambda n: names.get(n, n)
-    keys = [(k, *k.split("/", 1)) for k in acc["by_launch"]]
+    # director edit (round 1): the cleaning changed after the true holdout was scored, so current-code
+    # rows for those launches are in-sample again; only the frozen-code table is the holdout result
+    relabel = lambda s: "holdout launches, current code (in-sample after the NG-25 fix)" if s == "true holdout" else s
+    keys = [(k, k.split("/", 1)[0], relabel(k.split("/", 1)[1])) for k in acc["by_launch"]]
     t = acc["total"]
     L.append("### Reading accuracy against truth\n")
     L.append("Truth is a transcription of randomly sampled strips by the vision model claude-fable-5-2, which saw only the strip "
              "image. The AI director spot-checked 36 strips by eye; no human checked it. Truth sets:\n")
     for s in acc["by_set"]:
         L.append(f"- {s}: {SET_NOTE.get(s, '')}")
+        if s == "true holdout":
+            L.append(f"- {relabel(s)}: {SET_NOTE.get(relabel(s), '')}")
     L.append("\nRaw reader, per slot string, before the time base or the cleaning removes anything:\n")
     L.append("| launch | truth set | slots | correct | wrong (accepted at score >= 0.80) | unread |")
     L.append("|---|---|---|---|---|---|")
@@ -208,18 +214,21 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     L.append(f"G-force (Falcon stage 1 overlay readout): {g['values']} truth values, read correct {g['read_correct']}, "
              f"read wrong {g['read_wrong']}, removed {g['removed']}.\n")
     L.append("### True holdout (cleaning frozen before this truth was drawn)\n")
+    L.append("**Headline holdout result: the frozen rows.** The current rows are shown for comparison only. The vehicle "
+             "assignment was changed after seeing these results (NG-25), so they are in-sample, not a holdout score.\n")
     if hold and hold.get("frozen"):
         L.append(f"Frozen copy: dev/freeze_r1/flightreplay (hash check {'ok' if hold['frozen_sha_ok'] else 'FAILED'}). "
                  f"Launches: {', '.join(nm(n) for n in hold['launches'])}.\n")
         L.append("| code | launch | slots | raw correct | raw wrong (score >= 0.80) | unread | values | read correct | read wrong | filled correct | filled wrong | removed | time base excluded (strips) |")
         L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+        cl = {"frozen": "frozen (holdout)", "current": "current (in-sample)"}
         for code in ("frozen", "current"):
             d = hold.get(code)
             if not d:
                 continue
             for k, v in d["by_launch"].items():
-                L.append(f"| {code} | {nm(k.split('/', 1)[0])} | {_raw_cells(v)} | {_clean_cells(v)} |")
-            L.append(f"| **{code}** | **all** | {_raw_cells(d['total'])} | {_clean_cells(d['total'])} |")
+                L.append(f"| {cl[code]} | {nm(k.split('/', 1)[0])} | {_raw_cells(v)} | {_clean_cells(v)} |")
+            L.append(f"| **{cl[code]}** | **all** | {_raw_cells(d['total'])} | {_clean_cells(d['total'])} |")
             if d["skipped_launches"]:
                 L.append(f"\n{code}: no run for {', '.join(d['skipped_launches'])}.\n")
         L.append("")
