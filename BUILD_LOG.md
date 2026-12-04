@@ -413,3 +413,18 @@ The method and the numeric thresholds were fixed from the eight normal flights o
 Written by `scripts/fit_anomaly_thresholds.py` (holds out ss14). Fable p15a wrote `flightreplay/anomaly.py`; director edited `_rows` to read the pipeline's columnar vehicle arrays, and set `PROFILE_FAMILIES = ("starship",)` after the normal-flight leave-one-out.
 
 Flight 14 had not been assessed at the time of this commit.
+
+## Flight 14 assessment (after the freeze; thresholds not changed)
+
+sha256 of `data/anomaly_thresholds.json` was still `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`.
+
+Flight 14 (ss14) against that file: 14 flags, 0 incomplete.
+- **seco (ship) at T+8:26 (506 s): +16.5 s from the baseline median 489.5 s** (ss13 488 s, ss15 491 s; T = 4.5 s). This is the early Raptor vacuum shutdown: the ship burned longer than the two normal flights (SpaceX timeline cutoff T+8:11, which is ss15's SECO).
+- peak_speed (ship) at 508 s, also +16.5 s from 491.5 s (the peak follows SECO).
+- max_q (booster) at 69 s vs median 63 s (deviation 6 s, T = 3 s).
+- stage_sep (ship) at 149 s vs median 145.5 s (deviation 3.5 s, T = 3 s).
+- Profile flags on ship speed (including T+413 to 503 s, 1586 km/h from the band at T+481, during the longer burn) and ship altitude, plus a few shorter booster bands.
+
+No retune was made after this assessment. A regression test pins the SECO flag and the frozen hash.
+
+Four director mutants of the new code (K=30, holdout check removed, PROFILE_MIN_RUN_S=500, pipeline attach removed) were all killed by tests/test_anomaly.py.

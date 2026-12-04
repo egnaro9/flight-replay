@@ -344,3 +344,49 @@ def leave_one_out(docs, holdout=()):
         thresholds = fit_thresholds(others, holdout=holdout)
         out[name] = assess(docs[name], name, thresholds)
     return out
+
+
+def default_thresholds_path():
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "data", "anomaly_thresholds.json")
+
+
+def _fmt_t(t):
+    t = int(round(float(t)))
+    sign, t = ("-", -t) if t < 0 else ("+", t)
+    return "T%s%d:%02d" % (sign, t // 60, t % 60)
+
+
+def flag_warning(flag):
+    """One warning line for a flag, with the evidence."""
+    if flag.get("kind") == "event":
+        return ("anomaly: %s (%s) at %s is %+.1f s from the baseline median %.1f s "
+                "(%s; threshold %.1f s)"
+                % (flag["key"], flag["vehicle"], _fmt_t(flag["t"]), flag["deviation"],
+                   flag["baseline_median"], ", ".join(flag["baseline_names"]),
+                   flag["threshold"]))
+    return ("anomaly: %s %s %s to %s deviates by %.1f at %s (baseline median %.1f, "
+            "threshold %.1f; %s)"
+            % (flag["vehicle"], flag["quantity"], _fmt_t(flag["t0"]), _fmt_t(flag["t1"]),
+               flag["max_abs_deviation"], _fmt_t(flag["at_t"]), flag["baseline_median"],
+               flag["threshold"], ", ".join(flag["baseline_names"])))
+
+
+def attach(doc, name, path=None, warns=None):
+    """Assess doc against the frozen file, store doc["anomalies"], append flag warnings.
+
+    If the thresholds file is missing, records incomplete status no_thresholds and
+    does not flag. Does not change severity on its own.
+    """
+    path = default_thresholds_path() if path is None else os.fspath(path)
+    if not os.path.isfile(path):
+        result = {"flags": [], "incomplete": [{"status": "no_thresholds", "flight": name}],
+                  "ok": False, "thresholds_sha256": None}
+    else:
+        th = load_thresholds(path)
+        result = assess(doc, name, th)
+        result["thresholds_sha256"] = sha256_file(path)
+    doc["anomalies"] = result
+    if warns is not None:
+        warns.extend(flag_warning(f) for f in result["flags"])
+    return result

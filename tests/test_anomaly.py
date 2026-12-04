@@ -158,3 +158,36 @@ def test_fitter_script_refuses_to_include_ss14(tmp_path):
     assert "ss14" not in th["baseline_names"]
     assert all("ss14" not in fam["baseline_names"]
                for fam in th["families"].values())
+
+
+FROZEN_SHA = "aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192"
+
+
+def test_frozen_file_hash_has_not_changed():
+    path = ROOT / "data" / "anomaly_thresholds.json"
+    assert anomaly.sha256_file(path) == FROZEN_SHA
+    th = anomaly.load_thresholds(path)
+    assert "ss14" not in th["baseline_names"]
+
+
+def test_flight14_seco_is_flagged_against_the_frozen_thresholds():
+    # assessed only after the freeze commit (76424d5); the frozen file was not edited
+    path = ROOT / "data" / "anomaly_thresholds.json"
+    assert anomaly.sha256_file(path) == FROZEN_SHA
+    r = anomaly.assess(anomaly.load_doc(RUNS / "ss14"), "ss14",
+                       anomaly.load_thresholds(path))
+    hit = [f for f in r["flags"] if f["kind"] == "event" and f["key"] == "seco"
+           and f["vehicle"] == "ship"]
+    assert len(hit) == 1
+    f = hit[0]
+    assert f["t"] == 506
+    assert f["baseline_median"] == 489.5
+    assert f["deviation"] == 16.5
+    assert f["threshold"] == 4.5
+    assert f["baseline_names"] == ["ss13", "ss15"]
+    assert "anomaly: seco (ship) at T+8:26" in anomaly.flag_warning(f)
+
+
+def test_pipeline_source_calls_attach():
+    src = (ROOT / "flightreplay" / "pipeline.py").read_text(encoding="utf-8")
+    assert "_anomaly.attach(doc, name, warns=warns)" in src

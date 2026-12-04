@@ -79,6 +79,7 @@ html, body {
   background: var(--accent); color: #03131d; text-shadow: none;
 }
 .badge.starship { background: #e4f4ff; }
+.badge.anomaly { background: #3a1d12; color: #ffd0b0; margin-left: 0.4em; }
 .brand { font-size: 10px; letter-spacing: 0.32em; color: var(--faint); }
 #title {
   margin: 10px 0 4px; font-weight: 600; line-height: 1.15;

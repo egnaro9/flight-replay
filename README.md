@@ -98,6 +98,16 @@ warning is also stored in `telemetry.json` (`warnings`, `meta.timebase`) and eve
 `readings.csv` (`tb_reason`: `ok`, `clock_mismatch`, `unbracketed`, `replay`, `clockless_jump`,
 `clock_ambiguous`).
 
+## Anomaly flags
+
+Each completed run is compared with the other flights of the same family in `data/anomaly_thresholds.json`. That file was fitted on eight normal flights (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15) and then frozen (sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`) before Flight 14 was assessed. Flight 14 is not in the file.
+
+For each event the baseline is the median time on the flights that have that event on the same vehicle. The threshold is 3 times the larger of 1 s and the maximum absolute deviation of those times from the median. A flag is raised when the flight is outside that threshold, and the warning names the event, the deviation, the median, the threshold, and the baseline flights. Speed and altitude profiles are compared the same way, but only for Starship (Falcon missions in the set are too mixed for a single envelope; leave-one-out on the normals flagged them). A 5 s or longer run outside the band is a flag; a 10 s or longer hole where the baselines have data is recorded as incomplete, not as a pass. Fewer than 2 baseline flights also fails closed.
+
+Leave-one-out that keeps the frozen threshold and only recomputes the median on the other normals raises no event flags. Against the frozen file itself, no normal flight is flagged. Starship has only two normal flights, so leaving one out leaves a single peer and those comparisons fail closed.
+
+After the freeze, Flight 14 is flagged: ship SECO at T+8:26 (506 s) is 16.5 s after the baseline median 489.5 s (ss13 at 488 s, ss15 at 491 s; threshold 4.5 s). SpaceX's timeline for that cutoff is T+8:11, matching ss15. The ship burned longer after a Raptor vacuum engine shut down early. The same file also flags Flight 14's ship peak-speed time (which follows SECO), a 6 s late Max Q window, a 3.5 s late stage separation, and stretches of the ship speed and altitude profile during the longer burn. The thresholds were not changed after seeing these results.
+
 ## How it works
 
 1. **Read.** One frame per second is cut into small strips around the overlay gauges. A template

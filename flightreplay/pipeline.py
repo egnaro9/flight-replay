@@ -417,6 +417,9 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
            "events": ev,
            "vehicles": {v: _vehicle_json(d) for v, d in vehicles.items()},
            "fills": fills}
+    from . import anomaly as _anomaly
+    _anomaly.attach(doc, name, warns=warns)
+    doc["warnings"] = warns
     with open(out / "telemetry.json", "w", encoding="ascii") as f:
         json.dump(doc, f, allow_nan=False)
     debug = {"timebase": tb, "timebase_segments": segments,

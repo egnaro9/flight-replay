@@ -226,6 +226,16 @@ export class Hud {
     const badge = $('badge');
     badge.textContent = F.family === 'starship' ? 'STARSHIP' : 'FALCON 9';
     badge.classList.toggle('starship', F.family === 'starship');
+    let ab = $('anomaly-badge');
+    const nFlag = ((F.raw && F.raw.anomalies && F.raw.anomalies.flags) || []).length;
+    if (!ab) {
+      ab = document.createElement('span');
+      ab.id = 'anomaly-badge';
+      ab.className = 'badge anomaly';
+      badge.insertAdjacentElement('afterend', ab);
+    }
+    ab.hidden = nFlag === 0;
+    ab.textContent = nFlag ? ('ANOMALY' + (nFlag > 1 ? ' x' + nFlag : '')) : '';
     const it = $('intro-title');
     if (it) it.textContent = title;
 
@@ -270,6 +280,24 @@ export class Hud {
     if (F.assumptions.length) {
       h += '<h3>ASSUMPTIONS</h3><ul>';
       for (const a of F.assumptions) h += '<li>' + esc(a) + '</li>';
+      h += '</ul>';
+    }
+    const anom = F.anomalies || {};
+    const aflags = Array.isArray(anom.flags) ? anom.flags : [];
+    if (aflags.length) {
+      h += '<h3>ANOMALIES</h3><p>Compared with other flights of the same family in the frozen baseline. Thresholds were set from those flights only.</p><ul>';
+      for (const f of aflags) {
+        if (f.kind === 'event') {
+          h += '<li>' + esc(String(f.key || '')) + ' (' + esc(String(f.vehicle || '')) + ') at T+' +
+            esc(String(f.t)) + ' s is ' + (f.deviation > 0 ? '+' : '') + esc(String(f.deviation)) +
+            ' s from the baseline median ' + esc(String(f.baseline_median)) + ' s (threshold ' +
+            esc(String(f.threshold)) + ' s; ' + esc((f.baseline_names || []).join(', ')) + ')</li>';
+        } else {
+          h += '<li>' + esc(String(f.vehicle || '')) + ' ' + esc(String(f.quantity || '')) +
+            ' T+' + esc(String(f.t0)) + ' to T+' + esc(String(f.t1)) + ' s, max deviation ' +
+            esc(String(f.max_abs_deviation)) + ' at T+' + esc(String(f.at_t)) + ' s</li>';
+        }
+      }
       h += '</ul>';
     }
     if (F.fills.length) {

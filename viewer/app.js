@@ -168,6 +168,8 @@ function buildFlight(raw, entry) {
     assumptions: Array.isArray(meta.assumptions) ? meta.assumptions.map(String) : [],
     fills: Array.isArray(raw.fills) ? raw.fills : [],
     schema: raw.schema || '',
+    anomalies: raw.anomalies || {flags: [], incomplete: [], ok: true},
+    raw,
     vehicles, byId, first, upper, events, stagingT, tStart, tEnd,
     speedMax: niceCeil(Math.max(1000, peakSpV.maxSpeed) * 1.02),
     altMax: niceCeil(Math.max(50, peakAltV.maxAlt) * 1.02),
