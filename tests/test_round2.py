@@ -379,3 +379,29 @@ def test_max_q_value_is_window_maximum(base_run):
     tel = _tel(out)
     q = tel.loc[(tel["vehicle"] == "stage1") & (tel["t"] >= a) & (tel["t"] <= b), "q_kpa"]
     assert e["value"] == pytest.approx(float(q.max()), abs=0.005)  # event values are rounded to 2 decimals (director edit)
+
+
+def _r2_two_segments(rewind_to):
+    """Video t 100..299 shows mission clock 0..199; video t 300..409 shows the clock restarting
+    at rewind_to (a stall or a replay), 110 strips, too long to be a clock glitch."""
+    import numpy as np
+    import pandas as pd
+    t = np.arange(100, 410)
+    ca = np.where(t < 300, t - 100, rewind_to + (t - 300)).astype(float)
+    return pd.DataFrame({"t": t, "clock_abs": ca})
+
+
+def test_overlap_of_9_s_is_a_replay_and_no_overlap_is_not():
+    # pins REPLAY_OVERLAP_S = 0 (a mutant with 30 would not flag a 9 s overlap)
+    from flightreplay import timebase
+    df = _r2_two_segments(190)                   # mission 190..299 again: overlaps 190..199
+    segs, info = timebase.fit_segments(df)
+    r = timebase.apply_segments(df, segs)
+    assert set(r.loc[r["t"] >= 300, "tb_reason"]) == {"replay"}
+    assert any(w.startswith("replay") for w in info["warnings"])
+    assert info["severity"] == "high"
+    df = _r2_two_segments(200)                   # continues at 200: a stall, no overlap
+    segs, info = timebase.fit_segments(df)
+    r = timebase.apply_segments(df, segs)
+    assert set(r["tb_reason"]) == {"ok"}
+    assert not any(w.startswith("replay") for w in info["warnings"])
