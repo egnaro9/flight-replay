@@ -462,4 +462,8 @@ Spend: p16a to p16f, 10,041 input and 18,720 output tokens, $0.83 at $8/$40 (6 c
 | run | mode | time (ET) | result |
 |---|---|---|---|
 | 1 | write (README block regenerated; commit 0fe0dc9) | 4:39 to 4:50 PM | 23/23 passed, 415 tests |
-CHECKS_PLACEHOLDER
+| 2 | write (417 tests, README count updated; commit 1ff472d) | about 5:01 to 5:11 PM | 23/23 passed |
+| 3 | `--check` | 5:16 to 5:24 PM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 5:29 to 5:37 PM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 388 before, 417 after (29 new: 16 anomaly behaviour, 9 event coverage, 4 director-written).
