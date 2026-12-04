@@ -428,3 +428,12 @@ Flight 14 (ss14) against that file: 14 flags, 0 incomplete.
 No retune was made after this assessment. A regression test pins the SECO flag and the frozen hash.
 
 Four director mutants of the new code (K=30, holdout check removed, PROFILE_MIN_RUN_S=500, pipeline attach removed) were all killed by tests/test_anomaly.py.
+
+## Anomaly-flag verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (regenerates the README block; commit fd1d125) | 2:54 to 3:03 PM | 23/23 passed, 388 tests |
+| 2 | `--check` | 3:04 to 3:12 PM | 23/23 passed, no tracked file changed |
+| 3 | `--check` | 3:14 to 3:22 PM | 23/23 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed; time check ok. Current code on those launches: 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, time check ok, labelled in-sample. All-sets accuracy: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed. The frozen anomaly file hash is unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Flight 14 still flags ship SECO at T+8:26 (+16.5 s). Spend after p15a: $0.26, running total about $56.23 at $8/$40 (118 successful calls).
