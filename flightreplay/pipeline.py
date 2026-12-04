@@ -16,11 +16,12 @@ from .glyphs import read_strips
 from .physics import (apply_boostback, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S, clean_track, derived, events,
                       fill_altitude_model, find_meco, ground_track)
 from .readings import assemble
-from .timebase import BRACKET_S, add_mission_time, apply_segments, fit_offset, fit_segments
+from .timebase import BRACKET_S, GLITCH_MAX_N, SHORT_RUN_S, add_mission_time, apply_segments, fit_offset, fit_segments
 from .vehicles import FAMILY_TRACKS, build_tracks, detect_family, family_warnings
 
 TOOL = "flightreplay 0.1.0"
 DROP_CLOCK_MISMATCH = True   # drop strips that cannot be placed on the time base
+ALWAYS_DROPPED = ("replay", "clockless_jump")   # never used, whatever DROP_CLOCK_MISMATCH says (p12a)
 G_STATUS_MIN, G_STATUS_MAX = -2.0, 10.0
 SITES = {"slc4e": ("SLC-4E, Vandenberg", 34.632, -120.611),
          "slc40": ("SLC-40, Cape Canaveral", 28.5619, -80.5772),
@@ -32,8 +33,11 @@ ASSUMPTIONS = [
     "new segment starts only when at least 5 consecutive mission clock readings agree on a "
     "different offset (stream gap or stall); isolated disagreeing readings are misreads and "
     "are not used. A strip with an unreadable clock is used only if a consistent clock reading "
-    f"exists within {BRACKET_S} s before and after it in the same segment. A segment whose "
-    "mission time range overlaps an earlier segment by more than 5 s is a replay and is not used.",
+    f"exists within {BRACKET_S} s before and after it in the same segment; a clockless run longer "
+    f"than {SHORT_RUN_S} strips must also be continuous in speed and altitude with the clocked "
+    "strips on both sides, or it is not used (clockless_jump, high severity). A segment shorter "
+    f"than {GLITCH_MAX_N} strips between two agreeing segments is a clock glitch and is not used. "
+    "When two segments overlap in mission time, the one with fewer strips is the replay and is not used.",
     "Dynamic pressure uses US Standard Atmosphere 1976 density (zero above 86 km) and no wind.",
     "accel_g is the kinematic along-track acceleration d(speed)/dt (Savitzky-Golay, 7 s window).",
     "proper_g = accel_g + (g_local/g0)*sin(gamma), g_local = g0*(R/(R+h))^2: the acceleration an "
@@ -340,7 +344,7 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     if DROP_CLOCK_MISMATCH:
         flight = flight[flight["clock_ok"]]
     else:
-        flight = flight[flight["tb_reason"] != "replay"]
+        flight = flight[~flight["tb_reason"].isin(ALWAYS_DROPPED)]
     fam = detect_family(flight) if family == "auto" else family
     warns, severity = list(tb["warnings"]), tb["severity"]
     fam_warns = family_warnings(fam, readings=flight) if family != "auto" else []

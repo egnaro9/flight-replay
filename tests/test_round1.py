@@ -262,16 +262,18 @@ def test_nine_clockless_strips_give_no_run_warning():
     assert not any("no readable clock and no consistent" in w for w in info["warnings"])
 
 
-def test_block_of_8_repeated_mission_times_is_replay_high():
+def test_block_of_8_repeated_mission_times_is_dropped_as_glitch():
+    # director edit (round 2, N2): a short block between two agreeing segments is now a clock
+    # glitch (dropped, warned, severity warn) rather than a replay; its strips are still not used
     t, ca = _base()
     blk = (t >= 200) & (t < 208)
     ca[blk] = np.arange(50, 58)                  # clock shows T+50..57 again
     df = _clock(t, ca)
     segs, info = timebase.fit_segments(df)
-    assert info["severity"] == "high"
-    assert any(w.startswith("replay") for w in info["warnings"])
+    assert info["n_segments"] == 1
+    assert any(w.startswith("clock glitch") for w in info["warnings"])
     r = timebase.apply_segments(df, segs)
-    assert set(r.loc[blk, "tb_reason"]) == {"replay"} and not r.loc[blk, "clock_ok"].any()
+    assert set(r.loc[blk, "tb_reason"]) == {"clock_mismatch"} and not r.loc[blk, "clock_ok"].any()
     assert set(r.loc[~blk, "tb_reason"]) == {"ok"}
     assert r.loc[~blk, "mt"].tolist() == (t[~blk] - 100).tolist()
 

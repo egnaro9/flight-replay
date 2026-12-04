@@ -126,21 +126,12 @@ def _falcon(d):
     g = np.where(r1_g & ~after, r1, nan)
     g2 = np.where(r1_g, r1, nan)
     # after separation: a left pair is stage 2 (alone on the left, for example after
-    # SECO) when the right pair shows no stage 2 speed or altitude and the left speed
-    # is above STAGE1_MAX_KMH or continues the last stage 2 speed
-    left2 = np.zeros(n, bool)
-    last2 = np.nan
-    for i in np.flatnonzero(after):
-        if cin[i]:
-            if np.isfinite(l1[i]):
-                last2 = l1[i]
-        elif r1_int[i]:
-            last2 = r1[i]
-        elif np.isfinite(l1[i]) and not np.isfinite(r2[i]):
-            near = np.isfinite(last2) and abs(l1[i] - last2) <= SHIP_CONTINUITY * last2
-            if l1[i] > STAGE1_MAX_KMH or near:
-                left2[i] = True
-                last2 = l1[i]
+    # SECO) only when the right pair shows no stage 2 speed or altitude and the left
+    # speed is above STAGE1_MAX_KMH. Speed continuity with the last stage 2 reading is
+    # not used: just after separation both vehicles have nearly the same speed.
+    with np.errstate(invalid="ignore"):
+        left2 = (after & ~cin & ~r1_int & np.isfinite(l1) & ~np.isfinite(r2)
+                 & (l1 > STAGE1_MAX_KMH))
     s1m = stack & ~left2
     s1 = _frame(mt, np.where(s1m, l1, nan), np.where(s1m, l2, nan), g,
                 np.full(n, "L", object), sep)
@@ -194,8 +185,8 @@ def build_tracks(r, family):
     Rows copied from the combined-vehicle readout carry source_slot "stack"
     (Falcon stage2 before the overlay switch; Starship booster and ship before
     the booster readout appears). Falcon stage2 rows read from the left pair after
-    separation carry source_slot "L". Only mt >= 0 is used; duplicate mt keep the
-    first strip."""
+    separation (speed above STAGE1_MAX_KMH, no right pair) carry source_slot "L".
+    Only mt >= 0 is used; duplicate mt keep the first strip."""
     if family not in FAMILY_TRACKS:
         raise ValueError("family must be 'falcon' or 'starship'")
     d = _prep(r)

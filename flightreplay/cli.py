@@ -119,13 +119,29 @@ def _summary(doc):
         print(f"    {fmt_t(e['t']):>9}  {e['label']:<24} {val:>10}  {e['vehicle']}")
 
 
+def _telemetry_path(o):
+    """Path of the telemetry.json for a run directory or file argument, or None."""
+    src = Path(o)
+    src = src / "telemetry.json" if src.is_dir() else src
+    return src if src.is_file() else None
+
+
+def _first_missing(outs):
+    return next((o for o in outs if _telemetry_path(o) is None), None)
+
+
 def _bundle(outs, dest):
+    """Copy the telemetry.json of each run into dest and write index.json.
+    Returns 0, or 2 (nothing written) when a run directory does not exist."""
+    bad = _first_missing(outs)
+    if bad is not None:
+        print(f"error: run directory not found: {bad}", file=sys.stderr)
+        return 2
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     index = []
     for o in outs:
-        src = Path(o)
-        src = src / "telemetry.json" if src.is_dir() else src
+        src = _telemetry_path(o)
         with open(src, encoding="utf-8") as f:
             meta = json.load(f)["meta"]
         fname = re.sub(r"[^A-Za-z0-9._-]", "_", str(meta["name"])) + ".json"
@@ -139,6 +155,7 @@ def _bundle(outs, dest):
     with open(dest / "index.json", "w", encoding="ascii") as f:
         json.dump(index, f, indent=2)
     print(f"bundled {len(index)} flight(s) into {dest}")
+    return 0
 
 
 VIEWER_DIR = Path(__file__).resolve().parent.parent / "viewer"
@@ -151,13 +168,19 @@ def _view(outs, port, open_browser):
     import tempfile
     import threading
     import webbrowser
+    bad = _first_missing(outs or [])
+    if bad is not None:
+        print(f"error: run directory not found: {bad}", file=sys.stderr)
+        return 2
     if not (VIEWER_DIR / "index.html").exists():
         print(f"viewer not found at {VIEWER_DIR}; run from a clone of the repository", file=sys.stderr)
         return 2
     data_dir = VIEWER_DIR / "data"
     if outs:
         data_dir = Path(tempfile.mkdtemp(prefix="flightreplay_view_"))
-        _bundle(outs, data_dir)
+        rc = _bundle(outs, data_dir)
+        if rc:
+            return rc
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def translate_path(self, path):
@@ -211,8 +234,7 @@ def main(argv=None):
     if a.cmd == "view":
         return _view(a.outs, a.port, not a.no_open)
     if a.cmd == "bundle":
-        _bundle(a.outs, a.out)
-        return 0
+        return _bundle(a.outs, a.out)
     try:
         _check_inputs(a)
         doc = run(video=a.video if a.cmd == "extract" else None,

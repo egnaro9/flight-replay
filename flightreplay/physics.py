@@ -45,7 +45,7 @@ V_TOL_KMH, V_TOL_REL = 40.0, 0.005
 H_TOL_KM, H_TOL_REL = 0.4, 0.006
 KINK_G, KINK_PAD_S, KINK_TOL_X = 1.0, 4, 3.0
 STUCK_N = 3
-GATE_JITTER_S = 1.0     # gate allows one second of frame-timing jitter (stale restream frames)
+GATE_JITTER_S = 1.0     # gate allows one second of frame-timing jitter on every step (about 12 g on a 1 s step)
 
 # US Standard Atmosphere 1976, geopotential layers up to 86 km geometric
 R_USSA, GMR, R_AIR = 6356.766, 34.163195, 287.053
@@ -347,8 +347,9 @@ def clean_track(df, track_kind):
 
     Per channel: range; consistency against both neighbours (speed 6 g, altitude
     vertical rate against speed); early-ascent monotonicity; stuck-run detector;
-    forward-gated continuity from a trusted anchor run; leave-one-out local
-    quadratic residual filter (tolerance widened near acceleration kinks).
+    forward-gated continuity from a trusted anchor run (speed 6 g over dt plus one
+    second of timing jitter, about 12 g on a 1 s step); leave-one-out
+    local quadratic residual filter (tolerance widened near acceleration kinks).
     Gaps up to MAX_GAP_S are PCHIP-filled. Status values: read, filled, dropped,
     missing. Per-filter drop counts are stored in attrs["clean_stats"].
     """
@@ -367,14 +368,16 @@ def clean_track(df, track_kind):
     t_asc = max(c[0], 0.0)
 
     ms = rv / 3.6
-
     def v_cons(a, b):
         return abs(ms[b] - ms[a]) <= A_MAX_G * G0 * abs(c[b] - c[a]) + V_ROUND_MS
 
     def v_gate(a, b):
         # Director change: real stale or repeated restream frames shift a reading by one
         # second, which made correct booster entry-burn readings (about 6 g) fail a strict
-        # 6 g gate on the 2023 webcast. The gate tolerates one second of timing jitter.
+        # 6 g gate on the 2023 webcast. The gate tolerates one second of timing jitter on every
+        # step (round 2 director decision): restricting it to exactly repeated frames was tried
+        # and failed on the 2023 webcast, whose lagging frames are not exact repeats. So a 1 s
+        # step is effectively gated at about 12 g; this is documented in the README.
         return abs(ms[b] - ms[a]) <= A_MAX_G * G0 * (abs(c[b] - c[a]) + GATE_JITTER_S) + V_ROUND_MS
 
     ok = np.isfinite(rv) & (rv >= 0) & (rv <= V_MAX_KMH)
@@ -801,9 +804,11 @@ def events(tracks, family):
 
     value: max_q in kPa; meco, stage_sep, ses1, seco, peak_speed in km/h; apogee
     in km. max_q also has "window": [t_start, t_end], the span where q is within 1
-    percent of the peak; its t is the window midpoint. A MECO time in attrs["meco_t"]
-    of the first-stage track (set by the pipeline from the untrimmed stack readings)
-    takes precedence over detection. Only events actually found are returned, sorted by t."""
+    percent of the peak; its t is the window midpoint and its value is the maximum
+    of q inside the window ("value_is": "window maximum"), which need not occur at
+    t. A MECO time in attrs["meco_t"] of the first-stage track (set by the pipeline
+    from the untrimmed stack readings) takes precedence over detection. Only events
+    actually found are returned, sorted by t."""
     first, second = FAMILY_TRACKS[family]
     lead = first if first in tracks else next(iter(tracks), None)
     if lead is None:
@@ -818,11 +823,13 @@ def events(tracks, family):
     if m.any():
         i, a, b = _peak_window(q, m)
         t_mid = int(np.floor(0.5 * (mt[a] + mt[b]) + 0.5))
-        e = _event("max_q", "Max Q", t_mid, q[i], lead,
+        e = _event("max_q", "Max Q (window midpoint)", t_mid, q[i], lead,
                    "midpoint of the contiguous window around the q_kpa peak where q is at "
                    "least 99 percent of the peak, in T+0..150 s where speed and altitude are "
                    "both read or filled (USSA76, no wind); q is flat near its peak so the "
-                   "argmax time is ill-defined; value is the peak in kPa")
+                   "argmax time is ill-defined; value is the peak in kPa (the maximum inside "
+                   "the window, not the value at the midpoint)")
+        e["value_is"] = "window maximum"
         e["window"] = [int(mt[a]), int(mt[b])]
         ev.append(e)
     meco_t = None

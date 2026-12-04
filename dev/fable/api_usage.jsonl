@@ -164,3 +164,5 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
 {"t": "2026-12-04 04:32:17", "purpose": "p11d DROP_CLOCK_MISMATCH test", "inp": 19152, "out": 2538, "est_usd": 0.254736}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 06:35:44", "purpose": "p12a red team round 2 fixes", "inp": 64328, "out": 64000, "est_usd": 3.074624}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "max_tokens", "est_usd": 0}

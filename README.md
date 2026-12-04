@@ -141,17 +141,22 @@ differences of a few seconds are expected; the derived MECO matches the overlay'
 drop. On Falcon, the overlay STAGE 2 VIEW event is when the overlay switches to stage 2, which
 comes after the actual separation; it is labelled that way in the viewer and the table.
 
-**Max Q is a measured bias, not a precise event.** Dynamic pressure uses the overlay speed
-(Earth-relative, which is close to airspeed because the atmosphere turns with the Earth), the
-overlay altitude and the US Standard Atmosphere 1976. The q curve is flat near its peak: at
+**Max Q is late, and the method was chosen after looking.** Dynamic pressure uses the overlay
+speed (Earth-relative, which is close to airspeed because the atmosphere turns with the Earth),
+the overlay altitude and the US Standard Atmosphere 1976. The q curve is flat near its peak: at
 SpaceX's time the derived q is already 96.9 to 98.7 percent of its maximum, and shifting the
-altitude by 1 km moves the peak by 3 to 8 s. flightreplay therefore reports Max Q as the middle of
-the window where q is within 1 percent of its peak, and gives the window. On Falcon the Max Q
-difference to SpaceX (2 to 6 s late) is within 2 s of the MECO difference on the same launch
-(4 to 5 s late), so it is mostly a common offset between the nominal timeline and the flight, not a Max Q
-error. On Starship the derived Max Q is still 3 to 11 s later than SpaceX's nominal time while
-MECO agrees within 1 s; for Flight 15 the host callout (T+1:03) is within 1 s of the derived
-T+1:04. Treat Starship Max Q as late by up to about 10 s against the nominal timeline.
+altitude by 1 km moves the peak by 3 to 8 s. The plain argmax sat on the atmosphere model's 11 km
+kink, so after comparing with the references flightreplay switched to reporting the window where q
+is within 1 percent of its peak. That choice was made post hoc, after seeing the comparison. The
+event time is the window midpoint, and its value is the maximum q inside the window (labelled
+"window maximum"), not q at the midpoint. Against the host callouts, which are upper bounds
+(caption cue times come at or after the words): USSF-627's window T+1:10 to 1:11 is entirely after
+the T+1:08 callout (T+68.4 s), so it is at least 1.6 s late; Starship Flight 15's window T+1:00 to 1:08 contains
+the T+1:03 callout, but its midpoint T+1:04 is after it. Against SpaceX's nominal timelines Falcon
+Max Q is 2 to 6 s late and Starship 3 to 11 s late. Part of the Falcon difference may be a common
+offset to the nominal timeline (MECO is also 4 to 5 s later than nominal), but USSF-627 shows it is
+not only that: its derived MECO equals the host callout while Max Q is still late. Treat Max Q as
+biased late by a few seconds on Falcon and up to about 10 s on Starship.
 
 **Mutation testing** ([evalmut](https://github.com/egnaro9/evalmut)): 240 trusted readings get
 planted reader faults (digit swaps, dropped digits, decimal shifts, frozen frames, clock skips,
