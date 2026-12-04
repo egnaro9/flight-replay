@@ -341,3 +341,15 @@ def test_left_only_pair_above_stage1_max_goes_to_stage2_despite_stage1_continuit
 
 
 
+
+
+# Director-written (Grok Bot), round 5: kills red team mutant b07. A pair that fits both
+# stages carries no layout evidence; the other pair alone then decides the layout.
+def test_pair_fitting_both_stages_is_neutral_and_other_pair_decides():
+    from flightreplay.vehicles import _pair_layout
+    # left fits both stages, right fits only stage 1: swapped layout from the right pair
+    assert _pair_layout(1, 1, 1, -1, False) == (2, 1)
+    # left fits both, right fits only stage 2: default layout
+    assert _pair_layout(1, 1, -1, 1, False) == (1, 2)
+    # right fits both, left fits only stage 2: swapped
+    assert _pair_layout(-1, 1, 1, 1, False) == (2, 1)

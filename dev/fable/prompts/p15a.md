@@ -31,4 +31,4 @@ Functions to implement:
 - assess(doc, name, docs_or_thresholds, peers=None): if given thresholds from fit, use those event thresholds (do not recompute T from the peers) and use peers only for profile medians/spreads at each t (or, if thresholds include profile bands, use those). To keep the frozen file self-contained, fit_thresholds must also store, per family, per vehicle, per quantity, a list of {t, median, spread, threshold, n} for every integer t with n >= 2. assess then uses only the frozen thresholds plus the flight under test; it must not need peer docs. incomplete covers no_baseline events present on the flight and coverage_gap spans.
 - leave_one_out(docs, holdout=()): for each name, assess that flight against thresholds fitted on the other docs (still refusing holdout names). Return {name: assess_result}.
 
-Keep the module free of CLI. No prints of paths under /home or /workspace.
+Keep the module free of CLI. No prints of paths under /home or [REDACTED-WORKDIR].

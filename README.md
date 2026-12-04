@@ -100,13 +100,36 @@ warning is also stored in `telemetry.json` (`warnings`, `meta.timebase`) and eve
 
 ## Anomaly flags
 
-Each completed run is compared with the other flights of the same family in `data/anomaly_thresholds.json`. That file was fitted on eight normal flights (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15) and then frozen (sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`) before Flight 14 was assessed. Flight 14 is not in the file.
+Each completed run is compared with the other flights of the same family in `data/anomaly_thresholds.json`. That file was fitted on eight normal flights (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15) and then frozen (sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`, commit 76424d5). Flight 14 data was not an input to the fit. This was not a blind test: Flight 14's SECO at 506 s and its timeline had been in the repository since 1:47 AM ET, 13 hours before the freeze at 2:47 PM ET, and the method choices (K, floors, Starship-only profiles) were made with that known.
 
-For each event the baseline is the median time on the flights that have that event on the same vehicle. The threshold is 3 times the larger of 1 s and the maximum absolute deviation of those times from the median. A flag is raised when the flight is outside that threshold, and the warning names the event, the deviation, the median, the threshold, and the baseline flights. Speed and altitude profiles are compared the same way, but only for Starship (Falcon missions in the set are too mixed for a single envelope; leave-one-out on the normals flagged them). A 5 s or longer run outside the band is a flag; a 10 s or longer hole where the baselines have data is recorded as incomplete, not as a pass. Fewer than 2 baseline flights also fails closed.
+For each event the baseline is the median time on the flights that have that event on the same vehicle. The threshold is 3 times the larger of 1 s and the maximum absolute deviation of those times from the median. A flag is raised when the flight is outside that threshold in either direction, and the warning names the event, the deviation, the median, the threshold, and the baseline flights. Speed and altitude profiles are compared the same way, but only for Starship (Falcon missions in the set are too mixed for a single envelope), and only on samples read or filled from the overlay (modelled and dropped samples are not compared).
 
-Leave-one-out that keeps the frozen threshold and only recomputes the median on the other normals raises no event flags. Against the frozen file itself, no normal flight is flagged. Starship has only two normal flights, so leaving one out leaves a single peer and those comparisons fail closed.
+What fails closed (recorded as not assessed, printed as a warning, and shown in the viewer; never a pass):
 
-After the freeze, Flight 14 is flagged: ship SECO at T+8:26 (506 s) is 16.5 s after the baseline median 489.5 s (ss13 at 488 s, ss15 at 491 s; threshold 4.5 s). SpaceX's timeline for that cutoff is T+8:11, matching ss15. The ship burned longer after a Raptor vacuum engine shut down early. The same file also flags Flight 14's ship peak-speed time (which follows SECO), a 6 s late Max Q window, a 3.5 s late stage separation, and stretches of the ship speed and altitude profile during the longer burn. The thresholds were not changed after seeing these results.
+- thresholds file missing, unreadable, or with a sha256 other than the frozen one: anomaly status `unavailable`, no flags computed, the other outputs are still written; the viewer shows ANOMALY CHECK UNAVAILABLE;
+- fewer than 2 baseline flights for the family or the event;
+- an event the baselines have (n of 2 or more) that is absent from the flight (`not_in_flight`), for example a missing SECO;
+- an event the pipeline reports only as a lower bound (`bound_only`, see Limitations);
+- a profile hole of 10 s or more, or a profile with less than 90 percent of the baseline seconds present (`low_coverage`).
+
+A run with anything not assessed has status `incomplete` and the viewer shows NOT FULLY ASSESSED.
+
+How good is it? The honest answer is: not validated out of sample for Starship.
+
+- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`: refit the thresholds on the other normals, assess the one left out) makes 30 event comparisons, all on Falcon, and raises 4 false flags on 3 of the 6 Falcon flights: f9b stage 2 peak speed (+7 s, threshold 3 s), ng25 SES-1 and stage separation (-13 s each, threshold 3 s), u432 stage 1 peak speed (+220 s, threshold 42 s). Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
+- Starship has 2 normal flights, so leaving one out leaves a single peer: 0 comparisons. The rule that flags Flight 14 has no out-of-sample validation.
+- Against the frozen file itself no normal flight is flagged. That is in sample by construction (each normal is part of its own threshold) and is not evidence of a low false alarm rate. The test `test_frozen_threshold_other_flight_median_check_in_sample` recomputes only the median on the other flights with the frozen threshold; it is not leave-one-out.
+
+Thin baselines. Every Starship event has 2 baseline flights (ship apogee 1); Falcon boostback, SECO and stage 2 apogee have 2, stage separation, SES-1 and stage 2 peak speed 3, the rest 6. With 2 flights the threshold is 3 times half their difference, floored at 3 s; four of the seven Starship event thresholds sit at that floor (ship apogee has none), and the profile bands are nearly as tight (shifting all of ss15 by 3 s, a plausible normal variation, gives 9 flags on the current code, 10 before the round 5 status fix). Every flag from a baseline of 2 flights, or with the threshold at the floor, is labelled low confidence in `telemetry.json` (`confidence`, `n`, `floor_bound`), in the warnings and in the viewer; this is presentation only, the thresholds are unchanged. The Falcon stage 1 peak-speed check has a 657 s threshold (u432's peak is a descent sample at T+6:09) and cannot flag anything; runs list it under `uninformative`.
+
+Flight 14, assessed after the freeze: 13 flags, all low confidence by that rule (n = 2).
+
+- Ship SECO at T+8:26 (506 s) is 16.5 s after the baseline median 489.5 s (ss13 at 488 s, ss15 at 491 s; threshold 4.5 s). SpaceX's archived timeline (`crosscheck/spacex/ss14.json`) planned the cutoff at T+8:11, so the measured cutoff is about 15 s later than Flight 14's own plan as well as the baseline. The deviation is 3.7 times the threshold and the flag holds for any K below 11; this is the one flag the data supports strongly. The cause is not documented in this repository.
+- Ship peak-speed time (which follows SECO) and ship speed profile stretches during the longer burn.
+- Max Q window 6 s late and stage separation 3.5 s late (threshold 3.0 s, at the floor): SpaceX's nominal timelines give Max Q 0:58 for Flights 13, 14 and 15 and hot staging 2:21, 2:22 and 2:21, and Max Q from the overlay is loosely defined, so these two flags cannot be told apart from noise with this baseline.
+- Round 5 changes: 14 flags became 13. The removed flag (ship altitude T+212 to 400 s) compared modelled altitudes: the status lookup read a column name that does not exist, so modelled and dropped samples entered the profiles. That is fixed for assessment. The frozen file was fitted with the same defect (its Starship ship altitude bands include modelled seconds) and is kept unchanged rather than refitted after seeing Flight 14; a refit with the fix would have sha256 `4e5f00e83fa6...` and is not used. The booster peak speed is now a lower bound (data hole after it) and is not compared.
+
+The thresholds were not changed after seeing these results.
 
 ## How it works
 
@@ -336,7 +359,7 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Starship Flight 14 | stage_sep | T+2:29 | T+2:22 | - |  |
 | Starship Flight 14 | boostback_start | - | T+2:27 | - | booster readout hidden during boostback (overlay shows only the ship) |
 | Starship Flight 14 | boostback_end | - | T+3:07 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 14 | seco | T+8:26 | T+8:11 | - | Flight 14: a Raptor vacuum engine shut down early and the ship burned its other engines longer than planned (SpaceX mission page) |
+| Starship Flight 14 | seco | T+8:26 | T+8:11 | - | Flight 14: measured cutoff is about 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo |
 | Starship Flight 15 | max_q | T+1:04 | T+0:58 | T+1:03 | derived q at the SpaceX time is 96.9 percent of its peak |
 | Starship Flight 15 | meco | T+2:19 | T+2:19 | - |  |
 | Starship Flight 15 | stage_sep | T+2:25 | T+2:21 | T+2:31 |  |
@@ -410,7 +433,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 388 tests.
+Test suite: 415 tests.
 
 <!-- verify_all:end -->
 
@@ -444,6 +467,22 @@ error; it is fixed in the current code.
 - The Starship ship altitude during the readout gap and the Starship boostback are models.
 - Ground tracks assume a launch azimuth and a constant heading, so they are approximate.
 - The truth is an AI transcription with an AI spot check, not a human-checked reference.
+- Events next to missing data (round 5). Liftoff and Max Q have their own rules. MECO, SECO,
+  stage separation, SES-1 and boostback need data within 2 s on both sides with no step over
+  2 s, otherwise they are not reported (warning "not reported", listed in `events_withheld`).
+  Peak speed and apogee need their own track's data within 10 s on both sides (after a
+  confirmed SECO on the same vehicle no data is needed after the stage 2 peak, which is a
+  coast) and no data hole whose edge values are within 5 percent of the maximum; otherwise
+  they are reported only as a lower bound (label "at least", `bound: "lower"`, warning, not
+  compared by the anomaly check). On the nine real runs no event time or value changed; six
+  extremes are now lower bounds (f9b and nrol stage 1 peak speed, old23 stage 2 peak speed,
+  ss13, ss14 and ss15 booster peak speed, ss13 ship apogee). A hole shorter than 2 s next to
+  an event is accepted, so an event can still be off by about a second (for example one
+  dropped strip at separation moves it from T+165 to T+166). These margins were chosen in
+  round 5 after seeing the red team repros and the real runs.
+- Anomaly flags: see the section above for what is not validated (Starship has no
+  out-of-sample check; 4 false flags in 30 Falcon leave-one-out comparisons; thin baselines;
+  the frozen file's Starship ship altitude bands include modelled seconds).
 - Not affiliated with or endorsed by SpaceX. No webcast footage is redistributed.
 
 ## Repository layout

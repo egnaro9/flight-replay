@@ -124,8 +124,10 @@ def test_normals_have_no_flags_against_the_frozen_thresholds(normal_docs, frozen
         assert r["flags"] == [], n
 
 
-def test_leave_one_out_event_medians_with_frozen_threshold(normal_docs, frozen):
-    # keep T frozen; recompute the event median on the other flights. No flags.
+def test_frozen_threshold_other_flight_median_check_in_sample(normal_docs, frozen):
+    # NOT leave-one-out: T is the frozen threshold, fit on all normals including the
+    # flight under test (in sample). Only the median is recomputed on the other flights.
+    # The true leave-one-out (refit T) is scripts/anomaly_loo.py and has false flags.
     for name, doc in normal_docs.items():
         fam = anomaly._family(doc)
         stats = frozen["families"][fam]["event_stats"]
@@ -191,3 +193,20 @@ def test_flight14_seco_is_flagged_against_the_frozen_thresholds():
 def test_pipeline_source_calls_attach():
     src = (ROOT / "flightreplay" / "pipeline.py").read_text(encoding="utf-8")
     assert "_anomaly.attach(doc, name, warns=warns)" in src
+
+
+# Director-written (Grok Bot), round 5 (F5-2): the true leave-one-out refits T on the
+# other normals. It is documented in README and BUILD_LOG with these counts.
+def test_true_leave_one_out_counts_on_normals(normal_docs):
+    res = anomaly.leave_one_out(normal_docs, holdout=HOLDOUT)
+    compared = {n: r["n_event_compared"] for n, r in res.items()}
+    flags = {n: sorted((f["key"], f["vehicle"]) for f in r["flags"] if f["kind"] == "event")
+             for n, r in res.items()}
+    for n, r in res.items():
+        for f in r["flags"]:
+            assert n not in f["baseline_names"]
+    assert compared["ss13"] == 0 and compared["ss15"] == 0   # Starship: no out-of-sample check
+    assert sum(compared.values()) == 30
+    assert flags == {"f9a": [], "f9b": [("peak_speed", "stage2")], "nrol": [], "old23": [],
+                     "ng25": [("ses1", "stage2"), ("stage_sep", "stage2")],
+                     "u432": [("peak_speed", "stage1")], "ss13": [], "ss15": []}

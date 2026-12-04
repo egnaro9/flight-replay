@@ -100,7 +100,7 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Starship Flight 14 | stage_sep | T+2:29 | T+2:22 | - |  |
 | Starship Flight 14 | boostback_start | - | T+2:27 | - | booster readout hidden during boostback (overlay shows only the ship) |
 | Starship Flight 14 | boostback_end | - | T+3:07 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 14 | seco | T+8:26 | T+8:11 | - | Flight 14: a Raptor vacuum engine shut down early and the ship burned its other engines longer than planned (SpaceX mission page) |
+| Starship Flight 14 | seco | T+8:26 | T+8:11 | - | Flight 14: measured cutoff is about 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo |
 | Starship Flight 15 | max_q | T+1:04 | T+0:58 | T+1:03 | derived q at the SpaceX time is 96.9 percent of its peak |
 | Starship Flight 15 | meco | T+2:19 | T+2:19 | - |  |
 | Starship Flight 15 | stage_sep | T+2:25 | T+2:21 | T+2:31 |  |
@@ -174,5 +174,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 388 tests.
+Test suite: 415 tests.
 

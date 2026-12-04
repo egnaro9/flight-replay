@@ -751,6 +751,148 @@ def _maxq_reason(mt, usable, fin_q, i, a, b):
     return maxq_coverage(mt[usable], ta, tb)
 
 
+EVENT_MARGIN_S = 10   # peak speed / apogee: own-track usable data must reach this far on both sides
+EVENT_EDGE_S = 2      # transition events (MECO, SECO, separation, SES-1, boostback): stream data this far on both sides
+EVENT_GAP_S = 2       # longest allowed step between consecutive usable samples in that span
+TRANSITION_KEYS = ("meco", "seco", "stage_sep", "ses1", "boostback_start", "boostback_end")
+EXTREME_EDGE_FRAC = 0.05   # a gap whose edge value is within 5 percent of a reported maximum may hide the true maximum
+
+
+def _coverage_reason(times, t, before=EVENT_MARGIN_S, after=EVENT_MARGIN_S):
+    """Return None if times cover t with margin and no gaps, else a reason string."""
+    times = np.asarray(times, dtype=float)
+    if times.size == 0:
+        return "no usable data"
+    lo = t - before
+    hi = t + after
+    margin = max(before, after)
+    first = times[0]
+    last = times[-1]
+    if last < hi:
+        if last < t:
+            return "data ends %d s before the event" % int(round(t - last))
+        return "data ends %d s after the event" % int(round(last - t))
+    if first > lo:
+        if first > t:
+            return "data starts %d s after the event" % int(round(first - t))
+        return "data starts %d s before the event" % int(round(t - first))
+    i0 = int(np.searchsorted(times, lo, side="right")) - 1
+    i1 = int(np.searchsorted(times, hi, side="left"))
+    span = times[i0:i1 + 1]
+    steps = np.diff(span)
+    bad = np.nonzero(steps > EVENT_GAP_S)[0]
+    if bad.size:
+        j = int(bad[0])
+        a = span[j]
+        b = span[j + 1]
+        return "gap of %d s without data (T+%d..%d) within %d s of the event" % (
+            int(round(b - a)), int(round(a)), int(round(b)), margin)
+    return None
+
+
+def event_coverage(events, tracks):
+    """Split events into (kept, withheld) based on data coverage around each event."""
+    stream_parts = []
+    for d in tracks.values():
+        if d is None or len(d) == 0:
+            continue
+        mt = _col(d, "mt")
+        sp = _col(d, "speed_kmh")
+        al = _col(d, "alt_km")
+        ok = (np.isfinite(sp) & _status_ok(d, "speed_status")) | (np.isfinite(al) & _status_ok(d, "alt_status"))
+        ok = ok & np.isfinite(mt)
+        stream_parts.append(mt[ok])
+    if stream_parts:
+        stream = np.unique(np.concatenate(stream_parts))
+    else:
+        stream = np.array([], dtype=float)
+
+    quantities = {"peak_speed": ("speed_kmh", "speed_status"), "apogee": ("alt_km", "alt_status")}
+    seco_after = {}
+    for ev in events:
+        if ev.get("key") == "seco" and ev.get("t") is not None:
+            r = _coverage_reason(stream, float(ev["t"]), EVENT_EDGE_S, EVENT_EDGE_S)
+            if r is None:
+                seco_after[ev.get("vehicle")] = float(ev["t"])
+    kept = []
+    withheld = []
+    for ev in events:
+        key = ev.get("key")
+        if key in ("liftoff", "max_q"):
+            kept.append(ev)
+            continue
+        t = ev.get("t")
+        reason = None
+        try:
+            t = float(t)
+            if not np.isfinite(t):
+                reason = "event time unknown"
+        except (TypeError, ValueError):
+            reason = "event time unknown"
+        if reason is None and key in TRANSITION_KEYS:
+            reason = _coverage_reason(stream, t, EVENT_EDGE_S, EVENT_EDGE_S)
+        if reason is None and key in quantities:
+            col, status = quantities[key]
+            d = tracks.get(ev.get("vehicle"))
+            if d is None or len(d) == 0:
+                reason = "own track: no usable data"
+            else:
+                mt = _col(d, "mt")
+                v = _col(d, col)
+                ok = np.isfinite(v) & _status_ok(d, status) & np.isfinite(mt)
+                tm = mt[ok]
+                vals = v[ok]
+                order = np.argsort(tm, kind="stable")
+                tm = tm[order]
+                vals = vals[order]
+                after = EVENT_MARGIN_S
+                if key == "peak_speed" and ev.get("vehicle") in seco_after:
+                    # speed after a confirmed cutoff on this vehicle is a coast: no data needed after
+                    if seco_after[ev.get("vehicle")] <= t:
+                        after = 0
+                r = _coverage_reason(tm, t, EVENT_MARGIN_S, after)
+                if r is not None:
+                    reason = "own track: " + r
+                else:
+                    try:
+                        value = float(ev.get("value"))
+                    except (TypeError, ValueError):
+                        value = float("nan")
+                    if np.isfinite(value):
+                        thresh = (1.0 - EXTREME_EDGE_FRAC) * value
+                        steps = np.diff(tm)
+                        for j in np.nonzero(steps > EVENT_GAP_S)[0]:
+                            j = int(j)
+                            if vals[j] >= thresh or vals[j + 1] >= thresh:
+                                reason = ("gap of %d s (T+%d..%d) next to values within 5 percent "
+                                          "of the maximum; the true maximum may lie in the gap") % (
+                                    int(round(tm[j + 1] - tm[j])), int(round(tm[j])),
+                                    int(round(tm[j + 1])))
+                                break
+        if reason is None:
+            kept.append(ev)
+        elif key in quantities and ev.get("value") is not None:
+            # an extreme next to missing data: keep it only as a lower bound, never as exact
+            b = dict(ev)
+            b["bound"] = "lower"
+            b["label"] = "%s, at least" % ev.get("label")
+            b["bound_reason"] = reason
+            b["method"] = (ev.get("method") or "") + ("; LOWER BOUND: largest value in the data, "
+                           "the true maximum and its time may lie in missing data (%s)" % reason)
+            kept.append(b)
+            withheld.append({"key": key, "label": ev.get("label"), "t": ev.get("t"),
+                             "vehicle": ev.get("vehicle"), "reason": reason, "bound": "lower"})
+        else:
+            withheld.append({
+                "key": key,
+                "label": ev.get("label"),
+                "t": ev.get("t"),
+                "vehicle": ev.get("vehicle"),
+                "reason": reason,
+            })
+    return kept, withheld
+
+
 def _event(key, label, t, value, vehicle, method, nd=2):
     val = None if value is None or not np.isfinite(value) else round(float(value), nd)
     return {"key": key, "label": label, "t": int(t), "value": val, "vehicle": vehicle,

@@ -1,0 +1,118 @@
+{
+ "method": "refit thresholds on the other normals, assess the held-out normal",
+ "flights": {
+  "f9a": {
+   "family": "falcon",
+   "n_event_compared": 4,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 7
+  },
+  "f9b": {
+   "family": "falcon",
+   "n_event_compared": 6,
+   "event_flags": [
+    {
+     "key": "peak_speed",
+     "vehicle": "stage2",
+     "t": 529.0,
+     "deviation": 7.0,
+     "threshold": 3.0,
+     "baseline_names": [
+      "ng25",
+      "old23"
+     ]
+    }
+   ],
+   "profile_flags": 0,
+   "incomplete": 5
+  },
+  "nrol": {
+   "family": "falcon",
+   "n_event_compared": 3,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 8
+  },
+  "old23": {
+   "family": "falcon",
+   "n_event_compared": 6,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 5
+  },
+  "ng25": {
+   "family": "falcon",
+   "n_event_compared": 7,
+   "event_flags": [
+    {
+     "key": "ses1",
+     "vehicle": "stage2",
+     "t": 152.0,
+     "deviation": -13.0,
+     "threshold": 3.0,
+     "baseline_names": [
+      "f9b",
+      "old23"
+     ]
+    },
+    {
+     "key": "stage_sep",
+     "vehicle": "stage2",
+     "t": 152.0,
+     "deviation": -13.0,
+     "threshold": 3.0,
+     "baseline_names": [
+      "f9b",
+      "old23"
+     ]
+    }
+   ],
+   "profile_flags": 0,
+   "incomplete": 4
+  },
+  "u432": {
+   "family": "falcon",
+   "n_event_compared": 4,
+   "event_flags": [
+    {
+     "key": "peak_speed",
+     "vehicle": "stage1",
+     "t": 369.0,
+     "deviation": 220.0,
+     "threshold": 42.0,
+     "baseline_names": [
+      "f9a",
+      "f9b",
+      "ng25",
+      "nrol",
+      "old23"
+     ]
+    }
+   ],
+   "profile_flags": 0,
+   "incomplete": 7
+  },
+  "ss13": {
+   "family": "starship",
+   "n_event_compared": 0,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 9
+  },
+  "ss15": {
+   "family": "starship",
+   "n_event_compared": 0,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 8
+  }
+ },
+ "event_compared": 30,
+ "event_false_flags": 4,
+ "flights_with_false_flags": [
+  "f9b",
+  "ng25",
+  "u432"
+ ]
+}

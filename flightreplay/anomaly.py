@@ -116,6 +116,9 @@ def _usable_value(rec, quantity):
         return None
     st = rec.get(quantity + "_status")
     if st is None:
+        # pipeline columns are speed_status and alt_status (speed_kmh -> speed)
+        st = rec.get(quantity.split("_")[0] + "_status")
+    if st is None:
         st = rec.get("status")
         if isinstance(st, dict):
             st = st.get(quantity, st.get(quantity.split("_")[0]))
@@ -244,6 +247,11 @@ def _is_thresholds(obj):
     return isinstance(obj, dict) and "families" in obj and "constants" in obj
 
 
+PROFILE_MIN_COVER = 0.9
+LOW_CONF_MAX_N = 2
+UNINFORMATIVE_T_S = 120.0
+
+
 def assess(doc, name, docs_or_thresholds, peers=None):
     if _is_thresholds(docs_or_thresholds):
         thresholds = docs_or_thresholds
@@ -256,6 +264,8 @@ def assess(doc, name, docs_or_thresholds, peers=None):
 
     flags = []
     incomplete = []
+    uninformative = []
+    compared = 0
     fam = str(_family(doc))
     fam_block = (thresholds.get("families") or {}).get(fam)
     if fam_block is None or len(fam_block.get("baseline_names") or []) < 2:
@@ -267,11 +277,26 @@ def assess(doc, name, docs_or_thresholds, peers=None):
             fam_block = {"event_stats": {}, "profile_bands": {}}
 
     stats = fam_block.get("event_stats") or {}
-    for (key, vehicle), t in sorted(event_index(doc.get("events")).items(),
+    flight_events = event_index(doc.get("events"))
+    # events the pipeline kept only as a lower bound (data hole next to them) are not compared
+    bound = {(e.get("key"), e.get("vehicle")) for e in (doc.get("events") or [])
+             if isinstance(e, dict) and e.get("bound")}
+    seen = set()
+    for (key, vehicle), t in sorted(flight_events.items(),
                                     key=lambda kv: (kv[1], str(kv[0]))):
         if key not in COMPARE_KEYS:
             continue
-        st = stats.get(_ekey(key, vehicle))
+        ek = _ekey(key, vehicle)
+        seen.add(ek)
+        st = stats.get(ek)
+        if (key, vehicle) in bound:
+            incomplete.append({
+                "kind": "event", "status": "bound_only", "flight": name,
+                "key": key, "vehicle": vehicle, "t": t,
+                "n": 0 if st is None else st.get("n", 0),
+                "baseline_names": [] if st is None else list(st.get("names") or []),
+            })
+            continue
         if st is None or st.get("n", 0) < 2 or st.get("threshold") is None:
             incomplete.append({
                 "kind": "event", "status": "no_baseline", "flight": name,
@@ -280,15 +305,54 @@ def assess(doc, name, docs_or_thresholds, peers=None):
                 "baseline_names": [] if st is None else list(st.get("names") or []),
             })
             continue
+        if st["threshold"] > UNINFORMATIVE_T_S:
+            uninformative.append({
+                "key": key, "vehicle": vehicle,
+                "threshold": st["threshold"], "n": st["n"],
+            })
+        compared += 1
         dev = t - st["median"]
         if abs(dev) > st["threshold"]:
+            floor_bound = st["spread"] < SPREAD_FLOOR_S
             flags.append({
                 "kind": "event", "flight": name, "key": key, "vehicle": vehicle,
                 "t": t, "baseline_median": st["median"],
                 "baseline_spread": st["spread"], "threshold": st["threshold"],
                 "deviation": dev, "baseline_names": list(st["names"]),
                 "baseline_times": list(st["times"]),
+                "n": st["n"],
+                "floor_bound": floor_bound,
+                "confidence": ("low" if st["n"] <= LOW_CONF_MAX_N or floor_bound
+                               else "normal"),
             })
+
+    for ek in sorted(stats, key=str):
+        st = stats[ek]
+        if not isinstance(st, dict):
+            continue
+        if st.get("n", 0) < 2 or st.get("threshold") is None:
+            continue
+        if ek in seen:
+            continue
+        key, sep, vehicle = str(ek).partition("|")
+        if key not in COMPARE_KEYS:
+            continue
+        # Recover the vehicle in its original type where possible by
+        # matching against the flight's own index keys.
+        present = False
+        for (fk, fv) in flight_events:
+            if _ekey(fk, fv) == ek:
+                present = True
+                break
+        if present:
+            continue
+        incomplete.append({
+            "kind": "event", "status": "not_in_flight", "flight": name,
+            "key": key, "vehicle": vehicle if sep else None,
+            "n": st.get("n", 0),
+            "baseline_names": list(st.get("names") or []),
+            "baseline_median": st.get("median"),
+        })
 
     for vehicle, per_q in sorted((fam_block.get("profile_bands") or {}).items()):
         for q in QUANTITIES:
@@ -306,6 +370,15 @@ def assess(doc, name, docs_or_thresholds, peers=None):
                     missing.append(t)
                 elif abs(series[t] - band[t]["median"]) > band[t]["threshold"]:
                     outside.append(t)
+            if band:
+                covered = (len(band) - len(missing)) / len(band)
+                if covered < PROFILE_MIN_COVER:
+                    incomplete.append({
+                        "kind": "profile", "status": "low_coverage", "flight": name,
+                        "vehicle": vehicle, "quantity": q,
+                        "covered": round(covered, 3), "band_s": len(band),
+                        "baseline_names": names,
+                    })
             for t0, t1 in _runs(missing):
                 if t1 - t0 + 1 >= PROFILE_GAP_S:
                     incomplete.append({
@@ -318,6 +391,7 @@ def assess(doc, name, docs_or_thresholds, peers=None):
                     continue
                 at = max(range(t0, t1 + 1),
                          key=lambda t: abs(series[t] - band[t]["median"]))
+                n_at = band[at].get("n", 0)
                 flags.append({
                     "kind": "profile", "flight": name, "vehicle": vehicle,
                     "quantity": q, "t0": t0, "t1": t1,
@@ -327,9 +401,12 @@ def assess(doc, name, docs_or_thresholds, peers=None):
                     "baseline_spread": band[at]["spread"],
                     "threshold": band[at]["threshold"],
                     "baseline_names": names,
+                    "n": n_at,
+                    "confidence": "low" if n_at <= LOW_CONF_MAX_N else "normal",
                 })
 
     return {"flags": flags, "incomplete": incomplete,
+            "uninformative": uninformative, "n_event_compared": compared,
             "ok": not flags and not incomplete}
 
 
@@ -372,21 +449,101 @@ def flag_warning(flag):
                flag["threshold"], ", ".join(flag["baseline_names"])))
 
 
-def attach(doc, name, path=None, warns=None):
-    """Assess doc against the frozen file, store doc["anomalies"], append flag warnings.
+FROZEN_SHA256 = "aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192"
 
-    If the thresholds file is missing, records incomplete status no_thresholds and
-    does not flag. Does not change severity on its own.
+
+def attach(doc, name, path=None, warns=None, expected_sha256=FROZEN_SHA256):
+    """Assess doc against the frozen file, store doc["anomalies"], append warnings.
+
+    Never raises because of the thresholds file. If the file is missing, does
+    not match the frozen sha256, or cannot be read or assessed, the result has
+    status "unavailable" with a reason and no flags are computed. Otherwise
+    status is "flagged", "incomplete" or "ok". Pass expected_sha256=None to
+    skip the hash check (for tests). Does not change severity on its own.
     """
     path = default_thresholds_path() if path is None else os.fspath(path)
+    base = os.path.basename(path)
+
+    def unavailable(reason, status, digest=None):
+        return {
+            "status": "unavailable",
+            "reason": reason,
+            "flags": [],
+            "incomplete": [{"status": status, "flight": name}],
+            "ok": False,
+            "thresholds_sha256": digest,
+        }
+
+    def fmt_time(value):
+        try:
+            return _fmt_t(value)
+        except Exception:
+            return str(value)
+
+    def describe(item):
+        if not isinstance(item, dict):
+            return str(item)
+        parts = []
+        if item.get("kind") is not None:
+            parts.append(str(item["kind"]))
+        if item.get("status") is not None:
+            parts.append(str(item["status"]))
+        if item.get("key") is not None:
+            parts.append(str(item["key"]))
+        elif item.get("quantity") is not None:
+            parts.append(str(item["quantity"]))
+        if item.get("vehicle") is not None:
+            parts.append("vehicle " + str(item["vehicle"]))
+        if item.get("t") is not None:
+            parts.append("at " + fmt_time(item["t"]))
+        elif item.get("t0") is not None and item.get("t1") is not None:
+            parts.append(fmt_time(item["t0"]) + ".." + fmt_time(item["t1"]))
+        elif item.get("gap") is not None:
+            gap = item["gap"]
+            if isinstance(gap, (list, tuple)) and len(gap) == 2:
+                parts.append("gap " + fmt_time(gap[0]) + ".." + fmt_time(gap[1]))
+            else:
+                parts.append("gap " + fmt_time(gap))
+        return " ".join(parts) if parts else "unknown"
+
+    digest = None
     if not os.path.isfile(path):
-        result = {"flags": [], "incomplete": [{"status": "no_thresholds", "flight": name}],
-                  "ok": False, "thresholds_sha256": None}
+        result = unavailable("thresholds file not found: %s" % base, "no_thresholds")
     else:
-        th = load_thresholds(path)
-        result = assess(doc, name, th)
-        result["thresholds_sha256"] = sha256_file(path)
+        try:
+            digest = sha256_file(path)
+            if expected_sha256 is not None and digest.lower() != expected_sha256.lower():
+                result = unavailable(
+                    "thresholds file %s has sha256 %s but the frozen file is %s; "
+                    "anomaly flags not computed"
+                    % (base, digest[:12], expected_sha256[:12]),
+                    "thresholds_mismatch",
+                    digest,
+                )
+            else:
+                th = load_thresholds(path)
+                result = assess(doc, name, th)
+                result["thresholds_sha256"] = digest
+                if result.get("flags"):
+                    result["status"] = "flagged"
+                elif result.get("incomplete"):
+                    result["status"] = "incomplete"
+                else:
+                    result["status"] = "ok"
+        except Exception as exc:
+            result = unavailable(
+                "thresholds file %s could not be read: %s: %s"
+                % (base, type(exc).__name__, exc),
+                "thresholds_unreadable",
+                digest,
+            )
+
     doc["anomalies"] = result
     if warns is not None:
-        warns.extend(flag_warning(f) for f in result["flags"])
+        if result["status"] == "unavailable":
+            warns.append("anomaly flags unavailable: %s" % result["reason"])
+        else:
+            warns.extend(flag_warning(f) for f in result.get("flags") or [])
+            for item in result.get("incomplete") or []:
+                warns.append("anomaly check not assessed: " + describe(item))
     return result

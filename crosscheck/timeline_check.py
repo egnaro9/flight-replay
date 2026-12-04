@@ -49,8 +49,8 @@ def note(n, key, d, fam):
     if d and key == "ses1" and "ignition may be earlier" in d.get("method", ""):
         return "derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound"
     if n == "ss14" and key == "seco":
-        return ("Flight 14: a Raptor vacuum engine shut down early and the ship burned its other engines "
-                "longer than planned (SpaceX mission page)")
+        return ("Flight 14: measured cutoff is about 15 s later than the planned T+8:11 in the "
+                "archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo")
     if d is None and n.startswith("ss") and key.startswith("boostback"):
         return "booster readout hidden during boostback (overlay shows only the ship)"
     if d is None and n in ("f9a", "nrol") and key in ("stage_sep", "ses1", "seco"):

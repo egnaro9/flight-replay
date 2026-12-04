@@ -303,7 +303,7 @@
    "callout_t": null,
    "derived_minus_spacex_s": 15,
    "derived_minus_callout_s": null,
-   "note": "Flight 14: a Raptor vacuum engine shut down early and the ship burned its other engines longer than planned (SpaceX mission page)"
+   "note": "Flight 14: measured cutoff is about 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo"
   },
   {
    "launch": "ss15",

@@ -80,6 +80,8 @@ html, body {
 }
 .badge.starship { background: #e4f4ff; }
 .badge.anomaly { background: #3a1d12; color: #ffd0b0; margin-left: 0.4em; }
+.badge.anomaly.unavailable { background: #333; color: #ddd; border: 1px dashed #888; }
+.badge.anomaly.partial { background: #2c2a12; color: #f0e6a0; }
 .brand { font-size: 10px; letter-spacing: 0.32em; color: var(--faint); }
 #title {
   margin: 10px 0 4px; font-weight: 600; line-height: 1.15;

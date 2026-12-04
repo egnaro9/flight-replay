@@ -194,3 +194,15 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
 {"t": "2026-12-04 14:41:54", "purpose": "p15a anomaly module", "inp": 1609, "out": 6280, "est_usd": 0.264072}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 16:12:16", "purpose": "p16a event coverage rule", "inp": 1070, "out": 1807, "est_usd": 0.08084}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 16:12:54", "purpose": "p16b anomaly attach fail closed", "inp": 1160, "out": 1994, "est_usd": 0.08904}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 16:13:08", "purpose": "p16c assess missing events coverage confidence", "inp": 2342, "out": 2325, "est_usd": 0.111736}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 16:30:34", "purpose": "p16d anomaly behaviour tests", "inp": 2437, "out": 5684, "est_usd": 0.246856}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 16:31:08", "purpose": "p16e event coverage regression tests", "inp": 1289, "out": 3021, "est_usd": 0.131152}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 16:31:49", "purpose": "p16f viewer anomaly status", "inp": 1743, "out": 3889, "est_usd": 0.169504}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}

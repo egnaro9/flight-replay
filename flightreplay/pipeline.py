@@ -13,7 +13,7 @@ import pandas as pd
 
 from .charts import proof_chart
 from .glyphs import read_strips
-from .physics import (apply_boostback, MAXQ_GAP_S, MAXQ_MARGIN_S, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S,
+from .physics import (apply_boostback, event_coverage, MAXQ_GAP_S, MAXQ_MARGIN_S, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S,
                       clean_track, derived, events, fill_altitude_model, find_meco, ground_track)
 from .readings import assemble
 from .timebase import BRACKET_S, REPLAY_MIN_N, SWITCH_COST, TREND_WINDOW_S, add_mission_time, apply_segments, fit_offset, fit_segments
@@ -400,6 +400,17 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
                 ev.append({"key": key, "label": label, "t": int(t), "value": val, "vehicle": vname,
                            "method": "sustained proper_g above 1.0 g between MECO + 5 s and MECO + 120 s; value km/h"})
     ev.sort(key=lambda e: e["t"])
+    # every event except liftoff and Max Q (own rule) needs data on both sides (physics.event_coverage)
+    ev, ev_withheld = event_coverage(ev, vehicles)
+    for w in ev_withheld:
+        if w.get("bound"):
+            warns.append(f"{w['label']} reported only as a lower bound: {w['reason']}; the true "
+                         "maximum and its time may lie in the missing data")
+        else:
+            warns.append(f"{w['label']} not reported: {w['reason']}; the true event may lie in "
+                         "the missing data")
+    if ev_withheld and severity == "ok":
+        severity = "warn"
 
     csv = pd.concat([d.assign(vehicle=v) for v, d in vehicles.items()], ignore_index=True)
     csv = csv.rename(columns={"mt": "t"})
@@ -415,6 +426,7 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
                     "assumptions": list(ASSUMPTIONS), "tool": TOOL},
            "warnings": warns,
            "events": ev,
+           "events_withheld": ev_withheld,
            "vehicles": {v: _vehicle_json(d) for v, d in vehicles.items()},
            "fills": fills}
     from . import anomaly as _anomaly
