@@ -231,3 +231,12 @@ All times ET, Dec 4, 2026.
 | p12a (cut off at the output limit) | 1 | 64,328 | 64,000 | $3.07 |
 | p12b | 1 | 40,646 | 35,098 | $1.73 |
 | **total** | **107** | | | **$43.89** |
+
+## Round 2 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (regenerates the README block; commit 7528076) | 7:15 to 7:39 AM | 23/23 passed, 229 tests |
+| 2 | `--check` | 7:39 to 7:46 AM | 23/23 passed, no tracked file changed |
+| 3 | `--check` | 7:59 to 8:06 AM | 23/23 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean runs. Nothing was edited between them (the gap is an interruption while run 3 was already going). Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches remains 0 wrong and is labelled in-sample. Spend $43.89 at $8/$40 (107 calls).
