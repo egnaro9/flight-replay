@@ -19,6 +19,7 @@ import argparse, json, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
+BIN = os.path.dirname(PY)  # console scripts of the same environment (pip install -e ".[test,verify]")
 DEMO = ["ss15", "f9b", "nrol"]
 BEGIN, END = "<!-- verify_all:begin -->", "<!-- verify_all:end -->"
 
@@ -97,8 +98,8 @@ def main():
     step("pytest", rc == 0 and passed > 0 and "failed" not in out and "error" not in out.lower().split("passed")[-1],
          f"{passed} passed ({dt:.0f} s)")
 
-    rc_rtc, out_rtc, _ = sh(["readme-test-count"])
-    rc_dg, out_dg, _ = sh(["deadgate", "."])
+    rc_rtc, out_rtc, _ = sh([os.path.join(BIN, "readme-test-count")])
+    rc_dg, out_dg, _ = sh([os.path.join(BIN, "deadgate"), "."])
     report = render(acc, tl, orb, mg, mc, br, passed)
     open(os.path.join(ROOT, "validation", "results", "REPORT.md"), "w").write(report)
     readme = open(os.path.join(ROOT, "README.md")).read()
@@ -109,7 +110,7 @@ def main():
         else:
             open(os.path.join(ROOT, "README.md"), "w").write(new)
             step("README results block written", True)
-            rc_rtc, out_rtc, _ = sh(["readme-test-count"])
+            rc_rtc, out_rtc, _ = sh([os.path.join(BIN, "readme-test-count")])
     else:
         step("README has the results markers", False)
     step("readme-test-count", rc_rtc == 0, out_rtc.strip().splitlines()[-1] if out_rtc.strip() else "")

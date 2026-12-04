@@ -34,6 +34,8 @@
      "raw_wrong_on_truth": 19,
      "cleaned_wrong_on_truth": 10,
      "removed_on_truth": 6,
+     "cleaned_wrong_material": 3,
+     "cleaned_wrong_max_rel_err": 0.0526,
      "clock_offset_s": 759.0,
      "detected": true
     },
@@ -43,6 +45,8 @@
      "raw_wrong_on_truth": 4,
      "cleaned_wrong_on_truth": 2,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0707,
      "clock_offset_s": 2594.0,
      "detected": true
     },
@@ -52,6 +56,8 @@
      "raw_wrong_on_truth": 6,
      "cleaned_wrong_on_truth": 4,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0084,
      "clock_offset_s": 913.0,
      "detected": true
     }
@@ -69,6 +75,8 @@
      "raw_wrong_on_truth": 26,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 3,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 759.0,
      "detected": true
     },
@@ -78,6 +86,8 @@
      "raw_wrong_on_truth": 16,
      "cleaned_wrong_on_truth": 1,
      "removed_on_truth": 2,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.013,
      "clock_offset_s": 2594.0,
      "detected": true
     },
@@ -87,6 +97,8 @@
      "raw_wrong_on_truth": 3,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 913.0,
      "detected": true
     }
@@ -104,6 +116,8 @@
      "raw_wrong_on_truth": 16,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 7,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 759.0,
      "detected": true
     },
@@ -113,6 +127,8 @@
      "raw_wrong_on_truth": 8,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 2594.0,
      "detected": true
     },
@@ -122,6 +138,8 @@
      "raw_wrong_on_truth": 2,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 913.0,
      "detected": true
     }
@@ -139,6 +157,8 @@
      "raw_wrong_on_truth": 20,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 759.0,
      "detected": true
     },
@@ -148,6 +168,8 @@
      "raw_wrong_on_truth": 14,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 2,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 2594.0,
      "detected": true
     },
@@ -157,6 +179,8 @@
      "raw_wrong_on_truth": 2,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 913.0,
      "detected": true
     }
@@ -174,6 +198,8 @@
      "raw_wrong_on_truth": 27,
      "cleaned_wrong_on_truth": 22,
      "removed_on_truth": 1,
+     "cleaned_wrong_material": 6,
+     "cleaned_wrong_max_rel_err": 0.0422,
      "clock_offset_s": 759.0,
      "detected": true
     },
@@ -183,6 +209,8 @@
      "raw_wrong_on_truth": 11,
      "cleaned_wrong_on_truth": 9,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.1,
      "clock_offset_s": 2594.0,
      "detected": true
     },
@@ -192,6 +220,8 @@
      "raw_wrong_on_truth": 8,
      "cleaned_wrong_on_truth": 6,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 2,
+     "cleaned_wrong_max_rel_err": 0.0211,
      "clock_offset_s": 913.0,
      "detected": true
     }
@@ -209,6 +239,8 @@
      "raw_wrong_on_truth": 12,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 759.0,
      "detected": true
     },
@@ -218,6 +250,8 @@
      "raw_wrong_on_truth": 4,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 2594.0,
      "detected": true
     },
@@ -227,6 +261,8 @@
      "raw_wrong_on_truth": 8,
      "cleaned_wrong_on_truth": 0,
      "removed_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "cleaned_wrong_max_rel_err": 0.0,
      "clock_offset_s": 913.0,
      "detected": true
     }

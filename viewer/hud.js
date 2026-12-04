@@ -366,7 +366,11 @@ export class Hud {
     // caption
     let now = null, next = null;
     for (const ev of F.events) {
-      if (ev.t <= t) { if (!ev.quiet || !now) now = ev; }
+      if (ev.t <= t) {
+        // director edit (Grok Bot): after 15 s, the caption stops naming events of a vehicle the camera is not following
+        const stale = ev.veh && snap.active && ev.veh !== snap.active && t - ev.t > 15;
+        if (!stale && (!ev.quiet || !now)) now = ev;
+      }
       else if (!ev.quiet && !next) next = ev;
     }
     let capNow = now ? now.title : (t < 0 ? 'COUNTDOWN' : '');
