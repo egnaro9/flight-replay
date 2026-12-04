@@ -12,10 +12,9 @@ Read this first after any interruption. Times are ET.
 - README, BUILD_LOG stage 2, hero media in docs/ (re-recording after the caption fix).
 - Verification run 1 (write mode): 18/18 steps passed, 164 tests (02:48 to 02:55 AM).
 
-## Next
-1. Runs 2 and 3 with --check (tmp/verify_run2.log, tmp/verify_run3.log), both must be 18/18 (well, 18 steps with the README check).
-2. Re-encode docs/hero.gif and docs/demo.mp4 from tmp/rec_ss15 (commands below).
-3. Delete raw/*.mp4 (mine), stop my http.server on 8471. Final report.
+## Next (stage 2 done at about 3:20 AM)
+- Verification runs 2 and 3 (`--check`) both 18/18. Raw videos deleted.
+- Waiting on Erik: project name, public repo, any post. The local history includes YouTube captions and SpaceX API JSON in commit d0535f0 (removed later); publish from a squashed branch (`release-candidate`), not from main's history.
 
 ## Commands
 - venv: `. venv/bin/activate`

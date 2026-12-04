@@ -122,3 +122,20 @@ Fully wasted: p9 ($3.95) and the gate's first two p1 attempts ($2.10). p8 ($4.04
 
 ## What was autonomous
 Everything after the go-ahead: choosing launches, the reader design, the truth method, the cleaning rules, accepting or rejecting each Fable output, the verification design, the viewer review, the recording and this log. Nothing was published, pushed or posted. The repository name, any public repository and any post wait for Erik.
+
+## Verification runs (scripts/verify_all.py, 18 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (regenerates the README block) | 2:48 to 2:55 AM | 18/18 passed, 164 tests |
+| 2 | `--check` | 2:55 to 3:05 AM | 18/18 passed, no tracked file changed |
+| 3 | `--check` | 3:05 to 3:13 AM | 18/18 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean full runs. Each run reran the six pipelines, accuracy (1275 of 1275 correct after cleaning, 0 wrong, 0 removed), the timeline and orbit checks, both mutation suites (gate-era 1075 of 1589 material mutants caught, 67.7 percent; current 1531 of 1589, 96.4 percent), the six broken readers (all detected on all three launches), pytest (164 passed), readme-test-count (agrees on 164) and deadgate (0 findings).
+
+Surviving material mutants (58), explained in the README: clock repeats 15 and skips 11 (a one-second time shift is physically plausible at 1 s sampling), junk runs 18 (no trusted neighbour at a gap edge), digit swaps 13 and swapped fields 1 (within the local fit tolerance).
+
+A fresh clone in a new virtual environment installed with `pip install -e ".[test]"`, passed 164 tests and served the viewer with `flightreplay view` (3:15 AM).
+
+Cleanup: deleted my three downloaded webcasts (raw/). The strip crops in bars/ stay on the box, gitignored, because they are cut from footage.
+
+End of stage 2 build: about 3:20 AM ET, Dec 4. Total project wall time about 3 hours 30 minutes (11:50 PM to 3:20 AM).
