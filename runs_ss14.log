@@ -1,0 +1,14 @@
+Starship Flight 14 (Sep 28 2026) [starship]  clock offset 86.0 s, 740 strips
+  booster: 433 s, peak speed 7049 km/h at T+3:16, peak altitude 98.9 km, 58 s of modelled altitude
+  ship: 654 s, peak speed 26509 km/h at T+8:30, peak altitude 191.0 km, 295 s of modelled altitude
+  Max Q: 39.4 kPa at T+1:09
+  Events:
+       T+0:00  Liftoff                              booster
+       T+1:09  Max Q                          39.4  booster
+       T+2:21  MECO                         6039.0  booster
+       T+3:16  Peak speed (booster)         7049.0  booster
+       T+3:17  Hot staging                  1773.0  ship
+       T+4:02  Apogee (booster)               98.9  booster
+       T+8:26  SECO                        26503.0  ship
+       T+8:28  Peak speed (ship)           26509.0  ship
+wrote runs/ss14/telemetry.json, telemetry.csv, chart.png

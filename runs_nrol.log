@@ -1,0 +1,17 @@
+/workspace/flight-replay/flightreplay/physics.py:289: UserWarning: altitude gap T+122..132 s not filled: no gamma_b root
+  warnings.warn(f"altitude gap T+{int(c[a])}..{int(c[b])} s not filled: no gamma_b root")
+/workspace/flight-replay/flightreplay/physics.py:289: UserWarning: altitude gap T+122..132 s not filled: no gamma_b root
+  warnings.warn(f"altitude gap T+{int(c[a])}..{int(c[b])} s not filled: no gamma_b root")
+Falcon 9 NROL-136 (Nov 22 2026) [falcon]  clock offset 913.0 s, 560 strips
+  stage1: 469 s, peak speed 6111 km/h at T+2:15, peak altitude 116.0 km
+  stage2: 469 s, peak speed 6111 km/h at T+2:15, peak altitude 116.0 km
+  Max Q: 313.5 kPa at T+2:01
+  Events:
+       T+0:00  Liftoff                              stage1
+       T+2:01  Max Q                         313.5  stage1
+       T+2:15  Peak speed (stage1)          6111.0  stage1
+       T+2:15  Peak speed (stage2)          6111.0  stage2
+       T+3:23  MECO                         2038.0  stage1
+       T+4:02  Apogee (stage1)               116.0  stage1
+       T+4:02  Apogee (stage2)               116.0  stage2
+wrote runs/nrol/telemetry.json, telemetry.csv, chart.png

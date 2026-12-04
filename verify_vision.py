@@ -2,7 +2,7 @@
 The verifier sees only the image, never the extractor output."""
 import random, json, sys, re, concurrent.futures as cf
 import fable
-WIN = {"f9a": (857, 1397), "f9b": (759, 1289), "ss15": (2594, 3134)}
+WIN = {"f9a": (857, 1397), "f9b": (759, 1289), "ss15": (2594, 3134), "ss14": (27, 567), "nrol": (908, 1448), "old23": (406, 946)}
 import os
 SEED = int(os.environ.get("VSEED","20261204"))
 TAG = os.environ.get("VTAG","")
@@ -15,7 +15,8 @@ Gauge numbers are in circles labelled SPEED KM/H, ALTITUDE KM or G-FORCE G. Igno
 def sample(name, n=60):
     exclude = set()
     if TAG:
-        exclude = set(json.load(open(f"out/{name}_truth.json"))["times"])
+        p_ = f"out/{name}_truth.json"
+        exclude = set(json.load(open(p_))["times"]) if os.path.exists(p_) else set()
     rnd = random.Random(SEED + hash(name) % 1000 if False else SEED + sum(map(ord, name)))
     lo, hi = WIN[name]
     return sorted(rnd.sample([t for t in range(lo, hi) if t not in exclude], n))

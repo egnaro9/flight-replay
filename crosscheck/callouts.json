@@ -1,0 +1,71 @@
+{
+ "f9a": {
+  "status": "no captions"
+ },
+ "f9b": {
+  "status": "no captions"
+ },
+ "nrol": {
+  "status": "no captions"
+ },
+ "old23": {
+  "status": "no captions"
+ },
+ "ss14": {
+  "status": "no captions"
+ },
+ "ss15": {
+  "caption_file": "ss15.en-orig.vtt",
+  "clock_offset_s": 2594.0,
+  "hits": {
+   "max_q": [
+    {
+     "mission_t": 54.3,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "looking good. we are coming up on max q."
+    },
+    {
+     "mission_t": 63.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; max q. &gt;&gt; and we are through the area of maximum"
+    }
+   ],
+   "stage_sep": [
+    {
+     "mission_t": 91.8,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "staging. so when we get to hot staging, we're"
+    },
+    {
+     "mission_t": 151.2,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; stage separation. [applause]"
+    },
+    {
+     "mission_t": 155.7,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "spacex startup. &gt;&gt; successful stage separation hot staging."
+    },
+    {
+     "mission_t": 655.7,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "stage separation and booster flip."
+    }
+   ],
+   "seco": [
+    {
+     "mission_t": 495.4,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "engine cut off. and beautiful views there."
+    }
+   ]
+  }
+ }
+}

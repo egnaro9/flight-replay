@@ -7,3 +7,5 @@ crops/
 *.mp4
 *.part
 *.ytdl
+flightreplay.egg-info/
+runs/*/debug.json

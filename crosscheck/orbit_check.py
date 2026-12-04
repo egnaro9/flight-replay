@@ -1,0 +1,106 @@
+"""Orbit check: overlay speed and altitude at SECO-1 against public orbital elements.
+
+Source of elements: GCAT (Jonathan McDowell, planet4589.org/space/gcat, public TSV, no login),
+satcat100k.tsv, first-epoch perigee/apogee/inclination of the deployed payloads. CelesTrak
+(celestrak.org/pub/satcat.csv) only carries CURRENT elements, which for Starlink reflect weeks of
+orbit raising, so they are reported for reference but not used for the energy check.
+
+Method, for one SECO state (overlay speed v_E km/h, altitude h km, flight path angle gamma from the
+altitude trend, latitude phi from the approximate ground track):
+  Hypothesis E (overlay speed is Earth-relative): the inertial velocity has azimuth Az_i with
+  sin(Az_i) = cos(i) / cos(phi) (i = published inclination); the Earth-relative velocity is the
+  inertial one minus the co-rotation speed u = omega * r * cos(phi) to the east. Solve for the
+  inertial horizontal speed that makes the Earth-relative horizontal speed equal v_E cos(gamma).
+  Hypothesis I (overlay speed is inertial): v_inertial = v_E.
+  For each, vis-viva gives the semi-major axis, and with the radial speed v sin(gamma) the
+  eccentricity, perigee and apogee (heights above 6378.137 km, the GCAT convention).
+Caveat: Starlink missions burn the second stage again (SES-2, about 1 s) near apogee about 50 min
+after SECO-1, before deployment. A short burn at apogee mainly raises perigee, so the APOGEE of
+the SECO-1 orbit is the comparable number; the perigee is reported but not compared.
+Usage: python crosscheck/orbit_check.py   -> crosscheck/orbit_check.json
+"""
+import json, os
+import numpy as np, pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MU, OMEGA, RE_EQ = 398600.4418, 7.2921159e-5, 6378.137
+CASES = {
+    "f9b": {"mission": "Starlink 15-18", "cospar": "2026-246", "inc_deg": 70.00, "southbound": True,
+            "gcat": {"perigee_km": 245, "apogee_km": 256, "inc_deg": 70.00, "epoch": "2026 Oct 31 (deploy 0507:48 UTC)",
+                     "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)"},
+            "celestrak_current": {"perigee_km": 362, "apogee_km": 366, "inc_deg": 70.00,
+                                  "source": "https://celestrak.org/pub/satcat.csv (STARLINK-38432, 2026-246A, current, after orbit raising)"}},
+}
+SKIPPED = {
+    "f9a": "USSF-627: military payload, stage 2 telemetry not shown in the webcast",
+    "nrol": "NROL-136: classified (skipped by rule), stage 2 telemetry not shown",
+    "old23": "Starlink 6-13 (2023): the webcast ends at T+8:43, before SECO-1 (the last strip shows 'THANKS FOR WATCHING' with SECO-1 still ahead on the timeline)",
+    "ss14": "Starship Flight 14: ascent ends suborbital; orbit was reached by a separate insertion burn at T+25:17 not covered by the overlay data",
+    "ss15": "Starship Flight 15: same as Flight 14 (insertion burn at T+26:10)",
+}
+
+
+def r_local(phi_deg):
+    a, b = 6378.137, 6356.752
+    p = np.radians(phi_deg)
+    return np.sqrt(((a * a * np.cos(p)) ** 2 + (b * b * np.sin(p)) ** 2) / ((a * np.cos(p)) ** 2 + (b * np.sin(p)) ** 2))
+
+
+def elements(r, v, gamma):
+    a = 1.0 / (2.0 / r - v * v / MU)
+    h = r * v * np.cos(gamma)
+    e = np.sqrt(max(0.0, 1.0 - h * h / (MU * a)))
+    return a, e, a * (1 - e) - RE_EQ, a * (1 + e) - RE_EQ
+
+
+def check(name, cfg):
+    doc = json.load(open(os.path.join(ROOT, "runs", name, "telemetry.json")))
+    seco = next((e for e in doc["events"] if e["key"] == "seco"), None)
+    d = pd.read_csv(os.path.join(ROOT, "runs", name, "telemetry.csv"))
+    s = d[d.vehicle == "stage2"].set_index("t")
+    if seco is None:
+        return {"status": "no SECO event in the derived telemetry"}
+    ts = int(round(seco["t"]))
+    post = s.loc[ts + 1: ts + 6]
+    post = post[post.speed_status == "read"]
+    vE = float(post.speed_kmh.median()) / 3.6 / 1000.0          # km/s
+    win = s.loc[ts - 20: ts + 6]
+    win = win[win.alt_status == "read"]
+    slope = np.polyfit(win.index.to_numpy(float), win.alt_km.to_numpy(float), 1)[0]   # km/s
+    hkm = float(np.polyval(np.polyfit(win.index.to_numpy(float), win.alt_km.to_numpy(float), 1), ts + 3))
+    gam = float(np.arcsin(np.clip(slope / vE, -1, 1)))
+    phi = float(s.loc[ts, "lat"])
+    r = r_local(phi) + hkm
+    inc = np.radians(cfg["inc_deg"])
+    sa = np.cos(inc) / np.cos(np.radians(phi))
+    az = np.pi - np.arcsin(sa) if cfg["southbound"] else np.arcsin(sa)
+    u = OMEGA * r * np.cos(np.radians(phi))
+    vh_E = vE * np.cos(gam)
+    # |(vi sin az - u, vi cos az)| = vh_E  ->  vi^2 - 2 u sin(az) vi + u^2 - vh_E^2 = 0
+    vi_h = u * np.sin(az) + np.sqrt((u * np.sin(az)) ** 2 - u * u + vh_E ** 2)
+    vi = float(np.hypot(vi_h, vE * np.sin(gam)))
+    gam_i = float(np.arctan2(vE * np.sin(gam), vi_h))
+    out = {"mission": cfg["mission"], "seco_t": ts, "speed_after_seco_kmh": round(vE * 3600, 1),
+           "alt_km": round(hkm, 2), "gamma_deg": round(np.degrees(gam), 3), "lat_deg_approx": round(phi, 2),
+           "co_rotation_speed_m_s": round(u * 1000, 1), "inertial_azimuth_deg": round(np.degrees(az), 2),
+           "published": cfg["gcat"], "celestrak_current_reference": cfg["celestrak_current"]}
+    for key, v, g in (("hypothesis_earth_relative", vi, gam_i), ("hypothesis_inertial", vE, gam)):
+        a, e, hp, ha = elements(r, v, g)
+        out[key] = {"v_inertial_km_s": round(v, 4), "perigee_km": round(hp, 1), "apogee_km": round(ha, 1),
+                    "apogee_minus_published_km": round(ha - cfg["gcat"]["apogee_km"], 1)}
+    # sensitivity: 1 overlay speed unit (1 km/h) and 1 km altitude
+    a0 = elements(r, vi, gam_i)[3]
+    out["sensitivity_apogee_km"] = {"per_10_kmh": round(elements(r, vi + 10 / 3600, gam_i)[3] - a0, 1),
+                                    "per_1_km_alt": round(elements(r + 1, vi, gam_i)[3] - a0, 1),
+                                    "per_0p1_deg_gamma": round(elements(r, vi, gam_i + np.radians(0.1))[3] - a0, 1)}
+    return out
+
+
+def main():
+    res = {"cases": {n: check(n, c) for n, c in CASES.items()}, "skipped": SKIPPED}
+    json.dump(res, open(os.path.join(ROOT, "crosscheck", "orbit_check.json"), "w"), indent=1)
+    print(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    main()

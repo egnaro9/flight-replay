@@ -42,3 +42,43 @@
 {"t": "2026-12-04 00:40:07", "purpose": "verify_ss15", "inp": 2772, "out": 443, "est_usd": 0.039896}
 {"t": "2026-12-04 00:40:07", "purpose": "verify_ss15", "inp": 2772, "out": 424, "est_usd": 0.039136}
 {"t": "2026-12-04 00:40:07", "purpose": "verify_ss15", "inp": 2772, "out": 454, "est_usd": 0.040336}
+{"t": "2026-12-04 01:07:06", "purpose": "verify_ss14", "inp": 5982, "out": 422, "est_usd": 0.064736}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:06", "purpose": "verify_ss14", "inp": 5982, "out": 370, "est_usd": 0.062656}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:07", "purpose": "verify_ss14", "inp": 5982, "out": 450, "est_usd": 0.065856}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:10", "purpose": "verify_ss14", "inp": 5982, "out": 444, "est_usd": 0.065616}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:11", "purpose": "verify_ss14", "inp": 5982, "out": 437, "est_usd": 0.065336}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:14", "purpose": "verify_ss14", "inp": 5982, "out": 443, "est_usd": 0.065576}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:18", "purpose": "verify_nrol", "inp": 5983, "out": 450, "est_usd": 0.065864}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:18", "purpose": "verify_nrol", "inp": 5992, "out": 462, "est_usd": 0.066416}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:18", "purpose": "verify_nrol", "inp": 5992, "out": 444, "est_usd": 0.065696}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:21", "purpose": "verify_nrol", "inp": 5992, "out": 364, "est_usd": 0.062496}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:22", "purpose": "verify_nrol", "inp": 5992, "out": 458, "est_usd": 0.066256}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:22", "purpose": "verify_nrol", "inp": 5992, "out": 461, "est_usd": 0.066376}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:25", "purpose": "verify_old23", "inp": 5982, "out": 439, "est_usd": 0.065416}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:26", "purpose": "verify_old23", "inp": 5982, "out": 429, "est_usd": 0.065016}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:26", "purpose": "verify_old23", "inp": 5982, "out": 454, "est_usd": 0.066016}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:29", "purpose": "verify_old23", "inp": 5982, "out": 464, "est_usd": 0.066416}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:29", "purpose": "verify_old23", "inp": 5982, "out": 414, "est_usd": 0.064416}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:07:29", "purpose": "verify_old23", "inp": 5982, "out": 454, "est_usd": 0.066016}
+{"note": "blocks", "types": ["text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:19:40", "purpose": "p6_pipeline", "inp": 11456, "out": 49582, "est_usd": 2.074928}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 01:46:27", "purpose": "p7 physics/vehicle fixes", "inp": 21505, "out": 63414, "est_usd": 2.7086}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}

@@ -1,0 +1,10 @@
+[youtube] Extracting URL: https://www.youtube.com/watch?v=OVOVtaf15eY
+[youtube] OVOVtaf15eY: Downloading webpage
+[youtube] OVOVtaf15eY: Downloading web embedded client config
+[youtube] OVOVtaf15eY: Downloading player 05692067-tv
+[youtube] OVOVtaf15eY: Downloading web embedded player API JSON
+[youtube] [jsc:node] Solving JS challenges using node
+WARNING: [youtube] OVOVtaf15eY: Some web_embedded client https formats have been skipped as they are missing a URL. YouTube may have enabled the SABR-only streaming experiment for the current session. See  https://github.com/yt-dlp/yt-dlp/issues/12482  for more details
+[youtube] OVOVtaf15eY: Downloading m3u8 information
+[info] OVOVtaf15eY: Downloading 1 format(s): 96
+[info] There are no subtitles for the requested languages
