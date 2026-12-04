@@ -14,3 +14,4 @@ crosscheck/sources/
 dev/gate/runs_*.log
 *.egg-info/
 .pytest_cache/
+!docs/demo.mp4
