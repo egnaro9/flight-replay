@@ -210,3 +210,28 @@ def test_true_leave_one_out_counts_on_normals(normal_docs):
     assert flags == {"f9a": [], "f9b": [("peak_speed", "stage2")], "nrol": [], "old23": [],
                      "ng25": [("ses1", "stage2"), ("stage_sep", "stage2")],
                      "u432": [("peak_speed", "stage1")], "ss13": [], "ss15": []}
+
+
+# Director-written (Grok Bot), round 5: kill mutants a07 (assess accepts n=1 stats) and
+# a16 (family with one baseline flight accepted) with hand-made thresholds.
+def _hand_thresholds(baseline_names, n, threshold):
+    return {"constants": {}, "families": {"starship": {
+        "baseline_names": list(baseline_names),
+        "event_stats": {anomaly._ekey("seco", "ship"): {
+            "n": n, "median": 490.0, "spread": 1.0, "threshold": threshold,
+            "names": list(baseline_names), "times": [490.0] * n}},
+        "profile_bands": {}}}}
+
+
+def test_event_stat_with_one_baseline_is_not_compared_even_with_a_threshold():
+    doc = _doc("starship", [_ev("seco", 600, "ship")])
+    r = anomaly.assess(doc, "x", _hand_thresholds(["a", "b"], 1, 3.0))
+    assert r["flags"] == []
+    assert [i["status"] for i in r["incomplete"]] == ["no_baseline"]
+
+
+def test_family_with_one_baseline_flight_is_incomplete():
+    doc = _doc("starship", [_ev("seco", 600, "ship")])
+    r = anomaly.assess(doc, "x", _hand_thresholds(["a"], 2, 3.0))
+    assert any(i["kind"] == "family" and i["status"] == "no_baseline" for i in r["incomplete"])
+    assert r["ok"] is False

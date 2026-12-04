@@ -405,7 +405,7 @@ The method and the numeric thresholds were fixed from the eight normal flights o
 - Event times (max_q, meco, stage_sep, ses1, boostback_start, boostback_end, seco, apogee, peak_speed), identified by (key, vehicle). Need at least 2 baseline times; otherwise the comparison is incomplete (fail closed), never a silent pass.
 - median m, spread s = max |t_i - m|, threshold T = K * max(s, 1 s), with K = 3. Flag when |t - m| > T. Evidence is the event, the flight time, m, s, T, the deviation, and the baseline names and times.
 - Speed and altitude profiles: same rule at each integer mission second covered by at least 2 baselines, with floors 30 km/h and 0.3 km. A run of 5 s or more outside the band is a flag. A 10 s or longer hole where baselines have data is a coverage gap (fail closed).
-- After leave-one-out on the normals, Falcon profiles produced many flags (mixed missions: boostback vs none, different first-stage times, truncated webcasts). Profile comparison was therefore restricted to Starship before the freeze. Falcon event leave-one-out that *refits* T on the remaining flights also flags (holding out ng25 leaves two stage_sep times at 165 s and T collapses to 3 s). The operational rule uses the frozen T from all normals. Leave-one-out that keeps that frozen T and only recomputes the median on the other flights: no event flags on any normal. Against the frozen file itself: no event or profile flags on any normal.
+- After leave-one-out on the normals, Falcon profiles produced many flags (mixed missions: boostback vs none, different first-stage times, truncated webcasts). Profile comparison was therefore restricted to Starship before the freeze. Falcon event leave-one-out that *refits* T on the remaining flights also flags (holding out ng25 leaves two stage_sep times at 165 s and T collapses to 3 s). The operational rule uses the frozen T from all normals. Leave-one-out that keeps that frozen T and only recomputes the median on the other flights: no event flags on any normal. [Round 5 correction: that check is not leave-one-out, because the frozen T includes the flight under test. The true leave-one-out is in the round 5 section: 4 false flags.] Against the frozen file itself: no event or profile flags on any normal.
 - A family with only 2 normal flights (Starship) cannot leave one out and still have 2 peers: those comparisons fail closed under leave-one-out. That is a limit, not a pass.
 
 **Frozen file:** `data/anomaly_thresholds.json`
@@ -419,7 +419,7 @@ Flight 14 had not been assessed at the time of this commit.
 sha256 of `data/anomaly_thresholds.json` was still `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`.
 
 Flight 14 (ss14) against that file: 14 flags, 0 incomplete.
-- **seco (ship) at T+8:26 (506 s): +16.5 s from the baseline median 489.5 s** (ss13 488 s, ss15 491 s; T = 4.5 s). This is the early Raptor vacuum shutdown: the ship burned longer than the two normal flights (SpaceX timeline cutoff T+8:11, which is ss15's SECO).
+- **seco (ship) at T+8:26 (506 s): +16.5 s from the baseline median 489.5 s** (ss13 488 s, ss15 491 s; T = 4.5 s). The ship burned longer than the two normal flights (SpaceX timeline cutoff T+8:11, which is ss15's SECO). [Round 5 correction: this line first gave an engine-failure cause; no source in the repository supports it, so it was removed.]
 - peak_speed (ship) at 508 s, also +16.5 s from 491.5 s (the peak follows SECO).
 - max_q (booster) at 69 s vs median 63 s (deviation 6 s, T = 3 s).
 - stage_sep (ship) at 149 s vs median 145.5 s (deviation 3.5 s, T = 3 s).
@@ -437,3 +437,29 @@ Four director mutants of the new code (K=30, holdout check removed, PROFILE_MIN_
 | 3 | `--check` | 3:14 to 3:22 PM | 23/23 passed, no tracked file changed |
 
 Runs 2 and 3 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed; time check ok. Current code on those launches: 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, time check ok, labelled in-sample. All-sets accuracy: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed. The frozen anomaly file hash is unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Flight 14 still flags ship SECO at T+8:26 (+16.5 s). Spend after p15a: $0.26, running total about $56.23 at $8/$40 (118 successful calls).
+
+## Round 5 (red team 4:10 PM, NOT APPROVED: F5-1 to F5-7 and mutant survivors)
+
+Rule applied (Erik's): fix anything that gives silent wrong numbers; everything else fails closed and is listed in the README known limits. One Fable call per finding group (p16a to p16f, all nohup, small prompts); the director wrote the redesign of the event margins, the status-lookup fix, the b07/a07/a16 tests, the LOO script and the README text.
+
+| finding | before (d54c529) | after |
+|---|---|---|
+| R3-2 / F5-1 events next to holes | catchup12/16/18 and stall_catchup: stage_sep and SES-1 exact at T+2:53 to 3:06 (true 2:45), exit 0; clip67 peak speed 1438 km/h exact; glitchend10, cut, swap30 exact wrong peaks and apogee | stage_sep and SES-1 withheld with a warning (catchup, stall_catchup, cut); the peaks and apogees are lower bounds ("at least", bound: lower, not compared). Across the 68 rt5 repros compared with the base run: exact events at a wrong time 22 before, 0 after; speed and altitude values and exit codes identical (68 of 68). The nine real runs: every event time and value unchanged, six extremes now lower bounds (f9b, nrol S1 peak speed; old23 S2 peak speed; ss13, ss14, ss15 booster peak speed; ss13 ship apogee) |
+| F5-2 false "leave-one-out" | README claimed 0 flags | renamed the frozen-T median test; true LOO (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`, now tested): 30 event comparisons, 4 false flags on f9b, ng25, u432; Starship 0 comparisons, no out-of-sample validation (stated) |
+| F5-3 thin baselines | not disclosed | n per event and the floor in README; flags with n of 2 or at the floor carry confidence low (JSON, warnings, viewer); Falcon S1 peak speed (T 657 s) listed as uninformative; F14 Max Q and stage separation flags stated as indistinguishable from noise; 13 of 13 F14 flags are low confidence |
+| F5-4 fail open | missing file exit 0 silent; absent events never compared; gappy profile passes | warning plus status unavailable plus viewer badge; not_in_flight, bound_only, low_coverage (under 90 percent) recorded as incomplete and warned; viewer shows NOT FULLY ASSESSED |
+| F5-5 Raptor claim, blindness | unsupported cause in README, BUILD_LOG, timeline note | removed everywhere except the historical prompts; SECO described as about 15 s later than the planned T+8:11; README says the freeze was not blind (506 s in the repo since 1:47 AM ET, freeze 2:47 PM ET) |
+| F5-6 RC omissions | p15a prompts and p14 timeout logs left out | included with the working directory path replaced by [REDACTED-WORKDIR]; clean grep |
+| F5-7 corrupt or edited file | exit 2 and the run lost; edited file used silently | sha256 checked against the frozen hash; mismatch or corrupt file gives unavailable plus a warning and the other outputs are still written |
+
+Found while testing: the anomaly code looked up `speed_kmh_status` and `alt_km_status`, columns that do not exist, so modelled and dropped samples entered the Starship profiles. Fixed for assessment. The frozen file was fitted with the same defect and is kept unchanged (refitting after seeing Flight 14 would be a retune; the refit hash would be 4e5f00e83fa6...). Effect on Flight 14: 14 flags became 13 (the ship altitude T+212 to 400 s profile flag came from modelled altitude); the SECO flag is unchanged (+16.5 s).
+
+Mutants (director harness outside the repository, 29 mutants of the round 5 report and the new code): all 29 killed by assertion failures, including a05, a13, a17, a21 and b07. a07 and a16 first survived the full suite and were killed by two new tests. Not re-run: the round 4 survivors q06 and q23 (still listed above as unexplained survivors).
+
+Spend: p16a to p16f, 10,041 input and 18,720 output tokens, $0.83 at $8/$40 (6 calls); total about $57.06 (124 successful calls by my count of the usage log).
+
+## Round 5 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (README block regenerated; commit 0fe0dc9) | 4:39 to 4:50 PM | 23/23 passed, 415 tests |
+CHECKS_PLACEHOLDER
