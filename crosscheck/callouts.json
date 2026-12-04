@@ -374,15 +374,324 @@
   "callouts": {}
  },
  "nrol": {
-  "status": "no captions",
-  "callouts": {}
+  "caption_file": "nrol.en-orig.vtt",
+  "clock_offset_s": 913.0,
+  "hits": {
+   "max_q": [
+    {
+     "mission_t": 42.6,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "our vehicle is now throttling down its engines to prepare for max q, the point"
+    },
+    {
+     "mission_t": 44.1,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "engines to prepare for max q, the point"
+    },
+    {
+     "mission_t": 44.2,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "engines to prepare for max q, the point of maximum aerodynamic pressure during"
+    },
+    {
+     "mission_t": 47.1,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "ascent. max q occurs when"
+    },
+    {
+     "mission_t": 48.0,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "max q occurs when"
+    },
+    {
+     "mission_t": 48.0,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "max q occurs when &gt;&gt; avionics power and telemetry nominal."
+    },
+    {
+     "mission_t": 59.7,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "the speed of sound. so we're standing by for max q, which is"
+    },
+    {
+     "mission_t": 60.8,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "so we're standing by for max q, which is"
+    },
+    {
+     "mission_t": 60.8,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "so we're standing by for max q, which is the combination of speed and air"
+    }
+   ],
+   "ses1": [
+    {
+     "mission_t": 84.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "we're chilling our mvac engine for ses 1, which is just one of those key events"
+    },
+    {
+     "mission_t": 154.9,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "back to back for meco, stage separation, ses 1, and the start of our boost back"
+    },
+    {
+     "mission_t": 157.0,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "ses 1, and the start of our boost back"
+    },
+    {
+     "mission_t": 157.0,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "ses 1, and the start of our boost back burn."
+    }
+   ],
+   "meco": [
+    {
+     "mission_t": 88.7,
+     "word_timed": true,
+     "anticipation": true,
+     "text": "1, which is just one of those key events coming up. we're looking for meco or"
+    },
+    {
+     "mission_t": 89.3,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "coming up. we're looking for meco or"
+    },
+    {
+     "mission_t": 89.3,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "coming up. we're looking for meco or main engine cutoff when all nine engines"
+    },
+    {
+     "mission_t": 91.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "main engine cutoff when all nine engines"
+    },
+    {
+     "mission_t": 91.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "main engine cutoff when all nine engines on the first stage are going to shut"
+    },
+    {
+     "mission_t": 134.5,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; meco."
+    },
+    {
+     "mission_t": 153.3,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; we heard all four of those call outs back to back for meco, stage separation,"
+    },
+    {
+     "mission_t": 154.9,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "back to back for meco, stage separation,"
+    },
+    {
+     "mission_t": 154.9,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "back to back for meco, stage separation, ses 1, and the start of our boost back"
+    }
+   ],
+   "seco": [
+    {
+     "mission_t": 89.7,
+     "word_timed": true,
+     "anticipation": true,
+     "text": "coming up. we're looking for meco or main engine cutoff when all nine engines"
+    },
+    {
+     "mission_t": 91.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "main engine cutoff when all nine engines"
+    },
+    {
+     "mission_t": 91.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "main engine cutoff when all nine engines on the first stage are going to shut"
+    },
+    {
+     "mission_t": 201.4,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "are just standing by for boost back shutdown."
+    },
+    {
+     "mission_t": 205.6,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; one boost back shutdown."
+    },
+    {
+     "mission_t": 374.3,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; stage one entry burn shutdown."
+    },
+    {
+     "mission_t": 376.0,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; stage one entry burn shutdown."
+    },
+    {
+     "mission_t": 376.0,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; stage one entry burn shutdown. &gt;&gt; we just heard confirmation from mission"
+    },
+    {
+     "mission_t": 380.6,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "control that we've finished our entry burn. that was the entry burn shutdown"
+    },
+    {
+     "mission_t": 381.1,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "burn. that was the entry burn shutdown"
+    },
+    {
+     "mission_t": 381.1,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "burn. that was the entry burn shutdown call out. so next up, we're listening"
+    }
+   ],
+   "stage_sep": [
+    {
+     "mission_t": 94.7,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "down. that'll be followed by stage separation where the first and second"
+    },
+    {
+     "mission_t": 141.0,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; stage separation confirmed."
+    },
+    {
+     "mission_t": 153.8,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; we heard all four of those call outs back to back for meco, stage separation,"
+    },
+    {
+     "mission_t": 154.9,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "back to back for meco, stage separation,"
+    },
+    {
+     "mission_t": 156.1,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "back to back for meco, stage separation, ses 1, and the start of our boost back"
+    },
+    {
+     "mission_t": 192.5,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; fairing separation confirmed."
+    },
+    {
+     "mission_t": 194.6,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "&gt;&gt; fairing separation confirmed."
+    },
+    {
+     "mission_t": 195.7,
+     "word_timed": true,
+     "anticipation": false,
+     "text": "&gt;&gt; fairing separation confirmed. &gt;&gt; good call out there that we've separated"
+    },
+    {
+     "mission_t": 224.9,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "california and we've had a successful stage separation and fairing separation"
+    },
+    {
+     "mission_t": 227.1,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "stage separation and fairing separation"
+    },
+    {
+     "mission_t": 227.1,
+     "word_timed": false,
+     "anticipation": false,
+     "text": "stage separation and fairing separation so far."
+    }
+   ]
+  },
+  "callouts": {
+   "meco": {
+    "mission_t": 134.5,
+    "text": "&gt;&gt; meco."
+   },
+   "stage_sep": {
+    "mission_t": 141.0,
+    "text": "&gt;&gt; stage separation confirmed."
+   }
+  }
  },
  "old23": {
   "status": "no captions",
   "callouts": {}
  },
  "ss14": {
-  "status": "no captions",
+  "caption_file": "ss14.en-orig.vtt",
+  "clock_offset_s": 86.0,
+  "hits": {
+   "stage_sep": [
+    {
+     "mission_t": 503.0,
+     "word_timed": true,
+     "anticipation": true,
+     "text": "itself away from the super heavy in a maneuver known as hot staging. next is"
+    },
+    {
+     "mission_t": 504.5,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "maneuver known as hot staging. next is"
+    },
+    {
+     "mission_t": 504.6,
+     "word_timed": false,
+     "anticipation": true,
+     "text": "maneuver known as hot staging. next is the directional booster flip and 33"
+    }
+   ]
+  },
   "callouts": {}
  },
  "ss15": {

@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCAN_DIRS = ("viewer", "data", "flightreplay", "tests")
+SCAN_DIRS = ("viewer", "data", "flightreplay", "tests", "scripts", "validation", "crosscheck", "docs", ".github", "dev", "runs")
 TEXT_EXT = {".py", ".md", ".json", ".csv", ".html", ".htm", ".js", ".css", ".txt", ".toml",
             ".cfg", ".ini", ".yml", ".yaml", ".svg", ".rst"}
 SKIP_DIRS = {"__pycache__", ".git", "node_modules", ".pytest_cache", "vendor"}  # vendor: third-party three.js, not ours
@@ -22,9 +22,9 @@ def _text_files():
     files = []
     for d in SCAN_DIRS:
         files += [p for p in _walk(ROOT / d) if p.suffix.lower() in TEXT_EXT]
-    readme = ROOT / "README.md"
-    if readme.is_file():
-        files.append(readme)
+    for doc in ("README.md", "BUILD_LOG.md", "PROGRESS.md", "pyproject.toml"):
+        if (ROOT / doc).is_file():
+            files.append(ROOT / doc)
     return files
 
 

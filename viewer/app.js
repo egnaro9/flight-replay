@@ -238,10 +238,23 @@ function applyShift() {
 }
 
 // All animation time derives from the rAF timestamp passed in here.
+// Director glue (Grok Bot): ?capture=1 freezes the clock so a recorder can advance it with
+// window.__fr.step(dt) and screenshot each frame, which makes recordings deterministic.
+const CAPTURE = Q.get('capture') === '1';
+let pendingDt = 0, stepWaiters = [];
+
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = lastNow === null ? 0 : clamp((now - lastNow) / 1000, 0, 0.1);
+  const waiters = stepWaiters;
+  stepWaiters = [];
+  frameBody(now);
+  waiters.forEach((r) => r());
+}
+
+function frameBody(now) {
+  let dt = lastNow === null ? 0 : clamp((now - lastNow) / 1000, 0, 0.1);
   lastNow = now;
+  if (CAPTURE) { dt = pendingDt; pendingDt = 0; }
   const F = S.flight;
   if (!F) return;
   S.wall += dt;
@@ -368,6 +381,7 @@ window.__fr = {
   play: () => play(),
   pause: () => pause(),
   setSpeed: (x) => setSpeed(x),
+  step: (dt) => new Promise((r) => { pendingDt += +dt; stepWaiters.push(r); }),
   state: () => {
     const F = S.flight;
     return {

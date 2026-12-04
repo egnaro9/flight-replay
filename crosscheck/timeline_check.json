@@ -124,9 +124,9 @@
    "derived_t": 134,
    "spacex_t": 130,
    "spacex_text": "1st stage main engine cutoff (MECO)",
-   "callout_t": null,
+   "callout_t": 134.5,
    "derived_minus_spacex_s": 4,
-   "derived_minus_callout_s": null,
+   "derived_minus_callout_s": -0.5,
    "overlay_g_below_1_t": 134,
    "overlay_g_note": "first second the overlay's own G-FORCE readout is below 1.0 g after MECO (independent of the speed-derived event)",
    "note": ""
