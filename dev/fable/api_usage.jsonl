@@ -192,3 +192,5 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
 {"t": "2026-12-04 13:07:35", "purpose": "p14d timebase mutant tests", "inp": 6432, "out": 4617, "est_usd": 0.236136}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 14:41:54", "purpose": "p15a anomaly module", "inp": 1609, "out": 6280, "est_usd": 0.264072}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}

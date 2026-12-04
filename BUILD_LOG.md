@@ -391,3 +391,25 @@ R3-2 (a correctly clocked short delayed segment dropped as a glitch) and R3-3 (a
 | 4 | `--check` | 2:22 to 2:30 PM | 23/23 passed, no tracked file changed |
 
 Runs 3 and 4 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed; the independent clock time check passes. Current code on those launches is 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, time check ok, and is labelled in-sample. All-sets accuracy after the write: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed. Spend $55.97 at $8/$40 (117 successful calls; 4 timed-out calls logged at $0, and may have been billed).
+
+# Anomaly flags (after round 4)
+
+All times ET, Dec 4, 2026.
+
+## Threshold freeze (before any Flight 14 assessment)
+
+The method and the numeric thresholds were fixed from the eight normal flights only (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15). Flight 14 (ss14) was not loaded by the fitter, is not in the threshold file, and had not been assessed when this section was written and the file was committed.
+
+**Rule (pre-specified, not fitted to a target):**
+- Peers are other flights of the same family in the normal set.
+- Event times (max_q, meco, stage_sep, ses1, boostback_start, boostback_end, seco, apogee, peak_speed), identified by (key, vehicle). Need at least 2 baseline times; otherwise the comparison is incomplete (fail closed), never a silent pass.
+- median m, spread s = max |t_i - m|, threshold T = K * max(s, 1 s), with K = 3. Flag when |t - m| > T. Evidence is the event, the flight time, m, s, T, the deviation, and the baseline names and times.
+- Speed and altitude profiles: same rule at each integer mission second covered by at least 2 baselines, with floors 30 km/h and 0.3 km. A run of 5 s or more outside the band is a flag. A 10 s or longer hole where baselines have data is a coverage gap (fail closed).
+- After leave-one-out on the normals, Falcon profiles produced many flags (mixed missions: boostback vs none, different first-stage times, truncated webcasts). Profile comparison was therefore restricted to Starship before the freeze. Falcon event leave-one-out that *refits* T on the remaining flights also flags (holding out ng25 leaves two stage_sep times at 165 s and T collapses to 3 s). The operational rule uses the frozen T from all normals. Leave-one-out that keeps that frozen T and only recomputes the median on the other flights: no event flags on any normal. Against the frozen file itself: no event or profile flags on any normal.
+- A family with only 2 normal flights (Starship) cannot leave one out and still have 2 peers: those comparisons fail closed under leave-one-out. That is a limit, not a pass.
+
+**Frozen file:** `data/anomaly_thresholds.json`
+**sha256:** `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`
+Written by `scripts/fit_anomaly_thresholds.py` (holds out ss14). Fable p15a wrote `flightreplay/anomaly.py`; director edited `_rows` to read the pipeline's columnar vehicle arrays, and set `PROFILE_FAMILIES = ("starship",)` after the normal-flight leave-one-out.
+
+Flight 14 had not been assessed at the time of this commit.
