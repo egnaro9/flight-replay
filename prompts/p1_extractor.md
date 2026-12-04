@@ -1,0 +1,20 @@
+You are writing a Python 3.13 module for a tool that reads the on-screen telemetry overlay of SpaceX launch webcasts. I (the director) will run and verify your code, so correctness and debuggability matter more than cleverness. Installed: opencv-python-headless, numpy, pandas, rapidocr_onnxruntime (RapidOCR class, call `ocr(img)` returns (list of [box, text, score], elapsed) or (None, _)), scipy. No tesseract.
+
+OVERLAY FACTS (Falcon 9 webcast, 1920x1080 video, 30 fps; verified by me on two launches):
+- Bottom bar, white digits on near-black or video background, constant font. Layout A (stage 1 only, early ascent): left circle gauge "SPEED KM/H" with a 3 to 5 digit integer, next to it a gauge "ALTITUDE KM" with a number (one decimal early, e.g. 3.6, integer later, e.g. 114); at the far right a "G-FORCE G" gauge with a number like 1.8 (one decimal).
+- Layout B (after stage separation): left pair is stage 1 (SPEED km/h, ALTITUDE km, caption "STAGE 1"), right pair is stage 2 (SPEED, ALTITUDE, caption "STAGE 2"); no G gauge.
+- Centre: mission clock "T+ 00:04:20" (or "T- 00:00:26" before liftoff), format HH:MM:SS, digits roughly 40 px tall. It is the ground truth time axis.
+- Approximate pixel boxes at 1920x1080 (x0,x1,y0,y1), store them as fractions of frame size in a JSON config so other resolutions work:
+  clock (860,1085,972,1025); left speed (70,200,975,1025); left altitude (250,355,975,1025); right speed (1535,1660,975,1025); right altitude (1720,1805,975,1025). The far right G-force number in layout A sits at about x 1620-1700, y 990-1030 in the same region as the right speed in layout B (same box as right speed is fine; the label under the gauge tells which one it is: "G-FORCE" vs "SPEED"; read a wider label strip y 940-975 to tell).
+- Frames may be partly washed out (bright exhaust, clouds) so contrast is poor sometimes; the overlay can also be absent for a few seconds (cutaways).
+
+TASK: write `extract.py` containing:
+1. `load_config(path)`; the default config dict with the boxes above (as fractions).
+2. `read_roi(ocr, frame, box_frac, kind)` where kind in {"int","dec","clock"}: crop with a few px of margin, convert to grayscale, upscale 3x (cubic), apply a normalisation that works for white-on-dark digits (e.g. keep bright pixels via adaptive/Otsu threshold then invert to black-on-white; try 2 variants and prefer the higher-confidence parse), pad with white border, run rapidocr, and parse digits only. Return (value or None, confidence, raw_text). For "clock" parse T+/T- and HH:MM:SS to signed seconds. Strip commas/spaces; "dec" allows one decimal point. Reject obviously impossible parses rather than guess.
+3. `extract_video(video_path, out_csv, t_start, t_end, step=1.0, config=None, crops_dir=None)`: seek with cv2.VideoCapture (CAP_PROP_POS_MSEC) to each sampled time, read the frame, read all ROIs, and write one CSV row per sample with columns: video_t, clock_s, clock_conf, layout (A, B or none), speed_l, alt_l, speed_r, alt_r, g, plus *_conf and *_raw for each field. Layout detection: read the label strip text under the right gauge and caption; fall back to "none" if overlay not detected. If crops_dir is given, save a PNG of the bottom bar (y 930 to 1080) per sample named by video_t so I can verify visually. Use cv2.CAP_PROP_POS_FRAMES seeking if it is more reliable than msec seeking, but verify by sampling the clock.
+4. A CLI: `python extract.py VIDEO OUT.csv --t0 --t1 --step --crops DIR`.
+5. Make it reasonably fast (parallelise ROI reads with a thread pool only if safe; otherwise sequential is OK, about 1 s per sample is acceptable).
+
+Return ONLY the full contents of extract.py in one ```python code block, then after it at most 6 bullet points listing assumptions and known weaknesses. No dashes other than hyphens in code. Do not include any placeholder or TODO bodies.
+
+SIZE LIMIT (important): the whole file must be under 220 lines. Keep it simple: one preprocessing path (grayscale, 3x upscale, Otsu, invert), one OCR call per ROI, no class hierarchies, no elaborate fallbacks. I will iterate with you after I see real failures.

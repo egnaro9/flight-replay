@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+raw/
+tmp/
+bars/
+crops/
+*.mp4
+*.part
+*.ytdl
