@@ -27,6 +27,13 @@
      "read_correct": 0,
      "read_wrong": 0,
      "removed": 0
+    },
+    "time_check": {
+     "n": 100,
+     "median_s": 0.0,
+     "n_off": 1,
+     "max_abs_s": 1,
+     "ok": true
     }
    },
    "ng25/true holdout": {
@@ -47,6 +54,13 @@
      "read_correct": 29,
      "read_wrong": 0,
      "removed": 0
+    },
+    "time_check": {
+     "n": 99,
+     "median_s": 0.0,
+     "n_off": 0,
+     "max_abs_s": 0,
+     "ok": true
     }
    },
    "u432/true holdout": {
@@ -67,6 +81,13 @@
      "read_correct": 97,
      "read_wrong": 0,
      "removed": 0
+    },
+    "time_check": {
+     "n": 97,
+     "median_s": 0.0,
+     "n_off": 2,
+     "max_abs_s": 1,
+     "ok": true
     }
    }
   },
@@ -110,7 +131,9 @@
     "read_correct": 126,
     "read_wrong": 0,
     "removed": 0
-   }
+   },
+   "time_check_failed": [],
+   "time_check_ok": true
   },
   "raw_wrong_rows": [
    {
@@ -329,6 +352,13 @@
      "read_correct": 0,
      "read_wrong": 0,
      "removed": 0
+    },
+    "time_check": {
+     "n": 100,
+     "median_s": 0.0,
+     "n_off": 1,
+     "max_abs_s": 1,
+     "ok": true
     }
    },
    "ng25/true holdout": {
@@ -349,6 +379,13 @@
      "read_correct": 29,
      "read_wrong": 0,
      "removed": 0
+    },
+    "time_check": {
+     "n": 99,
+     "median_s": 0.0,
+     "n_off": 0,
+     "max_abs_s": 0,
+     "ok": true
     }
    },
    "u432/true holdout": {
@@ -369,6 +406,13 @@
      "read_correct": 97,
      "read_wrong": 0,
      "removed": 0
+    },
+    "time_check": {
+     "n": 97,
+     "median_s": 0.0,
+     "n_off": 2,
+     "max_abs_s": 1,
+     "ok": true
     }
    }
   },
@@ -412,7 +456,9 @@
     "read_correct": 126,
     "read_wrong": 0,
     "removed": 0
-   }
+   },
+   "time_check_failed": [],
+   "time_check_ok": true
   },
   "raw_wrong_rows": [
    {
@@ -510,5 +556,61 @@
    ]
   }
  },
- "frozen_package": "dev/freeze_r1/flightreplay/__init__.py"
+ "frozen_package": "dev/freeze_r1/flightreplay/__init__.py",
+ "time_check": {
+  "frozen": {
+   "ok": true,
+   "failed": [],
+   "by_launch": {
+    "ss13/true holdout": {
+     "n": 100,
+     "median_s": 0.0,
+     "n_off": 1,
+     "max_abs_s": 1,
+     "ok": true
+    },
+    "ng25/true holdout": {
+     "n": 99,
+     "median_s": 0.0,
+     "n_off": 0,
+     "max_abs_s": 0,
+     "ok": true
+    },
+    "u432/true holdout": {
+     "n": 97,
+     "median_s": 0.0,
+     "n_off": 2,
+     "max_abs_s": 1,
+     "ok": true
+    }
+   }
+  },
+  "current": {
+   "ok": true,
+   "failed": [],
+   "by_launch": {
+    "ss13/true holdout": {
+     "n": 100,
+     "median_s": 0.0,
+     "n_off": 1,
+     "max_abs_s": 1,
+     "ok": true
+    },
+    "ng25/true holdout": {
+     "n": 99,
+     "median_s": 0.0,
+     "n_off": 0,
+     "max_abs_s": 0,
+     "ok": true
+    },
+    "u432/true holdout": {
+     "n": 97,
+     "median_s": 0.0,
+     "n_off": 2,
+     "max_abs_s": 1,
+     "ok": true
+    }
+   }
+  }
+ }
 }

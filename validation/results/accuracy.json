@@ -19,6 +19,13 @@
     "read_correct": 58,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 58,
+    "median_s": 0.0,
+    "n_off": 0,
+    "max_abs_s": 0,
+    "ok": true
    }
   },
   "f9a/reader holdout": {
@@ -39,6 +46,13 @@
     "read_correct": 58,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 58,
+    "median_s": 0.0,
+    "n_off": 0,
+    "max_abs_s": 0,
+    "ok": true
    }
   },
   "f9b/development": {
@@ -59,6 +73,13 @@
     "read_correct": 16,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 60,
+    "median_s": 0.0,
+    "n_off": 3,
+    "max_abs_s": 1,
+    "ok": true
    }
   },
   "f9b/reader holdout": {
@@ -79,6 +100,13 @@
     "read_correct": 20,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 60,
+    "median_s": 0.0,
+    "n_off": 3,
+    "max_abs_s": 1,
+    "ok": true
    }
   },
   "nrol/new launch, reader frozen": {
@@ -99,6 +127,13 @@
     "read_correct": 51,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 51,
+    "median_s": 0.0,
+    "n_off": 0,
+    "max_abs_s": 0,
+    "ok": true
    }
   },
   "old23/new launch, reader frozen": {
@@ -119,6 +154,13 @@
     "read_correct": 0,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 57,
+    "median_s": 0.0,
+    "n_off": 0,
+    "max_abs_s": 0,
+    "ok": true
    }
   },
   "ss14/new launch, reader frozen": {
@@ -139,6 +181,13 @@
     "read_correct": 0,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 50,
+    "median_s": 0.0,
+    "n_off": 0,
+    "max_abs_s": 0,
+    "ok": true
    }
   },
   "ss15/development": {
@@ -159,6 +208,13 @@
     "read_correct": 0,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 60,
+    "median_s": 0.0,
+    "n_off": 0,
+    "max_abs_s": 0,
+    "ok": true
    }
   },
   "ss15/reader holdout": {
@@ -179,6 +235,13 @@
     "read_correct": 0,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 60,
+    "median_s": 0.0,
+    "n_off": 1,
+    "max_abs_s": 2,
+    "ok": true
    }
   },
   "ss13/true holdout": {
@@ -199,6 +262,13 @@
     "read_correct": 0,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 100,
+    "median_s": 0.0,
+    "n_off": 1,
+    "max_abs_s": 1,
+    "ok": true
    }
   },
   "ng25/true holdout": {
@@ -219,6 +289,13 @@
     "read_correct": 29,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 99,
+    "median_s": 0.0,
+    "n_off": 0,
+    "max_abs_s": 0,
+    "ok": true
    }
   },
   "u432/true holdout": {
@@ -239,6 +316,13 @@
     "read_correct": 97,
     "read_wrong": 0,
     "removed": 0
+   },
+   "time_check": {
+    "n": 97,
+    "median_s": 0.0,
+    "n_off": 2,
+    "max_abs_s": 1,
+    "ok": true
    }
   }
  },
@@ -342,7 +426,9 @@
    "read_correct": 329,
    "read_wrong": 0,
    "removed": 0
-  }
+  },
+  "time_check_failed": [],
+  "time_check_ok": true
  },
  "raw_wrong_rows": [
   {

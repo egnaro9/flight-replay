@@ -51,6 +51,8 @@ After cleaning, per vehicle value, by final status:
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
+Independent clock time check (the run's mission time minus the clock the truth transcription read, 12 launch and truth set pairs, 810 strips): median difference 0 s, 10 strips off by 1 s or more, all checks pass.
+
 G-force (Falcon stage 1 overlay readout): 329 truth values, read correct 329, read wrong 0, removed 0.
 
 ### True holdout (cleaning frozen before this truth was drawn)
@@ -165,12 +167,12 @@ A material fault is a truth value whose raw reading the member changed by a mate
 | glyph-8-as-6 | 0.15 | 12 / 2 / 2 | 9 / 2 / 2 | 0.75 / 1.00 / 1.00 | not detected / insufficient / insufficient | not detected |
 | last-digit-dropper | 0.1 | 26 / 16 / 3 | 26 / 15 / 3 | 1.00 / 0.94 / 1.00 | detected / detected / insufficient | detected |
 | decimal-dropper | 0.15 | 16 / 8 / 2 | 16 / 8 / 2 | 1.00 / 1.00 / 1.00 | detected / detected / insufficient | detected |
-| digit-doubler | 0.05 | 20 / 14 / 2 | 20 / 14 / 2 | 1.00 / 1.00 / 1.00 | detected / detected / insufficient | detected |
+| digit-doubler | 0.05 | 14 / 14 / 2 | 14 / 14 / 2 | 1.00 / 1.00 / 1.00 | detected / detected / insufficient | detected |
 | stale-frame | 0.08 | 11 / 1 / 4 | 5 / 1 / 2 | 0.45 / 1.00 / 0.50 | not detected / insufficient / insufficient | not detected |
 | slot-swapper | 0.05 | 12 / 4 / 8 | 12 / 4 / 8 | 1.00 / 1.00 / 1.00 | detected / insufficient / detected | detected |
 | altitude-bias-2pct (control) | 1.0 | 148 / 71 / 32 | 0 / 0 / 0 | 0.00 / 0.00 / 0.00 | not detected / not detected / not detected | not detected |
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 307 tests.
+Test suite: 377 tests.
 

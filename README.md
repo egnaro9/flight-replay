@@ -271,9 +271,9 @@ After cleaning, per vehicle value, by final status:
 | Starship Flight 15 | development | 139 | 139 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | reader holdout | 127 | 124 | 0 | 3 | 0 | 0 | 1 |
 | Starship Flight 13 | holdout launches, current code (in-sample after the NG-25 fix) | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
-| Falcon 9 NG-25 | holdout launches, current code (in-sample after the NG-25 fix) | 284 | 252 | 0 | 6 | 0 | 26 | 0 |
+| Falcon 9 NG-25 | holdout launches, current code (in-sample after the NG-25 fix) | 284 | 276 | 0 | 6 | 0 | 2 | 0 |
 | Falcon 9 USSF-432 | holdout launches, current code (in-sample after the NG-25 fix) | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
-| **all** | | 1979 | 1943 | 0 | 9 | 0 | 27 | 1 |
+| **all** | | 1979 | 1967 | 0 | 9 | 0 | 3 | 1 |
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
@@ -294,9 +294,9 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | frozen (holdout) | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
 | **frozen (holdout)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 687 | 4 | 6 | 0 | 7 | 0 |
 | current (in-sample) | Starship Flight 13 | 226 | 225 | 0 (0) | 1 | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
-| current (in-sample) | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 252 | 0 | 6 | 0 | 26 | 0 |
+| current (in-sample) | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 276 | 0 | 6 | 0 | 2 | 0 |
 | current (in-sample) | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
-| **current (in-sample)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 671 | 0 | 6 | 0 | 27 | 0 |
+| **current (in-sample)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 695 | 0 | 6 | 0 | 3 | 0 |
 
 ### Event times against SpaceX and the webcast
 
@@ -320,7 +320,7 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Falcon 9 Starlink 6-13 | max_q | T+1:06 | - | - |  |
 | Falcon 9 Starlink 6-13 | meco | T+2:28 | - | - |  |
 | Falcon 9 Starlink 6-13 | stage_sep | T+2:45 | - | - | flightreplay value is the overlay switch to the stage 2 view, which comes after separation |
-| Falcon 9 Starlink 6-13 | ses1 | T+2:46 | - | - |  |
+| Falcon 9 Starlink 6-13 | ses1 | T+2:45 | - | - | derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound |
 | Starship Flight 14 | max_q | T+1:09 | T+0:58 | - | derived q at the SpaceX time is 96.9 percent of its peak |
 | Starship Flight 14 | meco | T+2:21 | T+2:20 | - |  |
 | Starship Flight 14 | stage_sep | T+2:29 | T+2:22 | - |  |
@@ -342,8 +342,8 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Falcon 9 NG-25 | max_q | T+1:11 | T+1:09 | - | derived q at the SpaceX time is 98.5 percent of its peak |
 | Falcon 9 NG-25 | meco | T+2:17 | T+2:13 | - | overlay G-FORCE below 1 g at T+2:16 |
 | Falcon 9 NG-25 | stage_sep | T+2:32 | T+2:17 | - | flightreplay value is the overlay switch to the stage 2 view, which comes after separation |
-| Falcon 9 NG-25 | ses1 | T+3:14 | T+2:25 | - | derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound |
-| Falcon 9 NG-25 | boostback_start | T+3:16 | T+2:30 | - |  |
+| Falcon 9 NG-25 | ses1 | T+2:32 | T+2:25 | - | derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound |
+| Falcon 9 NG-25 | boostback_start | T+2:37 | T+2:30 | - |  |
 | Falcon 9 NG-25 | boostback_end | T+3:23 | T+3:21 | - |  |
 | Falcon 9 NG-25 | seco | T+8:38 | T+8:33 | - |  |
 | Falcon 9 USSF-432 | max_q | T+1:10 | T+1:07 | - | derived q at the SpaceX time is 98.7 percent of its peak |
@@ -368,21 +368,21 @@ The +16.6 km apogee difference equals a speed error of 18.4 km/h (0.066 percent)
 
 | operator | gate-era cleaning | current cleaning |
 |---|---|---|
-| clock_repeat | 0/54 | 38/54 |
-| clock_skip | 0/53 | 41/53 |
+| clock_repeat | 0/55 | 40/55 |
+| clock_skip | 0/53 | 42/53 |
 | decimal_shift | 118/120 | 120/120 |
 | drop_last_digit | 227/232 | 232/232 |
 | extra_digit | 229/231 | 231/231 |
 | junk_run | 64/230 | 212/230 |
-| stuck_value | 0/168 | 168/168 |
-| swap_0_8 | 35/40 | 40/40 |
-| swap_1_7 | 89/97 | 97/97 |
-| swap_3_8 | 27/39 | 36/39 |
-| swap_5_6 | 16/28 | 27/28 |
-| swap_6_8 | 22/36 | 33/36 |
-| swap_8_6 | 21/32 | 28/32 |
+| stuck_value | 0/167 | 167/167 |
+| swap_0_8 | 34/43 | 41/43 |
+| swap_1_7 | 94/101 | 101/101 |
+| swap_3_8 | 28/40 | 37/40 |
+| swap_5_6 | 16/25 | 24/25 |
+| swap_6_8 | 23/37 | 34/37 |
+| swap_8_6 | 20/32 | 28/32 |
 | swapped_fields | 222/223 | 222/223 |
-| **material mutants caught** | **1070/1583 (67.6 percent)** | **1525/1583 (96.3 percent)** |
+| **material mutants caught** | **1075/1589 (67.7 percent)** | **1531/1589 (96.4 percent)** |
 
 ### Broken readers (reference-fleet method)
 
@@ -390,12 +390,12 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 | member | rate | material faults | caught | caught rate | status per launch | status |
 |---|---|---|---|---|---|---|
-| glyph-8-as-6 | 0.15 | 10 / 2 / 2 | 7 / 2 / 2 | 0.70 / 1.00 / 1.00 | not detected / insufficient / insufficient | not detected |
-| last-digit-dropper | 0.1 | 14 / 16 / 3 | 13 / 15 / 3 | 0.93 / 0.94 / 1.00 | detected / detected / insufficient | detected |
-| decimal-dropper | 0.15 | 15 / 8 / 2 | 15 / 8 / 2 | 1.00 / 1.00 / 1.00 | detected / detected / insufficient | detected |
-| digit-doubler | 0.05 | 12 / 14 / 2 | 12 / 14 / 2 | 1.00 / 1.00 / 1.00 | detected / detected / insufficient | detected |
+| glyph-8-as-6 | 0.15 | 12 / 2 / 2 | 9 / 2 / 2 | 0.75 / 1.00 / 1.00 | not detected / insufficient / insufficient | not detected |
+| last-digit-dropper | 0.1 | 26 / 16 / 3 | 26 / 15 / 3 | 1.00 / 0.94 / 1.00 | detected / detected / insufficient | detected |
+| decimal-dropper | 0.15 | 16 / 8 / 2 | 16 / 8 / 2 | 1.00 / 1.00 / 1.00 | detected / detected / insufficient | detected |
+| digit-doubler | 0.05 | 14 / 14 / 2 | 14 / 14 / 2 | 1.00 / 1.00 / 1.00 | detected / detected / insufficient | detected |
 | stale-frame | 0.08 | 11 / 1 / 4 | 5 / 1 / 2 | 0.45 / 1.00 / 0.50 | not detected / insufficient / insufficient | not detected |
-| slot-swapper | 0.05 | 10 / 4 / 8 | 10 / 4 / 8 | 1.00 / 1.00 / 1.00 | detected / insufficient / detected | detected |
+| slot-swapper | 0.05 | 12 / 4 / 8 | 12 / 4 / 8 | 1.00 / 1.00 / 1.00 | detected / insufficient / detected | detected |
 | altitude-bias-2pct (control) | 1.0 | 148 / 71 / 32 | 0 / 0 / 0 | 0.00 / 0.00 / 0.00 | not detected / not detected / not detected | not detected |
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
