@@ -212,3 +212,9 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
 {"t": "2026-12-04 18:28:45", "purpose": "p17a read-sample event support module", "inp": 2122, "out": 6134, "est_usd": 0.262336}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 21:43:22", "purpose": "p18a detector walkers without fallback", "inp": 3943, "out": 4605, "est_usd": 0.215744}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 21:45:27", "purpose": "p18b stage identity plausibility and continuity", "inp": 5751, "out": 10323, "est_usd": 0.458928}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-04 21:48:37", "purpose": "p18c gate module R*", "inp": 2469, "out": 14057, "est_usd": 0.582032}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}

@@ -13,9 +13,10 @@ import pandas as pd
 
 from .charts import proof_chart
 from .glyphs import read_strips
-from .support import event_support
+from .gate import gate
 from .physics import (apply_boostback, MAXQ_GAP_S, MAXQ_MARGIN_S, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S,
-                      clean_track, derived, events, fill_altitude_model, find_meco, ground_track)
+                      clean_track, derived, events, fill_altitude_model, meco_walk, ground_track,
+                      boostback_decided, usable, MECO_MIN_S)
 from .readings import assemble
 from .timebase import BRACKET_S, REPLAY_MIN_N, SWITCH_COST, TREND_WINDOW_S, add_mission_time, apply_segments, fit_offset, fit_segments
 from .vehicles import (FAMILY_TRACKS, ambiguous_left_frames, build_tracks, detect_family,
@@ -223,8 +224,9 @@ def add_track_status(d, boostback=None):
     return d
 
 
-def detect_stack_meco(raw, fam):
-    """MECO mission second from the first-stage raw track, or None.
+def detect_stack_meco(raw, fam, taint=()):
+    """MECO walk on the first-stage raw track: dict(t, reason, last_thrust_t); t is None
+    when the walk could not decide (round 7: no fallback to another candidate).
 
     Starship: only the combined-stack rows of the booster track are used (after
     hot staging those rows are the ship, so the booster readout that appears
@@ -232,48 +234,64 @@ def detect_stack_meco(raw, fam):
     first = FAMILY_TRACKS[fam][0]
     tr = raw.get(first)
     if tr is None or tr.empty:
-        return None
+        return {"t": None, "reason": "no first-stage readings", "last_thrust_t": None}
     st = _is_stack(tr)
     det_raw = _subset(tr, st) if st.any() else tr
     sep = tr.attrs.get("stage_sep")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         det, _ = _process(det_raw, first)
-    return find_meco(det, sep + 10 if sep is not None else MECO_FALLBACK_LIMIT_S)
+    return meco_walk(det, sep + 10 if sep is not None else MECO_FALLBACK_LIMIT_S, taint)
 
 
-def process_tracks(raw, fam, site_d=None, az=None):
+def process_tracks(raw, fam, site_d=None, az=None, taint=()):
     """Clean, fill and derive all raw tracks of one flight.
 
     Detects MECO on the stack readings first, then removes copied stack rows
     later than MECO + STACK_KEEP_S from the track that only borrows them
-    (Starship booster, Falcon stage2). Returns (vehicles, fills, info)."""
+    (Starship booster, Falcon stage2). If MECO is undecided (a gap or an uncertain
+    sample before the cutoff), copied stack rows are kept only up to the last sample
+    that was still under thrust (director code, round 7): later stack rows may belong to
+    the other stage. info["meco_reason"] then says why. Returns (vehicles, fills, info)."""
     first, second = FAMILY_TRACKS[fam]
     trim_name = first if fam == "starship" else second
-    meco_t = detect_stack_meco(raw, fam)
-    info = {"meco_t": meco_t, "stack_trim_track": trim_name, "stack_rows_removed": 0,
-            "clean_stats": {}}
+    mw = detect_stack_meco(raw, fam, taint)
+    meco_t = mw["t"]
+    info = {"meco_t": meco_t, "meco_reason": mw["reason"], "stack_trim_track": trim_name,
+            "stack_rows_removed": 0, "clean_stats": {}}
+    if meco_t is not None:
+        keep_to = meco_t + STACK_KEEP_S
+    elif mw["last_thrust_t"] is not None:
+        keep_to = mw["last_thrust_t"]
+    else:
+        keep_to = MECO_MIN_S
     vehicles, fills, sep = {}, [], None
     for vname, tr in raw.items():
         sep = tr.attrs.get("stage_sep", sep)
         if vname == trim_name:
             st = _is_stack(tr)
-            if st.any() and meco_t is None:
-                warnings.warn(f"MECO not found; track '{vname}' keeps all copied stack rows")
-            elif st.any():
-                cut = st & (tr["mt"].to_numpy() > meco_t + STACK_KEEP_S)
+            if st.any():
+                cut = st & (tr["mt"].to_numpy() > keep_to)
                 info["stack_rows_removed"] = int(cut.sum())
+                info["stack_keep_to"] = keep_to
                 tr = _subset(tr, ~cut)
         if tr.empty:
             warnings.warn(f"track '{vname}' has no readings; skipped")
             continue
         tr.attrs["meco_t"] = meco_t
+        tr.attrs["meco_reason"] = mw["reason"]
         d, fl = _process(tr, vname)
         add_g_status(d)
         bb = None
         if vname == first:
             d = apply_boostback(d, meco_t)
             bb = d.attrs.get("boostback")
+            if bb and bb.get("kind") == "burn":   # round 7: no gap from MECO + 5 s to the burn end
+                mt_ok = d["mt"].to_numpy(float)[usable(d, taint)]
+                why = boostback_decided(mt_ok, np.ones(len(mt_ok), bool), meco_t, bb["t_end"])
+                if why is not None:
+                    bb = dict(bb, undecided=why)
+                    d.attrs["boostback"] = bb
             info.setdefault("boostback", {})[vname] = bb
         if site_d is not None and az is not None:
             d["lat"], d["lon"] = ground_track(d["downrange_km"].to_numpy(float),
@@ -359,16 +377,20 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     warns, severity = list(tb["warnings"]), tb["severity"]
     fam_warns = family_warnings(fam, readings=flight) if family != "auto" else []
     raw = build_tracks(flight, fam)
-    # director glue: Starship rows whose stage identity is uncertain after a hole (vehicles._starship)
-    for vname, tr in raw.items():
-        spans = (getattr(tr, "attrs", {}) or {}).get("unassigned") or []
-        if spans:
-            secs = sum(b - a + 1 for a, b in spans)
-            warns.append(f"{vname}: {secs} s of readings not assigned to the {vname} after a hole "
-                         f"near separation or without continuity (first T+{spans[0][0]}..{spans[0][1]}); "
-                         "stage identity uncertain, not used")
-            if severity == "ok":
-                severity = "warn"
+    # director glue (round 7): frames whose readings went to no stage, or were reassigned, are
+    # tainted; no event within the support window of a tainted second is reported as exact
+    taint = set()
+    unassigned = set()
+    for tr in raw.values():
+        at = getattr(tr, "attrs", {}) or {}
+        taint.update(int(x) for x in (at.get("tainted_t") or []))
+        unassigned.update(int(a) for a, _b in (at.get("unassigned") or []))
+    if unassigned:
+        us = sorted(unassigned)
+        warns.append(f"{len(us)} frames with readings given to no stage (stage identity uncertain or "
+                     f"physically implausible for every stage; first T+{us[0]}, last T+{us[-1]}); not used")
+        if severity == "ok":
+            severity = "warn"
     n_ambiguous = ambiguous_left_frames(raw)
     n_swapped = swapped_frames(raw)
     if n_swapped:
@@ -382,7 +404,16 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         if severity == "ok":
             severity = "warn"
 
-    vehicles, fills, info = process_tracks(raw, fam, site_d, az)
+    vehicles, fills, info = process_tracks(raw, fam, site_d, az, taint)
+    if info["meco_t"] is None:
+        msg = f"MECO not decided ({info['meco_reason']})"
+        if info.get("stack_keep_to") is not None:
+            msg += (f"; copied stack rows kept on the {info['stack_trim_track']} only up to "
+                    f"T+{int(info['stack_keep_to'])}, the last sample seen under thrust "
+                    "(T+90 if none)")
+        warns.append(msg)
+        if severity == "ok":
+            severity = "warn"
     if not vehicles:
         raise RuntimeError("no vehicle track could be built from the readings")
     fam_warns += family_warnings(fam, tracks=vehicles, meco_t=info["meco_t"])
@@ -393,7 +424,8 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     n_inflight = int(r.loc[r["mt"] >= 0, "clock_ok"].astype(bool).sum())
     events_ok = n_inflight >= MIN_EVENT_STRIPS
     ev_notes = []
-    ev = events(vehicles, fam, notes=ev_notes) if events_ok else []
+    undecided = {}
+    ev = events(vehicles, fam, notes=ev_notes, taint=taint, undecided=undecided) if events_ok else []
     if not events_ok:
         warns.append(f"only {n_inflight} in-flight strips on the time base; no events reported")
         severity = "high"
@@ -401,8 +433,14 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         warns += ev_notes
         if severity == "ok":
             severity = "warn"
+    ev_withheld_pre = []
     for vname, bb in (info.get("boostback") or {}).items():
-        if events_ok and bb and bb.get("kind") == "burn":
+        if events_ok and bb and bb.get("kind") == "burn" and bb.get("undecided"):
+            for key in ("boostback_start", "boostback_end"):
+                ev_withheld_pre.append({"key": key, "label": key.replace("_", " ").capitalize(),
+                                        "t": None, "vehicle": vname,
+                                        "reason": "boostback not decided: " + bb["undecided"]})
+        elif events_ok and bb and bb.get("kind") == "burn":
             d = vehicles[vname]
             for key, label, t in (("boostback_start", "Boostback start", bb["t_start"]),
                                   ("boostback_end", "Boostback end", bb["t_end"])):
@@ -411,9 +449,20 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
                 ev.append({"key": key, "label": label, "t": int(t), "value": val, "vehicle": vname,
                            "method": "sustained proper_g above 1.0 g between MECO + 5 s and MECO + 120 s; value km/h"})
     ev.sort(key=lambda e: e["t"])
-    # every event except liftoff and Max Q (own rule) needs READ data of its own stage on both
-    # sides (support.event_support); extremes that fail become "at least" bounds
-    ev, ev_withheld = event_support(ev, vehicles, _slot_times(r, vehicles))
+    # round 7: one gate (gate.gate) for every event: read samples of its own signal and stage
+    # around it, no tainted frame, dependencies, physical order; extremes that fail become
+    # "at least" bounds from read samples
+    if events_ok:
+        meco_kept = any(e["key"] == "meco" for e in ev)
+        for k in ("stage_sep", "ses1"):
+            if not meco_kept and k not in undecided:
+                undecided[k] = "needs MECO, which is not reported"
+        skip = {"max_q"} if any(n.startswith("Max Q not reported") for n in ev_notes) else set()
+        ev, ev_withheld = gate(ev, vehicles, fam, taint=taint, undecided=undecided,
+                               skip_missing=skip)
+        ev_withheld = ev_withheld_pre + ev_withheld
+    else:
+        ev_withheld = []
     severity = withheld_warnings(ev_withheld, warns, severity)
 
     csv = pd.concat([d.assign(vehicle=v) for v, d in vehicles.items()], ignore_index=True)
@@ -470,33 +519,3 @@ def withheld_warnings(ev_withheld, warns, severity):
     if ev_withheld and severity == "ok":
         severity = "warn"
     return severity
-
-
-def _slot_times(r, vehicles):
-    """Mission seconds at which the overlay slot (L or R) a vehicle is mostly read from has a
-    present reading (speed or altitude), on the time base. Director glue for support.py."""
-    out = {}
-    if r is None or "mt" not in r:
-        return out
-    ok = r["clock_ok"].astype(bool).to_numpy() if "clock_ok" in r else np.ones(len(r), bool)
-    mt = pd.to_numeric(r["mt"], errors="coerce").to_numpy(float)
-    # frames whose gauge pairs could not be given to a stage support no stage (principle B)
-    unused = set()
-    for d in vehicles.values():
-        unused.update(int(x) for x in ((getattr(d, "attrs", {}) or {}).get("unused_t") or []))
-    if unused:
-        ok = ok & ~np.isin(np.round(mt), list(unused))
-    for v, d in vehicles.items():
-        if "source_slot" not in d:
-            continue
-        sl = d["source_slot"].astype(str)
-        sl = sl[sl.isin(["L", "R"])]
-        if not len(sl):
-            continue
-        s = sl.value_counts().idxmax()
-        pres = np.zeros(len(r), bool)
-        for c in (s + "1_present", s + "2_present"):
-            if c in r:
-                pres |= r[c].fillna(False).astype(bool).to_numpy()
-        out[v] = np.unique(mt[pres & ok & np.isfinite(mt)])
-    return out

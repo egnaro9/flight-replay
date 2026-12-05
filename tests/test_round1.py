@@ -133,7 +133,8 @@ def test_short_wrong_island_after_gap_is_undone():
 # ---------------------------------------------------------------- 4. SHIP_CONTINUITY
 
 def _starship_rows():
-    rows = [_row(mt, R1=str(100 * mt), R2="%.1f" % (0.5 * mt)) for mt in range(0, 60)]
+    # round 7: physically possible stack climb (t^2/100 km at 100 t km/h)
+    rows = [_row(mt, R1=str(100 * mt), R2="%.1f" % (mt * mt / 100.0)) for mt in range(0, 60)]
     rows += [_row(mt, L1=str(6000 - 50 * (mt - 60)), L2="%.1f" % (30 - 0.1 * (mt - 60)),
                   R1=str(100 * mt)) for mt in range(60, 100)]
     rows += [_row(mt, L1=str(100 * mt), L2=str(mt)) for mt in range(100, 120)]
@@ -152,19 +153,27 @@ def test_starship_left_reading_20_percent_off_is_unassigned():
     assert (120, 120) in tr["booster"].attrs["unassigned"]
 
 
-def test_starship_left_reading_off_ship_below_booster_max_goes_to_booster():
+def test_starship_left_reading_off_ship_with_a_stale_booster_goes_to_no_stage():
+    # round 7 (rule 4): the booster's last own reading is 21 s old, so 5200 km/h continues no
+    # stage within the fixed tolerance; it is not given to the booster by elimination any more
     df = pd.DataFrame(_starship_rows() + [_row(120, L1="5200", L2="20.0")])
     tr = vehicles.build_tracks(df, "starship")
-    assert 120 not in tr["ship"]["mt"].tolist()
-    r = _at(tr["booster"], 120)
-    assert (r["source_slot"], r["speed_kmh"]) == ("L", 5200.0)
+    for name in ("ship", "booster"):
+        t = tr[name]
+        assert not ((t["mt"] == 120) & t["speed_kmh"].notna()).any()
+    assert (120, 120) in tr["booster"].attrs["unassigned"]
 
 
-def test_starship_left_reading_5_percent_off_stays_with_ship():
+def test_starship_left_reading_5_percent_off_goes_to_no_stage():
+    # round 7 (rule 4): the ship tolerance is the fixed _fits tolerance (30 km/h + 1 s of the
+    # rate + 0.5 percent, about 190 km/h here), not 6 percent; 11305 km/h is 695 off the
+    # predicted 12000 and goes to no stage. 11900 km/h still continues the ship.
     df = pd.DataFrame(_starship_rows() + [_row(120, L1="11305", L2="121")])
     tr = vehicles.build_tracks(df, "starship")
-    assert 120 not in tr["booster"]["mt"].tolist()
-    assert _at(tr["ship"], 120)["speed_kmh"] == 11305.0
+    assert not ((tr["ship"]["mt"] == 120) & tr["ship"]["speed_kmh"].notna()).any()
+    assert (120, 120) in tr["booster"].attrs["unassigned"]
+    df = pd.DataFrame(_starship_rows() + [_row(120, L1="11950", L2="120")])
+    assert _at(vehicles.build_tracks(df, "starship")["ship"], 120)["speed_kmh"] == 11950.0
 
 
 # ---------------------------------------------------------------- 5. BINS R1 edge
@@ -192,10 +201,11 @@ def test_meco_ignores_throttle_bucket_at_t70():
     assert physics.find_meco(_pg(pg)) == 150
 
 
-def test_meco_falls_back_to_early_drop_when_no_later_one():
+def test_meco_has_no_fallback_to_an_early_drop():
+    # round 7 (rule 3): a drop before T+90 is never taken for MECO (round 1 fell back to it)
     pg = np.full(201, 2.0)
     pg[70:] = 0.4
-    assert physics.find_meco(_pg(pg)) == 69
+    assert physics.find_meco(_pg(pg)) is None
 
 
 # ---------------------------------------------------------------- 7. SUSTAIN_S
@@ -373,7 +383,8 @@ def test_cli_wrong_family_exits_3_with_family_warning(tmp_path):
 # ---------------------------------------------------------------- 12. FIX 1 (Falcon)
 
 def _falcon_rows():
-    rows = [_row(mt, L1=str(50 * mt), L2="%.1f" % (0.5 * mt), R1="1.5") for mt in range(100)]
+    # round 7: physically possible stack climb (t^2/200 km at 50 t km/h)
+    rows = [_row(mt, L1=str(50 * mt), L2="%.1f" % (mt * mt / 200.0), R1="1.5") for mt in range(100)]
     rows += [_row(mt, L1=str(5000 - 20 * (mt - 100)), L2="%.1f" % (50 + 0.2 * (mt - 100)),
                   R1=str(5000 + 100 * (mt - 100)), R2=str(mt - 50)) for mt in range(100, 150)]
     return rows                                  # separation at 100, last stage 2 speed 9900
@@ -398,10 +409,13 @@ def test_falcon_g_on_r1_after_separation_is_not_stage2_speed():
     assert np.isnan(_at(tr["stage1"], 152)["g_overlay"])
 
 
-def test_falcon_left_only_pair_at_26000_goes_to_stage2():
-    tr = _falcon([_row(mt, L1=str(26000 + mt), L2="200", R1="0.0") for mt in range(150, 155)])
+def test_falcon_left_only_pair_continuing_stage2_goes_to_stage2():
+    # round 7: the pair continues stage 2 (last 9900 km/h, 99 km at T+149); the old 26000 km/h
+    # was a jump of 16000 km/h in 1 s, beyond 6 g, and is now given to no stage
+    tr = _falcon([_row(mt, L1=str(10000 + 100 * (mt - 150)), L2=str(100 + mt - 150), R1="0.0")
+                  for mt in range(150, 155)])
     r = _at(tr["stage2"], 152)
-    assert (r["source_slot"], r["speed_kmh"], r["alt_km"]) == ("L", 26152.0, 200.0)
+    assert (r["source_slot"], r["speed_kmh"], r["alt_km"]) == ("L", 10200.0, 102.0)
     assert r["g_overlay"] == 0.0
     assert tr["stage1"]["mt"].max() == 149
     assert tr["stage1"]["speed_kmh"].max() < vehicles.STAGE1_MAX_KMH

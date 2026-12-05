@@ -14,7 +14,9 @@ def _row(mt, L1=None, L2=None, R1=None, R2=None, cinema=False):
 def falcon_frame():
     rows = []
     for mt in range(0, 100):
-        rows.append(_row(mt, L1=str(50 * mt), L2="%.1f" % (0.5 * mt), R1="1.5"))
+        # round 7: altitude t^2/200 km climbs at most t/100 km/s, below the speed 50 t km/h
+        # (the old 0.5 t km climbed faster than the vehicle moved and is now rejected)
+        rows.append(_row(mt, L1=str(50 * mt), L2="%.1f" % (mt * mt / 200.0), R1="1.5"))
     for mt in range(100, 150):
         k = mt - 100
         rows.append(_row(mt, L1=str(5000 - 20 * k), L2="%.1f" % (50 + 0.2 * k),
@@ -28,7 +30,8 @@ def falcon_frame():
 def starship_frame():
     rows = []
     for mt in range(0, 60):
-        rows.append(_row(mt, R1=str(100 * mt), R2="%.1f" % (0.5 * mt)))
+        # round 7: physically possible climb (t^2/100 km, at most t/50 km/s at 100 t km/h)
+        rows.append(_row(mt, R1=str(100 * mt), R2="%.1f" % (mt * mt / 100.0)))
     for mt in range(60, 100):
         k = mt - 60
         rows.append(_row(mt, L1=str(6000 - 50 * k), L2="%.1f" % (30 - 0.1 * k), R1=str(100 * mt)))
@@ -69,7 +72,7 @@ def test_falcon_stage1_track():
     assert s1["mt"].tolist() == list(range(150))
     assert set(s1["source_slot"]) == {"L"}
     assert _at(s1, 10)["speed_kmh"] == 500.0
-    assert _at(s1, 10)["alt_km"] == 5.0
+    assert _at(s1, 10)["alt_km"] == 0.5
     assert _at(s1, 10)["g_overlay"] == 1.5
     assert _at(s1, 120)["speed_kmh"] == 4600.0
     assert _at(s1, 120)["alt_km"] == pytest.approx(54.0)
@@ -83,7 +86,7 @@ def test_falcon_stage2_track_slots_and_values():
     counts = s2["source_slot"].value_counts().to_dict()
     assert counts == {"stack": 100, "R": 50, "cinema": 10}
     a = _at(s2, 50)
-    assert (a["source_slot"], a["speed_kmh"], a["alt_km"]) == ("stack", 2500.0, 25.0)
+    assert (a["source_slot"], a["speed_kmh"], a["alt_km"]) == ("stack", 2500.0, 12.5)
     b = _at(s2, 120)
     assert (b["source_slot"], b["speed_kmh"], b["alt_km"]) == ("R", 7000.0, 70.0)
     c = _at(s2, 155)
@@ -124,7 +127,7 @@ def test_starship_booster_track():
     assert (b.loc[b["mt"] < 60, "source_slot"] == "stack").all()
     assert (b.loc[b["mt"] >= 60, "source_slot"] == "L").all()
     assert _at(b, 30)["speed_kmh"] == 3000.0
-    assert _at(b, 30)["alt_km"] == 15.0
+    assert _at(b, 30)["alt_km"] == 9.0
     assert _at(b, 80)["speed_kmh"] == 5000.0
     assert _at(b, 80)["alt_km"] == pytest.approx(28.0)
     assert b["g_overlay"].isna().all()
@@ -136,19 +139,22 @@ def test_starship_ship_track():
     assert s["mt"].tolist() == list(range(120))
     counts = s["source_slot"].value_counts().to_dict()
     assert counts == {"stack": 60, "R": 40, "L": 20}
-    assert _at(s, 30)["speed_kmh"] == 3000.0 and _at(s, 30)["alt_km"] == 15.0
+    assert _at(s, 30)["speed_kmh"] == 3000.0 and _at(s, 30)["alt_km"] == 9.0
     assert _at(s, 80)["speed_kmh"] == 8000.0 and np.isnan(_at(s, 80)["alt_km"])
     assert _at(s, 110)["source_slot"] == "L"
     assert _at(s, 110)["speed_kmh"] == 11000.0 and _at(s, 110)["alt_km"] == 110.0
 
 
-def test_starship_discontinuous_left_reading_goes_to_booster():
+def test_starship_discontinuous_left_reading_goes_to_no_stage():
+    # round 7 (rule 4): the reading fits neither the ship nor the booster, whose last own reading
+    # is 21 s old, so it is given to no stage and its second is tainted (it used to go to the
+    # booster by elimination)
     df = pd.concat([starship_frame(), pd.DataFrame([_row(120, L1="3000", L2="20.0")])],
                    ignore_index=True)
     tr = vehicles.build_tracks(df, "starship")
-    assert 120 not in tr["ship"]["mt"].tolist()
-    r = _at(tr["booster"], 120)
-    assert (r["source_slot"], r["speed_kmh"], r["alt_km"]) == ("L", 3000.0, 20.0)
+    assert 120 not in tr["ship"]["mt"].tolist() or np.isnan(_at(tr["ship"], 120)["speed_kmh"])
+    assert 120 not in tr["booster"]["mt"].tolist() or np.isnan(_at(tr["booster"], 120)["speed_kmh"])
+    assert 120 in tr["booster"].attrs["tainted_t"]
 
 
 @pytest.mark.parametrize("raw,expected", [

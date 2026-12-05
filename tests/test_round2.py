@@ -169,7 +169,11 @@ def test_n2_clock_glitch_is_dropped_and_events_hold(n2_run):
     n_seg = tb["n_segments"] if "n_segments" in tb else len(tb["segments"])
     assert n_seg == 1
     ev = _events(doc)
-    assert abs(ev["meco"]["t"] - 150) <= 2
+    # round 7 (rule 3): the 5 dropped strips (T+141..145) leave a gap between T+90 and the
+    # cutoff, where an earlier cutoff could hide, so MECO is withheld with that reason
+    assert "meco" not in ev
+    wh = {w["key"]: w for w in doc["events_withheld"]}
+    assert "gap" in wh["meco"]["reason"] and "T+140..146" in wh["meco"]["reason"]
     assert abs(ev["seco"]["t"] - 525) <= 2
     assert any(w.startswith("clock glitch") for w in doc["warnings"])
 

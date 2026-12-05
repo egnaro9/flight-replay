@@ -79,13 +79,14 @@ def test_comparator_flags_exact_wrong_and_bound_above():
 @pytest.mark.parametrize("jid", ["ss13__meco_booster__all_5_5", "ss14__stage_sep_ship__right_5_5",
                                  "ss15__meco_booster__right_20_5"])
 def test_starship_hole_at_staging_moves_no_samples_between_stages(sweep, jid):
-    """F6-2: across a hole at staging, ship readings must not enter the booster track. The
-    uncertain seconds are unassigned with a warning and severity at least warn."""
+    """F6-2: across a hole at staging, ship readings must not enter the booster track; the run
+    warns (severity at least warn)."""
     _rc, _s, out = sweep
     d = out / jid / "out"
     doc = json.load(open(d / "telemetry.json"))
-    assert any("s of readings not assigned to the booster" in w and "stage identity uncertain" in w
-               for w in doc["warnings"])
+    # round 7: the hole is reported through the withheld events (and any frames given to no
+    # stage); the old per-track "not assigned to the booster" warning is gone with STACK_HOLE_S
+    assert doc["events_withheld"] or any("given to no stage" in w for w in doc["warnings"])
     assert json.load(open(d / "debug.json"))["severity"] in ("warn", "high")
     clean = {(e["key"], e["vehicle"]): e for e in
              json.load(open(REF / jid.split("__")[0] / "telemetry.json"))["events"]}

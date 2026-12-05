@@ -1,10 +1,10 @@
-"""Round 6 tests: principle A (support.event_support), principle B (Starship stage identity
-across a hole at staging), the pipeline glue, and anomaly rules D and F6-5."""
+"""Round 6 tests: the pipeline glue and anomaly rules D and F6-5 (the principle A and B tests
+were replaced in round 7, see test_round7.py)."""
 import numpy as np
 import pandas as pd
 import pytest
 
-from flightreplay import anomaly, pipeline, support, vehicles
+from flightreplay import anomaly, gate, pipeline, vehicles
 
 
 # ---------------------------------------------------------------- helpers
@@ -28,214 +28,19 @@ def _ev(key, t, value=None, vehicle="stage1", label=None):
             "label": label or key.upper(), "method": "m"}
 
 
-def _support(events, tracks, slot_times=None):
-    kept, withheld = support.event_support(events, tracks, slot_times)
-    return {e["key"]: e for e in kept}, {w["key"]: w for w in withheld}
+def _support(events, tracks):
+    """gate.gate on the given events only (expected-but-missing entries are dropped)."""
+    keys = {e["key"] for e in events}
+    kept, withheld = gate.gate(events, tracks, "falcon")
+    return ({e["key"]: e for e in kept}, {w["key"]: w for w in withheld if w["key"] in keys})
 
 
 def _rng(a, b):
     return list(range(a, b + 1))
 
 
-# ---------------------------------------------------------------- transitions
-
-def test_transition_with_read_data_on_both_sides_is_kept():
-    tr = {"stage1": _track(_rng(0, 200), [1000.0] * 201)}
-    kept, wh = _support([_ev("seco", 100, 1000.0)], tr)
-    assert "seco" in kept and not wh
-
-
-def test_transition_with_gap_just_before_is_withheld():
-    ts = _rng(0, 96) + _rng(100, 200)            # step 96 -> 100 ends at the event
-    tr = {"stage1": _track(ts, [1000.0] * len(ts))}
-    kept, wh = _support([_ev("seco", 100, 1000.0)], tr)
-    assert "seco" not in kept
-    assert wh["seco"]["reason"].startswith("gap of 4 s without read data (T+96..100)")
-
-
-def test_transition_gap_of_three_seconds_inside_window_is_withheld():
-    ts = _rng(0, 99) + _rng(102, 200)
-    tr = {"stage1": _track(ts, [1000.0] * len(ts))}
-    kept, wh = _support([_ev("seco", 100, 1000.0)], tr)
-    assert "seco" in wh and "seco" not in kept
-
-
-def test_transition_two_second_steps_are_allowed():
-    ts = list(range(0, 201, 2))
-    tr = {"stage1": _track(ts, [1000.0] * len(ts))}
-    kept, wh = _support([_ev("seco", 100, 1000.0)], tr)
-    assert "seco" in kept
-
-
-def test_transition_data_starting_one_second_before_is_withheld():
-    tr = {"stage1": _track(_rng(99, 200), [1000.0] * 102)}
-    kept, wh = _support([_ev("seco", 100, 1000.0)], tr)
-    assert wh["seco"]["reason"] == "data starts 1 s before the event"
-
-
-def test_transition_data_ending_one_second_after_is_withheld():
-    tr = {"stage1": _track(_rng(0, 101), [1000.0] * 102)}
-    kept, wh = _support([_ev("seco", 100, 1000.0)], tr)
-    assert wh["seco"]["reason"] == "data ends 1 s after the event"
-
-
-def test_filled_or_modelled_samples_do_not_support():
-    ts = _rng(0, 200)
-    st = ["read" if not (95 <= t <= 105) else "filled" for t in ts]
-    tr = {"stage1": _track(ts, [1000.0] * len(ts), status=st)}
-    kept, wh = _support([_ev("seco", 100, 1000.0)], tr)
-    assert "seco" in wh
-
-
-def test_stage_sep_is_a_transition_and_slot_presence_bridges_support():
-    ts = _rng(0, 96) + _rng(100, 200)
-    tr = {"stage2": _track(ts, [1000.0] * len(ts))}
-    ev = [_ev("stage_sep", 100, None, vehicle="stage2")]
-    kept, wh = _support(ev, tr)
-    assert "stage_sep" in wh
-    kept, wh = _support(ev, tr, {"stage2": np.arange(90, 110, dtype=float)})
-    assert "stage_sep" in kept
-
-
-def test_liftoff_and_max_q_are_not_checked():
-    tr = {"stage1": _track(_rng(50, 60), [1.0] * 11)}
-    kept, wh = _support([_ev("liftoff", 0), _ev("max_q", 55, 30.0)], tr)
-    assert set(kept) == {"liftoff", "max_q"} and not wh
-
-
-def test_meco_with_thrust_ending_in_an_earlier_hole_is_withheld():
-    # proper g 2 before the hole T+120..130, 0.2 after: the cutoff lies in the hole even
-    # though a MECO is reported later (at T+140) with data on both sides
-    ts = _rng(80, 120) + _rng(130, 200)
-    g = [2.0 if t <= 120 else 0.2 for t in ts]
-    tr = {"stage1": _track(ts, [5000.0] * len(ts), g=g)}
-    kept, wh = _support([_ev("meco", 140, 5000.0)], tr)
-    assert "meco" not in kept
-    assert wh["meco"]["reason"].startswith("thrust ends in a gap of 10 s (T+120..130)")
-
-
-def test_ses1_with_ignition_in_a_hole_after_meco_is_withheld():
-    ts1 = _rng(80, 200)
-    g1 = [2.0 if t <= 150 else 0.1 for t in ts1]
-    ts2 = _rng(80, 152) + _rng(165, 300)
-    g2 = [2.0 if t <= 150 else (0.1 if t <= 152 else 0.8) for t in ts2]
-    tr = {"stage1": _track(ts1, [7000.0] * len(ts1), g=g1),
-          "stage2": _track(ts2, [7000.0] * len(ts2), g=g2)}
-    ev = [_ev("meco", 150, 7000.0), _ev("ses1", 170, 7000.0, vehicle="stage2")]
-    kept, wh = _support(ev, tr)
-    assert "meco" in kept
-    assert wh["ses1"]["reason"].startswith("thrust resumes in a gap of 13 s (T+152..165)")
-
-
-# ---------------------------------------------------------------- extremes
-
-def _peak_track(hole=None, edge=990.0, end=200):
-    ts = [t for t in _rng(0, end) if not (hole and hole[0] < t < hole[1])]
-    v = [1000.0 if t == 100 else (edge if hole and t in hole else 500.0) for t in ts]
-    return _track(ts, v)
-
-
-def test_exact_peak_with_full_window_is_kept_exact():
-    kept, wh = _support([_ev("peak_speed", 100, 1000.0)], {"stage1": _peak_track()})
-    assert "bound" not in kept["peak_speed"] and not wh
-
-
-def test_peak_near_data_start_becomes_an_at_least_bound():
-    ts = _rng(95, 200)
-    v = [1000.0 if t == 100 else 500.0 for t in ts]
-    kept, wh = _support([_ev("peak_speed", 100, 1000.0, label="Peak speed")],
-                        {"stage1": _track(ts, v)})
-    b = kept["peak_speed"]
-    assert b["bound"] == "lower"
-    assert b["label"] == "Peak speed, at least"
-    assert b["value"] == 1000.0 and b["t"] == 100
-    assert "LOWER BOUND" in b["method"]
-    assert wh["peak_speed"]["bound"] == "lower"
-    assert wh["peak_speed"]["reason"] == "data starts 5 s before the event"
-
-
-def test_peak_hole_that_could_hide_more_gives_a_bound():
-    tr = {"stage1": _peak_track(hole=(20, 30), edge=990.0)}
-    kept, wh = _support([_ev("peak_speed", 100, 1000.0)], tr)
-    assert kept["peak_speed"]["bound"] == "lower"
-    assert "could hide a larger value" in wh["peak_speed"]["reason"]
-
-
-def test_peak_hole_with_low_edges_cannot_hide_more_and_stays_exact():
-    # (200 + 200 + 212 * 4) / 2 = 624 < 1000
-    tr = {"stage1": _peak_track(hole=(20, 24), edge=200.0)}
-    kept, wh = _support([_ev("peak_speed", 100, 1000.0)], tr)
-    assert "bound" not in kept["peak_speed"] and not wh
-
-
-def test_peak_hole_reach_uses_the_six_g_rate():
-    # (900 + 900 + 212 * 1.5 ... ) edges 900, 3 s hole: (1800 + 636) / 2 = 1218 > 1000
-    tr = {"stage1": _peak_track(hole=(20, 23), edge=900.0)}
-    kept, wh = _support([_ev("peak_speed", 100, 1000.0)], tr)
-    assert kept["peak_speed"]["bound"] == "lower"
-    # edges 600: (1200 + 636) / 2 = 918 < 1000, exact
-    tr = {"stage1": _peak_track(hole=(20, 23), edge=600.0)}
-    kept, wh = _support([_ev("peak_speed", 100, 1000.0)], tr)
-    assert "bound" not in kept["peak_speed"]
-
-
-def test_reported_value_that_is_not_the_read_maximum_is_a_bound():
-    ts = _rng(0, 200)
-    v = [1000.0 if t == 100 else 500.0 for t in ts]
-    kept, wh = _support([_ev("peak_speed", 100, 1100.0)], {"stage1": _track(ts, v)})
-    assert kept["peak_speed"]["value"] == 1000.0
-    assert wh["peak_speed"]["reason"] == "reported value is not a read sample"
-
-
-def test_modelled_maximum_never_feeds_a_bound():
-    ts = _rng(0, 200)
-    v = [1200.0 if 140 <= t <= 160 else (1000.0 if t == 100 else 500.0) for t in ts]
-    st = ["model" if 140 <= t <= 160 else "read" for t in ts]
-    kept, wh = _support([_ev("apogee", 150, 1200.0)],
-                        {"stage1": _track(ts, [1.0] * len(ts), status=st, alt=v)})
-    assert kept["apogee"]["value"] == 1000.0 and kept["apogee"]["bound"] == "lower"
-
-
-def test_extreme_without_read_samples_is_withheld():
-    ts = _rng(0, 200)
-    kept, wh = _support([_ev("peak_speed", 100, 1000.0)],
-                        {"stage1": _track(ts, [1000.0] * len(ts), status="model")})
-    assert "peak_speed" not in kept
-    assert wh["peak_speed"]["reason"] == "no read samples" and "bound" not in wh["peak_speed"]
-
-
-def test_peak_at_end_of_data_without_seco_is_a_bound():
-    ts = _rng(0, 104)
-    v = [float(t) for t in ts]
-    kept, wh = _support([_ev("peak_speed", 104, 104.0)], {"stage1": _track(ts, v)})
-    assert kept["peak_speed"]["bound"] == "lower"
-    assert wh["peak_speed"]["reason"] == "data ends 0 s after the event"
-
-
-def test_peak_after_a_supported_seco_needs_no_data_after():
-    ts = _rng(0, 104)
-    v = [float(t) for t in ts]
-    # SECO at T+103 is not supported (data ends 1 s after): no coast waiver, peak is a bound
-    kept, wh = _support([_ev("seco", 103, 103.0), _ev("peak_speed", 104, 104.0)],
-                        {"stage1": _track(ts, v)})
-    assert "seco" in wh and kept["peak_speed"]["bound"] == "lower"
-    # SECO at T+100 is supported: the coast after it needs no data, peak at T+104 is exact
-    kept, wh = _support([_ev("seco", 100, 100.0), _ev("peak_speed", 104, 104.0)],
-                        {"stage1": _track(ts, v)})
-    assert "seco" in kept and "bound" not in kept["peak_speed"] and not wh
-    # a SECO after the peak gives no waiver
-    kept, wh = _support([_ev("seco", 102, 102.0), _ev("peak_speed", 101, 101.0)],
-                        {"stage1": _track(ts, [min(float(t), 101.0) for t in ts])})
-    assert kept["peak_speed"]["bound"] == "lower"
-
-
-def test_plateau_maximum_is_exact_at_any_sample_holding_it():
-    ts = _rng(0, 200)
-    alt = [150.0 if 95 <= t <= 105 else 100.0 for t in ts]
-    kept, wh = _support([_ev("apogee", 100, 150.0)],
-                        {"stage1": _track(ts, [1000.0] * len(ts), alt=alt)})
-    assert "bound" not in kept["apogee"] and not wh
-
+# Round 7: the support.event_support tests (11 transition and 11 extreme tests) were removed
+# with support.py; the same rules, now one gate (gate.gate), are tested in test_round7.py.
 
 # ---------------------------------------------------------------- pipeline glue
 
@@ -251,48 +56,9 @@ def test_withheld_events_warn_and_raise_severity():
     assert pipeline.withheld_warnings([{"label": "x", "reason": "r"}], [], "high") == "high"
 
 
-def test_slot_times_exclude_frames_whose_pairs_were_not_used():
-    r = pd.DataFrame({"mt": [10.0, 11.0, 12.0], "clock_ok": [True] * 3,
-                      "R1_present": [True] * 3, "R2_present": [False] * 3})
-    tr = _track([10, 11, 12], [1.0] * 3, slot="R")
-    assert pipeline._slot_times(r, {"stage2": tr})["stage2"].tolist() == [10.0, 11.0, 12.0]
-    tr.attrs["unused_t"] = [11]
-    assert pipeline._slot_times(r, {"stage2": tr})["stage2"].tolist() == [10.0, 12.0]
-
-
-# ---------------------------------------------------------------- principle B (Starship)
-
-def _row(mt, L1=None, L2=None, R1=None, R2=None):
-    return dict(mt=mt, L1=L1, L2=L2, R1=R1, R2=R2, R2_present=R2 is not None, cinema=False)
-
-
-def _stack(t0, t1):
-    return [_row(t, R1=str(1000 + 40 * t), R2=str(round(0.5 * t, 1))) for t in range(t0, t1 + 1)]
-
-
-def _ship_after(t0, t1):
-    return [_row(t, L1=str(5000 + 40 * (t - 140)), L2="70") for t in range(t0, t1 + 1)]
-
-
-def test_stack_rows_after_a_hole_before_separation_go_to_the_ship_only():
-    # stack readings T+100..120, hole T+121..129, stack again T+130..140, then two vehicles
-    rows = _stack(100, 120) + _stack(130, 140) + _ship_after(141, 160)
-    tr = vehicles.build_tracks(pd.DataFrame(rows), "starship")
-    b = tr["booster"]
-    have = b.loc[b["speed_kmh"].notna(), "mt"].tolist()
-    assert not any(130 <= t <= 140 for t in have)
-    assert any(a <= 130 and 140 <= z for a, z in b.attrs["unassigned"])
-    assert all(t in tr["ship"]["mt"].tolist() for t in range(130, 141))
-
-
-def test_stack_rows_with_one_second_steps_stay_with_both():
-    rows = _stack(100, 140) + _ship_after(141, 160)
-    tr = vehicles.build_tracks(pd.DataFrame(rows), "starship")
-    b = tr["booster"]
-    have = b.loc[b["speed_kmh"].notna(), "mt"].tolist()
-    assert all(t in have for t in range(100, 141))
-    assert not b.attrs["unassigned"]
-
+# Round 7: _slot_times (slot presence as support) and the Starship STACK_HOLE_S rule are
+# gone. Slot presence is never support (test_round7), and booster stack copies are kept only up
+# to MECO + 3 s, or to the last sample under thrust when MECO is undecided (pipeline).
 
 # ---------------------------------------------------------------- anomaly (D, F6-5)
 

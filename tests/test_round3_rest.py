@@ -98,8 +98,16 @@ def _at(track, mt):
     return sel.iloc[0]
 
 
+def _stack_rows():
+    """Combined stack T+0..39 (round 7: physically possible climb, t^2/200 km at 50 t km/h,
+    and a 60 s break before the T+100 layout so that the jump to the synthetic post-separation
+    values is within 6 g; the old rows climbed faster than the vehicle moved and jumped by
+    4000 km/h in 1 s at separation, which the plausibility rule now rejects)."""
+    return [_row(mt, L1=str(50 * mt), L2="%.1f" % (mt * mt / 200.0), R1="1.5") for mt in range(40)]
+
+
 def _falcon_rows():
-    rows = [_row(mt, L1=str(50 * mt), L2="%.1f" % (0.5 * mt), R1="1.5") for mt in range(100)]
+    rows = _stack_rows()
     rows += [_row(mt, L1=str(5000 - 20 * (mt - 100)), L2="%.1f" % (50 + 0.2 * (mt - 100)),
                   R1=str(5000 + 100 * (mt - 100)), R2=str(mt - 50)) for mt in range(100, 150)]
     return rows                                  # separation at 100, last stage 2 speed 9900
@@ -113,7 +121,7 @@ def _hist_rows(v1, h1, rate1=0, v2=9000, h2=150.0, patch=None):
     """Separation at 100; for mt 100..149 stage 1 (left) has speed v1 + rate1 * (mt - 150)
     and altitude h1, stage 2 (right) has constant speed v2 and altitude h2. patch
     replaces single left speeds: {mt: text}."""
-    rows = [_row(mt, L1=str(50 * mt), L2="%.1f" % (0.5 * mt), R1="1.5") for mt in range(100)]
+    rows = _stack_rows()
     for mt in range(100, 150):
         s = str(v1 + rate1 * (mt - 150))
         rows.append(_row(mt, L1=(patch or {}).get(mt, s), L2="%.1f" % h1,
@@ -290,12 +298,13 @@ def test_left_history_window_is_20_s(mt, fits):
 
 
 def test_left_history_uses_last_6_readings():
-    # stage 1 reads 4700 at mt 144 and 4000 otherwise. A fit over exactly the last 6
-    # readings (144..149) predicts 3767 at mt 150 with a tolerance of 149 km/h; over 5
-    # readings it predicts 4000 (tolerance 50), over 7 it predicts 3900 (tolerance 100).
-    rows = _hist_rows(4000, 60.0, patch={144: "4700"}) + [_row(150, L1="3767", L2="60.0")]
+    # stage 1 reads 4400 at mt 144 and 4000 otherwise (round 7: the old 4700 spike is beyond
+    # 6 g and is now rejected). A fit over exactly the last 6 readings (144..149) predicts
+    # 3867 at mt 150 with a tolerance of 106 km/h; over 5 readings it predicts 4000
+    # (tolerance 50), over 7 it predicts 3943 (tolerance 78): only 6 accept 3800.
+    rows = _hist_rows(4000, 60.0, patch={144: "4400"}) + [_row(150, L1="3800", L2="60.0")]
     tr = _build(rows)
-    assert _at(tr["stage1"], 150)["speed_kmh"] == 3767.0
+    assert _at(tr["stage1"], 150)["speed_kmh"] == 3800.0
     assert vehicles.ambiguous_left_frames(tr) == 0
 
 
@@ -394,7 +403,8 @@ def test_f9b_base_run_still_has_max_q(base_run):
 def test_left_pair_at_10000_continuing_stage1_stays_stage1():
     # director test (round 3, kills mutant v10): a stage 1 speed of 10,000 km/h, below
     # the 12,000 km/h hard limit, is assigned by continuity, not by speed
-    rows = _hist_rows(10000, 60.0, v2=20000, h2=150.0) + [_row(150, L1="10000", L2="60.0")]
+    # round 7: stage 2 at 12,000 km/h (the old 20,000 was a jump beyond 6 g from the stack)
+    rows = _hist_rows(10000, 60.0, v2=12000, h2=150.0) + [_row(150, L1="10000", L2="60.0")]
     tr = _build(rows)
     assert _at(tr["stage1"], 150)["speed_kmh"] == 10000.0
     assert 150 not in _mts(tr, "stage2")

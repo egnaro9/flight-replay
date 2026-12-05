@@ -184,8 +184,12 @@ def test_catchup_short_delayed_segment(nb, base_run, tmp_path):
     assert np.allclose(mt, vt - 779)
     assert _wrong(out, base_out) == (0, 0)
     doc = _doc(out)
-    assert _meco(doc) == pytest.approx(150, abs=0.5)
-    assert _meco(doc) == pytest.approx(_meco(_doc(base_out)))
+    # round 7 (rule 3): the delayed strips leave a gap in the read data before the cutoff, so
+    # MECO is withheld with a reason naming the gap (it used to be detected at T+150)
+    assert not any(e["key"] == "meco" for e in doc["events"])
+    wh = {x["key"]: x for x in doc["events_withheld"]}
+    assert wh["meco"]["reason"].startswith("gap")
+    assert _meco(_doc(base_out)) == pytest.approx(150, abs=0.5)
     w = _warnings(doc)
     assert len(_starts(w, "stream gap or stall")) == 2
     assert not _starts(w, "clock glitch")

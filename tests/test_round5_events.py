@@ -57,14 +57,16 @@ def clip_run(tmp_path_factory):
 def test_base_run_exact_events(base_run):
     rc, doc = base_run
     assert rc == 0
-    sep = exact(doc, "stage_sep", "stage2")
-    assert sep is not None and _at(sep, 165)
-    ses = exact(doc, "ses1", "stage2")
-    assert ses is not None and _at(ses, 165)
+    # round 7: stage 2 has no read speed T+153..165, so the overlay switch and SES-1 at T+165
+    # have no own data before them and are withheld; stage 2 data ends at 138 km, from where an
+    # unpowered fall could exceed the peak, so the peak is an at-least bound
+    wh = {w["key"]: w for w in doc["events_withheld"]}
+    assert exact(doc, "stage_sep", "stage2") is None and "T+153..165" in wh["stage_sep"]["reason"]
+    assert exact(doc, "ses1", "stage2") is None and "ses1" in wh
     seco = exact(doc, "seco", "stage2")
     assert seco is not None and _at(seco, 525)
-    pk2 = exact(doc, "peak_speed", "stage2")
-    assert pk2 is not None and _at(pk2, 529)
+    pk2 = _events(doc, "peak_speed", "stage2")
+    assert pk2 and pk2[0]["bound"] == "lower" and _at(pk2[0], 529)
     pk1 = _events(doc, "peak_speed", "stage1")
     assert pk1, "stage 1 peak speed should be reported"
     assert float(pk1[0]["value"]) == pytest.approx(8012)

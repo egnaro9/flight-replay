@@ -99,9 +99,15 @@ def _pair_row(mt, swapped=False, s1=None, s2=None):
     return _row(mt, L1=str(int(a[0])), L2="%.1f" % a[1], R1=str(int(b[0])), R2="%.1f" % b[1])
 
 
+def _stack(n=100):
+    """Stack rows T+0..n-1. Round 7: altitude t^2/200 km (the old 0.5 t km climbed faster than
+    the vehicle moved, which the plausibility rule rejects)."""
+    return [_row(mt, L1=str(50 * mt), L2="%.1f" % (mt * mt / 200.0), R1="1.5") for mt in range(n)]
+
+
 def _cont_rows(end=150):
     """Stack up to mt 99, then both stages (continuous with the stack) to end - 1."""
-    rows = [_row(mt, L1=str(50 * mt), L2="%.1f" % (0.5 * mt), R1="1.5") for mt in range(100)]
+    rows = _stack()
     return rows + [_pair_row(mt) for mt in range(100, end)]
 
 
@@ -120,7 +126,9 @@ def _mts(tr, name):
 
 
 def _hist_rows(v1, h1, v2=9000, h2=150.0):
-    rows = [_row(mt, L1=str(50 * mt), L2="%.1f" % (0.5 * mt), R1="1.5") for mt in range(100)]
+    # round 7: stack to T+39 only, so that the jump to the synthetic stage values at T+100 is
+    # within 6 g and the stage climb rate
+    rows = _stack(40)
     for mt in range(100, 150):
         rows.append(_row(mt, L1=str(v1), L2="%.1f" % h1, R1=str(v2), R2="%.1f" % h2))
     return rows
@@ -252,9 +260,11 @@ def test_both_pairs_missing_their_histories_keep_the_usual_layout():
     # director edit (round 4): p14b1 dropped both pairs here, which lost 24 real NG-25 values
     # at the stage 1 re-entry burn and the stage 2 ignition; without evidence for a swap the
     # side convention holds (a swap needs a pair that fits the other stage)
-    tr = _build(_cont_rows() + [_row(150, L1="7000", L2="80.0", R1="3000", R2="30.0")])
-    assert _at(tr["stage1"], 150)["speed_kmh"] == 7000.0
-    assert _at(tr["stage2"], 150)["speed_kmh"] == 3000.0
+    # round 7: both pairs leave the fit tolerance but stay within 6 g of their stage (the old
+    # 7000 / 3000 km/h were jumps of about 3000 km/h in 1 s and are now given to no stage)
+    tr = _build(_cont_rows() + [_row(150, L1="4300", L2="60.0", R1="10300", R2="100.0")])
+    assert _at(tr["stage1"], 150)["speed_kmh"] == 4300.0
+    assert _at(tr["stage2"], 150)["speed_kmh"] == 10300.0
     assert vehicles.ambiguous_left_frames(tr) == 0
 
 
@@ -324,12 +334,14 @@ def test_post_meco_rise_flags_a_rise_starting_30_s_after_meco():
 
 
 def test_left_only_pair_above_stage1_max_goes_to_stage2_despite_stage1_continuity():
-    # kills p17: with STAGE1_MAX_KMH = 20000 the pair continues stage 1 and is given to it
-    rows = [_row(mt, L1=str(50 * mt), L2="%.1f" % (0.5 * mt), R1="1.5") for mt in range(100)]
+    # kills p17: with STAGE1_MAX_KMH = 20000 the pair continues stage 1 and is given to it.
+    # Round 7: stage 2 at 15100 km/h (15000 continues it; the old 20000 made 15000 a 6 g
+    # violation for stage 2) and the stack ends at T+29 so that the jump at T+100 is possible
+    rows = _stack(30)
     for mt in range(100, 150):
         v1 = int(round(5000 + 9990 * (mt - 100) / 49))
-        rows.append(_row(mt, L1=str(v1), L2="60.0", R1="20000", R2="150.0"))
-    rows.append(_row(150, L1="15000", L2="60.0"))
+        rows.append(_row(mt, L1=str(v1), L2="100.0", R1="15100", R2="100.0"))
+    rows.append(_row(150, L1="15000", L2="100.0"))
     tr = _build(rows)
     assert 15000 > vehicles.STAGE1_MAX_KMH
     assert 150 not in _mts(tr, "stage1")

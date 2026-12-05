@@ -765,47 +765,152 @@ def _sustained(pg, i, level):
     return bool(np.isfinite(w).any() and np.nanmedian(w) > level)
 
 
-def _find_meco(mt, pg, limit):
-    """Index of MECO: last sample above MECO_HI of the first sustained drop
-    (sustained > MECO_HI, then < MECO_LO within MECO_WITHIN_S) at or after
-    MECO_MIN_S; if there is none that late, of the last such drop. Later drops
-    (boostback or entry burn cutoff) are therefore not taken for MECO."""
-    with np.errstate(invalid="ignore"):
-        cand = [int(i) for i in np.flatnonzero((mt <= limit) & (pg > MECO_HI))
-                if np.any(pg[i + 1:i + 1 + MECO_WITHIN_S] < MECO_LO)
-                and _sustained(pg, i, MECO_HI)]
-        if not cand:
-            return None
-        late = [i for i in cand if mt[i] >= MECO_MIN_S]
-        if not late:
-            return cand[-1]
-        i = late[0]
-        j = i + 1 + int(np.argmax(pg[i + 1:i + 1 + MECO_WITHIN_S] < MECO_LO))
-        hi = np.flatnonzero(pg[i:j] > MECO_HI)
-    return int(i + hi[-1]) if len(hi) else i
+def usable(d, taint=()):
+    """Samples a detector may decide from (director code, round 7): speed READ from the
+    overlay, proper_g finite, and the frame not tainted (stage identity uncertain)."""
+    mt = _col(d, "mt")
+    ok = np.isfinite(_col(d, "proper_g"))
+    if "speed_kmh" in d:
+        ok &= np.isfinite(_col(d, "speed_kmh"))
+    if "speed_status" in d:
+        ok &= d["speed_status"].to_numpy(object).astype(str) == "read"
+    if len(taint):
+        ok &= ~np.isin(np.round(mt), np.asarray(sorted(taint), float))
+    return ok
 
 
-def find_meco(d, limit=None):
-    """Mission second of MECO from the proper_g of a derived track, or None."""
+def on_usable(fn, mt, pg, ok, *args):
+    """Run a walker on the usable samples only (director code). An unusable sample is a
+    missing sample: the walker stops only where consecutive usable samples are more than
+    GAP_S apart, the same continuity rule the gate uses. The returned index refers to the
+    full arrays again."""
+    idx = np.flatnonzero(ok)
+    w = fn(mt[idx], pg[idx], np.ones(len(idx), bool), *args)
+    if isinstance(w, dict) and w.get("i") is not None:
+        w["i"] = int(idx[w["i"]])
+    return w
+
+
+def meco_walk(d, limit=None, taint=()):
+    """walk_meco on a derived track: dict(t, reason, last_thrust_t) (t None if undecided)."""
     mt, pg = _col(d, "mt"), _col(d, "proper_g")
-    i = _find_meco(mt, pg, MECO_FALLBACK_LIMIT_S if limit is None else limit)
-    return None if i is None else int(mt[i])
+    w = on_usable(walk_meco, mt, pg, usable(d, taint), MECO_FALLBACK_LIMIT_S if limit is None else limit)
+    w["t"] = None if w["i"] is None else int(mt[w["i"]])
+    return w
 
 
-def _find_seco(mt, pg):
-    """Index of the last sustained sample above SECO_HI after SECO_AFTER_S that
-    is followed within SECO_LAG_S by a quiet run (< SECO_LO) of SECO_QUIET_S, or
-    of at least SECO_QUIET_END_S if the quiet lasts to the end of data."""
-    fin = np.flatnonzero(np.isfinite(pg))
+def find_meco(d, limit=None, taint=()):
+    """Mission second of MECO from the proper_g of a derived track, or None (undecided)."""
+    return meco_walk(d, limit, taint)["t"]
+
+
+# ---- round 7 walkers (Fable p18a): decide only from usable samples, never fall back
+
+GAP_S = 2
+
+
+def _gap_reason(mt, ok, k):
+    """Text naming the gap around index k: from the last ok sample before k to
+    the next ok sample at or after k (k itself when the gap is a time step)."""
+    before = np.flatnonzero(ok[:k])
+    after = k + np.flatnonzero(ok[k:])
+    a = "%g" % mt[before[-1]] if len(before) else "start"
+    b = "%g" % mt[after[0]] if len(after) else "end"
+    return "gap or unusable sample at T+%s..%s s" % (a, b)
+
+
+def _broken(mt, ok, k):
+    """True if sample k is not ok or lies more than GAP_S after sample k - 1."""
+    return bool(not ok[k] or (k > 0 and mt[k] - mt[k - 1] > GAP_S))
+
+
+def walk_meco(mt, pg, ok, limit):
+    """Walk forward from MECO_MIN_S to limit and return the first thrust cutoff
+    (sustained > MECO_HI, then < MECO_LO within MECO_WITHIN_S) as
+    dict(i, reason, last_thrust_t). Stops undecided at the first gap or
+    unusable sample; never falls back to another candidate."""
+    res = dict(i=None, reason=None, last_thrust_t=None)
+    n = len(mt)
+    late = np.flatnonzero(mt >= MECO_MIN_S)
+    if not len(late) or mt[late[0]] > limit:
+        res["reason"] = "no usable data after T+%g s" % MECO_MIN_S
+        return res
+    start = int(late[0])
+    if mt[start] - MECO_MIN_S > GAP_S:  # the cutoff could hide before the first sample
+        res["reason"] = _gap_reason(mt, ok, start)
+        return res
+    i = start
+    while i < n and mt[i] <= limit:
+        if not ok[i] or (i > start and mt[i] - mt[i - 1] > GAP_S):
+            res["reason"] = _gap_reason(mt, ok, i)
+            return res
+        if pg[i] > MECO_HI and _sustained(pg, i, MECO_HI):
+            res["last_thrust_t"] = float(mt[i])
+            j = i + 1
+            while j < n and mt[j] <= mt[i] + MECO_WITHIN_S:
+                if _broken(mt, ok, j):
+                    res["reason"] = _gap_reason(mt, ok, j)
+                    return res
+                if pg[j] < MECO_LO:
+                    hi = np.flatnonzero(pg[i:j] > MECO_HI)
+                    res["i"] = int(i + hi[-1])
+                    return res
+                j += 1
+        i += 1
+    res["reason"] = "no thrust cutoff found up to T+%g s" % limit
+    return res
+
+
+def walk_recovery(mt, pg, ok, t0, need_dip, within=None):
+    """First sample after t0 with proper g above RECOVER_G that stays above it
+    for SUSTAIN_S samples (with need_dip only after a sample below RECOVER_G),
+    as dict(i, reason). Undecided at the first gap or unusable sample."""
+    n = len(mt)
+    sel = mt > t0
+    if within is not None:
+        sel &= mt <= t0 + within
+    idx = np.flatnonzero(sel)
+    if not len(idx):
+        return dict(i=None, reason="no usable data after T+%g s" % t0)
+    first = int(idx[0])
+    if mt[first] - t0 > GAP_S:
+        return dict(i=None, reason="no usable data from T+%g to T+%g s" % (t0, mt[first]))
+    armed = not need_dip
+    for i in map(int, idx):
+        if not ok[i] or (i > first and mt[i] - mt[i - 1] > GAP_S):
+            return dict(i=None, reason=_gap_reason(mt, ok, i))
+        if not armed:
+            armed = bool(pg[i] < RECOVER_G)
+            continue
+        if not pg[i] > RECOVER_G:
+            continue
+        held = True
+        for k in range(i + 1, i + SUSTAIN_S):
+            if k >= n:  # data ends before the recovery can be confirmed
+                held = False
+                break
+            if _broken(mt, ok, k):
+                return dict(i=None, reason=_gap_reason(mt, ok, k))
+            if pg[k] <= RECOVER_G:
+                held = False
+                break
+        if held:
+            return dict(i=i, reason=None)
+    return dict(i=None, reason="no recovery found")
+
+
+def _seco_candidate(mt, p):
+    """Candidate index as in the old _find_seco, on proper g masked to ok samples."""
+    fin = np.flatnonzero(np.isfinite(p))
     if not len(fin):
         return None
     end = int(fin[-1]) + 1
     with np.errstate(invalid="ignore"):
-        for i in np.flatnonzero((mt > SECO_AFTER_S) & (pg > SECO_HI))[::-1]:
-            if not _sustained(pg, i, SECO_HI):
+        for i in np.flatnonzero((mt > SECO_AFTER_S) & (p > SECO_HI))[::-1]:
+            if not _sustained(p, i, SECO_HI):
                 continue
             for j in range(i + 1, min(i + 1 + SECO_LAG_S, end)):
-                w = pg[j:min(j + SECO_QUIET_S, end)]
+                w = p[j:min(j + SECO_QUIET_S, end)]
                 if not (w[0] < SECO_LO) or np.any(w >= SECO_LO):
                     continue
                 if len(w) == SECO_QUIET_S and np.isfinite(w).sum() >= SECO_QUIET_S - 1:
@@ -815,23 +920,32 @@ def _find_seco(mt, pg):
     return None
 
 
-def _first_recovery(mt, pg, t0, need_dip, within=None):
-    """Index of the first sample after t0 with proper g above RECOVER_G that
-    stays above it for SUSTAIN_S. With need_dip the search starts only after a
-    sample below RECOVER_G has been seen."""
-    sel = mt > t0
-    if within is not None:
-        sel &= mt <= t0 + within
-    armed = not need_dip
-    with np.errstate(invalid="ignore"):
-        for i in np.flatnonzero(sel):
-            if not armed:
-                armed = bool(pg[i] < RECOVER_G)
-                continue
-            if pg[i] > RECOVER_G:
-                w = pg[i:i + SUSTAIN_S]
-                if np.isfinite(w).sum() >= SUSTAIN_S - 1 and not np.any(w <= RECOVER_G):
-                    return int(i)
+def walk_seco(mt, pg, ok):
+    """SECO candidate found from the end using ok samples only, as
+    dict(i, reason). Undecided if any sample from the candidate to the end of
+    the track is unusable or follows a gap (a later burn could hide there)."""
+    i = _seco_candidate(mt, np.where(ok, pg, np.nan))
+    if i is None:
+        return dict(i=None, reason="no SECO candidate found")
+    for k in range(i + 1, len(mt)):
+        if _broken(mt, ok, k):
+            return dict(i=None, reason=_gap_reason(mt, ok, k))
+    return dict(i=i, reason=None)
+
+
+def boostback_decided(mt, ok, meco_t, t_end):
+    """None if the boostback window (meco_t + BOOST_AFTER_S .. t_end + SUSTAIN_S)
+    is covered by ok samples without gaps, else the reason naming the gap."""
+    a = meco_t + BOOST_AFTER_S
+    idx = np.flatnonzero((mt >= a) & (mt <= t_end + SUSTAIN_S))
+    if not len(idx):
+        return "no usable data from T+%g to T+%g s" % (a, t_end + SUSTAIN_S)
+    first = int(idx[0])
+    if mt[first] - a > GAP_S:
+        return _gap_reason(mt, ok, first)
+    for k in map(int, idx):
+        if not ok[k] or (k > first and mt[k] - mt[k - 1] > GAP_S):
+            return _gap_reason(mt, ok, k)
     return None
 
 
@@ -848,7 +962,7 @@ def _peak_window(q, m, frac=0.99):
     return i, a, b
 
 
-def events(tracks, family, notes=None):
+def events(tracks, family, notes=None, taint=(), undecided=None):
     """Flight events from derived tracks: list of {key, label, t, value, vehicle, method}.
 
     value: max_q in kPa; meco, stage_sep, ses1, seco, peak_speed in km/h; apogee
@@ -861,6 +975,7 @@ def events(tracks, family, notes=None):
     do not cover the peak window (see maxq_coverage); if notes is a list, a
     "Max Q not reported: <reason>" string is appended to it in that case."""
     first, second = FAMILY_TRACKS[family]
+    und = undecided if undecided is not None else {}
     lead = first if first in tracks else next(iter(tracks), None)
     if lead is None:
         return []
@@ -876,9 +991,9 @@ def events(tracks, family, notes=None):
     # a window that touches the first q sample, sits within MAXQ_MARGIN_S of either
     # end of the usable data, or has a gap longer than MAXQ_GAP_S nearby may hide
     # the true peak: no max_q event then, and the reason goes to notes
-    usable = np.asarray(np.isfinite(q) & _status_ok(d, "speed_status")
-                        & _status_ok(d, "alt_status"), bool)
-    why = _maxq_reason(mt, usable, fin_q, i, a, b)
+    q_ok = np.asarray(np.isfinite(q) & _status_ok(d, "speed_status")
+                      & _status_ok(d, "alt_status"), bool)
+    why = _maxq_reason(mt, q_ok, fin_q, i, a, b)
     if why is not None and notes is not None:
         notes.append("Max Q not reported: " + why)
     if why is None:
@@ -898,8 +1013,13 @@ def events(tracks, family, notes=None):
     if first in tracks:
         d = tracks[first]
         meco_t = d.attrs.get("meco_t")
-        if meco_t is None:
-            meco_t = find_meco(d, sep + 10 if sep is not None else None)
+        if meco_t is None and "meco_reason" in d.attrs:   # the pipeline walked it: no re-detection
+            und["meco"] = d.attrs["meco_reason"]
+        elif meco_t is None:
+            w = meco_walk(d, sep + 10 if sep is not None else None, taint)
+            meco_t = w["t"]
+            if meco_t is None:
+                und["meco"] = w["reason"]
         if meco_t is not None:
             ev.append(_event("meco", "MECO", meco_t, _at(d, "speed_kmh", meco_t), first,
                              "first sustained proper_g > 1.2 followed within 5 s by < 0.6 at or "
@@ -908,7 +1028,10 @@ def events(tracks, family, notes=None):
         if meco_t is not None and second in tracks:
             d = tracks[second]
             mt, pg = _col(d, "mt"), _col(d, "proper_g")
-            i = _first_recovery(mt, pg, meco_t, True, HOT_STAGE_WITHIN_S)
+            w = on_usable(walk_recovery, mt, pg, usable(d, taint), meco_t, True, HOT_STAGE_WITHIN_S)
+            i = w["i"]
+            if i is None:
+                und["stage_sep"] = w["reason"]
             if i is not None:
                 ev.append(_event("stage_sep", "Hot staging", mt[i], _col(d, "speed_kmh")[i],
                                  second, "ship acceleration recovery after booster MECO", 1))
@@ -921,7 +1044,10 @@ def events(tracks, family, notes=None):
         if meco_t is not None and second in tracks:
             d = tracks[second]
             mt, pg = _col(d, "mt"), _col(d, "proper_g")
-            i = _first_recovery(mt, pg, meco_t + STACK_KEEP_S, False)
+            w = on_usable(walk_recovery, mt, pg, usable(d, taint), meco_t + STACK_KEEP_S, False)
+            i = w["i"]
+            if i is None:
+                und["ses1"] = w["reason"]
             if i is not None:
                 method = ("first stage 2 proper_g > 0.6 sustained 5 s after MECO + 3 s; "
                           "value km/h")
@@ -932,7 +1058,16 @@ def events(tracks, family, notes=None):
     if second in tracks:
         d = tracks[second]
         mt, pg = _col(d, "mt"), _col(d, "proper_g")
-        i = _find_seco(mt, pg)
+        w = on_usable(walk_seco, mt, pg, usable(d, taint))
+        i = w["i"]
+        if i is None:
+            und["seco"] = w["reason"]
+            # director edit: say when a cutoff is visible only with unusable samples
+            fin = np.isfinite(pg)
+            w_all = on_usable(walk_seco, mt, pg, fin) if fin.any() else {"i": None}
+            if w["reason"] == "no SECO candidate found" and w_all.get("i") is not None:
+                und["seco"] = (f"the cutoff near T+{int(mt[w_all['i']])} is seen only in samples "
+                               "that are not read or of uncertain stage identity")
         if i is not None:
             ev.append(_event("seco", "SECO", mt[i], _col(d, "speed_kmh")[i], second,
                              "last sustained proper_g > 0.6 after T+300 s followed by at least "

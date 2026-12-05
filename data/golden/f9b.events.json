@@ -25,18 +25,6 @@
    "vehicle": "stage1"
   },
   {
-   "key": "stage_sep",
-   "t": 165,
-   "value": 7827.0,
-   "vehicle": "stage2"
-  },
-  {
-   "key": "ses1",
-   "t": 165,
-   "value": 7974.0,
-   "vehicle": "stage2"
-  },
-  {
    "key": "apogee",
    "t": 261,
    "value": 114.0,
