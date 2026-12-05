@@ -506,7 +506,7 @@ Runs 3 and 4 are the two consecutive clean runs; nothing was edited between them
 
 ## Round 7 (red team 9:30 PM, NOT APPROVED: 187 of 1961 runs of a new, unseen sweep exit 0 silently wrong)
 
-Erik's rule: stop patching per repro; implement the single rule R* as one gate that every reported event and every per-stage sample passes, and replace the hole-edge heuristics. Governance: only the 19 representative repros of the new sweep (`/workspace/fr-review/rt7/repros`, copied as diff fixtures into `tests/fixtures/rt7_repros/`) and unit tests written from the rule were used; the full sweep inputs and the red team's evaluation outputs were not read or run. Constants are physical limits, documented in `gate.py` and the README (6 g = 211.8 km/h per second rounded to 212; 10 s window = twice the detectors' 5 s spans; 2 s = one missing strip; 9.85 m/s2 above surface gravity; 0.6 g = the detectors' thrust threshold). No constant was changed to make a repro pass; after the first implementation all 19 repros were clean.
+Erik's rule: stop patching per repro; implement the single rule R* as one gate that every reported event and every per-stage sample passes, and replace the hole-edge heuristics. Governance: only the 19 representative repros of the new sweep (`[REDACTED-WORKDIR]/fr-review/rt7/repros`, copied as diff fixtures into `tests/fixtures/rt7_repros/`) and unit tests written from the rule were used; the full sweep inputs and the red team's evaluation outputs were not read or run. Constants are physical limits, documented in `gate.py` and the README (6 g = 211.8 km/h per second rounded to 212; 10 s window = twice the detectors' 5 s spans; 2 s = one missing strip; 9.85 m/s2 above surface gravity; 0.6 g = the detectors' thrust threshold). No constant was changed to make a repro pass; after the first implementation all 19 repros were clean.
 
 Three Fable calls (nohup, one small prompt per module): p18a detector walkers without fallback (`physics.walk_meco`, `walk_recovery`, `walk_seco`, `boostback_decided`), p18b stage identity (`vehicles.plausible`, Falcon and Starship assignment rewritten), p18c `flightreplay/gate.py` (replaces `support.py`, which is deleted).
 
@@ -583,4 +583,8 @@ Human input: 1 more message, 9:30 PM (round 7).
 |---|---|---|---|
 | 1 | write | 10:13 to 10:22 PM | 21/23 failed: pytest (leave-one-out expected 23 comparisons, got 20) and readme-test-count |
 | 2 | write (474 tests, leave-one-out test, README limits and LOO note, mutant tests) | 11:58 PM to 12:06 AM | 23/23 passed |
+| 3 | `--check` | 12:09 to 12:18 AM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 12:19 to 12:28 AM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 458 before, 474 after.
 
