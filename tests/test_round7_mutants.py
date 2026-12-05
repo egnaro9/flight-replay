@@ -135,3 +135,55 @@ def test_starship_lone_left_pair_that_fits_both_stages_goes_to_neither():
     for name in ("ship", "booster"):
         assert not _has(tr[name], 100)
         assert 100 in tr[name].attrs["tainted_t"] and (100, 100) in tr[name].attrs["unassigned"]
+
+
+# ---------------------------------------------------------------- pipeline wiring (p02 to p06)
+# Director-written. Four of the red team repros are run end to end and the telemetry.json text
+# that proves each wire (taint into the gate, boostback undecided, dependency reason, warnings).
+import json
+import os
+import sys
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPROS = ("ng25__stage_sep_stage2__slotR1_w30_a-11", "f9b__meco_stage1__swap_k3_o0",
+          "ss15__sep_Rpair_w8_o0")
+
+
+@pytest.fixture(scope="module")
+def docs(tmp_path_factory):
+    out = tmp_path_factory.mktemp("rt7")
+    sys.path.insert(0, os.path.join(ROOT, "validation"))
+    import repro7
+    repro7.main(["--out", str(out), "--only", ",".join(REPROS), "--jobs", "3"])
+    return {k: json.load(open(next((out / k).rglob("telemetry.json")))) for k in REPROS}
+
+
+def _wh(doc):
+    return {(w["key"], w.get("vehicle")): w["reason"] for w in doc["events_withheld"]}
+
+
+def test_tainted_frames_reach_the_gate_and_the_undecided_boostback_is_withheld(docs):
+    d = docs["ng25__stage_sep_stage2__slotR1_w30_a-11"]
+    wh = _wh(d)
+    # p02: taint reaches the gate, so the reason is the uncertain identity, not a read gap
+    assert wh[("stage_sep", "stage2")].startswith("readings of uncertain stage identity")
+    # p03: the boostback walker could not decide (frames given to no stage), so nothing is reported
+    assert not any(e["key"].startswith("boostback") for e in d["events"])
+    assert wh[("boostback_start", "stage1")].startswith("boostback not decided")
+    assert wh[("boostback_end", "stage1")].startswith("boostback not decided")
+
+
+def test_dependents_of_an_undecided_meco_give_the_reason_and_the_stack_trim_is_warned(docs):
+    d = docs["f9b__meco_stage1__swap_k3_o0"]
+    assert _wh(d)[("ses1", "stage2")] == "needs MECO, which is not reported"          # p06
+    assert any(w.startswith("MECO not decided") and "copied stack rows kept on the stage2 only up to T+"
+               in w for w in d["warnings"])                                             # p04
+    assert any(w.startswith("3 frames with readings given to no stage") for w in d["warnings"])  # p05
+
+
+def test_unassigned_frames_are_warned_in_telemetry_json(docs):
+    d = docs["ss15__sep_Rpair_w8_o0"]
+    assert any(w.startswith("2 frames with readings given to no stage") and "first T+275" in w
+               for w in d["warnings"])                                                  # p05
