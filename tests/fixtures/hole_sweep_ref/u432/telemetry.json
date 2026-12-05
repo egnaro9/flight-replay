@@ -1,0 +1,50 @@
+{
+"note": "events of the committed 162863a run (unholed ground truth for tests/test_hole_sweep.py)",
+"events": [
+{
+"key": "liftoff",
+"label": "Liftoff",
+"t": 0,
+"value": null,
+"vehicle": "stage1",
+"method": "mission clock zero from timebase fit"
+},
+{
+"key": "max_q",
+"label": "Max Q (window midpoint)",
+"t": 70,
+"value": 36.0,
+"vehicle": "stage1",
+"method": "midpoint of the contiguous window around the q_kpa peak where q is at least 99 percent of the peak, in T+0..150 s where speed and altitude are both read or filled (USSA76, no wind); q is flat near its peak so the argmax time is ill-defined; value is the peak in kPa (the maximum inside the window, not the value at the midpoint); not reported when the window touches the first q sample of the track, because the peak may then lie before the data; also not reported unless usable q samples reach at least 10 s before the window start and after the window end with no gap longer than 2 s between consecutive usable samples in that span, because the true peak may then lie in the missing data",
+"value_is": "window maximum",
+"window": [
+69,
+71
+]
+},
+{
+"key": "meco",
+"label": "MECO",
+"t": 149,
+"value": 7940.0,
+"vehicle": "stage1",
+"method": "first sustained proper_g > 1.2 followed within 5 s by < 0.6 at or after T+90 s (last sample above 1.2); value km/h"
+},
+{
+"key": "apogee",
+"label": "Apogee (stage1)",
+"t": 261,
+"value": 116.0,
+"vehicle": "stage1",
+"method": "altitude maximum inside data (alt_status read); value km"
+},
+{
+"key": "peak_speed",
+"label": "Peak speed (stage1)",
+"t": 369,
+"value": 7960.0,
+"vehicle": "stage1",
+"method": "maximum cleaned speed; value km/h"
+}
+]
+}

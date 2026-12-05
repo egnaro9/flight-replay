@@ -1,0 +1,98 @@
+{
+"note": "events of the committed 162863a run (unholed ground truth for tests/test_hole_sweep.py)",
+"events": [
+{
+"key": "liftoff",
+"label": "Liftoff",
+"t": 0,
+"value": null,
+"vehicle": "stage1",
+"method": "mission clock zero from timebase fit"
+},
+{
+"key": "max_q",
+"label": "Max Q (window midpoint)",
+"t": 71,
+"value": 34.41,
+"vehicle": "stage1",
+"method": "midpoint of the contiguous window around the q_kpa peak where q is at least 99 percent of the peak, in T+0..150 s where speed and altitude are both read or filled (USSA76, no wind); q is flat near its peak so the argmax time is ill-defined; value is the peak in kPa (the maximum inside the window, not the value at the midpoint); not reported when the window touches the first q sample of the track, because the peak may then lie before the data; also not reported unless usable q samples reach at least 10 s before the window start and after the window end with no gap longer than 2 s between consecutive usable samples in that span, because the true peak may then lie in the missing data",
+"value_is": "window maximum",
+"window": [
+70,
+71
+]
+},
+{
+"key": "meco",
+"label": "MECO",
+"t": 137,
+"value": 6092.0,
+"vehicle": "stage1",
+"method": "first sustained proper_g > 1.2 followed within 5 s by < 0.6 at or after T+90 s (last sample above 1.2); value km/h"
+},
+{
+"key": "peak_speed",
+"label": "Peak speed (stage1)",
+"t": 137,
+"value": 6092.0,
+"vehicle": "stage1",
+"method": "maximum cleaned speed; value km/h"
+},
+{
+"key": "stage_sep",
+"label": "Stage separation (overlay switch)",
+"t": 152,
+"value": 5778.0,
+"vehicle": "stage2",
+"method": "overlay switch to stage 2 view (not the physical separation)"
+},
+{
+"key": "ses1",
+"label": "SES-1",
+"t": 152,
+"value": 5911.0,
+"vehicle": "stage2",
+"method": "first stage 2 proper_g > 0.6 sustained 5 s after MECO + 3 s; value km/h; stage 2 data starts here, ignition may be earlier"
+},
+{
+"key": "boostback_start",
+"label": "Boostback start",
+"t": 157,
+"value": 5590.0,
+"vehicle": "stage1",
+"method": "sustained proper_g above 1.0 g between MECO + 5 s and MECO + 120 s; value km/h"
+},
+{
+"key": "boostback_end",
+"label": "Boostback end",
+"t": 203,
+"value": 1949.0,
+"vehicle": "stage1",
+"method": "sustained proper_g above 1.0 g between MECO + 5 s and MECO + 120 s; value km/h"
+},
+{
+"key": "apogee",
+"label": "Apogee (stage1)",
+"t": 238,
+"value": 118.0,
+"vehicle": "stage1",
+"method": "altitude maximum inside data (alt_status read); value km"
+},
+{
+"key": "seco",
+"label": "SECO",
+"t": 518,
+"value": 26858.0,
+"vehicle": "stage2",
+"method": "last sustained proper_g > 0.6 after T+300 s followed by at least 5 s < 0.25 (or at least 3 s to end of data); value km/h"
+},
+{
+"key": "peak_speed",
+"label": "Peak speed (stage2)",
+"t": 521,
+"value": 26866.0,
+"vehicle": "stage2",
+"method": "maximum cleaned speed; value km/h"
+}
+]
+}

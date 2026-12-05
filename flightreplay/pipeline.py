@@ -13,7 +13,8 @@ import pandas as pd
 
 from .charts import proof_chart
 from .glyphs import read_strips
-from .physics import (apply_boostback, event_coverage, MAXQ_GAP_S, MAXQ_MARGIN_S, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S,
+from .support import event_support
+from .physics import (apply_boostback, MAXQ_GAP_S, MAXQ_MARGIN_S, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S,
                       clean_track, derived, events, fill_altitude_model, find_meco, ground_track)
 from .readings import assemble
 from .timebase import BRACKET_S, REPLAY_MIN_N, SWITCH_COST, TREND_WINDOW_S, add_mission_time, apply_segments, fit_offset, fit_segments
@@ -358,6 +359,16 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     warns, severity = list(tb["warnings"]), tb["severity"]
     fam_warns = family_warnings(fam, readings=flight) if family != "auto" else []
     raw = build_tracks(flight, fam)
+    # director glue: Starship rows whose stage identity is uncertain after a hole (vehicles._starship)
+    for vname, tr in raw.items():
+        spans = (getattr(tr, "attrs", {}) or {}).get("unassigned") or []
+        if spans:
+            secs = sum(b - a + 1 for a, b in spans)
+            warns.append(f"{vname}: {secs} s of readings not assigned to the {vname} after a hole "
+                         f"near separation or without continuity (first T+{spans[0][0]}..{spans[0][1]}); "
+                         "stage identity uncertain, not used")
+            if severity == "ok":
+                severity = "warn"
     n_ambiguous = ambiguous_left_frames(raw)
     n_swapped = swapped_frames(raw)
     if n_swapped:
@@ -400,17 +411,10 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
                 ev.append({"key": key, "label": label, "t": int(t), "value": val, "vehicle": vname,
                            "method": "sustained proper_g above 1.0 g between MECO + 5 s and MECO + 120 s; value km/h"})
     ev.sort(key=lambda e: e["t"])
-    # every event except liftoff and Max Q (own rule) needs data on both sides (physics.event_coverage)
-    ev, ev_withheld = event_coverage(ev, vehicles)
-    for w in ev_withheld:
-        if w.get("bound"):
-            warns.append(f"{w['label']} reported only as a lower bound: {w['reason']}; the true "
-                         "maximum and its time may lie in the missing data")
-        else:
-            warns.append(f"{w['label']} not reported: {w['reason']}; the true event may lie in "
-                         "the missing data")
-    if ev_withheld and severity == "ok":
-        severity = "warn"
+    # every event except liftoff and Max Q (own rule) needs READ data of its own stage on both
+    # sides (support.event_support); extremes that fail become "at least" bounds
+    ev, ev_withheld = event_support(ev, vehicles, _slot_times(r, vehicles))
+    severity = withheld_warnings(ev_withheld, warns, severity)
 
     csv = pd.concat([d.assign(vehicle=v) for v, d in vehicles.items()], ignore_index=True)
     csv = csv.rename(columns={"mt": "t"})
@@ -451,3 +455,48 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     with open(out / "debug.json", "w", encoding="ascii") as f:
         json.dump(debug, f, indent=2)
     return doc
+
+
+def withheld_warnings(ev_withheld, warns, severity):
+    """Append one warning per withheld or bounded event; raise severity ok to warn if any.
+    Director glue (round 6), split out of run so it can be tested on its own."""
+    for w in ev_withheld:
+        if w.get("bound"):
+            warns.append(f"{w['label']} reported only as a lower bound: {w['reason']}; the true "
+                         "maximum and its time may lie in the missing data")
+        else:
+            warns.append(f"{w['label']} not reported: {w['reason']}; the true event may lie in "
+                         "the missing data")
+    if ev_withheld and severity == "ok":
+        severity = "warn"
+    return severity
+
+
+def _slot_times(r, vehicles):
+    """Mission seconds at which the overlay slot (L or R) a vehicle is mostly read from has a
+    present reading (speed or altitude), on the time base. Director glue for support.py."""
+    out = {}
+    if r is None or "mt" not in r:
+        return out
+    ok = r["clock_ok"].astype(bool).to_numpy() if "clock_ok" in r else np.ones(len(r), bool)
+    mt = pd.to_numeric(r["mt"], errors="coerce").to_numpy(float)
+    # frames whose gauge pairs could not be given to a stage support no stage (principle B)
+    unused = set()
+    for d in vehicles.values():
+        unused.update(int(x) for x in ((getattr(d, "attrs", {}) or {}).get("unused_t") or []))
+    if unused:
+        ok = ok & ~np.isin(np.round(mt), list(unused))
+    for v, d in vehicles.items():
+        if "source_slot" not in d:
+            continue
+        sl = d["source_slot"].astype(str)
+        sl = sl[sl.isin(["L", "R"])]
+        if not len(sl):
+            continue
+        s = sl.value_counts().idxmax()
+        pres = np.zeros(len(r), bool)
+        for c in (s + "1_present", s + "2_present"):
+            if c in r:
+                pres |= r[c].fillna(False).astype(bool).to_numpy()
+        out[v] = np.unique(mt[pres & ok & np.isfinite(mt)])
+    return out

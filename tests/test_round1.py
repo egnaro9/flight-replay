@@ -140,12 +140,24 @@ def _starship_rows():
     return rows                                  # last ship speed 11900 km/h
 
 
-def test_starship_left_reading_20_percent_off_goes_to_booster():
+def test_starship_left_reading_20_percent_off_is_unassigned():
+    # round 6 (principle B): 9520 km/h is above any booster speed (BOOSTER_MAX_KMH) and does
+    # not continue the ship track, so its stage is uncertain: it goes to neither track and is
+    # recorded as unassigned (round 1 gave it to the booster)
     df = pd.DataFrame(_starship_rows() + [_row(120, L1="9520", L2="20.0")])
     tr = vehicles.build_tracks(df, "starship")
     assert 120 not in tr["ship"]["mt"].tolist()
+    b = tr["booster"]
+    assert not ((b["mt"] == 120) & b["speed_kmh"].notna()).any()
+    assert (120, 120) in tr["booster"].attrs["unassigned"]
+
+
+def test_starship_left_reading_off_ship_below_booster_max_goes_to_booster():
+    df = pd.DataFrame(_starship_rows() + [_row(120, L1="5200", L2="20.0")])
+    tr = vehicles.build_tracks(df, "starship")
+    assert 120 not in tr["ship"]["mt"].tolist()
     r = _at(tr["booster"], 120)
-    assert (r["source_slot"], r["speed_kmh"]) == ("L", 9520.0)
+    assert (r["source_slot"], r["speed_kmh"]) == ("L", 5200.0)
 
 
 def test_starship_left_reading_5_percent_off_stays_with_ship():
