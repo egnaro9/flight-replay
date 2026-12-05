@@ -2,15 +2,15 @@
  "validator": "current",
  "cases": 240,
  "baseline_failures": 0,
- "applied": 2101,
+ "applied": 2100,
  "errors": 0,
  "material_applied": 1589,
  "material_caught": 1531,
  "material_kill_rate": 0.9635,
- "immaterial_applied": 512,
+ "immaterial_applied": 511,
  "immaterial_caught": 59,
  "evalmut_blind_spots": 58,
- "evalmut_coverage_gaps": 453,
+ "evalmut_coverage_gaps": 452,
  "by_operator": {
   "clock_repeat": {
    "material": "40/55",
@@ -53,15 +53,15 @@
    "immaterial": "2/16"
   },
   "swap_5_6": {
-   "material": "24/25",
-   "immaterial": "2/36"
+   "material": "25/26",
+   "immaterial": "2/35"
   },
   "swap_6_8": {
    "material": "34/37",
    "immaterial": "0/26"
   },
   "swap_8_6": {
-   "material": "28/32",
+   "material": "27/31",
    "immaterial": "2/40"
   },
   "swapped_fields": {

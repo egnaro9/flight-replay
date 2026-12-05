@@ -206,6 +206,19 @@ def test_transition_needs_read_samples_ten_seconds_on_both_sides():
     assert "meco" not in kept and "data ends 9 s after" in wh["meco"]["reason"]
 
 
+def test_data_starting_less_than_ten_seconds_before_the_event_withholds_it():
+    # rule 1, start side: kills the mutant that only requires data before the event itself
+    tr = {"stage1": _track(R(91, 300), [1000.0] * 210)}               # first read sample 9 s before
+    kept, wh = _gate([_ev("meco", 100, 1000.0)], tr)
+    assert "meco" not in kept and "starts only 9 s" in wh["meco"]["reason"]
+    tr = {"stage1": _track(R(90, 300), [1000.0] * 211)}               # exactly 10 s: enough
+    kept, wh = _gate([_ev("meco", 100, 1000.0)], tr)
+    assert "meco" in kept
+    tr = {"stage1": _track(R(101, 300), [1000.0] * 200)}              # nothing before the event
+    kept, wh = _gate([_ev("meco", 100, 1000.0)], tr)
+    assert "meco" not in kept and "no read" in wh["meco"]["reason"]
+
+
 def test_filled_samples_and_slot_presence_never_support():
     st = ["read"] * 95 + ["filled"] * 10 + ["read"] * 196
     tr = {"stage1": _track(R(0, 300), [1000.0] * 301, status=st)}
@@ -304,6 +317,22 @@ def test_peak_speed_end_of_data_energy_rule():
     assert kept["peak_speed"]["bound"] == "lower" and "unpowered fall" in wh["peak_speed"]["reason"]
     kept, wh = _gate([_ev("peak_speed", 100, 2000.0)], _peak(ts, v, alt=[11.7] * 201))
     assert "bound" not in kept["peak_speed"]
+
+
+def test_apogee_at_the_end_of_data_needs_the_last_altitude_one_km_below_it():
+    # rule 5, end of data: an apogee is final only if the last read altitude shows descent of at
+    # least APOGEE_DROP_KM (1 km, 2 decimals of display rounding plus a margin); kills the
+    # mutant that drops the check
+    ts = R(0, 200)
+    v = [1000.0] * 201
+    for last, bound in ((99.5, True), (99.1, True), (98.9, False), (90.0, False)):
+        alt = [90.0] * 201
+        alt[100] = 100.0
+        alt[-1] = last
+        kept, wh = _gate([_ev("apogee", 100, 100.0)], _peak(ts, v, alt=alt))
+        assert (kept["apogee"].get("bound") == "lower") is bound, last
+        if bound:
+            assert "below the largest read altitude" in wh["apogee"]["reason"]
 
 
 def test_extreme_is_a_bound_if_the_stage_is_still_powered_at_the_end():

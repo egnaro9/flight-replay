@@ -1231,7 +1231,7 @@ ss15,reader holdout,2850,256,ship,speed,8548.0,8548.0,8548.0,read,True,correct,r
 ss15,reader holdout,2850,256,booster,speed,1999.0,1999.0,1999.0,read,True,correct,read_correct,False
 ss15,reader holdout,2850,256,booster,alt,86.7,86.7,86.7,read,True,correct,read_correct,False
 ss15,reader holdout,2871,277,ship,speed,9302.0,,9312.672610265481,filled,False,correct,filled_correct,True
-ss15,reader holdout,2871,277,booster,speed,2478.0,,2485.1005640936464,filled,False,correct,filled_correct,True
+ss15,reader holdout,2871,277,booster,speed,2478.0,,2480.0275254922535,filled,False,correct,filled_correct,True
 ss15,reader holdout,2871,277,booster,alt,78.0,,78.04602272727273,filled,False,correct,filled_correct,True
 ss15,reader holdout,2879,285,ship,speed,9665.0,9665.0,9665.0,read,True,correct,read_correct,False
 ss15,reader holdout,2879,285,booster,speed,2714.0,2714.0,2714.0,read,True,correct,read_correct,False

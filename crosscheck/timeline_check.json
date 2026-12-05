@@ -83,24 +83,24 @@
   {
    "launch": "f9b",
    "event": "stage_sep",
-   "derived_t": 165,
+   "derived_t": null,
    "spacex_t": 149,
    "spacex_text": "1st and 2nd stages separate",
    "callout_t": null,
-   "derived_minus_spacex_s": 16,
+   "derived_minus_spacex_s": null,
    "derived_minus_callout_s": null,
-   "note": "flightreplay value is the overlay switch to the stage 2 view, which comes after separation"
+   "note": ""
   },
   {
    "launch": "f9b",
    "event": "ses1",
-   "derived_t": 165,
+   "derived_t": null,
    "spacex_t": 156,
    "spacex_text": "2nd stage engine starts (SES-1)",
    "callout_t": null,
-   "derived_minus_spacex_s": 9,
+   "derived_minus_spacex_s": null,
    "derived_minus_callout_s": null,
-   "note": "derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound"
+   "note": ""
   },
   {
    "launch": "f9b",
@@ -132,12 +132,12 @@
   {
    "launch": "nrol",
    "event": "meco",
-   "derived_t": 134,
+   "derived_t": null,
    "spacex_t": 130,
    "spacex_text": "1st stage main engine cutoff (MECO)",
    "callout_t": 134.5,
-   "derived_minus_spacex_s": 4,
-   "derived_minus_callout_s": -0.5,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
    "overlay_g_below_1_t": 134,
    "overlay_g_note": "first second the overlay's own G-FORCE readout is below 1.0 g after MECO (independent of the speed-derived event)",
    "note": ""
@@ -167,22 +167,22 @@
   {
    "launch": "nrol",
    "event": "boostback_start",
-   "derived_t": 155,
+   "derived_t": null,
    "spacex_t": 147,
    "spacex_text": "Boostback burn begins",
    "callout_t": null,
-   "derived_minus_spacex_s": 8,
+   "derived_minus_spacex_s": null,
    "derived_minus_callout_s": null,
    "note": ""
   },
   {
    "launch": "nrol",
    "event": "boostback_end",
-   "derived_t": 204,
+   "derived_t": null,
    "spacex_t": 202,
    "spacex_text": "Boostback burn ends",
    "callout_t": null,
-   "derived_minus_spacex_s": 2,
+   "derived_minus_spacex_s": null,
    "derived_minus_callout_s": null,
    "note": ""
   },
@@ -457,24 +457,24 @@
   {
    "launch": "ng25",
    "event": "stage_sep",
-   "derived_t": 152,
+   "derived_t": null,
    "spacex_t": 137,
    "spacex_text": "1st and 2nd stages separate",
    "callout_t": null,
-   "derived_minus_spacex_s": 15,
+   "derived_minus_spacex_s": null,
    "derived_minus_callout_s": null,
-   "note": "flightreplay value is the overlay switch to the stage 2 view, which comes after separation"
+   "note": ""
   },
   {
    "launch": "ng25",
    "event": "ses1",
-   "derived_t": 152,
+   "derived_t": null,
    "spacex_t": 145,
    "spacex_text": "2nd stage engine starts (SES-1)",
    "callout_t": null,
-   "derived_minus_spacex_s": 7,
+   "derived_minus_spacex_s": null,
    "derived_minus_callout_s": null,
-   "note": "derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound"
+   "note": ""
   },
   {
    "launch": "ng25",

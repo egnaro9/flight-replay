@@ -35,12 +35,12 @@
     "f9b": {
      "fired": 75,
      "truth_values": 378,
-     "material_faults": 12,
-     "caught": 9,
-     "caught_rate": 0.75,
-     "cleaned_wrong_on_truth": 10,
-     "cleaned_wrong_material": 3,
-     "removed_on_truth": 6,
+     "material_faults": 6,
+     "caught": 4,
+     "caught_rate": 0.6667,
+     "cleaned_wrong_on_truth": 9,
+     "cleaned_wrong_material": 2,
+     "removed_on_truth": 2,
      "status": "not detected",
      "clock_offset_s": 759.0,
      "clock_offset_changed": false
@@ -61,8 +61,8 @@
     "nrol": {
      "fired": 34,
      "truth_values": 102,
-     "material_faults": 2,
-     "caught": 2,
+     "material_faults": 1,
+     "caught": 1,
      "caught_rate": 1.0,
      "cleaned_wrong_on_truth": 4,
      "cleaned_wrong_material": 0,
@@ -83,35 +83,35 @@
     "f9b": {
      "fired": 110,
      "truth_values": 378,
-     "material_faults": 26,
-     "caught": 26,
+     "material_faults": 1,
+     "caught": 1,
      "caught_rate": 1.0,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
-     "removed_on_truth": 3,
-     "status": "detected",
+     "removed_on_truth": 2,
+     "status": "insufficient",
      "clock_offset_s": 759.0,
      "clock_offset_changed": false
     },
     "ss15": {
      "fired": 116,
      "truth_values": 266,
-     "material_faults": 16,
-     "caught": 15,
-     "caught_rate": 0.9375,
-     "cleaned_wrong_on_truth": 1,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
-     "removed_on_truth": 2,
-     "status": "detected",
+     "removed_on_truth": 0,
+     "status": "insufficient",
      "clock_offset_s": 2594.0,
      "clock_offset_changed": false
     },
     "nrol": {
      "fired": 59,
      "truth_values": 102,
-     "material_faults": 3,
-     "caught": 3,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
      "removed_on_truth": 0,
@@ -120,7 +120,7 @@
      "clock_offset_changed": false
     }
    },
-   "status": "detected"
+   "status": "insufficient"
   },
   "decimal-dropper": {
    "rate": 0.15,
@@ -131,44 +131,44 @@
     "f9b": {
      "fired": 89,
      "truth_values": 378,
-     "material_faults": 16,
-     "caught": 16,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
-     "removed_on_truth": 7,
-     "status": "detected",
+     "removed_on_truth": 0,
+     "status": "insufficient",
      "clock_offset_s": 759.0,
      "clock_offset_changed": false
     },
     "ss15": {
      "fired": 41,
      "truth_values": 266,
-     "material_faults": 8,
-     "caught": 8,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
      "removed_on_truth": 0,
-     "status": "detected",
+     "status": "insufficient",
      "clock_offset_s": 2594.0,
      "clock_offset_changed": false
     },
     "nrol": {
      "fired": 120,
      "truth_values": 102,
-     "material_faults": 2,
-     "caught": 2,
-     "caught_rate": 1.0,
-     "cleaned_wrong_on_truth": 1,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
-     "removed_on_truth": 10,
+     "removed_on_truth": 0,
      "status": "insufficient",
      "clock_offset_s": 913.0,
      "clock_offset_changed": false
     }
    },
-   "status": "detected"
+   "status": "insufficient"
   },
   "digit-doubler": {
    "rate": 0.05,
@@ -179,35 +179,35 @@
     "f9b": {
      "fired": 85,
      "truth_values": 378,
-     "material_faults": 14,
-     "caught": 14,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
      "removed_on_truth": 0,
-     "status": "detected",
+     "status": "insufficient",
      "clock_offset_s": 759.0,
      "clock_offset_changed": false
     },
     "ss15": {
      "fired": 74,
      "truth_values": 266,
-     "material_faults": 14,
-     "caught": 14,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
      "removed_on_truth": 0,
-     "status": "detected",
+     "status": "insufficient",
      "clock_offset_s": 2594.0,
      "clock_offset_changed": false
     },
     "nrol": {
      "fired": 53,
      "truth_values": 102,
-     "material_faults": 2,
-     "caught": 2,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
      "removed_on_truth": 0,
@@ -216,7 +216,7 @@
      "clock_offset_changed": false
     }
    },
-   "status": "detected"
+   "status": "insufficient"
   },
   "stale-frame": {
    "rate": 0.08,
@@ -275,22 +275,22 @@
     "f9b": {
      "fired": 19,
      "truth_values": 378,
-     "material_faults": 12,
-     "caught": 12,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
      "removed_on_truth": 0,
-     "status": "detected",
+     "status": "insufficient",
      "clock_offset_s": 759.0,
      "clock_offset_changed": false
     },
     "ss15": {
      "fired": 16,
      "truth_values": 266,
-     "material_faults": 4,
-     "caught": 4,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
      "removed_on_truth": 0,
@@ -301,18 +301,18 @@
     "nrol": {
      "fired": 20,
      "truth_values": 102,
-     "material_faults": 8,
-     "caught": 8,
-     "caught_rate": 1.0,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
      "cleaned_wrong_on_truth": 0,
      "cleaned_wrong_material": 0,
      "removed_on_truth": 0,
-     "status": "detected",
+     "status": "insufficient",
      "clock_offset_s": 913.0,
      "clock_offset_changed": false
     }
    },
-   "status": "detected"
+   "status": "insufficient"
   },
   "altitude-bias-2pct": {
    "rate": 1.0,
