@@ -492,4 +492,14 @@ Mutants (director harness outside the repository, `mutants_r6.py`, 56 mutants: t
 
 Spend: p17a to p17c, 4,500 input and 8,889 output tokens, $0.39 at $8/$40 (3 calls); total about $57.45 (127 successful calls by my count of the usage log).
 
-Human input: 4 more messages, 4:10 PM (round 5), 5:01 PM (resume), 6:23 PM (round 6), 7:14 PM (resume).
+Human input: 5 more messages, 4:10 PM (round 5), 5:01 PM (resume), 6:23 PM (round 6), 7:14 PM (resume), 8:07 PM (resume).
+
+## Round 6 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write | 7:23 to 7:31 PM | 21/23 failed: pytest (leave-one-out expected 30 comparisons, got 23) and readme-test-count |
+| 2 | write (458 tests, leave-one-out test and README updated; commit d6c6b33) | 7:40 to 7:53 PM | 23/23 passed |
+| 3 | `--check` | 7:53 to 8:02 PM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 8:07 to 8:16 PM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 417 before, 458 after (41 new: 33 event-support and anomaly behaviour in test_round6, 7 hole-sweep subset, 1 Starship unassigned case).
