@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from flightreplay import gate, physics
+from flightreplay import gate, physics, vehicles
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = lambda a, b: list(range(a, b + 1))  # noqa: E731
@@ -232,3 +232,91 @@ def test_anomaly_loo_artifact_matches_the_readme():
     assert "makes %d event comparisons" % n in readme and "raises %d false flags" % f in readme
     flagged = {(k, e["key"], e["vehicle"]) for k, v in loo["flights"].items() for e in v["event_flags"]}
     assert flagged == {("ng25", "meco", "stage1"), ("u432", "peak_speed", "stage1")}
+
+
+# ---------------------------------------------------------------- survivors of the first mut8 pass (w05, w07, v06)
+
+
+def test_recovery_walk_is_undecided_if_a_sample_in_the_sustain_is_unusable():     # w05
+    # recovery at T+160, sustain T+161 to T+164; T+162 is unusable with proper_g still high.
+    # The inner _broken check must stop the walk; skipping it would report the recovery.
+    mt = np.arange(154, 200, dtype=float)
+    pg = np.zeros(len(mt))
+    pg[6:] = 1.0
+    assert mt[physics.walk_recovery(mt, pg, np.ones(len(mt), bool), 153, False)["i"]] == 160
+    ok = np.ones(len(mt), bool)
+    ok[8] = False
+    w = physics.walk_recovery(mt, pg, ok, 153, False)
+    assert w["i"] is None and "gap" in (w["reason"] or "")
+
+
+def test_boostback_is_undecided_if_its_window_starts_with_a_gap():                # w07
+    # MECO at T+134, window from T+139. Data that begin at T+143 leave a 4 s hole at the start.
+    # A gap later in the span is already tested; this is the opening gap only.
+    why = physics.boostback_decided(np.arange(143, 260, dtype=float), np.ones(117, bool), 134, 200)
+    assert why is not None
+    assert physics.boostback_decided(np.arange(140, 260, dtype=float), np.ones(120, bool), 134, 200) is None
+
+
+def _readings(rows):
+    r = pd.DataFrame(rows, columns=["mt", "L1", "L2", "R1", "R2"])
+    r["clock_ok"] = True
+    for c in ("L1", "L2", "R1", "R2"):
+        r[c + "_present"] = r[c].notna()
+    r["cinema"] = False
+    return r
+
+
+def test_an_unphysical_stack_reading_before_separation_is_not_copied():           # v06
+    # A 1000 km/h jump at T+120 is outside 6 g. The pre-separation copy must check plausibility;
+    # skipping it would put that speed on both stages as a read sample.
+    rows = []
+    for t in range(100, 130):
+        v = 5000 + 20 * (t - 100)
+        h = "%.1f" % (60 + 0.5 * (t - 100))
+        if t == 120:
+            v += 1000
+        rows.append((t, str(v), h, "3.6", None))
+    raw = vehicles.build_tracks(_readings(rows), "falcon")
+    s1 = raw["stage1"]
+    assert 120 in s1.attrs["tainted_t"] and (120, 120) in s1.attrs["unassigned"]
+    assert not np.isfinite(s1.loc[s1["mt"] == 120, "speed_kmh"]).to_numpy().any()
+    assert s1.loc[s1["mt"] == 119, "speed_kmh"].notna().all()
+    assert s1.loc[s1["mt"] == 121, "speed_kmh"].notna().all()
+
+
+def test_starship_left_readings_before_separation_are_given_to_no_stage():        # v12
+    # Before the first two-sided frame, a left pair has no owner and must be dropped (tainted).
+    # Passing over it would leave the values unused but would not taint the second, so an event
+    # in that window could still be kept.
+    rows = []
+    for t in range(0, 40):
+        rows.append((t, None, None, str(1000 + 50 * t), "%.1f" % (t * 1.0)))
+    for t in range(40, 43):
+        rows.append((t, str(3000), "40.0", None, None))
+    for t in range(43, 55):
+        rows.append((t, str(3000 - 50 * (t - 43)), "40.0", str(3000 + 50 * (t - 43)), None))
+    raw = vehicles.build_tracks(_readings(rows), "starship")
+    b, s = raw["booster"], raw["ship"]
+    for t in (40, 41, 42):
+        assert t in b.attrs["tainted_t"] and (t, t) in b.attrs["unassigned"]
+        assert not b.loc[b["mt"] == t, "speed_kmh"].notna().any()
+        assert not s.loc[s["mt"] == t, "speed_kmh"].notna().any()
+
+
+def test_an_unphysical_ship_speed_after_separation_is_not_kept():                 # v13
+    # After separation the ship speed is R1 and must still pass 6 g against the last accepted
+    # sample. Skipping that check would keep a 2000 km/h jump as a read ship speed.
+    rows = []
+    for t in range(0, 40):
+        rows.append((t, None, None, str(1000 + 50 * t), "%.1f" % (t * 1.0)))
+    for t in range(40, 55):
+        ship = 3000 + 50 * (t - 40)
+        if t == 50:
+            ship += 2000
+        rows.append((t, str(2000 - 20 * (t - 40)), "40.0", str(ship), None))
+    raw = vehicles.build_tracks(_readings(rows), "starship")
+    s = raw["ship"]
+    assert 50 in s.attrs["tainted_t"] and (50, 50) in s.attrs["unassigned"]
+    assert not s.loc[s["mt"] == 50, "speed_kmh"].notna().any()
+    assert s.loc[s["mt"] == 49, "speed_kmh"].notna().all()

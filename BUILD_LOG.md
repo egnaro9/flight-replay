@@ -588,3 +588,36 @@ Human input: 1 more message, 9:30 PM (round 7).
 
 Runs 3 and 4 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 458 before, 474 after.
 
+## Round 8 (red team 2:20 AM, NOT APPROVED but close: held-out sweep7 silent runs 187 to 8)
+
+Erik's rule: keep it a small, principled round. Do not loosen the gate for conservatism; lockout recovery, R1-only SES-1, nrol MECO and +/- 10 s taint stay fail closed for v1 and go in the README known limits as post-release work. Governance: only the two named repros in REPORT_round8.md (`old23__long__frozen_tail900`, `f9b__stage_sep_stage2__spdswap_a-4`), copied as fixtures into `tests/fixtures/rt8_repros/`. The full sweep7 and sweep8 inputs and the red team's evaluation outputs were not read or run.
+
+One Fable call (nohup, one small prompt): p19a `physics.stale_mask` (accepted as written).
+
+| finding | before | after |
+|---|---|---|
+| 1. Frozen tail invents an exact SECO (`old23__long__frozen_tail900`) | exit 0, SECO T+524 exact (not in the data) | exit 0, SECO withheld; stale warning; no invented event |
+| 2. Post-separation speed swap (`f9b__stage_sep_stage2__spdswap_a-4`) | exit 0, 2 stage 1 samples 93 and 120 km/h too high (1.2 and 1.5 percent), no warning | not general under the continuity rule (first jump 45 km/h, tolerance about 83; tightening it would lock out normal flights). Flagged: the same dual-speed warning, exit 0, no wrong event, still 2 samples within 1.5 percent. Limit listed in the README |
+| 3. f9b/ng25 withheld reason; nrol MECO reason | README and this log said "no stage 2 read speed T+2:33 to 2:45 / T+2:20 to 2:32"; nrol "a cutoff earlier or later in the gap cannot be excluded" | Runtime reason text unchanged (the gate still sees a gap of 12 s on the stage 2 track, and a gap or unusable sample at T+120..132). Docs corrected: R1 integer speeds exist (f9b T+154 to T+164, 7992 to 7921 at T+160 then 7960; ng25 T+141 to T+151, 6032 to 5896 at T+148) but R2 is empty until T+165 / T+152, and the stage 2 track and the separation detector need R2. nrol: thrust is still visible at T+132 to T+135, so MECO is about T+134; withheld because the window and the walker never decide across a gap (conservative, not a physical impossibility) |
+| 4. anomaly_loo.json stale (23/2, f9b + u432) | committed file out of date vs README 20/2 | regenerated: 20 comparisons, 2 false flags (ng25 MECO, u432 stage 1 peak). A test asserts the file matches the README |
+| 5. README known limits | lockout, 6 g size, 1 to 2 s timing, over-conservative cases, stale rule and dual-speed swap not listed | listed, with the lockout warning text, the 210 km/h per strip size, the 1 to 2 s timing cases, the over-conservative list, the stale rule (and its near-circular-coast limit) and the pre-confirmation speed-swap limit |
+| 6. Mutants g12, g13, g16, g17 unpinned | red team reported them unpinned | pinned in `tests/test_round8.py` (also g22 and g25). All four, and the two extras, are killed |
+
+Director edits to Fable's code: `stale_of` glue; `usable`, `read_series` and `_last_proper_g` ignore stale samples; pipeline warns per vehicle when a frozen run is found; Falcon pre-separation dual integer speeds are recorded on the tracks (`dual_speed_t`, `dual_speed_gap`) and the pipeline warns; `validation/repro7.py` gained `--set rt8`.
+
+Real runs (all nine, against the committed round 7 runs): every telemetry.csv value and status is identical; no event time, value, bound or withheld reason changed. New warnings only, both `warn` (severity stays `warn`): f9b "11 frames before separation (T+154 to T+164) show an integer speed on both sides (stack and stage 2), up to 120 km/h apart; ..."; ng25 the same at T+141 to T+151, up to 107 km/h. No stale warning on any real run. Frozen holdout unchanged (table below).
+
+Fixtures in `tests/test_round7.py`: 11 tests failed after the stale rule because their tracks held a speed and an altitude exactly constant for more than 10 s, which is a frozen overlay, not a measurement, and is now correctly treated as stale. The tests name other rules (windows, taint, hole reach, end-of-data energy, apogee drop, SECO after a peak) that do not depend on exact constancy. The shared `_track` helper now gives a 1e-6 km per s altitude drift (0.1 mm/s) when the speed is flat, which unblocked 7 of the 11. Four tests also passed a constant altitude (or a constant speed against a constant altitude) and were given a 1e-3 km/h per s speed drift or the same altitude drift. Those drifts are far below every threshold (VALUE_TOL 0.01, A_MAX 212 km/h per s, APOGEE_DROP 1 km), so the assertions still measure the named rule. This is not bent: a fixture that is literally a frozen overlay must not be used to claim that a different rule is what withheld or bounded the event.
+
+New: `tests/test_round8.py` (21 tests): stale_mask unit tests, usable and end-rule, the two named repros, the dual-speed warning, behaviour tests for g12 (Max Q taint), g13 (Falcon separation basis is stage 2), g16 (dependency cascade after an order withhold), g17 (equal-time order), g22 (a later SECO does not waive data after a peak), g25 (taint next to an extreme is a bound), the leave-one-out artifact, and five tests that kill walker and assignment mutants (recovery sustain gap, boostback opening gap, Falcon pre-separation plausibility, Starship left readings before separation, ship speed plausibility after separation).
+
+Mutants: 62 mutants of the new and gate-era code (the red team's round 8 list of 49, plus 13 of the stale rule; director harness outside the repository, snapshot of the tree, `pytest -x`). First run, 490 tests, before the five pinning tests: 57 killed, 5 survived (w05 recovery inner gap, w07 boostback opening gap, v06 Falcon pre-separation plausibility, v12 Starship left readings before separation, v13 ship speed plausibility after separation). Those five tests were added; the same five mutants then all killed. All 62 killed. g12, g13, g16 and g17 (and g22, g25) were already killed on the first run.
+
+Spend: p19a, 770 input and 1358 output tokens, $0.06048 at $8/$40 (1 call); total about $58.77.
+
+Human input: 2 more messages, 2:20 AM (round 8) and 3:10 AM (continue after a 3:05 AM interrupt).
+
+
+## Round 8 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
