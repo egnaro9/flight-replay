@@ -621,3 +621,8 @@ Human input: 2 more messages, 2:20 AM (round 8) and 3:10 AM (continue after a 3:
 ## Round 8 verification runs (scripts/verify_all.py, 23 steps each)
 | run | mode | time (ET) | result |
 |---|---|---|---|
+| 1 | write | 3:40 to 3:49 AM | 23/23 passed |
+| 2 | `--check` | 3:53 to 4:02 AM | 23/23 passed, no tracked file changed |
+| 3 | `--check` | 4:04 to 4:13 AM | 23/23 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 474 before, 495 after.
