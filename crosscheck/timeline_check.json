@@ -213,28 +213,6 @@
    "note": ""
   },
   {
-   "launch": "old23",
-   "event": "stage_sep",
-   "derived_t": 165,
-   "spacex_t": null,
-   "spacex_text": null,
-   "callout_t": null,
-   "derived_minus_spacex_s": null,
-   "derived_minus_callout_s": null,
-   "note": "flightreplay value is the overlay switch to the stage 2 view, which comes after separation"
-  },
-  {
-   "launch": "old23",
-   "event": "ses1",
-   "derived_t": 165,
-   "spacex_t": null,
-   "spacex_text": null,
-   "callout_t": null,
-   "derived_minus_spacex_s": null,
-   "derived_minus_callout_s": null,
-   "note": "derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound"
-  },
-  {
    "launch": "ss14",
    "event": "max_q",
    "derived_t": 69,

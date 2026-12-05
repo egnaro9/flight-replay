@@ -392,3 +392,11 @@ def test_ship_altitude_band_seconds_fitted_on_modelled_data_are_not_compared():
                                        "alt_status": ["read"] * len(ts)}}, name="x")
     assert [f for f in anomaly.assess(x, "x", th)["flags"] if f.get("quantity") == "alt_km"]
     assert ts_out
+
+
+def test_bound_time_is_the_time_of_the_read_maximum_when_the_event_time_is_unsupported():
+    ts = _rng(0, 200)
+    v = [1000.0 if t == 60 else 500.0 for t in ts]
+    kept, wh = _support([_ev("peak_speed", 100, 1100.0)], {"stage1": _track(ts, v)})
+    assert kept["peak_speed"]["bound"] == "lower"
+    assert kept["peak_speed"]["t"] == 60 and kept["peak_speed"]["value"] == 1000.0

@@ -116,7 +116,7 @@ A run with anything not assessed has status `incomplete` and the viewer shows NO
 
 How good is it? The honest answer is: not validated out of sample for Starship.
 
-- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`: refit the thresholds on the other normals, assess the one left out) makes 30 event comparisons, all on Falcon, and raises 4 false flags on 3 of the 6 Falcon flights: f9b stage 2 peak speed (+7 s, threshold 3 s), ng25 SES-1 and stage separation (-13 s each, threshold 3 s), u432 stage 1 peak speed (+220 s, threshold 42 s). Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
+- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`: refit the thresholds on the other normals, assess the one left out) makes 23 event comparisons, all on Falcon, and raises 2 false flags on 2 of the 6 Falcon flights: f9b stage 2 peak speed (+7 s, threshold 3 s) and u432 stage 1 peak speed (+220 s, threshold 42 s). Round 5 had 30 comparisons and 4 false flags (the extra two were ng25 SES-1 and stage separation, -13 s each); in round 6 old23 no longer reports those two events, so ng25's have too few peers and are not assessed. That is fewer comparisons, not a better false alarm rate. Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
 - Starship has 2 normal flights, so leaving one out leaves a single peer: 0 comparisons. The rule that flags Flight 14 has no out-of-sample validation.
 - Against the frozen file itself no normal flight is flagged. That is in sample by construction (each normal is part of its own threshold) and is not evidence of a low false alarm rate. The test `test_frozen_threshold_other_flight_median_check_in_sample` recomputes only the median on the other flights with the frozen threshold; it is not leave-one-out.
 
@@ -352,8 +352,6 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Falcon 9 NROL-136 | boostback_end | T+3:24 | T+3:22 | - |  |
 | Falcon 9 Starlink 6-13 | max_q | T+1:06 | - | - |  |
 | Falcon 9 Starlink 6-13 | meco | T+2:28 | - | - |  |
-| Falcon 9 Starlink 6-13 | stage_sep | T+2:45 | - | - | flightreplay value is the overlay switch to the stage 2 view, which comes after separation |
-| Falcon 9 Starlink 6-13 | ses1 | T+2:45 | - | - | derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound |
 | Starship Flight 14 | max_q | T+1:09 | T+0:58 | - | derived q at the SpaceX time is 96.9 percent of its peak |
 | Starship Flight 14 | meco | T+2:21 | T+2:20 | - |  |
 | Starship Flight 14 | stage_sep | T+2:29 | T+2:22 | - |  |
@@ -433,7 +431,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 417 tests.
+Test suite: 458 tests.
 
 <!-- verify_all:end -->
 
@@ -467,22 +465,46 @@ error; it is fixed in the current code.
 - The Starship ship altitude during the readout gap and the Starship boostback are models.
 - Ground tracks assume a launch azimuth and a constant heading, so they are approximate.
 - The truth is an AI transcription with an AI spot check, not a human-checked reference.
-- Events next to missing data (round 5). Liftoff and Max Q have their own rules. MECO, SECO,
-  stage separation, SES-1 and boostback need data within 2 s on both sides with no step over
-  2 s, otherwise they are not reported (warning "not reported", listed in `events_withheld`).
-  Peak speed and apogee need their own track's data within 10 s on both sides (after a
-  confirmed SECO on the same vehicle no data is needed after the stage 2 peak, which is a
-  coast) and no data hole whose edge values are within 5 percent of the maximum; otherwise
-  they are reported only as a lower bound (label "at least", `bound: "lower"`, warning, not
-  compared by the anomaly check). On the nine real runs no event time or value changed; six
-  extremes are now lower bounds (f9b and nrol stage 1 peak speed, old23 stage 2 peak speed,
-  ss13, ss14 and ss15 booster peak speed, ss13 ship apogee). A hole shorter than 2 s next to
-  an event is accepted, so an event can still be off by about a second (for example one
-  dropped strip at separation moves it from T+165 to T+166). These margins were chosen in
-  round 5 after seeing the red team repros and the real runs.
+- Events next to missing data (round 6 rule, `flightreplay/support.py`). Every reported event
+  except liftoff and Max Q (own rules) must be supported by READ samples (status `read`, not
+  filled, modelled or dropped) of its own stage. MECO, SECO, stage separation, SES-1 and
+  boostback need support within 2 s on both sides with no step over 2 s; support is the
+  stage's own read speed samples (on Falcon stage 2 this includes the combined stack readings
+  before separation) plus seconds where the overlay slot that stage is read from shows a
+  reading, except frames whose gauge pairs could not be given to a stage. A MECO is also
+  withheld when thrust ends inside an earlier hole (proper g above 1.2 before it, below 0.6
+  after), and separation and SES-1 when thrust resumes inside a hole after MECO. Otherwise the
+  event is not reported (warning "not reported", listed in `events_withheld`). Peak speed and
+  apogee are exact only when the reported value is the largest read sample, read data of the
+  same track reach 10 s on both sides (no data is needed after a stage 2 peak that follows a
+  supported SECO, a coast), and no hole could hide a larger value: for a hole of length d with
+  read edge values a and b, (a + b + r d) / 2 must not exceed the maximum, where r is 212 km/h
+  per second (6 g) for speed and, for altitude, the track's top read speed converted to km per second. Otherwise they are
+  reported as a lower bound from read samples only (label ", at least", `bound: "lower"`,
+  warning, not compared by the anomaly check), or withheld if there are no read samples.
+- Stage identity across holes (round 6, `vehicles.py`). On Starship, after the last hole of more
+  than 2 s in the booster readout before separation, the combined readings go to the ship only;
+  a left reading above 9000 km/h that does not continue the ship is given to neither. Those
+  seconds are listed as not assigned in a warning and are never copied into the booster track.
+- Effect on the nine real runs (round 6). Eleven extremes are lower bounds: stage 1 peak speed on
+  f9b, ng25 and nrol, stage 2 peak speed on old23, booster peak speed and booster apogee on ss13,
+  ss14 and ss15, and ss13 ship apogee. Four of these are new in round 6 (ng25 stage 1 peak speed,
+  the three booster apogees; their values are unchanged). The ss13 ship apogee bound was the
+  model value 170.82 km at T+6:23 and is now at least 164.0 km at T+7:05, the largest read
+  altitude. old23 stage separation and SES-1 (both T+2:45) are no longer reported: old23 has no
+  stage 2 data from T+2:31 to T+2:45. No other event time or value changed.
+- Hole sweep (`validation/hole_sweep.py`). Every exact event of the nine launches was cut out
+  with holes of 5 to 30 s on all gauges, the left pair or the right pair, 453 runs, and compared
+  with the unholed 162863a run. Before round 6: 92 exact events wrong (more than 2 s or 1
+  percent off), 30 lower bounds above the truth, 100 runs with a wrong event, 76 of them at exit
+  0. After: 0, 0, 0 and 0 (1387 exact events correct, 922 lower bounds correct). A hole shorter
+  than 2 s next to an event is still accepted, so an event can be off by about a second. The
+  sweep covers holes; it does not cover misreads inside the data, and its windows, kinds and
+  comparator come from the red team. The rules above were written after seeing the sweep
+  results and the real runs.
 - Anomaly flags: see the section above for what is not validated (Starship has no
-  out-of-sample check; 4 false flags in 30 Falcon leave-one-out comparisons; thin baselines;
-  the frozen file's Starship ship altitude bands include modelled seconds).
+  out-of-sample check; 2 false flags in 23 Falcon leave-one-out comparisons; thin baselines;
+  the frozen file's Starship ship altitude band seconds T+139 to 424 were fitted on modelled seconds and are not compared: they are recorded as not assessed, `band_modelled`).
 - Not affiliated with or endorsed by SpaceX. No webcast footage is redistributed.
 
 ## Repository layout

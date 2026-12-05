@@ -206,9 +206,9 @@ def test_true_leave_one_out_counts_on_normals(normal_docs):
         for f in r["flags"]:
             assert n not in f["baseline_names"]
     assert compared["ss13"] == 0 and compared["ss15"] == 0   # Starship: no out-of-sample check
-    assert sum(compared.values()) == 30
+    assert sum(compared.values()) == 23   # 30 before round 6: old23 stage_sep/SES-1 withheld, four peaks are bounds
     assert flags == {"f9a": [], "f9b": [("peak_speed", "stage2")], "nrol": [], "old23": [],
-                     "ng25": [("ses1", "stage2"), ("stage_sep", "stage2")],
+                     "ng25": [],
                      "u432": [("peak_speed", "stage1")], "ss13": [], "ss15": []}
 
 

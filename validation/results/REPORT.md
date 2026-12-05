@@ -93,8 +93,6 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Falcon 9 NROL-136 | boostback_end | T+3:24 | T+3:22 | - |  |
 | Falcon 9 Starlink 6-13 | max_q | T+1:06 | - | - |  |
 | Falcon 9 Starlink 6-13 | meco | T+2:28 | - | - |  |
-| Falcon 9 Starlink 6-13 | stage_sep | T+2:45 | - | - | flightreplay value is the overlay switch to the stage 2 view, which comes after separation |
-| Falcon 9 Starlink 6-13 | ses1 | T+2:45 | - | - | derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound |
 | Starship Flight 14 | max_q | T+1:09 | T+0:58 | - | derived q at the SpaceX time is 96.9 percent of its peak |
 | Starship Flight 14 | meco | T+2:21 | T+2:20 | - |  |
 | Starship Flight 14 | stage_sep | T+2:29 | T+2:22 | - |  |
@@ -174,5 +172,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 417 tests.
+Test suite: 458 tests.
 

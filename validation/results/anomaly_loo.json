@@ -10,7 +10,7 @@
   },
   "f9b": {
    "family": "falcon",
-   "n_event_compared": 6,
+   "n_event_compared": 4,
    "event_flags": [
     {
      "key": "peak_speed",
@@ -25,7 +25,7 @@
     }
    ],
    "profile_flags": 0,
-   "incomplete": 5
+   "incomplete": 7
   },
   "nrol": {
    "family": "falcon",
@@ -36,40 +36,17 @@
   },
   "old23": {
    "family": "falcon",
-   "n_event_compared": 6,
+   "n_event_compared": 4,
    "event_flags": [],
    "profile_flags": 0,
-   "incomplete": 5
+   "incomplete": 7
   },
   "ng25": {
    "family": "falcon",
-   "n_event_compared": 7,
-   "event_flags": [
-    {
-     "key": "ses1",
-     "vehicle": "stage2",
-     "t": 152.0,
-     "deviation": -13.0,
-     "threshold": 3.0,
-     "baseline_names": [
-      "f9b",
-      "old23"
-     ]
-    },
-    {
-     "key": "stage_sep",
-     "vehicle": "stage2",
-     "t": 152.0,
-     "deviation": -13.0,
-     "threshold": 3.0,
-     "baseline_names": [
-      "f9b",
-      "old23"
-     ]
-    }
-   ],
+   "n_event_compared": 4,
+   "event_flags": [],
    "profile_flags": 0,
-   "incomplete": 4
+   "incomplete": 7
   },
   "u432": {
    "family": "falcon",
@@ -108,11 +85,10 @@
    "incomplete": 8
   }
  },
- "event_compared": 30,
- "event_false_flags": 4,
+ "event_compared": 23,
+ "event_false_flags": 2,
  "flights_with_false_flags": [
   "f9b",
-  "ng25",
   "u432"
  ]
 }
