@@ -31,6 +31,8 @@ import math
 import numpy as np
 import pandas as pd
 
+from .physics import stale_of
+
 # s: covers the 5 s sustain and confirmation spans of the detectors twice.
 W = 10
 # s: SECO is confirmed by 5 s of quiet after it; data often ends soon after.
@@ -122,6 +124,7 @@ def read_series(d, col, taint=()):
     mt = pd.to_numeric(d["mt"], errors="coerce")
     v = pd.to_numeric(d[col], errors="coerce")
     ok = (d[status] == "read") & mt.notna() & np.isfinite(v)
+    ok &= ~stale_of(d)          # round 8: unchanged repeats over 10 s are not fresh reads (rule 1)
     ok &= ~mt.isin(list(taint))
     s = pd.DataFrame({"t": mt[ok], "v": v[ok]})
     s = s.drop_duplicates("t").sort_values("t")
@@ -284,9 +287,10 @@ def _hole_reason(times, vals, m, rate, what):
 
 
 def _last_proper_g(d):
-    """Return the last finite proper_g of the track by mission time, or None."""
+    """Return the last finite proper_g of the track by mission time, ignoring stale samples, or None."""
     if d is None or "proper_g" not in d or "mt" not in d:
         return None
+    d = d[~stale_of(d)] if "speed_status" in d and "speed_kmh" in d else d
     pg = pd.to_numeric(d.sort_values("mt")["proper_g"], errors="coerce")
     pg = pg.to_numpy(dtype=float)
     pg = pg[np.isfinite(pg)]

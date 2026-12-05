@@ -514,9 +514,21 @@ error; it is fixed in the current code.
   continues the stack, so a G value shown on the left by an overlay swap before separation
   cannot confirm one, and the swapped frames go to no stage. Samples that fit no stage, or more
   than one, go to no stage with a warning; they are never copied.
-- Pre-separation overlay swap (class A). A swap of the left and right gauges before separation
-  is detected only through the value check above (G is a one-decimal number below 10, not an
-  integer speed) and the 6 g limit; a swap between two plausible speeds would not be caught.
+- Overlay swap (class A). A swap of the left and right gauges before separation is detected
+  only through the value check above (G is a one-decimal number below 10, not an integer speed)
+  and the 6 g limit. A swap between two plausible integer speeds is not detected, because each
+  speed continues its own history within the fit tolerance. Example, `f9b` `stage_sep`
+  `spdswap_a-4` (`tests/fixtures/rt8_repros/`): the stage 1 and stage 2 speeds swapped for the
+  4 strips ending at the separation. The first jump is 45 km/h against a tolerance of about 83,
+  and the swapped values that are accepted then shape the history, so no continuity rule can
+  catch it in general (tightening it would lock out normal flights, see the lockout below).
+  Result: exit 0, no wrong event, 2 stage 1 samples (T+163 and T+164) 93 and 120 km/h too high
+  (1.2 and 1.5 percent). Round 8 flags the exposure instead: when both sides show an integer
+  speed before separation the run warns "N frames before separation (T+a to T+b) show an
+  integer speed on both sides (stack and stage 2), up to X km/h apart; a swap of the two speeds
+  there cannot be detected ...". The real f9b and ng25 runs carry this warning (f9b T+154 to
+  T+164, up to 120 km/h apart; ng25 T+141 to T+151, up to 107 km/h); no sample of theirs
+  changed.
 - Truncated data (class E). When the data ends, events after the end are not detected (listed
   as withheld), and peaks and apogees are bounds whenever the stage could still be powered,
   climbing or falling faster after the last sample. A webcast cut short therefore loses events
@@ -524,8 +536,49 @@ error; it is fixed in the current code.
 - Max Q is not part of the read-sample window rule (it has its own coverage rule, see above). A
   hole of 1 or 2 s beside the peak window is allowed and can shift the reported value by about
   1 to 1.5 percent.
+- Stale readings (round 8, `physics.stale_mask`). Consecutive read samples of one stage with
+  exactly the same speed and altitude (steps of at most 2 s) for 10 s or more are a frozen or
+  stalled overlay, not a measurement. The first sample of the run stays; the others are stale:
+  they are not used by any detector, by the window and hole rules or by the end rule, and the
+  run warns ("N samples (T+a to T+b) repeat the previous speed and altitude unchanged for 10 s or
+  more ..."). They stay in telemetry.csv unchanged. The rule comes from the physics: a stage under
+  thrust (above 0.6 g) changes its speed by far more than the 1 km/h display step every second,
+  and an unpowered stage changes speed or altitude every second except at the top of an arc or on
+  a near circular orbit (10 s unchanged needs a flight path angle below about 0.16 degrees). A
+  real coast that stays unchanged for 10 s therefore loses its support and an event there becomes
+  a bound or is withheld. A vehicle standing on the ground (speed 0, altitude at most 0.05 km) is
+  exempt. Before the rule a 900 s frozen gauge tail made old23 report SECO as exact (T+524, not in
+  the data); now SECO is withheld.
+- Misreads inside 6 g survive. The cleaning drops a reading only if it is impossible for the
+  stage (more than 6 g between neighbours, altitude against speed, history fit). A single wrong
+  strip within 6 g, up to about 210 km/h per strip, passes and can set a MECO or peak value
+  exactly, with an error up to about 1.5 percent (red team cases: +120 and -150 km/h).
+- Timing under missing or stale frames. With every other second missing (a 2 s step is allowed)
+  or two stale restreamed frames, a MECO or hot staging time can come out 1 to 2 s early with the
+  value about 1.1 percent low (old23 `alt_p1`, ss15 booster `dup_k2`). Stale frames that erase the
+  true peak sample can move a stage 1 peak time (u432 `dup_k4`: T+369 to T+150, value within 0.05
+  percent).
+- Lockout after one fit failure (Starship, ship alone on the left pair). The stage history fit
+  extrapolates the pre-SECO acceleration, so after a 5 s blank of the speed slot at SECO the first
+  sample after the blank fails the fit. The stage then has no accepted reading in the last 20 s and
+  every later frame is given to no stage for good. Example ss15 `seco_ship` `partial_w5_a-3`: 177
+  correct frames lost, SECO withheld, ship peak speed an at least bound. The run warns "N frames
+  with readings given to no stage (stage identity uncertain or physically implausible for every
+  stage; first T+a, last T+b); not used" (180 frames in that example). The red team's sweeps
+  found 12 of 958 and 86 of 1834 runs that lose 30 or more correct reads this way. It fails
+  closed. Re-seeding the history after a failure is post-release work.
+- Over-conservative cases that stay fail closed in v1 (post-release work, deliberately not
+  loosened): the lockout above; f9b and ng25 stage separation and SES-1, withheld although the
+  integer speeds in the right speed slot R1 are read (f9b T+154 to T+164, ng25 T+141 to T+151)
+  but the right altitude slot R2 is empty until T+165 and T+152, and the stage 2 track and the
+  separation detector need R2; nrol MECO, withheld
+  because the overlay speed there is junk (a few km/h) from T+121 to T+131 (MECO is about T+134, thrust is still visible at T+132
+  to T+135, but a walker never decides across a gap); one rejected garbage frame also taints the
+  frames within 10 s of it, which withholds a Max Q or turns an extreme into a bound; a peak after a
+  kept SECO whose coast data end is a bound by the free fall rule; a real near circular coast with 10
+  s of unchanged speed and altitude (stale rule above).
 - Effect on the nine real runs (round 7, against round 6). Withheld: f9b and ng25 stage
-  separation and SES-1 (no stage 2 read speed T+2:33 to 2:45 and T+2:20 to 2:32), nrol MECO,
+  separation and SES-1 (the stage 2 track has no read speed T+2:33 to 2:45 and T+2:20 to 2:32: the right speed slot R1 does show integer speeds at T+154 to T+164 and T+141 to T+151, but the right altitude slot R2 is empty until T+165 and T+152, and the stage 2 track and the separation detector need R2, so the gate sees a gap), nrol MECO (no read speed T+121 to T+131 before the cutoff at about T+134; a conservative withhold, not a physical impossibility),
   boostback start and boostback end (no read speed T+2:00 to 2:12, before the cutoff; nrol's
   downrange and latitude after T+3:16 and its track status after T+2:35 change because no boostback
   is applied). New at least bounds with unchanged

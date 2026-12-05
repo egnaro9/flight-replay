@@ -20,6 +20,13 @@ from flightreplay import gate, physics, vehicles
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _default_alt(ts, speed):
+    """Round 8: a speed that repeats exactly (with a constant altitude) is a stale overlay, so a
+    fixture with flat speeds gets an altitude drift of 1e-6 km per s (0.1 mm/s, no effect on any rule)."""
+    flat = any(a == b for a, b in zip(list(speed), list(speed)[1:]))
+    return [1e-6 * t for t in ts] if flat else [0.0] * len(ts)
+
+
 def _track(ts, speed, g=None, status="read", alt=None, slot="L"):
     ts = list(ts)
     n = len(ts)
@@ -27,7 +34,7 @@ def _track(ts, speed, g=None, status="read", alt=None, slot="L"):
     return pd.DataFrame({
         "mt": np.asarray(ts, float),
         "speed_kmh": np.asarray(speed, float),
-        "alt_km": np.asarray(alt if alt is not None else [0.0] * n, float),
+        "alt_km": np.asarray(alt if alt is not None else _default_alt(ts, speed), float),
         "speed_status": st, "alt_status": st,
         "proper_g": np.asarray(g if g is not None else [0.0] * n, float),
         "source_slot": [slot] * n,
@@ -299,7 +306,7 @@ def test_apogee_hole_reach_uses_the_stage_speed_as_climb_rate():
     ts = R(0, 99) + R(130, 300)                 # 31 s hole at 3600 km/h: up to 31 km of climb
     alt = [50.0] * len(ts)
     alt[ts.index(200)] = 60.0
-    v = [3600.0] * len(ts)
+    v = [3600.0 + 1e-3 * t for t in ts]          # round 8: exactly constant readings would be stale
     kept, wh = _gate([_ev("apogee", 200, 60.0)], _peak(ts, v, alt=alt))
     assert kept["apogee"]["bound"] == "lower"    # (50 + 50 + 1 * 31) / 2 = 65.5 > 60
     alt[ts.index(200)] = 66.0
@@ -313,9 +320,10 @@ def test_peak_speed_end_of_data_energy_rule():
     v[100] = 2000.0
     # data ends at 1000 km/h: a fall from 11.8 km reaches 3.6 * sqrt(277.8^2 + 2 * 9.85 * 11800)
     # = 2003 km/h > 2000; from 11.7 km only 1997 km/h
-    kept, wh = _gate([_ev("peak_speed", 100, 2000.0)], _peak(ts, v, alt=[11.8] * 201))
+    drift = [1e-6 * t for t in ts]               # round 8: exactly constant readings would be stale
+    kept, wh = _gate([_ev("peak_speed", 100, 2000.0)], _peak(ts, v, alt=[11.8 + x for x in drift]))
     assert kept["peak_speed"]["bound"] == "lower" and "unpowered fall" in wh["peak_speed"]["reason"]
-    kept, wh = _gate([_ev("peak_speed", 100, 2000.0)], _peak(ts, v, alt=[11.7] * 201))
+    kept, wh = _gate([_ev("peak_speed", 100, 2000.0)], _peak(ts, v, alt=[11.7 + x for x in drift]))
     assert "bound" not in kept["peak_speed"]
 
 
@@ -324,7 +332,7 @@ def test_apogee_at_the_end_of_data_needs_the_last_altitude_one_km_below_it():
     # least APOGEE_DROP_KM (1 km, 2 decimals of display rounding plus a margin); kills the
     # mutant that drops the check
     ts = R(0, 200)
-    v = [1000.0] * 201
+    v = [1000.0 + 1e-3 * t for t in ts]          # round 8: exactly constant readings would be stale
     for last, bound in ((99.5, True), (99.1, True), (98.9, False), (90.0, False)):
         alt = [90.0] * 201
         alt[100] = 100.0
@@ -394,5 +402,5 @@ def test_peak_after_a_kept_seco_needs_no_data_after_and_plateaus_are_exact():
     assert "seco" not in kept and kept["peak_speed"]["bound"] == "lower"   # SECO lacks 5 s after
     ts = R(0, 300)
     alt = [100.0 if 140 <= t <= 160 else 50.0 for t in ts]
-    kept, wh = _gate([_ev("apogee", 150, 100.0)], {"stage1": _track(ts, [3600.0] * 301, alt=alt)})
+    kept, wh = _gate([_ev("apogee", 150, 100.0)], {"stage1": _track(ts, [3600.0 + 1e-3 * t for t in ts], alt=alt)})
     assert "bound" not in kept["apogee"]

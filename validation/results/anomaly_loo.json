@@ -6,47 +6,49 @@
    "n_event_compared": 4,
    "event_flags": [],
    "profile_flags": 0,
-   "incomplete": 7
+   "incomplete": 3
   },
   "f9b": {
-   "family": "falcon",
-   "n_event_compared": 4,
-   "event_flags": [
-    {
-     "key": "peak_speed",
-     "vehicle": "stage2",
-     "t": 529.0,
-     "deviation": 7.0,
-     "threshold": 3.0,
-     "baseline_names": [
-      "ng25",
-      "old23"
-     ]
-    }
-   ],
-   "profile_flags": 0,
-   "incomplete": 7
-  },
-  "nrol": {
    "family": "falcon",
    "n_event_compared": 3,
    "event_flags": [],
    "profile_flags": 0,
-   "incomplete": 8
+   "incomplete": 4
+  },
+  "nrol": {
+   "family": "falcon",
+   "n_event_compared": 2,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 5
   },
   "old23": {
    "family": "falcon",
    "n_event_compared": 4,
    "event_flags": [],
    "profile_flags": 0,
-   "incomplete": 7
+   "incomplete": 3
   },
   "ng25": {
    "family": "falcon",
-   "n_event_compared": 4,
-   "event_flags": [],
+   "n_event_compared": 3,
+   "event_flags": [
+    {
+     "key": "meco",
+     "vehicle": "stage1",
+     "t": 137.0,
+     "deviation": -12.5,
+     "threshold": 4.5,
+     "baseline_names": [
+      "f9a",
+      "f9b",
+      "old23",
+      "u432"
+     ]
+    }
+   ],
    "profile_flags": 0,
-   "incomplete": 7
+   "incomplete": 6
   },
   "u432": {
    "family": "falcon",
@@ -68,7 +70,7 @@
     }
    ],
    "profile_flags": 0,
-   "incomplete": 7
+   "incomplete": 3
   },
   "ss13": {
    "family": "starship",
@@ -85,10 +87,10 @@
    "incomplete": 8
   }
  },
- "event_compared": 23,
+ "event_compared": 20,
  "event_false_flags": 2,
  "flights_with_false_flags": [
-  "f9b",
+  "ng25",
   "u432"
  ]
 }

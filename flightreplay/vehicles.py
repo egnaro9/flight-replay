@@ -527,7 +527,17 @@ def _falcon(d):
     out = {"stage1": s1}
     if own2.any():                                # no own stage 2 readings: no stage2 track
         out["stage2"] = _frame(mt, v2, h2, g2, slot2, sep)
+    # round 8 (director): before separation a frame that shows an integer speed on BOTH sides
+    # (left = stack, right R1 = stage 2 speed without R2 yet) cannot be checked for a speed
+    # swap: the two values are within about 1.5 percent and each continues its own history
+    # inside the fit tolerance. Such frames are listed so that the pipeline can warn.
+    with np.errstate(invalid="ignore"):
+        dual = ~cin & ~after & l1_int & r1_int & np.isfinite(l1) & np.isfinite(r1)
+    dual_t = sorted(int(x) for x in mt[dual])
+    dual_gap = float(np.max(np.abs(r1[dual] - l1[dual]))) if dual.any() else 0.0
     for df in out.values():
+        df.attrs["dual_speed_t"] = dual_t
+        df.attrs["dual_speed_gap"] = dual_gap
         df.attrs["stage_sep"] = sep
         df.attrs["left_ambiguous"] = int(n_amb)
         df.attrs["swapped"] = int(n_swap)

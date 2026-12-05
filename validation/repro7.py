@@ -22,16 +22,48 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIX = os.path.join(ROOT, "tests", "fixtures", "rt7_repros")
+FIXDIRS = {"rt7": os.path.join(ROOT, "tests", "fixtures", "rt7_repros"),
+           "rt8": os.path.join(ROOT, "tests", "fixtures", "rt8_repros")}
+FIX = FIXDIRS["rt7"]
 WRONG = ("WRONG", "EXACT_WHERE_CLEAN_BOUND", "EXACT_WHERE_CLEAN_WITHHELD", "BOUND_ABOVE_TRUTH")
 
 
-def fixtures():
+def fixtures(which="rt7"):
     out = []
-    for f in sorted(os.listdir(FIX)):
+    d = FIXDIRS[which]
+    for f in sorted(os.listdir(d)):
         if f.endswith(".json"):
-            out.append(json.load(open(os.path.join(FIX, f))))
+            out.append(json.load(open(os.path.join(d, f))))
     return out
+
+
+def frozen_tail(text, seconds):
+    """Round 8 (gen8.py frozen_tail900): the last gauge frame is repeated for `seconds` more
+    seconds while the on-screen clock keeps running."""
+    import io
+    g = pd.read_csv(io.StringIO(text), dtype=str)
+    gt = g.t.astype(int).to_numpy()
+    last = int(gt.max())
+    lastg = g[(gt == last) & (g.kind == "gauge").to_numpy()]
+    clk = g[(g.kind == "clock").to_numpy()]
+    lc = clk[clk.t.astype(int) == clk.t.astype(int).max()]
+    base = lc.iloc[0].text
+    b = int(base[:2]) * 3600 + int(base[2:4]) * 60 + int(base[4:])
+    tl = int(lc.iloc[0].t)
+    rows = []
+    for i in range(1, seconds + 1):
+        r = lastg.copy()
+        r["t"] = str(last + i)
+        rows.append(r)
+        c = lc.copy()
+        s_ = b + (last + i - tl)
+        c["t"] = str(last + i)
+        c["text"] = "%02d%02d%02d" % (s_ // 3600, s_ % 3600 // 60, s_ % 60)
+        c["value"] = c["text"]
+        rows.append(c)
+    out = io.StringIO()
+    pd.concat([g] + rows).to_csv(out, index=False)
+    return out.getvalue()
 
 
 def rebuild(fx):
@@ -43,7 +75,10 @@ def rebuild(fx):
         res += new
         pos = a2
     res += lines[pos:]
-    return "".join(res)
+    text = "".join(res)
+    if fx.get("transform", {}).get("frozen_tail"):
+        text = frozen_tail(text, fx["transform"]["frozen_tail"])
+    return text
 
 
 def run_cli(csv_path, out, launch):
@@ -136,8 +171,9 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default="")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--set", default="rt7", choices=sorted(FIXDIRS))
     a = ap.parse_args(argv)
-    F = fixtures()
+    F = fixtures(a.set)
     if a.only:
         keep = set(a.only.split(","))
         F = [f for f in F if f["id"] in keep]

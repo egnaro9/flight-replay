@@ -16,7 +16,7 @@ from .glyphs import read_strips
 from .gate import gate
 from .physics import (apply_boostback, MAXQ_GAP_S, MAXQ_MARGIN_S, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S,
                       clean_track, derived, events, fill_altitude_model, meco_walk, ground_track,
-                      boostback_decided, usable, MECO_MIN_S)
+                      boostback_decided, usable, stale_of, MECO_MIN_S, STALE_S)
 from .readings import assemble
 from .timebase import BRACKET_S, REPLAY_MIN_N, SWITCH_COST, TREND_WINDOW_S, add_mission_time, apply_segments, fit_offset, fit_segments
 from .vehicles import (FAMILY_TRACKS, ambiguous_left_frames, build_tracks, detect_family,
@@ -391,6 +391,15 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
                      f"physically implausible for every stage; first T+{us[0]}, last T+{us[-1]}); not used")
         if severity == "ok":
             severity = "warn"
+    dual = sorted({int(x) for tr in raw.values() for x in ((getattr(tr, "attrs", {}) or {}).get("dual_speed_t") or [])})
+    if dual:
+        gap = max(float((getattr(tr, "attrs", {}) or {}).get("dual_speed_gap") or 0.0) for tr in raw.values())
+        warns.append(f"{len(dual)} frames before separation (T+{dual[0]} to T+{dual[-1]}) show an integer speed on both "
+                     f"sides (stack and stage 2), up to {gap:.0f} km/h apart; a swap of the two speeds there cannot be "
+                     f"detected (each continues its own history) and would put stage 2 speeds, up to that much "
+                     f"different, on stage 1")
+        if severity == "ok":
+            severity = "warn"
     n_ambiguous = ambiguous_left_frames(raw)
     n_swapped = swapped_frames(raw)
     if n_swapped:
@@ -416,6 +425,15 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
             severity = "warn"
     if not vehicles:
         raise RuntimeError("no vehicle track could be built from the readings")
+    for vname, d in vehicles.items():           # round 8: frozen or stalled overlay frames
+        st = stale_of(d)
+        if st.any():
+            mts = d["mt"].to_numpy(float)[st]
+            warns.append(f"{vname}: {int(st.sum())} samples (T+{mts.min():g} to T+{mts.max():g}) repeat the "
+                         f"previous speed and altitude unchanged for {STALE_S} s or more (frozen or stalled "
+                         "overlay, not a measurement); they are not used as read evidence for any event")
+            if severity == "ok":
+                severity = "warn"
     fam_warns += family_warnings(fam, tracks=vehicles, meco_t=info["meco_t"])
     if fam_warns:
         warns += fam_warns
