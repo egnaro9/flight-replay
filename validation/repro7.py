@@ -23,7 +23,8 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXDIRS = {"rt7": os.path.join(ROOT, "tests", "fixtures", "rt7_repros"),
-           "rt8": os.path.join(ROOT, "tests", "fixtures", "rt8_repros")}
+           "rt8": os.path.join(ROOT, "tests", "fixtures", "rt8_repros"),
+           "rt9": os.path.join(ROOT, "tests", "fixtures", "rt9_repros")}
 FIX = FIXDIRS["rt7"]
 WRONG = ("WRONG", "EXACT_WHERE_CLEAN_BOUND", "EXACT_WHERE_CLEAN_WITHHELD", "BOUND_ABOVE_TRUTH")
 

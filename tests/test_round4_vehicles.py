@@ -199,11 +199,13 @@ def test_bothdrop_ambiguous_frames_are_warned(bothdrop_run, base_run):
     assert _wrong(_tel(out), base, "stage1") == 0
 
 
-def test_ng25_exits_0_with_seco(tmp_path):
+def test_ng25_exits_0_and_its_flat_tail_withholds_seco(tmp_path):
     rc, out = _run(GLYPHS / "ng25.glyphs.csv", tmp_path / "ng25", site="slc40",
                    azimuth="44", name="ng25")
     assert rc == 0
-    assert any(e["key"] == "seco" for e in _doc(out)["events"])
+    # round 9 (F1): the real SECO is withheld because the 6 samples after it that end the data
+    # are flat (a possible frozen tail); see test_round3_rest.test_ng25_regression
+    assert any(w["key"] == "seco" for w in _doc(out)["events_withheld"])
     # director test (round 4 regression): the stage 1 re-entry burn and the stage 2 ignition
     # leave the linear fit for a while; those frames must still be used (24 values were lost)
     warn = [w for w in _doc(out)["warnings"] if "frames after separation show one gauge pair" in w]

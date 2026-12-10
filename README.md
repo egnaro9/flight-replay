@@ -524,11 +524,25 @@ error; it is fixed in the current code.
   catch it in general (tightening it would lock out normal flights, see the lockout below).
   Result: exit 0, no wrong event, 2 stage 1 samples (T+163 and T+164) 93 and 120 km/h too high
   (1.2 and 1.5 percent). Round 8 flags the exposure instead: when both sides show an integer
-  speed before separation the run warns "N frames before separation (T+a to T+b) show an
-  integer speed on both sides (stack and stage 2), up to X km/h apart; a swap of the two speeds
-  there cannot be detected ...". The real f9b and ng25 runs carry this warning (f9b T+154 to
-  T+164, up to 120 km/h apart; ng25 T+141 to T+151, up to 107 km/h); no sample of theirs
-  changed.
+  speed around separation the run warns "N frames around separation (T+a to T+b) show an
+  integer speed on both sides (stage 1 or stack, and stage 2), up to X km/h apart; a swap of the
+  two speeds there cannot be detected ...", where X is the largest difference in those frames.
+  The real f9b and ng25 runs carry this warning (f9b T+154 to T+164, up to 120 km/h apart; ng25
+  T+141 to T+151, up to 107 km/h); no sample of theirs changed.
+- Pair swap at separation (round 9). If the two whole gauge pairs swap sides in that window, the
+  stage 1 pair (speed and altitude) appears on the right and supplies the missing right
+  altitude, so the swap itself confirms separation. Before round 9 that made separation and
+  SES-1 exact (f9b T+154 and T+161 or 162, ng25 T+141 and T+149) with stage 1 values on stage 2
+  (12 and 15 speed and altitude samples in the synthetic repros below; the red team counted 6 to
+  9 in theirs). Now every frame at or after separation that shows an integer speed on both sides
+  and an altitude on only one side gives nothing to either stage (tainted), is listed in the
+  warning above ("...; N of them are at or after separation, so stage separation and SES-1 are
+  not reported") and withholds stage separation and SES-1 (reason "frames at or after
+  separation (T+a to T+b) show an integer speed on both sides and an altitude on one ...").
+  Synthetic repros `f9b__dual__pairswap_k3_s154`, `_k6_s154`, `ng25__dual__pairswap_k3_s141`
+  and `_k6_s141` (`tests/fixtures/rt9_repros/`): no exact separation or SES-1, no cross-stage
+  sample; the tainted frames also withhold MECO there (f9b T+150, ng25 T+137). The nine real
+  runs have no such frame.
 - Truncated data (class E). When the data ends, events after the end are not detected (listed
   as withheld), and peaks and apogees are bounds whenever the stage could still be powered,
   climbing or falling faster after the last sample. A webcast cut short therefore loses events
@@ -536,26 +550,60 @@ error; it is fixed in the current code.
 - Max Q is not part of the read-sample window rule (it has its own coverage rule, see above). A
   hole of 1 or 2 s beside the peak window is allowed and can shift the reported value by about
   1 to 1.5 percent.
-- Stale readings (round 8, `physics.stale_mask`). Consecutive read samples of one stage with
-  exactly the same speed and altitude (steps of at most 2 s) for 10 s or more are a frozen or
-  stalled overlay, not a measurement. The first sample of the run stays; the others are stale:
-  they are not used by any detector, by the window and hole rules or by the end rule, and the
-  run warns ("N samples (T+a to T+b) repeat the previous speed and altitude unchanged for 10 s or
-  more ..."). They stay in telemetry.csv unchanged. The rule comes from the physics: a stage under
-  thrust (above 0.6 g) changes its speed by far more than the 1 km/h display step every second,
-  and an unpowered stage changes speed or altitude every second except at the top of an arc or on
-  a near circular orbit (10 s unchanged needs a flight path angle below about 0.16 degrees). A
-  real coast that stays unchanged for 10 s therefore loses its support and an event there becomes
-  a bound or is withheld. A vehicle standing on the ground (speed 0, altitude at most 0.05 km) is
-  exempt. Before the rule a 900 s frozen gauge tail made old23 report SECO as exact (T+524, not in
-  the data); now SECO is withheld.
+- Frozen or flickering overlay (round 9, `physics.still_mask`; replaces the round 8 rule of 10 s
+  of exactly repeated values, which was longer than the 5 s quiet window that confirms a SECO).
+  Read samples of one stage are "implausibly still" and get the status `frozen` (all but the
+  first of a run) when:
+  - the speed stays within 2 km/h (one display step plus one step of flicker) for 5 s or more
+    (steps of at most 2 s), and either the altitude changes by more than a coast at that speed
+    allows (speed times 3 km/h over g, plus one altitude step: the speed is frozen, the
+    altitude live), or the data do not continue right after the run (the next read speed within
+    2 s and within 6 km/h of the run's last value, and the next read altitude within two display
+    steps; a run with an unchanged altitude then freezes both channels). A frozen display
+    either ends the data or resumes with the change it hid (a powered stage gains at least
+    21 km/h per second), so it does not continue; a real coast at the top of an arc or near a
+    circular orbit does;
+  - or the altitude stays exactly unchanged for 5 s or more while the altitude rate over the
+    6 s before or after the run exceeds one display step per 5 s plus 6 g over 2.5 s (the stage
+    was climbing or falling too fast to stop).
+  A stage at rest on the ground (speed at most 2 km/h, altitude at most 0.1 km) is exempt.
+  Frozen samples keep their value in telemetry.csv but are not evidence: no acceleration,
+  flight path angle, proper g, dynamic pressure or downrange is derived from them, so no
+  detector, Max Q, window or hole rule, or end rule uses them. The run warns "stage: N samples
+  (T+a to T+b) are implausibly still ... a frozen or flickering overlay, not a measurement ...".
+  In addition every transition except the Falcon overlay switch needs proper g (speed and
+  altitude) around it without a gap, not only read speed: a dropped or frozen altitude can
+  hide the change a detector looks for (red team `freezeH`: ng25 boostback end T+203 came out
+  T+191). Measured on `tests/fixtures/rt9_repros/` (6 red team repros and 8 synthetic ones
+  written from their report; before, 11 of 14 gave a wrong exact event or sample at exit 0):
+  the frozen tail that invented old23 SECO T+515 (stage 2 apogee then exact) now withholds SECO
+  and keeps the apogee an at least bound; flicker (20 s, plus or minus 1 km/h) at f9a MECO and
+  ss15 booster MECO, a 9 s freeze at ng25 boostback end, a speed-only freeze at ss14 SECO and an
+  altitude-only freeze at ng25 boostback end withhold the event they moved (3 to 12 s) instead.
+  Only the 1.5 percent drift below stays wrong (13 of 14 clean). Cost on real data: a genuine
+  cutoff followed by flat samples that end the data cannot be told from a frozen tail. ng25
+  SECO (T+518; the speed then reads 26864 to 26866 km/h at 252 km from T+519 to the end at
+  T+525) is withheld, and its stage 2 peak speed bound moves from 26866 at T+521 to 26864 at
+  T+519. No other real event or read value changed. Derived columns next to frozen samples are
+  one-sided smoothing fits, as at any gap or data end: ng25 stage 2 accel and proper g at T+517
+  to 519 changed from 1.40, 0.70 and 0.27 g to 1.22, 0.21 and -0.79 g (the speed steps there give
+  about +0.17 g at T+519). The window rules keep events away from such edges, but the CSV values
+  there are not reliable.
+- Slow drift (round 9, listed, not detected). A gauge that drifts slowly stays inside every
+  plausibility rule. Measured on red team `ss15__peak_speed_booster__drift_R1` (the right speed
+  ramps to +1.5 percent over 20 s): hot staging T+145 came out T+150 (+5 s), booster MECO value
+  5845 came out 5924 km/h (+1.4 percent), the booster peak speed bound 5883 came out 5971
+  (+1.5 percent), all at exit 0. The anomaly check flags the hot staging time there ("+4.5 s
+  from the baseline median"), but the values are not withheld.
 - Misreads inside 6 g survive. The cleaning drops a reading only if it is impossible for the
   stage (more than 6 g between neighbours, altitude against speed, history fit). A single wrong
   strip within 6 g, up to about 210 km/h per strip, passes and can set a MECO or peak value
   exactly, with an error up to about 1.5 percent (red team cases: +120 and -150 km/h).
-- Timing under missing or stale frames. With every other second missing (a 2 s step is allowed)
-  or two stale restreamed frames, a MECO or hot staging time can come out 1 to 2 s early with the
-  value about 1.1 percent low (old23 `alt_p1`, ss15 booster `dup_k2`). Stale frames that erase the
+- Timing under missing or repeated frames. With every other second missing (a 2 s step is allowed)
+  or two repeated restreamed frames (shorter than the 5 s still window), a MECO or hot staging
+  time can come out 1 to 2 s early with the value about 1.1 percent low (old23 `alt_p1`, ss15
+  booster `dup_k2`). Freezes of 5 s or more are handled by the frozen rule above; before round 9
+  they moved events by 3 to 12 s. Repeated frames that erase the
   true peak sample can move a stage 1 peak time (u432 `dup_k4`: T+369 to T+150, value within 0.05
   percent).
 - Lockout after one fit failure (Starship, ship alone on the left pair). The stage history fit
@@ -575,8 +623,8 @@ error; it is fixed in the current code.
   because the overlay speed there is junk (a few km/h) from T+121 to T+131 (MECO is about T+134, thrust is still visible at T+132
   to T+135, but a walker never decides across a gap); one rejected garbage frame also taints the
   frames within 10 s of it, which withholds a Max Q or turns an extreme into a bound; a peak after a
-  kept SECO whose coast data end is a bound by the free fall rule; a real near circular coast with 10
-  s of unchanged speed and altitude (stale rule above).
+  kept SECO whose coast data end is a bound by the free fall rule; a real cutoff or coast followed
+  by 5 s or more of still samples that end the data (frozen rule above; ng25 SECO).
 - Effect on the nine real runs (round 7, against round 6). Withheld: f9b and ng25 stage
   separation and SES-1 (the stage 2 track has no read speed T+2:33 to 2:45 and T+2:20 to 2:32: the right speed slot R1 does show integer speeds at T+154 to T+164 and T+141 to T+151, but the right altitude slot R2 is empty until T+165 and T+152, and the stage 2 track and the separation detector need R2, so the gate sees a gap), nrol MECO (no read speed T+121 to T+131 before the cutoff at about T+134; a conservative withhold, not a physical impossibility),
   boostback start and boostback end (no read speed T+2:00 to 2:12, before the cutoff; nrol's

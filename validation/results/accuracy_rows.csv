@@ -1782,8 +1782,8 @@ ng25,true holdout,585,511,stage2,speed,26099.0,26099.0,26099.0,read,True,correct
 ng25,true holdout,585,511,stage2,alt,252.0,252.0,252.0,read,True,correct,read_correct,False
 ng25,true holdout,586,512,stage2,speed,26244.0,26244.0,26244.0,read,True,correct,read_correct,False
 ng25,true holdout,586,512,stage2,alt,252.0,252.0,252.0,read,True,correct,read_correct,False
-ng25,true holdout,598,524,stage2,speed,26866.0,26866.0,26866.0,read,True,correct,read_correct,False
-ng25,true holdout,598,524,stage2,alt,252.0,252.0,252.0,read,True,correct,read_correct,False
+ng25,true holdout,598,524,stage2,speed,26866.0,26866.0,26866.0,frozen,True,removed,removed,False
+ng25,true holdout,598,524,stage2,alt,252.0,252.0,252.0,frozen,True,removed,removed,False
 u432,true holdout,49,0,stage1,speed,0.0,0.0,0.0,read,True,correct,read_correct,False
 u432,true holdout,49,0,stage1,alt,0.1,0.1,0.1,read,True,correct,read_correct,False
 u432,true holdout,73,24,stage1,speed,345.0,345.0,345.0,read,True,correct,read_correct,False

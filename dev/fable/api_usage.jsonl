@@ -220,3 +220,5 @@
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
 {"t": "2026-12-05 02:24:05", "purpose": "p19a stale readings mask", "inp": 770, "out": 1358, "est_usd": 0.06048}
 {"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}
+{"t": "2026-12-10 14:48:46", "purpose": "p20a implausible stillness mask (F1, F2)", "inp": 1546, "out": 2701, "est_usd": 0.120408}
+{"note": "blocks", "types": ["thinking", "text"], "stop": "end_turn", "est_usd": 0}

@@ -1,0 +1,92 @@
+"""Mutation harness (round 9, committed so that "N/N killed" can be reproduced).
+
+Each mutant replaces one exact snippet (it must occur once) in a snapshot of the repository's
+tracked and untracked-not-ignored files, then runs the round 9 and round 8 test files and, only
+if those pass, the whole suite. A mutant is KILLED if a test fails, SURVIVED if every test
+passes, BAD if its snippet is not found exactly once. `base00` changes nothing and must
+survive. The working tree itself is never edited.
+
+    python dev/mut/run_mutants.py [--only id,id] [--jobs 4] [--list mutants_r9]
+"""
+import argparse, importlib, os, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FOCUS = ["tests/test_round9.py", "tests/test_round8.py"]
+
+
+def snapshot(dst):
+    files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT,
+                           capture_output=True, text=True, check=True).stdout.splitlines()
+    for f in files:
+        src = os.path.join(ROOT, f)
+        if not os.path.isfile(src) or f.startswith(("venv/", "dev/mut/")):
+            continue
+        os.makedirs(os.path.dirname(os.path.join(dst, f)), exist_ok=True)
+        shutil.copy2(src, os.path.join(dst, f))
+
+
+def _pytest(d, args):
+    env = dict(os.environ, PYTHONPATH=d)
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider",
+                        "-W", "ignore", "--tb=line"] + args, cwd=d, env=env,
+                       capture_output=True, text=True)
+    out = (r.stdout + r.stderr).splitlines()
+    fail = next((l for l in out if l.startswith("FAILED") or l.startswith("ERROR")), "")
+    return r.returncode, (out[-1] if out else ""), fail
+
+
+def one(m, snap, work):
+    name, f, old, new = m
+    d = os.path.join(work, name)
+    shutil.copytree(snap, d)
+    try:
+        p = os.path.join(d, f)
+        s = open(p).read()
+        if s.count(old) != 1:
+            return name, "BAD", "snippet found %d times" % s.count(old)
+        open(p, "w").write(s.replace(old, new))
+        rc, last, fail = _pytest(d, FOCUS)
+        if rc == 0:
+            rc, last, fail = _pytest(d, [])
+        kind = "SURVIVED" if rc == 0 else "KILLED"
+        return name, kind, (fail or last)[:200]
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="")
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--list", default="mutants_r9")
+    a = ap.parse_args(argv)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    M = importlib.import_module(a.list).M
+    if a.only:
+        keep = set(a.only.split(","))
+        M = [m for m in M if m[0] in keep]
+    tmp = tempfile.mkdtemp(prefix="fr-mut-")
+    try:
+        snap = os.path.join(tmp, "snap")
+        snapshot(snap)
+        work = os.path.join(tmp, "work")
+        os.makedirs(work)
+        res = []
+        with ThreadPoolExecutor(a.jobs) as ex:
+            for name, kind, info in ex.map(lambda m: one(m, snap, work), M):
+                print(name, kind, info, flush=True)
+                res.append((name, kind))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    muts = [r for r in res if r[0] != "base00"]
+    killed = sum(k == "KILLED" for _, k in muts)
+    base = [k for n, k in res if n == "base00"]
+    base_ok = all(k == "SURVIVED" for k in base)
+    print("killed %d/%d; base00 %s" % (killed, len(muts),
+                                       "not run" if not base else "passes" if base_ok else "FAILS"))
+    return 0 if base_ok and killed == len(muts) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

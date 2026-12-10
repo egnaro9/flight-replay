@@ -16,7 +16,7 @@ from .glyphs import read_strips
 from .gate import gate
 from .physics import (apply_boostback, MAXQ_GAP_S, MAXQ_MARGIN_S, MECO_FALLBACK_LIMIT_S, STACK_KEEP_S,
                       clean_track, derived, events, fill_altitude_model, meco_walk, ground_track,
-                      boostback_decided, usable, stale_of, MECO_MIN_S, STALE_S)
+                      boostback_decided, usable, frozen_of, MECO_MIN_S, STILL_S, STILL_V_KMH, mark_frozen)
 from .readings import assemble
 from .timebase import BRACKET_S, REPLAY_MIN_N, SWITCH_COST, TREND_WINDOW_S, add_mission_time, apply_segments, fit_offset, fit_segments
 from .vehicles import (FAMILY_TRACKS, ambiguous_left_frames, build_tracks, detect_family,
@@ -188,9 +188,9 @@ def _subset(tr, mask):
 
 
 def _process(tr, kind):
-    """clean -> altitude model fill -> derived for one raw track. Returns (df, fills)."""
+    """clean -> altitude model fill -> frozen marks -> derived for one raw track. Returns (df, fills)."""
     d, fl = fill_altitude_model(clean_track(tr, kind))
-    return derived(d), fl
+    return derived(mark_frozen(d)), fl
 
 
 def add_g_status(d):
@@ -392,12 +392,16 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         if severity == "ok":
             severity = "warn"
     dual = sorted({int(x) for tr in raw.values() for x in ((getattr(tr, "attrs", {}) or {}).get("dual_speed_t") or [])})
+    dual_after = sorted({int(x) for tr in raw.values()
+                         for x in ((getattr(tr, "attrs", {}) or {}).get("dual_after_sep_t") or [])})
     if dual:
         gap = max(float((getattr(tr, "attrs", {}) or {}).get("dual_speed_gap") or 0.0) for tr in raw.values())
-        warns.append(f"{len(dual)} frames before separation (T+{dual[0]} to T+{dual[-1]}) show an integer speed on both "
-                     f"sides (stack and stage 2), up to {gap:.0f} km/h apart; a swap of the two speeds there cannot be "
-                     f"detected (each continues its own history) and would put stage 2 speeds, up to that much "
-                     f"different, on stage 1")
+        warns.append(f"{len(dual)} frames around separation (T+{dual[0]} to T+{dual[-1]}) show an integer speed on both "
+                     f"sides (stage 1 or stack, and stage 2), up to {gap:.0f} km/h apart; a swap of the two speeds there "
+                     f"cannot be detected (each continues its own history) and would put one stage's speeds, up to that "
+                     f"much different, on the other"
+                     + (f"; {len(dual_after)} of them are at or after separation, so stage separation and SES-1 "
+                        f"are not reported" if dual_after else ""))
         if severity == "ok":
             severity = "warn"
     n_ambiguous = ambiguous_left_frames(raw)
@@ -425,13 +429,15 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
             severity = "warn"
     if not vehicles:
         raise RuntimeError("no vehicle track could be built from the readings")
-    for vname, d in vehicles.items():           # round 8: frozen or stalled overlay frames
-        st = stale_of(d)
+    for vname, d in vehicles.items():           # round 9: frozen or flickering overlay (implausibly still)
+        st = frozen_of(d)
         if st.any():
             mts = d["mt"].to_numpy(float)[st]
-            warns.append(f"{vname}: {int(st.sum())} samples (T+{mts.min():g} to T+{mts.max():g}) repeat the "
-                         f"previous speed and altitude unchanged for {STALE_S} s or more (frozen or stalled "
-                         "overlay, not a measurement); they are not used as read evidence for any event")
+            warns.append(f"{vname}: {int(st.sum())} samples (T+{mts.min():g} to T+{mts.max():g}) are implausibly "
+                         f"still (speed within {STILL_V_KMH:g} km/h for {STILL_S} s or more that the data after it do not "
+                         "continue or the altitude change does not fit, or an altitude that stops while the stage "
+                         "was climbing or falling fast): a frozen or flickering overlay, not a measurement. They are marked 'frozen' in "
+                         "telemetry.csv and not used for any event, detector, Max Q or derived value")
             if severity == "ok":
                 severity = "warn"
     fam_warns += family_warnings(fam, tracks=vehicles, meco_t=info["meco_t"])
@@ -475,6 +481,15 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         for k in ("stage_sep", "ses1"):
             if not meco_kept and k not in undecided:
                 undecided[k] = "needs MECO, which is not reported"
+        # round 9 (F4): frames at or after separation with an unverifiable pairing (see the dual
+        # warning) can themselves be what confirms separation; both events are withheld
+        if dual_after:
+            why = (f"frames at or after separation (T+{dual_after[0]} to T+{dual_after[-1]}) show an "
+                   "integer speed on both sides and an altitude on one; a swap of the two gauge "
+                   "pairs there cannot be ruled out")
+            ev = [e for e in ev if e["key"] not in ("stage_sep", "ses1")]
+            for k in ("stage_sep", "ses1"):
+                undecided[k] = why
         skip = {"max_q"} if any(n.startswith("Max Q not reported") for n in ev_notes) else set()
         ev, ev_withheld = gate(ev, vehicles, fam, taint=taint, undecided=undecided,
                                skip_missing=skip)

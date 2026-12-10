@@ -569,8 +569,12 @@ def derived(df):
     out = df.copy()
     out.attrs = dict(df.attrs)
     mt = out["mt"].to_numpy(float)
-    v = out["speed_kmh"].to_numpy(float)
-    h = out["alt_km"].to_numpy(float)
+    v = out["speed_kmh"].to_numpy(float).copy()
+    h = out["alt_km"].to_numpy(float).copy()
+    # round 9: a frozen speed or altitude is not a measurement; nothing is derived from it
+    for c, x in (("speed_status", v), ("alt_status", h)):
+        if c in out:
+            x[out[c].to_numpy(object).astype(str) == "frozen"] = np.nan
     vk = v / 3600.0
     acc = _sg_rate(v / 3.6, SG_WIN) / G0
     hd = _sg_rate(h, ALT_RATE_WIN, shrink=True)                      # km/s
@@ -765,74 +769,192 @@ def _sustained(pg, i, level):
     return bool(np.isfinite(w).any() and np.nanmedian(w) > level)
 
 
-# ---- round 8: stale (frozen overlay) readings. Fable p19a, accepted as written; `stale_of` and the
-# use in usable/gate are director glue.
-STALE_S = 10      # s: a run of identical (speed, altitude) readings at least this long is stale
-STALE_GAP_S = 2   # s: consecutive read samples further apart than this do not continue a run
-GROUND_ALT_KM = 0.05  # km: v == 0 at or below this altitude is a vehicle standing on the ground
+# ---- round 9: implausible stillness (frozen or flickering overlay). Replaces the round 8
+# exact-repeat rule (STALE_S = 10 s was longer than the 5 s SECO quiet window). Fable p20a,
+# accepted as written; mark_frozen / frozen_of and their use are director glue.
+STILL_S = 5          # s: shortest quiet span any detector uses (the SECO quiet window)
+STILL_GAP_S = 2      # s: consecutive read samples further apart do not continue a run
+STILL_V_KMH = 2.0    # km/h: one display step plus one step of flicker
+A_V_KMS2 = 6 * 9.80665 / 1000.0   # km/s^2: 6 g, above any stage acceleration
+GROUND_ALT_KM = 0.1   # km: a stage at rest on a pad or landing zone (the nrol booster after landing reads 0.1 km)
+SLOPE_WIN_S = 6.0    # s: span used for the altitude rate before / after an altitude-still run
+_EPS = 1e-9          # float tolerance on the altitude comparison (0.1 km steps are inexact)
 
 
-def stale_mask(mt, v, h, read):
-    """Return a bool array, True for stale (frozen-overlay) samples.
+def alt_step(hs):
+    """Display step of a set of finite altitude readings: 1.0 if every value is an integer
+    (within 1e-6), else 0.1. Empty input: 0.1."""
+    hs = np.asarray(hs, dtype=float).ravel()
+    hs = hs[np.isfinite(hs)]
+    if hs.size == 0:
+        return 0.1
+    if np.all(np.abs(hs - np.round(hs)) <= 1e-6):
+        return 1.0
+    return 0.1
 
-    Only read samples with finite mt and finite v are considered, in time order.
-    Two consecutive such samples a, b are a repeat if mt[b] - mt[a] <= STALE_GAP_S,
-    v[a] == v[b], and the altitudes are equal when both are finite. A maximal chain
-    of repeats is a run; if it lasts >= STALE_S, every sample but the first is stale,
-    unless the run is a vehicle on the ground (v == 0 and h non-finite or <= 0.05).
-    """
+
+def _still_runs(t, x, tol):
+    """Greedy still windows over considered samples (t ascending, x finite).
+    Returns list of (first, last) positions (inclusive) into t/x."""
+    runs = []
+    m = len(t)
+    p = 0
+    while p < m:
+        last = p
+        lo = hi = x[p]
+        while last + 1 < m:
+            nxt = last + 1
+            if t[nxt] - t[last] > STILL_GAP_S:
+                break
+            nlo = min(lo, x[nxt])
+            nhi = max(hi, x[nxt])
+            if nhi - nlo > tol:
+                break
+            lo, hi = nlo, nhi
+            last = nxt
+        if t[last] - t[p] >= STILL_S:
+            runs.append((p, last))
+            p = last + 1
+        else:
+            p += 1
+    return runs
+
+
+def _slope(t, x):
+    """Least squares slope, or None if fewer than 2 samples with distinct t."""
+    if len(t) < 2:
+        return None
+    dt = t - np.mean(t)
+    den = float(np.sum(dt * dt))
+    if not den > 0.0:
+        return None
+    return float(np.sum(dt * (x - np.mean(x))) / den)
+
+
+RESUME_V_KMH = 2 * (STILL_V_KMH + 1)   # km/h: largest step out of a still run that a coast allows
+
+
+def _resumes(tv, vv, b, mt, h, h_ok):
+    """Director edit to p20a (round 9): a run with no altitude update is still genuine when the
+    data continue right after it without a jump (a coast at the top of an arc or near circular
+    orbit, at display resolution). A frozen display either ends the data (a frozen tail) or
+    resumes with the change it hid (at least 21 km/h per second of a powered stage), so it
+    does not continue: the next read speed must follow within STILL_GAP_S s and within
+    RESUME_V_KMH of the run's last value, and the next read altitude (if any, within
+    STILL_GAP_S s) within two display steps of the last one in the run."""
+    c = b + 1
+    if c >= len(tv) or tv[c] - tv[b] > STILL_GAP_S or abs(vv[c] - vv[b]) > RESUME_V_KMH:
+        return False
+    before = h_ok & (mt <= tv[b])
+    after = h_ok & (mt > tv[b]) & (mt <= tv[b] + STILL_GAP_S)
+    if before.any() and after.any():
+        h0, h1 = h[np.flatnonzero(before)[-1]], h[np.flatnonzero(after)[0]]
+        if abs(h1 - h0) > 2 * alt_step([h0, h1]) + 1e-9:
+            return False
+    return True
+
+
+def still_mask(mt, v, h, vread, hread):
+    """mt float seconds ascending; v km/h; h km (NaN allowed); vread, hread: the speed /
+    altitude of the sample was READ. Returns (v_frozen, h_frozen). A: a run of read speeds
+    within STILL_V_KMH for STILL_S s or more is frozen (all but its first sample) when no
+    altitude shows a genuine update (fewer than 2 read altitudes, or none changes; both
+    channels are then frozen) and the data do not continue right after it (_resumes) or when the altitude changes by more than a coast at that
+    speed allows (speed frozen only). A vehicle on the ground is exempt. B: a run of exactly
+    unchanged read altitudes for STILL_S s or more is frozen (all but its first sample) when
+    the vertical rate just before or after it is too large to stop within STILL_S s at 6 g."""
     mt = np.asarray(mt, dtype=float)
     v = np.asarray(v, dtype=float)
     h = np.asarray(h, dtype=float)
-    read = np.asarray(read).astype(bool)
+    vread = np.asarray(vread, dtype=bool)
+    hread = np.asarray(hread, dtype=bool)
+    n = len(mt)
+    v_frozen = np.zeros(n, dtype=bool)
+    h_frozen = np.zeros(n, dtype=bool)
 
-    n = mt.shape[0]
-    stale = np.zeros(n, dtype=bool)
+    tfin = np.isfinite(mt)
+    h_ok = hread & tfin & np.isfinite(h)
+    v_ok = vread & tfin & np.isfinite(v)
 
-    idx = np.flatnonzero(read & np.isfinite(mt) & np.isfinite(v))
-    if idx.size < 2:
-        return stale
-    # mt is ascending already; the stable sort only guards the time order.
-    idx = idx[np.argsort(mt[idx], kind="stable")]
+    # ---- A. speed-still runs ----
+    vi = np.nonzero(v_ok)[0]
+    if vi.size:
+        tv = mt[vi]
+        vv = v[vi]
+        for a, b in _still_runs(tv, vv, STILL_V_KMH):
+            run = vi[a:b + 1]
+            t0, t1 = tv[a], tv[b]
+            rv = vv[a:b + 1]
+            in_closed = h_ok & (mt >= t0) & (mt <= t1)
+            hs = h[in_closed]
+            if np.max(np.abs(rv)) <= STILL_V_KMH and (hs.size == 0 or np.all(hs <= GROUND_ALT_KM)):
+                continue
+            flat = hs.size < 2 or np.max(hs) == np.min(hs)
+            if not flat:
+                dh = float(np.max(hs) - np.min(hs))
+                allow = (float(np.mean(rv)) / 3.6) * ((STILL_V_KMH + 1) / 3.6) / G0 / 1000.0 \
+                    + alt_step(hs)
+                if dh > allow + _EPS:
+                    v_frozen[run[1:]] = True
+                    continue
+            # director edit: a consistent altitude step does not prove the speed live (a stage
+            # near orbit under thrust gains about one altitude step in 5 s); every still run
+            # must also be continued by the data right after it (_resumes)
+            if not _resumes(tv, vv, b, mt, h, h_ok):
+                v_frozen[run[1:]] = True
+                if flat:
+                    h_frozen[h_ok & (mt > t0) & (mt <= t1)] = True
 
-    a = idx[:-1]
-    b = idx[1:]
-    ha = h[a]
-    hb = h[b]
-    both_finite = np.isfinite(ha) & np.isfinite(hb)
-    with np.errstate(invalid="ignore"):
-        alt_equal = ~both_finite | (ha == hb)
-        repeat = ((mt[b] - mt[a]) <= STALE_GAP_S) & (v[a] == v[b]) & alt_equal
+    # ---- B. altitude-still runs ----
+    hi = np.nonzero(h_ok)[0]
+    if hi.size:
+        th = mt[hi]
+        hh = h[hi]
+        for a, b in _still_runs(th, hh, 0.0):
+            run = hi[a:b + 1]
+            rh = hh[a:b + 1]
+            if np.max(rh) <= GROUND_ALT_KM:
+                continue
+            step = alt_step(rh)
+            ta, tb = th[a], th[b]
+            m_in = (th >= ta - SLOPE_WIN_S) & (th <= ta)
+            m_out = (th >= tb) & (th <= tb + SLOPE_WIN_S)
+            r_in = _slope(th[m_in], hh[m_in])
+            r_out = _slope(th[m_out], hh[m_out])
+            limit = step / STILL_S + A_V_KMS2 * STILL_S / 2.0
+            if any(r is not None and abs(r) > limit for r in (r_in, r_out)):
+                h_frozen[run[1:]] = True
 
-    m = idx.size
-    start = 0
-    while start < m - 1:
-        if not repeat[start]:
-            start += 1
-            continue
-        end = start
-        while end < m - 1 and repeat[end]:
-            end += 1
-        run = idx[start:end + 1]
-        if mt[run[-1]] - mt[run[0]] >= STALE_S:
-            hr = h[run]
-            with np.errstate(invalid="ignore"):
-                on_ground = (v[run[0]] == 0) and bool(
-                    np.all(~np.isfinite(hr) | (hr <= GROUND_ALT_KM))
-                )
-            if not on_ground:
-                stale[run[1:]] = True
-        start = end
-
-    return stale
+    return v_frozen, h_frozen
 
 
-def stale_of(d):
-    """Bool array over the rows of a track d: True where the sample is a stale repeat (director glue)."""
-    if d is None or len(d) == 0 or "mt" not in d or "speed_kmh" not in d or "speed_status" not in d:
-        return np.zeros(0 if d is None else len(d), bool)
-    read = d["speed_status"].to_numpy(object).astype(str) == "read"
-    return stale_mask(_col(d, "mt"), _col(d, "speed_kmh"), _col(d, "alt_km"), read)
+def mark_frozen(d):
+    """Director glue (round 9): run still_mask on the READ samples of a cleaned track and
+    mark the implausibly still ones with status 'frozen' (speed and/or altitude). Frozen
+    samples keep their value in telemetry.csv but are not read evidence: derived() leaves
+    their acceleration, gamma, proper_g and q empty, so no detector, Max Q, end rule or
+    window rule uses them, and downrange is not integrated over them. Returns d."""
+    if d is None or len(d) == 0 or "speed_kmh" not in d or "speed_status" not in d:
+        return d
+    vread = d["speed_status"].to_numpy(object).astype(str) == "read"
+    hread = (d["alt_status"].to_numpy(object).astype(str) == "read") if "alt_status" in d \
+        else np.zeros(len(d), bool)
+    h = _col(d, "alt_km") if "alt_km" in d else np.full(len(d), np.nan)
+    vf, hf = still_mask(_col(d, "mt"), _col(d, "speed_kmh"), h, vread, hread)
+    if vf.any():
+        d.loc[vf, "speed_status"] = "frozen"
+    if hf.any():
+        d.loc[hf, "alt_status"] = "frozen"
+    return d
+
+
+def frozen_of(d):
+    """Bool array over the rows of a track: speed or altitude marked 'frozen' (round 9)."""
+    out = np.zeros(0 if d is None else len(d), bool)
+    for c in ("speed_status", "alt_status"):
+        if d is not None and c in d:
+            out = out | (d[c].to_numpy(object).astype(str) == "frozen")
+    return out
 
 
 def usable(d, taint=()):
@@ -844,7 +966,6 @@ def usable(d, taint=()):
         ok &= np.isfinite(_col(d, "speed_kmh"))
     if "speed_status" in d:
         ok &= d["speed_status"].to_numpy(object).astype(str) == "read"
-        ok &= ~stale_of(d)                    # round 8: a frozen repeat is not a fresh read
     if len(taint):
         ok &= ~np.isin(np.round(mt), np.asarray(sorted(taint), float))
     return ok
@@ -1138,7 +1259,7 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
             w_all = on_usable(walk_seco, mt, pg, fin) if fin.any() else {"i": None}
             if w["reason"] == "no SECO candidate found" and w_all.get("i") is not None:
                 und["seco"] = (f"the cutoff near T+{int(mt[w_all['i']])} is seen only in samples "
-                               "that are not read, are stale repeats or are of uncertain stage identity")
+                               "that are not read, are frozen (implausibly still) or are of uncertain stage identity")
         if i is not None:
             ev.append(_event("seco", "SECO", mt[i], _col(d, "speed_kmh")[i], second,
                              "last sustained proper_g > 0.6 after T+300 s followed by at least "

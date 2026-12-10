@@ -31,7 +31,6 @@ import math
 import numpy as np
 import pandas as pd
 
-from .physics import stale_of
 
 # s: covers the 5 s sustain and confirmation spans of the detectors twice.
 W = 10
@@ -124,7 +123,6 @@ def read_series(d, col, taint=()):
     mt = pd.to_numeric(d["mt"], errors="coerce")
     v = pd.to_numeric(d[col], errors="coerce")
     ok = (d[status] == "read") & mt.notna() & np.isfinite(v)
-    ok &= ~stale_of(d)          # round 8: unchanged repeats over 10 s are not fresh reads (rule 1)
     ok &= ~mt.isin(list(taint))
     s = pd.DataFrame({"t": mt[ok], "v": v[ok]})
     s = s.drop_duplicates("t").sort_values("t")
@@ -211,7 +209,23 @@ def _transition_reason(ev, tracks, family, taint):
     t = ev["t"]
     times, _ = read_series(tracks[name], "speed_kmh")
     return (_taint_reason(taint, t - before, t + after, max(before, after))
-            or window_reason(times, t, before, after))
+            or window_reason(times, t, before, after)
+            or _pg_reason(ev, tracks[name], family, before, after))
+
+
+def _pg_reason(ev, d, family, before, after):
+    """Round 9 (director, F2 freezeH): every transition except the Falcon overlay switch is
+    decided from proper_g, which needs speed AND altitude (flight path angle). Read speed
+    around the event is not enough: proper_g itself must cover the window without a gap,
+    or a dropped or frozen altitude hides the change the detector looks for."""
+    if ev["key"] == "stage_sep" and family == "falcon":
+        return None
+    if d is None or "proper_g" not in d or "mt" not in d:
+        return "no proper g to support the event"
+    mt = pd.to_numeric(d["mt"], errors="coerce").to_numpy(dtype=float)
+    pg = pd.to_numeric(d["proper_g"], errors="coerce").to_numpy(dtype=float)
+    times = np.unique(mt[np.isfinite(mt) & np.isfinite(pg)])
+    return window_reason(times, ev["t"], before, after, what="proper g (speed and altitude)")
 
 
 def _order_reasons(kept):
@@ -287,10 +301,10 @@ def _hole_reason(times, vals, m, rate, what):
 
 
 def _last_proper_g(d):
-    """Return the last finite proper_g of the track by mission time, ignoring stale samples, or None."""
+    """Return the last finite proper_g of the track by mission time, or None. Frozen samples
+    (round 9) have no proper_g, so a frozen tail cannot show a stage as unpowered."""
     if d is None or "proper_g" not in d or "mt" not in d:
         return None
-    d = d[~stale_of(d)] if "speed_status" in d and "speed_kmh" in d else d
     pg = pd.to_numeric(d.sort_values("mt")["proper_g"], errors="coerce")
     pg = pg.to_numpy(dtype=float)
     pg = pg[np.isfinite(pg)]

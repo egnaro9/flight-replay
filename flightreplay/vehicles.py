@@ -523,6 +523,21 @@ def _falcon(d):
             _push(hist, 2, t, v2[i], h2[i])
             _push(hist, 3, t, v2[i], h2[i])
             _accept(st2, t, v2[i], h2[i])
+    # round 9 (director, F4): the same unverifiable pairing at or after separation, where one
+    # side shows an integer speed without an altitude and the other an integer speed: a swap
+    # of the two pairs there can itself supply the missing altitude and confirm separation
+    # (the frames from sep on include the confirming ones), so such frames withhold
+    # stage_sep and SES-1 (pipeline), are listed with the pre-separation ones, and give
+    # nothing to either stage (tainted), since either pairing may be the wrong one.
+    with np.errstate(invalid="ignore"):
+        one_alt = np.isfinite(l2) != np.isfinite(r2)
+        dual_after = (~cin & after & l1_int & r1_int & np.isfinite(l1) & np.isfinite(r1)
+                      & one_alt)
+    for i in np.flatnonzero(dual_after):
+        v1[i] = h1[i] = v2[i] = h2[i] = np.nan
+        t = int(mt[i])
+        tainted.add(t)
+        unassigned.append((t, t))
     s1 = _frame(mt, v1, h1, g, slot1, sep)
     out = {"stage1": s1}
     if own2.any():                                # no own stage 2 readings: no stage2 track
@@ -533,11 +548,13 @@ def _falcon(d):
     # inside the fit tolerance. Such frames are listed so that the pipeline can warn.
     with np.errstate(invalid="ignore"):
         dual = ~cin & ~after & l1_int & r1_int & np.isfinite(l1) & np.isfinite(r1)
+    dual = dual | dual_after
     dual_t = sorted(int(x) for x in mt[dual])
     dual_gap = float(np.max(np.abs(r1[dual] - l1[dual]))) if dual.any() else 0.0
     for df in out.values():
         df.attrs["dual_speed_t"] = dual_t
         df.attrs["dual_speed_gap"] = dual_gap
+        df.attrs["dual_after_sep_t"] = sorted(int(x) for x in mt[dual_after])
         df.attrs["stage_sep"] = sep
         df.attrs["left_ambiguous"] = int(n_amb)
         df.attrs["swapped"] = int(n_swap)

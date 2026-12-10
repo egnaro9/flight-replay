@@ -226,7 +226,11 @@ def test_rblank_left_pair_stays_on_stage1(rblank_run, base_run):
 def test_ng25_regression(ng25_run):
     rc, out = ng25_run
     assert rc == 0
-    assert any(e["key"] == "seco" for e in _doc(out)["events"])
+    # round 9 (F1): ng25's real SECO (T+518) is followed by 6 flat samples that end the data
+    # (T+520 to 525), indistinguishable from a frozen tail, so it is withheld (fail closed)
+    assert not any(e["key"] == "seco" for e in _doc(out)["events"])
+    assert any(w["key"] == "seco" for w in _doc(out)["events_withheld"])
+    assert any(w.startswith("stage2: 6 samples (T+520 to T+525) are implausibly still") for w in _doc(out)["warnings"])
     s1 = _veh(_tel(out), "stage1")
     assert float(s1["speed_kmh"].max()) < 9000
 

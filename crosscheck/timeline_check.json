@@ -501,11 +501,11 @@
   {
    "launch": "ng25",
    "event": "seco",
-   "derived_t": 518,
+   "derived_t": null,
    "spacex_t": 513,
    "spacex_text": "2nd stage engine cutoff (SECO-1)",
    "callout_t": null,
-   "derived_minus_spacex_s": 5,
+   "derived_minus_spacex_s": null,
    "derived_minus_callout_s": null,
    "note": ""
   },
