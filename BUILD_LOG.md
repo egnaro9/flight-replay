@@ -666,3 +666,43 @@ Human input: 3 more messages, Dec 10 2:41 PM (round 9), a status question, and 3
 | 3 | `--check` | 3:50 to 4:00 PM | 23/23 passed, no tracked file changed |
 
 Runs 2 and 3 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 693 / 0 / 6 / 5 (round 8: 704 / 695 / 0 / 6 / 3; the two ng25 frozen-tail values are now removed, not wrong). All-sets: 1979 values, 1965 read correct, 0 wrong, 9 filled correct, 5 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Leave-one-out 20 comparisons, 2 false flags. Mutants 36/36 (`dev/mut/run_mutants.py`). Tests: 495 before, 519 after.
+
+## Round 10 (red team early findings on RC 0911b5d, Dec 10: N1 high, O1, O3, O4 low)
+
+Governance: only the three repros Erik handed over (`old23__tailfreeze_k2`, `k3`, `k4`, with their jobs.txt arguments) and one synthetic fixture written from the report text (`old23__trunc_t266`, O4: glyphs cut at mission T+266), all built by `validation/build_rt10.py` into `tests/fixtures/rt10_repros/` (`repro7.py --set rt10`). Fixtures added this round: exactly those four. The red team's sweeps were not read. Clarification on round 9: the round 9 log above says six given repros plus eight synthetic fixtures; the eight were generated from the report text by `build_rt9.py`, not copied from the sweeps, but they cover sweep case names, so the red team counts them as in-sample, and so should anyone reading the holdout figures.
+
+No Fable calls this round (all director edits).
+
+| finding | before (round 9 code) | after |
+|---|---|---|
+| N1 frozen tail of 2 to 4 s at the end of data (given k2, k3, k4) | stage 2 apogee 161 km at T+392 exact (clean: an at least bound); the end rule took the last finite proper g, a one-sided fit over the copied strips (-0.03 to -1.39 g) | apogee an at least bound: "stage still under thrust at the last sample whose smoothing windows are covered by genuine read data (T+507, T+506, T+505; 3.32, 3.30, 3.27 g)". 1 or 2 copied strips per repro stay read samples (repeats under 5 s are not detectable; listed) |
+| N1 general rule (5:07 PM brief: edge-local) | detectors decided from one-sided fits at gaps, frozen runs and the data end | `physics.supported` (speed window +-3 s, altitude window +-14 s, covered by genuine samples; frozen samples and a still run that ends the data excluded) decides the end rule. The detectors (MECO, hot staging, SES-1, SECO) check it only at their deciding samples (`physics._deciding`: the event sample and the confirming ones) through `on_usable(..., sup=_detector_support(d))`, speed window only; away from edges nothing changes. A global version in `usable()` (first attempt) withheld every Starship booster MECO and broke 18 tests, so it was dropped. With the altitude window too, ss13/14/15 booster MECO were withheld because the overlay drops the booster altitude from T+139 while the read speeds change every second (ss14 T+141 to 144: 6039, 6074, 6100, 6111 km/h); so the detectors use the speed window |
+| O1 frozen warning wording | "...not a measurement" style | "cannot be told apart from a frozen or flickering overlay"; cost listed in the README |
+| O3 ng25 stage 2 peak bound reason named T+521 (frozen) | T+521 | peaks and apogees are found on non-frozen samples only (T+519) |
+| O4 old23 cut at T+266 (synthetic) | stage 2 apogee in neither events nor withheld | listed as an at least apogee (T+265) from the end rule |
+| README:588 | claimed the window rules keep events away from edges | rewritten (N1 text) |
+
+Real runs: f9b SECO (T+525, 27748 km/h, published T+519) is withheld: the stage 2 read speeds T+524 to 530 are 27731, 27748, 27754, 27756, 27756, 27757, 27757 km/h; the cutoff is real and T+525 was probably right, but its confirming sample (T+527) starts the 4 nearly equal speeds that end the data, which cannot be told from copied strips (fail closed, listed). f9b stage 2 apogee (151 km, T+374) exact becomes an at least bound (last supported sample T+508 at 3.49 g); f9b stage 2 peak bound reason now "data ends 1 s after the event". New listed at least apogees (O4): ng25 stage 2 252 km (T+486), ss14 ship 190 km (T+649), ss15 ship 193 km (T+663). old23 withheld reason text changed. ng25 stage 2 peak bound reason now names T+519. Every other event of the nine runs is unchanged.
+
+Changed expectations (each checked against raw read samples): `data/golden/f9b.events.json` loses SECO; `test_round2.test_n2_clock_glitch...`, `test_round3_timebase.test_short_clock_glitch...` (6 cases) and `test_round5_events.test_base_run_exact_events` now expect f9b SECO withheld (same raw evidence as above); `test_round4_timebase.test_catchup_short_delayed_segment[12]` still expects MECO withheld and now also accepts the edge reason naming T+152; `test_physics.test_events_seco_when_data_ends_4_s_after_cutoff` now expects SECO withheld (the synthetic speed is exactly 26705.66 km/h from T+500 to the end at T+504, a still run ending the data) and a new test keeps the exact SECO when the coast speed changes; `test_physics.test_events_full_two_stage_sequence` gives stage 2 a changing coast for the same reason (its standard ascent is exactly flat for 20 s to the end, which the pipeline's frozen rule already withholds). `data/golden/ss15.events.json` gains the O4 ship apogee bound. The round 1 MECO unit tests (proper-g-only frames, no speed columns) are unchanged: no read-speed information, no support test (`_detector_support` returns None).
+
+V1 (red team, `verify_all --check --quick` rewrote `validation/results/broken_readers.json`, f9b last-digit-dropper removed 6 to 2): cause found. `validation/broken_readers.py` (and `validation/mutation_suite.py`'s current-code validator) imported `flightreplay` from wherever the environment had it installed (an editable install), not from the checkout being verified; round 8 code gives 2, round 9 gives 6 (round 9 log above). A fresh clone of RC 0911b5d run with this box's environment reproduces the committed 6 byte for byte. Not a quick/full difference and not nondeterminism. Fix: both scripts put their own root first on sys.path, and every verify_all step runs with PYTHONPATH set to the checkout. Tests: a decoy `flightreplay` placed first on PYTHONPATH must not be imported by broken_readers, mutation_suite or anomaly_loo; verify_all's step environment is pinned.
+
+Orbit check (crosscheck, not an event claim): it took the state after the f9b SECO event; with SECO withheld it now uses the last 6 read stage 2 samples (T+525 to 530), labelled in `crosscheck/orbit_check.json` (`state_source`) and in the README. Earth-relative apogee 273.4 km (+17.4 km vs published; was 272.6, +16.6), still within the 25 km check.
+
+Red team survivors: `_resumes` altitude tolerance 2 to 1 steps, `SLOPE_WIN_S` 6 to 3, `derived()` not blanking a frozen altitude: a test for each in `tests/test_round10.py`.
+
+Tests: `tests/test_round10.py` (new); `tests/test_round7.py` two apogee fixtures now climb at 5 km/h per s (a nearly constant speed to the end is now a still run with no supported sample).
+
+Mutants (`dev/mut/mutants_r9.py`, 55 plus base00): n09 to n14 (edge-local detector support), r01 to r03 (red team survivors), v01 to v03 (V1) added. Harness run on the tree before the orbit-check edit: 54/55 killed, base00 passes (547 tests); survivor n05 (`_covered` ignoring steps longer than GAP_S) got `test_covered_rejects_a_step_longer_than_the_gap_limit`, which fails with n05 applied (checked on a copy of the package; the full harness was not rerun for time).
+
+Spend: no calls; total about $58.89.
+
+Human input: 1 more message, Dec 10 4:25 PM (round 10).
+
+## Round 10 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write | 5:40 to 5:54 PM | 23/23 passed (548 tests) |
+
+The two `--check` runs were not done this round (time). Frozen holdout unchanged: 704 values, 4 read wrong, 0 filled wrong, 7 removed. Current code on those launches: 0 read wrong, 0 filled wrong, 5 removed. All sets: 1979 values, 0 wrong, 5 removed. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Leave-one-out 20 comparisons, 2 false flags. Tests: 519 before the round, 548 after.

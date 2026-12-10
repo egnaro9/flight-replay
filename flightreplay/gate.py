@@ -31,6 +31,8 @@ import math
 import numpy as np
 import pandas as pd
 
+from .physics import supported
+
 
 # s: covers the 5 s sustain and confirmation spans of the detectors twice.
 W = 10
@@ -300,14 +302,28 @@ def _hole_reason(times, vals, m, rate, what):
     return None
 
 
+def _last_supported(d):
+    """(mission time, proper_g) of the last supported sample (see _last_proper_g), or (None, None)."""
+    if d is None or "proper_g" not in d or "mt" not in d:
+        return None, None
+    d = d.sort_values("mt").reset_index(drop=True)
+    ok = supported(d)
+    if not ok.any():
+        return None, None
+    i = int(np.flatnonzero(ok)[-1])
+    return float(d["mt"].iloc[i]), float(pd.to_numeric(d["proper_g"], errors="coerce").iloc[i])
+
+
 def _last_proper_g(d):
-    """Return the last finite proper_g of the track by mission time, or None. Frozen samples
-    (round 9) have no proper_g, so a frozen tail cannot show a stage as unpowered."""
+    """Return the proper_g of the last SUPPORTED sample of the track by mission time, or None
+    (round 10, N1): its smoothing windows are fully covered by genuine read samples, so neither
+    a frozen run, a short still run that ends the data (a few copied strips) nor the one-sided
+    fit at a gap or at the end of the data can show a stage as unpowered."""
     if d is None or "proper_g" not in d or "mt" not in d:
         return None
-    pg = pd.to_numeric(d.sort_values("mt")["proper_g"], errors="coerce")
-    pg = pg.to_numpy(dtype=float)
-    pg = pg[np.isfinite(pg)]
+    d = d.sort_values("mt")
+    pg = pd.to_numeric(d["proper_g"], errors="coerce").to_numpy(dtype=float)
+    pg = pg[supported(d.reset_index(drop=True))]
     return float(pg[-1]) if pg.size else None
 
 
@@ -325,11 +341,12 @@ def _fall_reason(m, speeds, alts):
 
 def _end_reason(key, d, m, speeds, alts):
     """Rule 7e: the end of data cannot hide a larger value."""
-    pg = _last_proper_g(d)
+    t_s, pg = _last_supported(d)
     if pg is None:
         return "no proper acceleration to show the stage is unpowered at end of data"
     if pg > POWERED_G:
-        return "stage still under thrust at end of data (%.2f g)" % pg
+        return ("stage still under thrust at the last sample whose smoothing windows are covered "
+                "by genuine read data (%s, %.2f g); the end of data cannot show it unpowered" % (_tp(t_s), pg))
     if key == "peak_speed":
         return _fall_reason(m, speeds, alts)
     if alts[-1] > m - APOGEE_DROP_KM:

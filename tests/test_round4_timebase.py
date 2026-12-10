@@ -188,7 +188,10 @@ def test_catchup_short_delayed_segment(nb, base_run, tmp_path):
     # MECO is withheld with a reason naming the gap (it used to be detected at T+150)
     assert not any(e["key"] == "meco" for e in doc["events"])
     wh = {x["key"]: x for x in doc["events_withheld"]}
-    assert wh["meco"]["reason"].startswith("gap")
+    # round 10: still withheld; with 12 delayed strips the reason now names the deciding sample
+    # (T+152) whose accel window reaches into the gap (edge-local support), not the gap itself
+    r = wh["meco"]["reason"]
+    assert r.startswith("gap") or r.startswith("deciding sample(s) at T+152 ")
     assert _meco(_doc(base_out)) == pytest.approx(150, abs=0.5)
     w = _warnings(doc)
     assert len(_starts(w, "stream gap or stall")) == 2

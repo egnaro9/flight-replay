@@ -63,8 +63,11 @@ def test_base_run_exact_events(base_run):
     wh = {w["key"]: w for w in doc["events_withheld"]}
     assert exact(doc, "stage_sep", "stage2") is None and "T+153..165" in wh["stage_sep"]["reason"]
     assert exact(doc, "ses1", "stage2") is None and "ses1" in wh
-    seco = exact(doc, "seco", "stage2")
-    assert seco is not None and _at(seco, 525)
+    # round 10 (N1, edge-local support): f9b SECO is withheld. Raw stage 2 read speeds T+524..530:
+    # 27731, 27748, 27754, 27756, 27756, 27757, 27757 (end of data). The cutoff near T+525 is real, but
+    # its confirming sample (T+527) starts the 4 nearly equal speeds that end the data, which cannot
+    # be told from copied strips (N1), so its accel window is a one-sided fit over them
+    assert exact(doc, "seco", "stage2") is None and "one-sided fit" in wh["seco"]["reason"]
     pk2 = _events(doc, "peak_speed", "stage2")
     assert pk2 and pk2[0]["bound"] == "lower" and _at(pk2[0], 529)
     pk1 = _events(doc, "peak_speed", "stage1")

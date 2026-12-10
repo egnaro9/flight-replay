@@ -21,6 +21,9 @@ import numpy as np, pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "validation"))
+# round 10 (V1): import the flightreplay of THIS checkout, not whatever copy is installed in the
+# environment (an editable install of another checkout gave different results under --check)
+sys.path.insert(0, ROOT)
 import accuracy  # noqa: E402
 from flightreplay.pipeline import read_glyphs_csv, run  # noqa: E402
 

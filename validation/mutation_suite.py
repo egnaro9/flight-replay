@@ -20,6 +20,7 @@ from evalmut import EvalCase, operator, Polarity, OperatorType, run, with_text
 from evalmut.operator import MutationOperator
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)   # round 10 (V1): this checkout's flightreplay, not an installed copy
 LAUNCHES = {"f9a": "falcon", "f9b": "falcon", "nrol": "falcon", "old23": "falcon", "ss14": "starship", "ss15": "starship"}
 N_ANCHORS = int(os.environ.get("MUT_ANCHORS", "12"))
 SEED = 20261204

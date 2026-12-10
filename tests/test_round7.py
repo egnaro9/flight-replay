@@ -332,7 +332,7 @@ def test_apogee_at_the_end_of_data_needs_the_last_altitude_one_km_below_it():
     # least APOGEE_DROP_KM (1 km, 2 decimals of display rounding plus a margin); kills the
     # mutant that drops the check
     ts = R(0, 200)
-    v = [1000.0 + 1e-3 * t for t in ts]          # round 8: exactly constant readings would be stale
+    v = [1000.0 + 5.0 * t for t in ts]          # round 10: a nearly constant speed to the end is a trailing still run
     for last, bound in ((99.5, True), (99.1, True), (98.9, False), (90.0, False)):
         alt = [90.0] * 201
         alt[100] = 100.0
@@ -402,5 +402,5 @@ def test_peak_after_a_kept_seco_needs_no_data_after_and_plateaus_are_exact():
     assert "seco" not in kept and kept["peak_speed"]["bound"] == "lower"   # SECO lacks 5 s after
     ts = R(0, 300)
     alt = [100.0 if 140 <= t <= 160 else 50.0 for t in ts]
-    kept, wh = _gate([_ev("apogee", 150, 100.0)], {"stage1": _track(ts, [3600.0 + 1e-3 * t for t in ts], alt=alt)})
+    kept, wh = _gate([_ev("apogee", 150, 100.0)], {"stage1": _track(ts, [3600.0 + 5.0 * t for t in ts], alt=alt)})  # round 10: not still
     assert "bound" not in kept["apogee"]

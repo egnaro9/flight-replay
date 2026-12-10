@@ -58,9 +58,20 @@ def check(name, cfg):
     seco = next((e for e in doc["events"] if e["key"] == "seco"), None)
     d = pd.read_csv(os.path.join(ROOT, "runs", name, "telemetry.csv"))
     s = d[d.vehicle == "stage2"].set_index("t")
+    source = "SECO event"
     if seco is None:
-        return {"status": "no SECO event in the derived telemetry"}
-    ts = int(round(seco["t"]))
+        # round 10: f9b SECO is withheld (its confirming sample starts the still run that ends the
+        # data); the crosscheck then uses the last 6 read stage 2 samples as the state, labelled,
+        # which is not a claim that they follow the cutoff
+        rd = s[s.speed_status == "read"]
+        withheld = any(w["key"] == "seco" for w in doc.get("events_withheld", []))
+        if not withheld or len(rd) < 6:
+            return {"status": "no SECO event in the derived telemetry"}
+        ts = int(rd.index[-6]) - 1
+        source = ("SECO withheld; state from the last 6 read stage 2 samples (T+%d to %d), not decided "
+                  "to follow the cutoff" % (rd.index[-6], rd.index[-1]))
+    else:
+        ts = int(round(seco["t"]))
     post = s.loc[ts + 1: ts + 6]
     post = post[post.speed_status == "read"]
     vE = float(post.speed_kmh.median()) / 3.6 / 1000.0          # km/s
@@ -80,7 +91,7 @@ def check(name, cfg):
     vi_h = u * np.sin(az) + np.sqrt((u * np.sin(az)) ** 2 - u * u + vh_E ** 2)
     vi = float(np.hypot(vi_h, vE * np.sin(gam)))
     gam_i = float(np.arctan2(vE * np.sin(gam), vi_h))
-    out = {"mission": cfg["mission"], "seco_t": ts, "speed_after_seco_kmh": round(vE * 3600, 1),
+    out = {"mission": cfg["mission"], "seco_t": ts, "state_source": source, "speed_after_seco_kmh": round(vE * 3600, 1),
            "alt_km": round(hkm, 2), "gamma_deg": round(np.degrees(gam), 3), "lat_deg_approx": round(phi, 2),
            "co_rotation_speed_m_s": round(u * 1000, 1), "inertial_azimuth_deg": round(np.degrees(az), 2),
            "published": cfg["gcat"], "celestrak_current_reference": cfg["celestrak_current"]}

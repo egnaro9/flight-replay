@@ -47,6 +47,12 @@
    "t": 493,
    "value": 26520.0,
    "vehicle": "ship"
+  },
+  {
+   "key": "apogee",
+   "t": 663,
+   "value": 193.0,
+   "vehicle": "ship"
   }
  ],
  "clock_offset_s": 2594.0

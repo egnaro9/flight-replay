@@ -1,5 +1,6 @@
 """Round 9 mutants: the new code of round 9 (frozen rule, proper_g coverage, pair swap at
-separation) plus the red team's round 9 survivors that still apply (d03, d05). Format:
+separation) plus the red team's round 9 survivors that still apply (d03, d05), and round 10
+(n01-n08: smoothing-window support, the end rule, extremes on frozen samples, cut-off apogee; n09-n14 edge-local detector support; r01-r03 red team survivors; v01-v03 V1). Format:
 (id, file, exact snippet, replacement). Run with dev/mut/run_mutants.py."""
 P, G, V, PL = "flightreplay/physics.py", "flightreplay/gate.py", "flightreplay/vehicles.py", "flightreplay/pipeline.py"
 M = [
@@ -47,4 +48,25 @@ M = [
     ("f34_no_withhold", PL, "        if dual_after:\n            why", "        if False:\n            why"),
     ("d03_dual_gap_min", V, "    dual_gap = float(np.max(np.abs(r1[dual] - l1[dual])))", "    dual_gap = float(np.min(np.abs(r1[dual] - l1[dual])))"),
     ("d05_dual_cinema", V, "        dual = ~cin & ~after & l1_int", "        dual = ~after & l1_int"),
+    # round 10
+    ("n01_end_rule_any_finite", G, "    ok = supported(d)\n    if not ok.any():\n        return None, None", "    ok = np.isfinite(pd.to_numeric(d[\"proper_g\"], errors=\"coerce\").to_numpy(dtype=float))\n    if not ok.any():\n        return None, None"),
+    ("n02_no_trailing_still", P, "    tail = trailing_still(d)\n", "    tail = np.zeros(n, bool)\n"),
+    ("n04_alt_support_3", P, "SUPPORT_H_S = ALT_RATE_WIN // 2 + GAMMA_SMOOTH_S // 2", "SUPPORT_H_S = 3"),
+    ("n05_covered_no_gap", P, "    return bool(w.size == 1 or np.max(np.diff(w)) <= GAP_S)", "    return True"),
+    ("n06_extremes_on_frozen", P, "                x[d[c].to_numpy(object).astype(str) == \"frozen\"] = np.nan\n        if np.isfinite(v).any():", "                pass\n        if np.isfinite(v).any():"),
+    ("n07_no_cutoff_apogee", P, "            elif i > fin[0] + 5:", "            elif False:"),
+    ("n08_covered_edge_3", P, "    if w.size == 0 or w[0] - (t - half) > 1.0 + 1e-9 or (t + half) - w[-1] > 1.0 + 1e-9:", "    if w.size == 0 or w[0] - (t - half) > 3.0 + 1e-9 or (t + half) - w[-1] > 3.0 + 1e-9:"),
+    # round 10, 5:07 PM and 5:15 PM briefs: edge-local detector support, red team survivors, V1
+    ('n09_edge_check_off', 'flightreplay/physics.py', '            if bad:\n                w["i"] = None', '            if False:\n                w["i"] = None'),
+    ('n10_recovery_event_only', 'flightreplay/physics.py', '        return list(range(i, min(i + SUSTAIN_S, n)))', '        return [i]'),
+    ('n11_no_confirming_sample', 'flightreplay/physics.py', '    return [i] if j is None else [i, j]', '    return [i]'),
+    ('n12_meco_confirm_seco_lo', 'flightreplay/physics.py', '    lo = MECO_LO if fn is walk_meco else SECO_LO', '    lo = SECO_LO'),
+    ('n13_detector_alt_support', 'flightreplay/physics.py', '    return supported(d, alt=False)\n', '    return supported(d, alt=True)\n'),
+    ('n14_seco_no_support', 'flightreplay/physics.py', 'w = on_usable(walk_seco, mt, pg, usable(d, taint), sup=_detector_support(d))', 'w = on_usable(walk_seco, mt, pg, usable(d, taint))'),
+    ('r01_resumes_one_step', 'flightreplay/physics.py', '        if abs(h1 - h0) > 2 * alt_step([h0, h1]) + 1e-9:', '        if abs(h1 - h0) > 1 * alt_step([h0, h1]) + 1e-9:'),
+    ('r02_slope_win_3', 'flightreplay/physics.py', 'SLOPE_WIN_S = 6.0 ', 'SLOPE_WIN_S = 3.0 '),
+    ('r03_derived_keeps_frozen_alt', 'flightreplay/physics.py', '    for c, x in (("speed_status", v), ("alt_status", h)):\n        if c in out:', '    for c, x in (("speed_status", v),):\n        if c in out:'),
+    ('v01_broken_readers_installed_pkg', 'validation/broken_readers.py', 'sys.path.insert(0, ROOT)\nimport accuracy', 'import accuracy'),
+    ('v02_mutation_suite_installed_pkg', 'validation/mutation_suite.py', 'sys.path.insert(0, ROOT)   # round 10 (V1)', 'pass   # round 10 (V1)'),
+    ('v03_verify_env_off', 'scripts/verify_all.py', 'text=True, env=env, **kw)', 'text=True, **kw)'),
 ]

@@ -84,7 +84,7 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Falcon 9 Starlink 15-18 | meco | T+2:30 | T+2:26 | - | overlay G-FORCE below 1 g at T+2:30 |
 | Falcon 9 Starlink 15-18 | stage_sep | - | T+2:29 | - |  |
 | Falcon 9 Starlink 15-18 | ses1 | - | T+2:36 | - |  |
-| Falcon 9 Starlink 15-18 | seco | T+8:45 | T+8:39 | - |  |
+| Falcon 9 Starlink 15-18 | seco | - | T+8:39 | - |  |
 | Falcon 9 NROL-136 | max_q | T+1:08 | T+1:02 | - | derived q at the SpaceX time is 98.1 percent of its peak |
 | Falcon 9 NROL-136 | meco | - | T+2:10 | T+2:14 | overlay G-FORCE below 1 g at T+2:14 |
 | Falcon 9 NROL-136 | stage_sep | - | T+2:14 | - | no stage 2 telemetry in this webcast |
@@ -127,14 +127,16 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 
 This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and inertial speed. The 25 km pass threshold was chosen after seeing the result.
 
-State after SECO from the overlay: 27756 km/h at 137.8 km, flight path angle -0.295 deg. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
+State used (SECO withheld; state from the last 6 read stage 2 samples (T+525 to 530), not decided to follow the cutoff).
+
+State after SECO from the overlay: 27756 km/h at 137.8 km, flight path angle -0.31 deg. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
 
 | overlay speed taken as | inertial speed | perigee | apogee | apogee vs published |
 |---|---|---|---|---|
-| Earth-relative (plus 441 m/s co-rotation) | 7.8615 km/s | 126.9 km | 272.6 km | +16.6 km |
-| inertial | 7.71 km/s | -231.4 km | 137.8 km | -118.2 km |
+| Earth-relative (plus 441 m/s co-rotation) | 7.8615 km/s | 126.1 km | 273.4 km | +17.4 km |
+| inertial | 7.71 km/s | -231.7 km | 138.1 km | -117.9 km |
 
-The +16.6 km apogee difference equals a speed error of 18.4 km/h (0.066 percent) or a flight path angle error of -0.37 deg.
+The +17.4 km apogee difference equals a speed error of 19.3 km/h (0.07 percent) or a flight path angle error of -0.37 deg.
 
 ### Mutation testing of the cleaning layer (evalmut)
 
@@ -172,5 +174,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 519 tests.
+Test suite: 548 tests.
 

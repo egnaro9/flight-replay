@@ -957,6 +957,83 @@ def frozen_of(d):
     return out
 
 
+
+# ---- round 10 (director, N1): derived values are evidence only where their smoothing windows
+# are fully covered by genuine read samples. accel_g uses a Savitzky-Golay window of SG_WIN s on
+# the speed; gamma (and so proper_g and its gravity term) a window of ALT_RATE_WIN s on the
+# altitude, then a centred mean over GAMMA_SMOOTH_S s. Near a gap, a frozen run or the end of the
+# data those windows are one-sided fits (ng25 stage 2 T+519: -0.79 g where the speed steps give
+# +0.17 g). A still run at the very end of the data, however short, cannot be told from a few
+# copied strips (the still rule needs STILL_S s), so it is not genuine for this purpose.
+SUPPORT_V_S = SG_WIN // 2                                  # 3 s each side
+SUPPORT_H_S = ALT_RATE_WIN // 2 + GAMMA_SMOOTH_S // 2      # 14 s each side
+
+
+def _covered(tg, t, half):
+    """True if the genuine sample times tg (sorted) cover [t - half, t + half] with steps of at
+    most GAP_S and reach within 1 s of both ends."""
+    w = tg[(tg >= t - half - 1e-9) & (tg <= t + half + 1e-9)]
+    if w.size == 0 or w[0] - (t - half) > 1.0 + 1e-9 or (t + half) - w[-1] > 1.0 + 1e-9:
+        return False
+    return bool(w.size == 1 or np.max(np.diff(w)) <= GAP_S)
+
+
+def trailing_still(d):
+    """Bool mask: the read speeds that end the data and stay within STILL_V_KMH of each other
+    (at least two samples, steps of at most STILL_GAP_S), and every sample from the first of
+    them on. Empty if the last read speeds change."""
+    n = 0 if d is None else len(d)
+    out = np.zeros(n, bool)
+    if n == 0 or "speed_kmh" not in d or "speed_status" not in d:
+        return out
+    mt, v = _col(d, "mt"), _col(d, "speed_kmh")
+    idx = np.flatnonzero((d["speed_status"].to_numpy(object).astype(str) == "read") & np.isfinite(v))
+    if idx.size < 2:
+        return out
+    k = idx.size - 1
+    lo = hi = v[idx[k]]
+    while k > 0:
+        a = idx[k - 1]
+        if mt[idx[k]] - mt[a] > STILL_GAP_S or max(hi, v[a]) - min(lo, v[a]) > STILL_V_KMH:
+            break
+        lo, hi = min(lo, v[a]), max(hi, v[a])
+        k -= 1
+    if k == idx.size - 1:
+        return out
+    out[mt >= mt[idx[k]]] = True
+    return out
+
+
+def supported(d, alt=True):
+    """Bool mask over the rows of a derived track (round 10): proper_g finite and its windows
+    (speed +/- SUPPORT_V_S s, altitude +/- SUPPORT_H_S s) fully covered by genuine samples:
+    speed READ, altitude read or model-filled, neither frozen, outside a trailing still run."""
+    n = 0 if d is None else len(d)
+    if n == 0 or "proper_g" not in d:
+        return np.zeros(n, bool)
+    mt = _col(d, "mt")
+    tail = trailing_still(d)
+    vs = d["speed_status"].to_numpy(object).astype(str) if "speed_status" in d else np.full(n, "")
+    hs = d["alt_status"].to_numpy(object).astype(str) if "alt_status" in d else np.full(n, "")
+    vg = (vs == "read") & np.isfinite(_col(d, "speed_kmh")) & ~tail
+    hg = np.isin(hs, ("read", "filled")) & np.isfinite(_col(d, "alt_km")) & ~tail
+    tv, th = np.sort(mt[vg]), np.sort(mt[hg])
+    ok = vg & np.isfinite(_col(d, "proper_g"))
+    for i in np.flatnonzero(ok):
+        ok[i] = _covered(tv, mt[i], SUPPORT_V_S) and (not alt or _covered(th, mt[i], SUPPORT_H_S))
+    return ok
+
+def _detector_support(d):
+    """The detectors' support mask (round 10): the speed window only (accel, the part of proper
+    g that changes at a cutoff; the altitude enters through the slowly varying gravity term,
+    and requiring its 14 s window withheld every Starship booster MECO, where the overlay drops
+    the altitude from T+139). None for a frame without speed columns (proper-g-only unit
+    fixtures): there is no read-speed information to judge support from."""
+    if "speed_kmh" not in d or "speed_status" not in d:
+        return None
+    return supported(d, alt=False)
+
+
 def usable(d, taint=()):
     """Samples a detector may decide from (director code, round 7): speed READ from the
     overlay, proper_g finite, and the frame not tainted (stage identity uncertain)."""
@@ -971,14 +1048,40 @@ def usable(d, taint=()):
     return ok
 
 
-def on_usable(fn, mt, pg, ok, *args):
+def _deciding(fn, pg, i):
+    """Indices (into the walker's arrays) of the samples a walker's decision at i rests on
+    (round 10): the event sample and the sample(s) that confirm it."""
+    n = len(pg)
+    if fn is walk_recovery:
+        return list(range(i, min(i + SUSTAIN_S, n)))
+    lo = MECO_LO if fn is walk_meco else SECO_LO
+    j = next((k for k in range(i + 1, n) if pg[k] < lo), None)
+    return [i] if j is None else [i, j]
+
+
+def on_usable(fn, mt, pg, ok, *args, sup=None):
     """Run a walker on the usable samples only (director code). An unusable sample is a
     missing sample: the walker stops only where consecutive usable samples are more than
     GAP_S apart, the same continuity rule the gate uses. The returned index refers to the
-    full arrays again."""
+    full arrays again.
+
+    Round 10 (N1, edge-local): with sup (the `supported` mask), the decision is withheld when
+    any deciding sample (`_deciding`) has a smoothing window that is not fully covered by
+    genuine read data, that is it touches a gap, a frozen run or the end of the data, where
+    accel and proper g are one-sided fits. Away from such edges every sample is supported and
+    nothing changes."""
     idx = np.flatnonzero(ok)
     w = fn(mt[idx], pg[idx], np.ones(len(idx), bool), *args)
     if isinstance(w, dict) and w.get("i") is not None:
+        if sup is not None:
+            bad = [int(idx[k]) for k in _deciding(fn, pg[idx], w["i"]) if not sup[idx[k]]]
+            if bad:
+                w["i"] = None
+                w["reason"] = ("deciding sample(s) at T+%s have smoothing windows not covered by "
+                               "genuine read data (gap, frozen run or end of data nearby), so "
+                               "their proper g is a one-sided fit"
+                               % ", ".join("%g" % mt[k] for k in bad))
+                return w
         w["i"] = int(idx[w["i"]])
     return w
 
@@ -986,7 +1089,8 @@ def on_usable(fn, mt, pg, ok, *args):
 def meco_walk(d, limit=None, taint=()):
     """walk_meco on a derived track: dict(t, reason, last_thrust_t) (t None if undecided)."""
     mt, pg = _col(d, "mt"), _col(d, "proper_g")
-    w = on_usable(walk_meco, mt, pg, usable(d, taint), MECO_FALLBACK_LIMIT_S if limit is None else limit)
+    w = on_usable(walk_meco, mt, pg, usable(d, taint), MECO_FALLBACK_LIMIT_S if limit is None else limit,
+                  sup=_detector_support(d))
     w["t"] = None if w["i"] is None else int(mt[w["i"]])
     return w
 
@@ -1220,7 +1324,8 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
         if meco_t is not None and second in tracks:
             d = tracks[second]
             mt, pg = _col(d, "mt"), _col(d, "proper_g")
-            w = on_usable(walk_recovery, mt, pg, usable(d, taint), meco_t, True, HOT_STAGE_WITHIN_S)
+            w = on_usable(walk_recovery, mt, pg, usable(d, taint), meco_t, True, HOT_STAGE_WITHIN_S,
+                          sup=_detector_support(d))
             i = w["i"]
             if i is None:
                 und["stage_sep"] = w["reason"]
@@ -1236,7 +1341,8 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
         if meco_t is not None and second in tracks:
             d = tracks[second]
             mt, pg = _col(d, "mt"), _col(d, "proper_g")
-            w = on_usable(walk_recovery, mt, pg, usable(d, taint), meco_t + STACK_KEEP_S, False)
+            w = on_usable(walk_recovery, mt, pg, usable(d, taint), meco_t + STACK_KEEP_S, False,
+                          sup=_detector_support(d))
             i = w["i"]
             if i is None:
                 und["ses1"] = w["reason"]
@@ -1250,7 +1356,7 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
     if second in tracks:
         d = tracks[second]
         mt, pg = _col(d, "mt"), _col(d, "proper_g")
-        w = on_usable(walk_seco, mt, pg, usable(d, taint))
+        w = on_usable(walk_seco, mt, pg, usable(d, taint), sup=_detector_support(d))
         i = w["i"]
         if i is None:
             und["seco"] = w["reason"]
@@ -1265,7 +1371,11 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
                              "last sustained proper_g > 0.6 after T+300 s followed by at least "
                              "5 s < 0.25 (or at least 3 s to end of data); value km/h", 1))
     for name, d in tracks.items():
-        mt, v, h = _col(d, "mt"), _col(d, "speed_kmh"), _col(d, "alt_km")
+        mt, v, h = _col(d, "mt"), _col(d, "speed_kmh").copy(), _col(d, "alt_km").copy()
+        # round 10 (O3): frozen samples are not read evidence, so no extreme is placed on one
+        for c, x in (("speed_status", v), ("alt_status", h)):
+            if c in d:
+                x[d[c].to_numpy(object).astype(str) == "frozen"] = np.nan
         if np.isfinite(v).any():
             i = int(np.nanargmax(v))
             ev.append(_event("peak_speed", f"Peak speed ({name})", mt[i], v[i], name,
@@ -1274,8 +1384,14 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
         if len(fin) > 12:
             hmax = np.nanmax(h)
             i = int(np.median(np.flatnonzero(h == hmax)))
+            st = d["alt_status"].to_numpy()[i] if "alt_status" in d else "read"
             if fin[0] + 5 < i < fin[-1] - 5 and h[fin[-1]] <= hmax - 1.0:
-                st = d["alt_status"].to_numpy()[i] if "alt_status" in d else "read"
                 ev.append(_event("apogee", f"Apogee ({name})", mt[i], hmax, name,
                                  f"altitude maximum inside data (alt_status {st}); value km"))
+            elif i > fin[0] + 5:
+                # round 10 (O4): the data end before the altitude falls away from its maximum;
+                # the largest value is still an event, and the gate's end rule makes it an at
+                # least bound (listed), instead of the apogee vanishing from the output
+                ev.append(_event("apogee", f"Apogee ({name})", mt[i], hmax, name,
+                                 f"largest altitude, at or near the end of data (alt_status {st}); value km"))
     return sorted(ev, key=lambda e: e["t"])

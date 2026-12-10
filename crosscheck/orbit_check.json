@@ -2,13 +2,14 @@
  "cases": {
   "f9b": {
    "mission": "Starlink 15-18",
-   "seco_t": 525,
+   "seco_t": 524,
+   "state_source": "SECO withheld; state from the last 6 read stage 2 samples (T+525 to 530), not decided to follow the cutoff",
    "speed_after_seco_kmh": 27756.0,
-   "alt_km": 137.81,
-   "gamma_deg": -0.295,
-   "lat_deg_approx": 21.75,
-   "co_rotation_speed_m_s": 441.1,
-   "inertial_azimuth_deg": 158.39,
+   "alt_km": 137.84,
+   "gamma_deg": -0.31,
+   "lat_deg_approx": 21.82,
+   "co_rotation_speed_m_s": 440.9,
+   "inertial_azimuth_deg": 158.38,
    "published": {
     "perigee_km": 245,
     "apogee_km": 256,
@@ -24,24 +25,24 @@
    },
    "hypothesis_earth_relative": {
     "v_inertial_km_s": 7.8615,
-    "perigee_km": 126.9,
-    "apogee_km": 272.6,
-    "apogee_minus_published_km": 16.6
+    "perigee_km": 126.1,
+    "apogee_km": 273.4,
+    "apogee_minus_published_km": 17.4
    },
    "hypothesis_inertial": {
     "v_inertial_km_s": 7.71,
-    "perigee_km": -231.4,
-    "apogee_km": 137.8,
-    "apogee_minus_published_km": -118.2
+    "perigee_km": -231.7,
+    "apogee_km": 138.1,
+    "apogee_minus_published_km": -117.9
    },
    "sensitivity_apogee_km": {
     "per_10_kmh": 9.0,
     "per_1_km_alt": 3.0,
-    "per_0p1_deg_gamma": -4.5
+    "per_0p1_deg_gamma": -4.7
    },
    "equivalent_errors": {
-    "speed_kmh": 18.4,
-    "speed_pct": 0.066,
+    "speed_kmh": 19.3,
+    "speed_pct": 0.07,
     "gamma_deg": -0.37
    },
    "verdict": "Earth-relative hypothesis reproduces the published orbit within the stated sensitivities; inertial hypothesis is suborbital (perigee below the surface), so the overlay speed is not inertial"

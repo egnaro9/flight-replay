@@ -346,7 +346,7 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | Falcon 9 Starlink 15-18 | meco | T+2:30 | T+2:26 | - | overlay G-FORCE below 1 g at T+2:30 |
 | Falcon 9 Starlink 15-18 | stage_sep | - | T+2:29 | - |  |
 | Falcon 9 Starlink 15-18 | ses1 | - | T+2:36 | - |  |
-| Falcon 9 Starlink 15-18 | seco | T+8:45 | T+8:39 | - |  |
+| Falcon 9 Starlink 15-18 | seco | - | T+8:39 | - |  |
 | Falcon 9 NROL-136 | max_q | T+1:08 | T+1:02 | - | derived q at the SpaceX time is 98.1 percent of its peak |
 | Falcon 9 NROL-136 | meco | - | T+2:10 | T+2:14 | overlay G-FORCE below 1 g at T+2:14 |
 | Falcon 9 NROL-136 | stage_sep | - | T+2:14 | - | no stage 2 telemetry in this webcast |
@@ -389,14 +389,16 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 
 This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and inertial speed. The 25 km pass threshold was chosen after seeing the result.
 
-State after SECO from the overlay: 27756 km/h at 137.8 km, flight path angle -0.295 deg. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
+State used (SECO withheld; state from the last 6 read stage 2 samples (T+525 to 530), not decided to follow the cutoff).
+
+State after SECO from the overlay: 27756 km/h at 137.8 km, flight path angle -0.31 deg. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
 
 | overlay speed taken as | inertial speed | perigee | apogee | apogee vs published |
 |---|---|---|---|---|
-| Earth-relative (plus 441 m/s co-rotation) | 7.8615 km/s | 126.9 km | 272.6 km | +16.6 km |
-| inertial | 7.71 km/s | -231.4 km | 137.8 km | -118.2 km |
+| Earth-relative (plus 441 m/s co-rotation) | 7.8615 km/s | 126.1 km | 273.4 km | +17.4 km |
+| inertial | 7.71 km/s | -231.7 km | 138.1 km | -117.9 km |
 
-The +16.6 km apogee difference equals a speed error of 18.4 km/h (0.066 percent) or a flight path angle error of -0.37 deg.
+The +17.4 km apogee difference equals a speed error of 19.3 km/h (0.07 percent) or a flight path angle error of -0.37 deg.
 
 ### Mutation testing of the cleaning layer (evalmut)
 
@@ -434,7 +436,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 519 tests.
+Test suite: 548 tests.
 
 <!-- verify_all:end -->
 
@@ -570,7 +572,11 @@ error; it is fixed in the current code.
   Frozen samples keep their value in telemetry.csv but are not evidence: no acceleration,
   flight path angle, proper g, dynamic pressure or downrange is derived from them, so no
   detector, Max Q, window or hole rule, or end rule uses them. The run warns "stage: N samples
-  (T+a to T+b) are implausibly still ... a frozen or flickering overlay, not a measurement ...".
+  (T+a to T+b) are implausibly still ... they cannot be told apart from a frozen or flickering
+  overlay ...". Cost (round 10, O1): a genuine coast or apogee plateau followed by a dropout of
+  more than 2 s, or by the end of the data, is marked the same way (f9a and f9b T+255 to 261,
+  nrol T+238 to 242, old23 T+257 to 266 in the red team's gap and truncation cases); the event
+  there then becomes an at least bound or is withheld, never a wrong exact value.
   In addition every transition except the Falcon overlay switch needs proper g (speed and
   altitude) around it without a gap, not only read speed: a dropped or frozen altitude can
   hide the change a detector looks for (red team `freezeH`: ng25 boostback end T+203 came out
@@ -587,8 +593,33 @@ error; it is fixed in the current code.
   T+519. No other real event or read value changed. Derived columns next to frozen samples are
   one-sided smoothing fits, as at any gap or data end: ng25 stage 2 accel and proper g at T+517
   to 519 changed from 1.40, 0.70 and 0.27 g to 1.22, 0.21 and -0.79 g (the speed steps there give
-  about +0.17 g at T+519). The window rules keep events away from such edges, but the CSV values
-  there are not reliable.
+  about +0.17 g at T+519). These CSV values are not reliable. Round 10 (N1): before, the end rule
+  took the last finite proper g, so 2 to 4 copied strips at the end of old23 (red team
+  `old23__tailfreeze_k2` to `k4`) gave -0.03 to -1.39 g there and made the stage 2 apogee (161 km,
+  T+392) exact although the stage was under 3.6 g. Now the end rule uses only samples whose smoothing windows are covered by genuine read data
+  (`physics.supported`): read speeds within 3 s on both sides (the accel window) and read or
+  modelled altitudes within 14 s on both sides (the altitude rate and gamma windows). A still run
+  that ends the data, however short, is not genuine for this (a few copied strips cannot be told
+  from a real coast). The three repros now keep the apogee an at least bound ("stage still under
+  thrust at the last sample whose smoothing windows are covered by genuine read data (T+505 to
+  507, 3.27 to 3.32 g) ..."). The copied strips themselves stay read samples (1 or 2 per repro
+  are more than 1 percent off): repeats shorter than the 5 s still window are not detected.
+  The detectors (MECO, hot staging, SES-1, SECO) apply the same test locally: a decision is
+  withheld when the event sample or its confirming sample(s) (the first sample below the cutoff
+  level, or the 5 recovery samples) has an accel window (read speeds within 3 s on both sides)
+  that touches a gap, a frozen run, a still run that ends the data, or the end of the data.
+  Away from such edges every sample is supported and nothing changes. The detectors use the
+  speed window only: the altitude enters proper g through the slowly varying gravity term, and
+  the overlay drops the Starship booster altitude from T+139, so the 14 s altitude window would
+  withhold every booster MECO although the read speeds around it change every second.
+  Cost on real data: f9b stage 2 apogee (151 km, T+374) becomes an at least bound, since the
+  stage was under thrust at the last supported sample (T+508, 3.49 g). f9b SECO (T+525, published
+  T+519) is withheld: the stage 2 read speeds T+524 to 530 are 27731, 27748, 27754, 27756, 27756,
+  27757, 27757 km/h, so the cutoff is real, but its confirming sample (T+527) starts the 4 nearly
+  equal speeds that end the data, which cannot be told from copied strips. An apogee whose
+  data end before the altitude falls 1 km (round 10, O4) is now an event made an at least bound
+  by the end rule and listed, instead of vanishing: new at least apogees ng25 stage 2 (252 km),
+  ss14 ship (190 km) and ss15 ship (193 km).
 - Slow drift (round 9, listed, not detected). A gauge that drifts slowly stays inside every
   plausibility rule. Measured on red team `ss15__peak_speed_booster__drift_R1` (the right speed
   ramps to +1.5 percent over 20 s): hot staging T+145 came out T+150 (+5 s), booster MECO value

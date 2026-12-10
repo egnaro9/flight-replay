@@ -33,7 +33,9 @@ BR_STATUS = ("detected", "not detected", "insufficient")
 
 def sh(cmd, **kw):
     t = time.time()
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, **kw)
+    # round 10 (V1): every step imports the flightreplay of this checkout, never an installed copy
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([ROOT] + [x for x in os.environ.get("PYTHONPATH", "").split(os.pathsep) if x]))
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env, **kw)
     return p.returncode, p.stdout + p.stderr, time.time() - t
 
 
@@ -260,6 +262,8 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     L.append("\n### Orbit check (Starlink 15-18, SECO-1)\n")
     L.append("This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and "
              "inertial speed. The 25 km pass threshold was chosen after seeing the result.\n")
+    if orb.get("state_source", "SECO event") != "SECO event":   # round 10: f9b SECO is withheld
+        L.append(f"State used ({orb['state_source']}).\n")
     L.append(f"State after SECO from the overlay: {orb['speed_after_seco_kmh']:.0f} km/h at {orb['alt_km']:.1f} km, flight path angle {orb['gamma_deg']} deg. "
              f"Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x {orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")
     L.append("| overlay speed taken as | inertial speed | perigee | apogee | apogee vs published |")

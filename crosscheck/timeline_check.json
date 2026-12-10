@@ -105,11 +105,11 @@
   {
    "launch": "f9b",
    "event": "seco",
-   "derived_t": 525,
+   "derived_t": null,
    "spacex_t": 519,
    "spacex_text": "2nd stage engine cutoff (SECO-1)",
    "callout_t": null,
-   "derived_minus_spacex_s": 6,
+   "derived_minus_spacex_s": null,
    "derived_minus_callout_s": null,
    "note": ""
   },

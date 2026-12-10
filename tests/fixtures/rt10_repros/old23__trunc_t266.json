@@ -1,0 +1,16 @@
+{
+"id": "old23__trunc_t266",
+"class": "O4",
+"launch": "old23",
+"source": "synthetic (build_rt10.py: data cut at mission T+266), written from REPORT_round10.md",
+"base_sha256": "d46b8d2c6cfd38dad884432037a63265dc47865ea8c844539502d443c3d3009d",
+"in_sha256": "aca71ad1776e69c6f81fb813da39e362c2dca97481548d4b3629c34686b12d1a",
+"ops": [
+[
+"delete",
+1125,
+2440,
+[]
+]
+]
+}

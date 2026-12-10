@@ -436,8 +436,9 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
             warns.append(f"{vname}: {int(st.sum())} samples (T+{mts.min():g} to T+{mts.max():g}) are implausibly "
                          f"still (speed within {STILL_V_KMH:g} km/h for {STILL_S} s or more that the data after it do not "
                          "continue or the altitude change does not fit, or an altitude that stops while the stage "
-                         "was climbing or falling fast): a frozen or flickering overlay, not a measurement. They are marked 'frozen' in "
-                         "telemetry.csv and not used for any event, detector, Max Q or derived value")
+                         "was climbing or falling fast): they cannot be told apart from a frozen or flickering overlay (a real "
+                         "coast or apogee plateau followed by a dropout or the end of data looks the same). They are "
+                         "marked 'frozen' in telemetry.csv and not used for any event, detector, Max Q or derived value")
             if severity == "ok":
                 severity = "warn"
     fam_warns += family_warnings(fam, tracks=vehicles, meco_t=info["meco_t"])

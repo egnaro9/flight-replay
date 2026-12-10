@@ -432,18 +432,40 @@ def test_events_max_q_at_true_peak(ascent_truth, ascent_derived):
 
 
 def test_events_seco_when_data_ends_4_s_after_cutoff(synth, ascent_truth):
+    # round 10 (N1, edge-local support): the synthetic speed after the cutoff is exactly flat
+    # (26705.66 km/h from T+500 to the end at T+504), which cannot be told from a few copied
+    # strips at the end of the data; the confirming sample's accel window reaches into that
+    # still run, so SECO is withheld with the reason (the pipeline's frozen rule withholds
+    # this flat tail too). Expectation changed from "SECO within 2 s" (pre round 10).
     cut = ascent_truth.iloc[:int(synth.T_SECO) + 5]     # T+0..504
     assert int(cut["mt"].iloc[-1]) == 504
+    assert cut["v_kmh"].iloc[-5:].nunique() == 1
     d = ph.derived(synth.cleaned_like(cut))
+    und = {}
+    seco = _ev(ph.events({"stage2": d}, "falcon", undecided=und), "seco")
+    assert seco is None
+    assert "one-sided fit" in und["seco"]
+
+
+def test_events_seco_when_a_changing_coast_follows_the_cutoff(synth, ascent_truth):
+    # the same cutoff with genuine (changing) read speeds after it is decided as before
+    tr = ascent_truth.copy()
+    after = tr["mt"] > synth.T_SECO
+    tr.loc[after, "v_kmh"] = tr.loc[after, "v_kmh"] - 3.0 * (tr.loc[after, "mt"] - synth.T_SECO)
+    d = ph.derived(synth.cleaned_like(tr))
     seco = _ev(ph.events({"stage2": d}, "falcon"), "seco")
-    assert seco is not None
-    assert abs(seco["t"] - synth.T_SECO) <= 2
-    assert seco["vehicle"] == "stage2"
-    assert seco["value"] == pytest.approx(float(cut["v_kmh"].iloc[-1]), rel=0.01)
+    assert seco is not None and abs(seco["t"] - synth.T_SECO) <= 2
 
 
 def test_events_full_two_stage_sequence(synth, ascent_derived):
-    evs = ph.events({"stage1": ascent_derived, "stage2": ascent_derived.copy()}, "falcon")
+    # round 10: stage 2 gets a coast whose speed changes (3 km/h per s) after SECO; the standard
+    # ascent is exactly flat from T+500 to the end, a still run that ends the data and cannot be
+    # told from copied strips, so its SECO is withheld (see the test above)
+    s2 = ascent_derived.copy()
+    late = s2["mt"].to_numpy(float) > synth.T_SECO
+    s2.loc[late, "speed_kmh"] = s2.loc[late, "speed_kmh"] - 3.0 * (s2.loc[late, "mt"] - synth.T_SECO)
+    s2 = ph.derived(s2.drop(columns=[c for c in ("accel_g", "gamma_deg", "proper_g", "q_kpa", "downrange_km") if c in s2]))
+    evs = ph.events({"stage1": ascent_derived, "stage2": s2}, "falcon")
     meco, ses1, seco = _ev(evs, "meco"), _ev(evs, "ses1"), _ev(evs, "seco")
     assert meco is not None and ses1 is not None and seco is not None
     assert abs(meco["t"] - synth.T_MECO) <= 2

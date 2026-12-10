@@ -174,7 +174,11 @@ def test_n2_clock_glitch_is_dropped_and_events_hold(n2_run):
     assert "meco" not in ev
     wh = {w["key"]: w for w in doc["events_withheld"]}
     assert "gap" in wh["meco"]["reason"] and "T+140..146" in wh["meco"]["reason"]
-    assert abs(ev["seco"]["t"] - 525) <= 2
+    # round 10 (N1, edge-local support): f9b SECO is withheld. Raw stage 2 read speeds T+524..530:
+    # 27731, 27748, 27754, 27756, 27756, 27757, 27757 (end of data). The cutoff near T+525 is real, but
+    # its confirming sample (T+527) starts the 4 nearly equal speeds that end the data, which cannot
+    # be told from copied strips (N1), so its accel window is a one-sided fit over them
+    assert "seco" not in ev and "one-sided fit" in wh["seco"]["reason"]
     assert any(w.startswith("clock glitch") for w in doc["warnings"])
 
 

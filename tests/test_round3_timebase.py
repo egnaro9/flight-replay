@@ -140,11 +140,13 @@ def test_short_clock_glitch_is_dropped_and_flight_is_kept(tmp_path, base_run, lo
     assert rc == 0
     assert _wrong(out, base_run[1]) == (0, 0)
     doc = _doc(out)
-    ev, bseco = _events(doc), _events(_doc(base_run[1]))["seco"]["t"]
-    if hi < 1285:
-        assert abs(ev["seco"]["t"] - bseco) <= 1
-    else:                    # the dropped strips are the only data after SECO (T+525)
-        assert "seco" not in ev or abs(ev["seco"]["t"] - bseco) <= 1
+    # round 10 (N1, edge-local support): f9b SECO is withheld. Raw stage 2 read speeds T+524..530:
+    # 27731, 27748, 27754, 27756, 27756, 27757, 27757 (end of data). The cutoff near T+525 is real, but
+    # its confirming sample (T+527) starts the 4 nearly equal speeds that end the data, which cannot
+    # be told from copied strips (N1), so its accel window is a one-sided fit over them; with or without the glitch
+    ev = _events(doc)
+    assert "seco" not in _events(_doc(base_run[1]))
+    assert "seco" not in ev
     r = _readings(out)
     blk = r[(r["t"] >= lo) & (r["t"] <= hi)]
     assert len(blk) == 5 and set(blk["tb_reason"]) == {"clock_mismatch"}
