@@ -657,3 +657,12 @@ Spend: p20a, 1546 input and 2701 output tokens, $0.120408 at $8/$40 (1 call); to
 Other regenerated results: in-sample accuracy on the holdout launches 704 / 693 / 0 / 6 / 5 (was 704 / 695 / 0 / 6 / 3): two ng25 values in the frozen tail are now not read evidence (removed, not wrong); all-sets 1979 / 1965 / 0 / 9 / 5. Frozen holdout unchanged at 704 / 687 / 4 / 6 / 7. The published-time table loses ng25 SECO (ours was T+8:38 against a published T+8:33). Broken readers: last-digit-dropper on f9b removes 6 truth values instead of 2 (removed, not wrong; status unchanged). Frozen anomaly file hash unchanged.
 
 Human input: 3 more messages, Dec 10 2:41 PM (round 9), a status question, and 3:32 PM (continue after a 3:30 PM interrupt).
+
+## Round 9 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write | 3:28 to 3:37 PM | 23/23 passed |
+| 2 | `--check` | 3:40 to 3:49 PM | 23/23 passed, no tracked file changed |
+| 3 | `--check` | 3:50 to 4:00 PM | 23/23 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 693 / 0 / 6 / 5 (round 8: 704 / 695 / 0 / 6 / 3; the two ng25 frozen-tail values are now removed, not wrong). All-sets: 1979 values, 1965 read correct, 0 wrong, 9 filled correct, 5 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Leave-one-out 20 comparisons, 2 false flags. Mutants 36/36 (`dev/mut/run_mutants.py`). Tests: 495 before, 519 after.
