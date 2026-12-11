@@ -866,7 +866,7 @@ Changed expectations (raw values):
 | same test (old23 drift-1.5) | MECO T+148 7869 | withheld (data ends 5 s after the event) | R13-3 |
 | test_round9::test_f3_drift_... (ss15 drift_R1) | hot staging T+150, MECO 5924 | both withheld; ship T+148..189 offset | R13-3 |
 
-Mutants: 98 (e01 to e15 added for R13-2, R13-3, R13-6 and R13-7; f26, f28 and n06 snippets follow the new code). Gate status: see the round 13 verification section (pending at the time of this entry).
+Mutants: 97 plus base00, 98 entries in the list (e01 to e15 added for R13-2, R13-3, R13-6 and R13-7; f26, f28 and n06 snippets follow the new code). Gate status: see the round 13 verification section (pending at the time of this entry).
 
 Raw-sample justification for the new real-run frozen spans (telemetry.csv speed_kmh_raw, stage 1; the old frozen spans T+360 to 370, T+389 to 413 on f9a and T+392 to 415 on old23 are unchanged; the new ones are f9a T+471 to 478, old23 T+477 to 482 and nrol T+375 to 395, all on the landing descent):
 
@@ -886,7 +886,12 @@ Why fail closed: in each case a run whose rate stays at or below the flat-rate l
 | leave-one-out (scripts/anomaly_loo.py) | unchanged: 17 event comparisons, 1 false flag (ng25 MECO -12.5, limit 4.5); thresholds sha256 aaec8948...a192 unchanged. No change because no anomaly input moved: all nine real runs have no changed event |
 | holdout frozen | unchanged: 704 values, read correct 687, read wrong 4, filled correct 6, removed 7 |
 | holdout current | unchanged from round 12: 704 values, read correct 688, read wrong 0, filled correct 6, filled wrong 0, removed 10. The 10 removals are the 5 old ones (ss13 booster speed T+411 truth 0; ng25 stage 2 speed T+495 truth 23700 and alt T+495 truth 252; ng25 stage 2 speed T+524 raw 26866 equals truth and alt T+524 raw 252 equals truth) and the 5 u432 stage 1 speeds (T+403, 406, 409, 412, 416; raw equals truth 5106, 5117, 5112, 5082, 4982). Round 13 added no holdout removal: the new frozen spans (f9a, old23, nrol) are not in the holdout truth |
-| mutants (98 = 83 + e01 to e15) | MUTANTS_RESULT |
+| mutants, first full run on the tree of 5:45 AM (after both checks) | 96/97 killed, base00 passes; d11_seco_pr_off survived. The run counted 97 mutants because the list has 98 entries including base00: round 12 had 83 entries (82 mutants plus base00) and round 13 added 15 (e01 to e15), so 82 + 15 = 97. No mutant is missing |
+| d11 cause and fix | d11 removes pr from the SECO walk. Round 12 killed it through the pipeline test on the ss15 rival1.005 repro. Since round 13 (R13-3) that repro's +131 km/h step at T+524 is marked offset (ship speeds from T+524 on), so the step never reaches the SECO walk and the pipeline test no longer sees the difference (with and without pr the repro gives SECO T+491 26508). A new test, test_round13::test_seco_ignores_a_single_speed_step_by_the_step_robust_proper_g, feeds the real ss15 ship track with one persistent +131 km/h step at T+524 through derived() and events() without mark_frozen, so the step stays read and only pr keeps SECO at T+491 26508 (without pr it is T+525). Test-only change, no code changed |
+| d11 rerun (--only d11_seco_pr_off, after the test-only change) | killed by the new test. Only tests changed, so the other 96 mutants were not rerun; with d11 killed that is 97/97 killed, base00 passes |
+| `verify_all.py` (write), 6:41 to 6:56 AM | 23/23 passed, 709 tests (one test added); committed f2ac2ac |
+| `--check` pass 1, 6:56 to 7:08 AM | 23/23, 709 tests, tree hash 6cae7bc113ab7307, runs-content hash 45e9dd3094407379 |
+| `--check` pass 2, 7:08 to 7:19 AM | 23/23, 709 tests, tree hash 6cae7bc113ab7307, runs-content hash 45e9dd3094407379; log identical to pass 1 apart from the elapsed seconds. The runs-content hash equals the one recorded before the d11 test, so the outputs did not change |
 
 Human inputs in round 13: one more (4:07 AM) plus the 4:45 AM and 5:10 AM instructions. Fable calls: none (total spend unchanged, about $58.89).
 
