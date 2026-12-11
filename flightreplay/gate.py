@@ -212,7 +212,76 @@ def _transition_reason(ev, tracks, family, taint):
     times, _ = read_series(tracks[name], "speed_kmh")
     return (_taint_reason(taint, t - before, t + after, max(before, after))
             or window_reason(times, t, before, after)
-            or _pg_reason(ev, tracks[name], family, before, after))
+            or _pg_reason(ev, tracks[name], family, before, after)
+            or _thrust_floor_reason(ev, tracks.get(ev.get("vehicle")), family))
+
+
+# ---- round 14 (R14-4 and R14-2, event side): an engine cutoff is exact only if the overlay shows
+# thrust on its powered side right up to the identified time. Floor, derived once (round 14,
+# before the grid was looked at) and not tuned afterwards:
+# - THRUST_RATE_KMHS = 30: the smallest displayed speed rise over a 2 s window within W s before any
+#   exact MECO or SECO of the nine real runs (ss14 ship, the last 2 s before SECO: 26443 to 26503,
+#   throttled down and tailing off; booster windows 32 to 34.5, Falcon stage 1 above 50). It is
+#   about 0.85 g along the track, where a stage under thrust near cutoff still is.
+# - COAST_RATE_KMHS = 13: the smallest displayed speed change over a 2 s window from 2 s to W s
+#   after any exact first-stage MECO (old23, 7983 to 7964 at T+150 to 152; f9a, f9b, u432 13.5 to
+#   14, ng25 22): an unpowered first stage near 30 degrees flight path angle loses about g sin(gamma),
+#   some 5 m/s2 or 18 km/h per s, so a coast cannot be flat. Starship booster data end 3 to 4 s after
+#   MECO, so its coast side is judged only where windows exist; no Starship SECO coast side is judged
+#   (an orbital coast can be nearly flat).
+# - Margin: a 2 s window between two strips can hold only 1 s of motion when the later strip lags by
+#   GATE_JITTER_S, and each integer display rounds by up to 0.5 km/h; so a 2 s window must change by
+#   at least rate * (2 - GATE_JITTER_S) - 1 km/h. Windows: powered side all 2 s windows inside
+#   [t - W, t]; coast side (first-stage MECO only) inside [t + 2, t + W], the 2 s skipping the
+#   thrust tail-off (the displayed maximum is 1 s after MECO on every Falcon run) and one jitter
+#   second. Samples used: every displayed speed (read, frozen, offset or recovering), so a held
+#   stretch fails whether or not the stillness rules marked it.
+THRUST_RATE_KMHS = 30.0
+COAST_RATE_KMHS = 13.0
+FLOOR_WIN_S = 2
+FLOOR_JITTER_S = 1.0
+FLOOR_ROUND_KMH = 1.0
+FLOOR_COAST_SKIP_S = 2
+
+
+def _thrust_floor_reason(ev, d, family):
+    """Rule 9 (round 14): None if the displayed speed of the event's own stage shows thrust on the
+    powered side of a MECO or SECO (and, for a first-stage MECO, a coast that changes speed on
+    the far side) at every 2 s window within W s; else the reason naming the first flat stretch."""
+    key = ev["key"]
+    if key not in ("meco", "seco") or d is None or "mt" not in d or "speed_kmh" not in d \
+            or "speed_status" not in d:
+        return None
+    mt = pd.to_numeric(d["mt"], errors="coerce").to_numpy(float)
+    v = pd.to_numeric(d["speed_kmh"], errors="coerce").to_numpy(float)
+    st = d["speed_status"].to_numpy(object).astype(str)
+    shown = np.isin(st, ("read",) + tuple(EXCLUDED_STATUS)) & np.isfinite(mt) & np.isfinite(v)
+    val = dict(zip(mt[shown].tolist(), v[shown].tolist()))
+    t = float(ev["t"])
+    span = FLOOR_WIN_S - FLOOR_JITTER_S
+    need_p = THRUST_RATE_KMHS * span - FLOOR_ROUND_KMH
+    for a in np.arange(t - W, t - FLOOR_WIN_S + 0.5):
+        b = a + FLOOR_WIN_S
+        if a in val and b in val and val[b] - val[a] < need_p:
+            return ("the displayed speed rises only %g km/h from %s to %s, on the powered side of the "
+                    "%s at %s; under thrust it rises at least %g km/h in %g s (rule 9), so the overlay "
+                    "does not show the engine running up to the identified time (a held or catching-up "
+                    "display)" % (val[b] - val[a], _tp(a), _tp(b), NAMES.get(key, key), _tp(t),
+                                  need_p, FLOOR_WIN_S))
+    first_stage = (family == "falcon" and ev.get("vehicle") == "stage1") or \
+                  (family == "starship" and ev.get("vehicle") == "booster")
+    if key == "meco" and first_stage:
+        need_c = COAST_RATE_KMHS * span - FLOOR_ROUND_KMH
+        for a in np.arange(t + FLOOR_COAST_SKIP_S, t + W - FLOOR_WIN_S + 0.5):
+            b = a + FLOOR_WIN_S
+            if a in val and b in val and abs(val[b] - val[a]) < need_c:
+                return ("the displayed speed changes only %g km/h from %s to %s, on the coast side of "
+                        "the %s at %s; an unpowered first stage changes at least %g km/h in %g s "
+                        "(rule 9), so the overlay does not show the cutoff at the identified time (a "
+                        "held or catching-up display)" % (val[b] - val[a], _tp(a), _tp(b),
+                                                          NAMES.get(key, key), _tp(t), need_c,
+                                                          FLOOR_WIN_S))
+    return None
 
 
 def _pg_reason(ev, d, family, before, after):
