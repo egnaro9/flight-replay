@@ -231,11 +231,8 @@ def test_a_still_run_continued_after_a_gap_is_frozen_by_rule_a_even_if_a_coast_f
     assert vf[61:75].all()
 
 
-def test_orbit_check_labels_a_state_taken_from_frozen_display_values():
-    # f9b SECO is withheld and the raw T+526..530 are marked frozen: the crosscheck takes the last
-    # 6 stage 2 samples as read or frozen display values and says so (not an event claim)
+def test_orbit_check_uses_read_samples_only():
+    # round 12 (R12-3): the round 11 read-or-frozen change is reverted; with SECO withheld the
+    # check is not assessed (tests/test_round12.py)
     src = open(os.path.join(ROOT, "crosscheck", "orbit_check.py")).read()
-    assert 'okst = ["read", "frozen"]' in src and "read or frozen stage 2 samples" in src
-    doc = json.load(open(os.path.join(ROOT, "crosscheck", "orbit_check.json")))["cases"]["f9b"]
-    assert doc["seco_t"] is None and doc["state_t"] == 524
-    assert "read or frozen" in doc["state_source"]
+    assert 'okst = ["read"]' in src and 'okst = ["read", "frozen"]' not in src

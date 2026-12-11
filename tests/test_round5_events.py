@@ -69,7 +69,7 @@ def test_base_run_exact_events(base_run):
     # be told from copied strips (N1), so its accel window is a one-sided fit over them
     assert exact(doc, "seco", "stage2") is None and "no SECO candidate found" in wh["seco"]["reason"]  # round 11: T+526..530 frozen (flat run ends the data)
     pk2 = _events(doc, "peak_speed", "stage2")
-    assert pk2 and pk2[0]["bound"] == "lower" and _at(pk2[0], 525)  # round 11: T+526..530 frozen (flat run ends the data); was 529
+    assert pk2 and pk2[0]["bound"] == "lower" and _at(pk2[0], 523)  # round 12: exact window search, raw 27731/27748 at T+524/525 join the flat run that ends the data (frozen T+525..530); round 11 525, earlier 529
     pk1 = _events(doc, "peak_speed", "stage1")
     assert pk1, "stage 1 peak speed should be reported"
     assert float(pk1[0]["value"]) == pytest.approx(8012)

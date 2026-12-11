@@ -979,8 +979,8 @@ def _flat_runs(t, x, slot=None):
 def _powered_through(t, x, a, b, slot=None):
     """Round 12 (R12-4): True if the read speeds just before the flat run a..b and just after it
     (least squares over SLOPE_WIN_S s, at least 3 samples on each side, same overlay slot) both
-    change faster than FLAT_RATE_KMHS in the same direction: the vehicle keeps accelerating or
-    decelerating through the run, so the read data next to it do not support flatness."""
+    change faster than FLAT_RATE_KMHS in the same direction: the run sits in powered (or steadily
+    braking) flight, where a genuine flat phase must leave no hidden velocity (_continuous)."""
     def side(m):
         k = np.flatnonzero(m)
         if k.size < 3:
@@ -994,6 +994,35 @@ def _powered_through(t, x, a, b, slot=None):
         return False
     return bool((r_in > FLAT_RATE_KMHS and r_out > FLAT_RATE_KMHS)
                 or (r_in < -FLAT_RATE_KMHS and r_out < -FLAT_RATE_KMHS))
+
+
+CONT_SKIP_S = 2.0     # s: samples this close after a flat run are skipped by _continuous (a
+#                      display that resumes may ramp to the true value over a second or two)
+
+
+def _continuous(t, x, a, b, slot=None):
+    """Round 12 (R12-4, trajectory continuity): a genuine flat phase leaves no hidden velocity
+    behind it. A least squares line through the read speeds from CONT_SKIP_S to CONT_SKIP_S +
+    SLOPE_WIN_S s after the run (same overlay slot, at least 3 samples), extrapolated back to the
+    run's last time, must land within FLAT_RES_KMH of the run's own fitted level there. A freeze
+    hides the change the vehicle made meanwhile, so the line after it sits off the flat level by
+    about the hidden change, whether the display resumes with a jump or a smooth ramp. True
+    (nothing to judge here) when fewer than 3 such samples exist; the exit is then judged by
+    _resolved."""
+    sl = np.ones(len(t), bool) if slot is None else (slot == slot[b])
+    k = np.flatnonzero(sl & (t >= t[b] + CONT_SKIP_S) & (t <= t[b] + CONT_SKIP_S + SLOPE_WIN_S))
+    if k.size < 3:
+        return True
+    r = _slope(t[k], x[k])
+    if r is None:
+        return True
+    back = float(np.mean(x[k]) + r * (t[b] - np.mean(t[k])))
+    # the run's level at its end: its own line over its last STILL_S s (robust to flicker; a
+    # merged run can be long and slowly curving, so its whole-run line is not its end level)
+    e = np.flatnonzero((np.arange(len(t)) >= a) & (np.arange(len(t)) <= b) & (t >= t[b] - STILL_S))
+    re = _slope(t[e], x[e])
+    level = float(np.mean(x[e]) + (re or 0.0) * (t[b] - np.mean(t[e])))
+    return abs(back - level) <= FLAT_RES_KMH
 
 
 def _resolved(t, x, a, b, slot=None):
@@ -1099,10 +1128,14 @@ def still_mask(mt, v, h, vread, hread, slot=None):
             if abs(vv[b]) <= STILL_V_KMH and hg.size and hg[-1] <= GROUND_ALT_KM:
                 continue                                    # round 12: a run that ends at rest on the ground (a landing)
             sv = None if slot is None else slot[vi]
-            if not _powered_through(tv, vv, a, b, sv) and _resolved(tv, vv, a, b, sv):
+            if _resolved(tv, vv, a, b, sv) and (not _powered_through(tv, vv, a, b, sv)
+                                                or _continuous(tv, vv, a, b, sv)):
                 continue
-            if _coast_confirmed(tv[a], tv[b], float(np.mean(vv[a:b + 1])),
-                                _slope(tv[a:b + 1], vv[a:b + 1]), mt, h, h_ok):
+            # round 12: judged on the later half of the run (the half that holds the unresolved
+            # edge), since a merged exact window can start inside genuine climbing data
+            e = a + int(np.searchsorted(tv[a:b + 1], 0.5 * (tv[a] + tv[b])))
+            if _coast_confirmed(tv[e], tv[b], float(np.mean(vv[e:b + 1])),
+                                _slope(tv[e:b + 1], vv[e:b + 1]), mt, h, h_ok):
                 continue
             v_frozen[vi[a + 1:b + 1]] = True
 

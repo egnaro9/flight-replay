@@ -83,11 +83,11 @@ f9a,development,1210,354,stage1,speed,7816.0,7816.0,7816.0,read,True,correct,rea
 f9a,development,1210,354,stage1,alt,77.3,77.3,77.3,read,True,correct,read_correct,False
 f9a,development,1215,359,stage1,speed,7883.0,7883.0,7883.0,read,True,correct,read_correct,False
 f9a,development,1215,359,stage1,alt,73.1,73.1,73.1,read,True,correct,read_correct,False
-f9a,development,1218,362,stage1,speed,7925.0,7925.0,7925.0,read,True,correct,read_correct,False
+f9a,development,1218,362,stage1,speed,7925.0,7925.0,7925.0,frozen,True,removed,removed,False
 f9a,development,1218,362,stage1,alt,70.5,70.5,70.5,read,True,correct,read_correct,False
-f9a,development,1257,401,stage1,speed,5332.0,5332.0,5332.0,read,True,correct,read_correct,False
+f9a,development,1257,401,stage1,speed,5332.0,5332.0,5332.0,frozen,True,removed,removed,False
 f9a,development,1257,401,stage1,alt,38.2,38.2,38.2,read,True,correct,read_correct,False
-f9a,development,1258,402,stage1,speed,5336.0,5336.0,5336.0,read,True,correct,read_correct,False
+f9a,development,1258,402,stage1,speed,5336.0,5336.0,5336.0,frozen,True,removed,removed,False
 f9a,development,1258,402,stage1,alt,37.4,37.4,37.4,read,True,correct,read_correct,False
 f9a,development,1270,414,stage1,speed,5168.0,5168.0,5168.0,read,True,correct,read_correct,False
 f9a,development,1270,414,stage1,alt,27.9,27.9,27.9,read,True,correct,read_correct,False
@@ -209,7 +209,7 @@ f9a,reader holdout,1236,380,stage1,speed,6594.0,6594.0,6594.0,read,True,correct,
 f9a,reader holdout,1236,380,stage1,alt,54.0,54.0,54.0,read,True,correct,read_correct,False
 f9a,reader holdout,1242,386,stage1,speed,5633.0,5633.0,5633.0,read,True,correct,read_correct,False
 f9a,reader holdout,1242,386,stage1,alt,49.1,49.1,49.1,read,True,correct,read_correct,False
-f9a,reader holdout,1264,408,stage1,speed,5320.0,5320.0,5320.0,read,True,correct,read_correct,False
+f9a,reader holdout,1264,408,stage1,speed,5320.0,5320.0,5320.0,frozen,True,removed,removed,False
 f9a,reader holdout,1264,408,stage1,alt,32.7,32.7,32.7,read,True,correct,read_correct,False
 f9a,reader holdout,1281,425,stage1,speed,4079.0,4079.0,4079.0,read,True,correct,read_correct,False
 f9a,reader holdout,1281,425,stage1,alt,19.2,19.2,19.2,read,True,correct,read_correct,False
@@ -833,11 +833,11 @@ old23,"new launch, reader frozen",793,388,stage1,speed,5849.0,5849.0,5849.0,read
 old23,"new launch, reader frozen",793,388,stage1,alt,49.2,49.2,49.2,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",793,388,stage2,speed,15442.0,15442.0,15442.0,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",793,388,stage2,alt,161.0,161.0,161.0,read,True,correct,read_correct,False
-old23,"new launch, reader frozen",813,408,stage1,speed,5527.0,5527.0,5527.0,read,True,correct,read_correct,False
+old23,"new launch, reader frozen",813,408,stage1,speed,5527.0,5527.0,5527.0,frozen,True,removed,removed,False
 old23,"new launch, reader frozen",813,408,stage1,alt,33.6,33.6,33.6,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",813,408,stage2,speed,16641.0,16641.0,16641.0,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",813,408,stage2,alt,161.0,161.0,161.0,read,True,correct,read_correct,False
-old23,"new launch, reader frozen",816,411,stage1,speed,5502.0,5502.0,5502.0,read,True,correct,read_correct,False
+old23,"new launch, reader frozen",816,411,stage1,speed,5502.0,5502.0,5502.0,frozen,True,removed,removed,False
 old23,"new launch, reader frozen",816,411,stage1,alt,31.0,31.0,31.0,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",816,411,stage2,speed,16834.0,16834.0,16834.0,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",816,411,stage2,alt,161.0,161.0,161.0,read,True,correct,read_correct,False
@@ -1940,15 +1940,15 @@ u432,true holdout,436,387,stage1,speed,5917.0,5917.0,5917.0,read,True,correct,re
 u432,true holdout,436,387,stage1,alt,49.3,49.3,49.3,read,True,correct,read_correct,False
 u432,true holdout,437,388,stage1,speed,5757.0,5757.0,5757.0,read,True,correct,read_correct,False
 u432,true holdout,437,388,stage1,alt,48.5,48.5,48.5,read,True,correct,read_correct,False
-u432,true holdout,452,403,stage1,speed,5106.0,5106.0,5106.0,read,True,correct,read_correct,False
+u432,true holdout,452,403,stage1,speed,5106.0,5106.0,5106.0,frozen,True,removed,removed,False
 u432,true holdout,452,403,stage1,alt,38.0,38.0,38.0,read,True,correct,read_correct,False
-u432,true holdout,455,406,stage1,speed,5117.0,5117.0,5117.0,read,True,correct,read_correct,False
+u432,true holdout,455,406,stage1,speed,5117.0,5117.0,5117.0,frozen,True,removed,removed,False
 u432,true holdout,455,406,stage1,alt,35.9,35.9,35.9,read,True,correct,read_correct,False
-u432,true holdout,458,409,stage1,speed,5112.0,5112.0,5112.0,read,True,correct,read_correct,False
+u432,true holdout,458,409,stage1,speed,5112.0,5112.0,5112.0,frozen,True,removed,removed,False
 u432,true holdout,458,409,stage1,alt,33.6,33.6,33.6,read,True,correct,read_correct,False
-u432,true holdout,461,412,stage1,speed,5082.0,5082.0,5082.0,read,True,correct,read_correct,False
+u432,true holdout,461,412,stage1,speed,5082.0,5082.0,5082.0,frozen,True,removed,removed,False
 u432,true holdout,461,412,stage1,alt,31.3,31.3,31.3,read,True,correct,read_correct,False
-u432,true holdout,465,416,stage1,speed,4982.0,4982.0,4982.0,read,True,correct,read_correct,False
+u432,true holdout,465,416,stage1,speed,4982.0,4982.0,4982.0,frozen,True,removed,removed,False
 u432,true holdout,465,416,stage1,alt,28.2,28.2,28.2,read,True,correct,read_correct,False
 u432,true holdout,470,421,stage1,speed,4711.0,4711.0,4711.0,read,True,correct,read_correct,False
 u432,true holdout,470,421,stage1,alt,24.3,24.3,24.3,read,True,correct,read_correct,False

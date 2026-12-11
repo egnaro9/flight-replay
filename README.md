@@ -299,19 +299,19 @@ After cleaning, per vehicle value, by final status:
 
 | launch | truth set | values | read correct | read wrong | filled correct | filled wrong | removed | time base excluded (strips) |
 |---|---|---|---|---|---|---|---|---|
-| Falcon 9 USSF-627 | development | 116 | 116 | 0 | 0 | 0 | 0 | 0 |
-| Falcon 9 USSF-627 | reader holdout | 116 | 116 | 0 | 0 | 0 | 0 | 0 |
+| Falcon 9 USSF-627 | development | 116 | 113 | 0 | 0 | 0 | 3 | 0 |
+| Falcon 9 USSF-627 | reader holdout | 116 | 115 | 0 | 0 | 0 | 1 | 0 |
 | Falcon 9 Starlink 15-18 | development | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
 | Falcon 9 Starlink 15-18 | reader holdout | 184 | 184 | 0 | 0 | 0 | 0 | 0 |
 | Falcon 9 NROL-136 | new launch, reader frozen | 102 | 102 | 0 | 0 | 0 | 0 | 0 |
-| Falcon 9 Starlink 6-13 | new launch, reader frozen | 182 | 182 | 0 | 0 | 0 | 0 | 0 |
+| Falcon 9 Starlink 6-13 | new launch, reader frozen | 182 | 180 | 0 | 0 | 0 | 2 | 0 |
 | Starship Flight 14 | new launch, reader frozen | 115 | 115 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | development | 139 | 139 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | reader holdout | 127 | 124 | 0 | 3 | 0 | 0 | 1 |
 | Starship Flight 13 | holdout launches, current code (in-sample after the NG-25 fix) | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
 | Falcon 9 NG-25 | holdout launches, current code (in-sample after the NG-25 fix) | 284 | 274 | 0 | 6 | 0 | 4 | 0 |
-| Falcon 9 USSF-432 | holdout launches, current code (in-sample after the NG-25 fix) | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
-| **all** | | 1979 | 1965 | 0 | 9 | 0 | 5 | 1 |
+| Falcon 9 USSF-432 | holdout launches, current code (in-sample after the NG-25 fix) | 194 | 189 | 0 | 0 | 0 | 5 | 0 |
+| **all** | | 1979 | 1954 | 0 | 9 | 0 | 16 | 1 |
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
@@ -333,8 +333,8 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 | **frozen (holdout)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 687 | 4 | 6 | 0 | 7 | 0 |
 | current (in-sample) | Starship Flight 13 | 226 | 225 | 0 (0) | 1 | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
 | current (in-sample) | Falcon 9 NG-25 | 335 | 327 | 1 (1) | 7 | 284 | 274 | 0 | 6 | 0 | 4 | 0 |
-| current (in-sample) | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
-| **current (in-sample)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 693 | 0 | 6 | 0 | 5 | 0 |
+| current (in-sample) | Falcon 9 USSF-432 | 291 | 291 | 0 (0) | 0 | 194 | 189 | 0 | 0 | 0 | 5 | 0 |
+| **current (in-sample)** | **all** | 852 | 843 | 1 (1) | 8 | 704 | 688 | 0 | 6 | 0 | 10 | 0 |
 
 ### Event times against SpaceX and the webcast
 
@@ -391,36 +391,36 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 
 This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and inertial speed. The 25 km pass threshold was chosen after seeing the result.
 
-State used (SECO withheld; state from the last 6 read or frozen stage 2 samples (T+525 to 530), not decided to follow the cutoff).
+**Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made. The figures below are shown for reference only: SECO withheld; figure from the last 6 read stage 2 samples (T+518 to 523), which precede the cutoff; pre-cutoff, not a validation.
 
-State after SECO from the overlay: 27756 km/h at 137.8 km, flight path angle -0.31 deg. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
+Pre-cutoff state from the overlay (not a validation): 27370 km/h at 137.9 km, flight path angle -0.577 deg. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
 
 | overlay speed taken as | inertial speed | perigee | apogee | apogee vs published |
 |---|---|---|---|---|
-| Earth-relative (plus 441 m/s co-rotation) | 7.8615 km/s | 126.1 km | 273.4 km | +17.4 km |
-| inertial | 7.71 km/s | -231.7 km | 138.1 km | -117.9 km |
+| Earth-relative (plus 440 m/s co-rotation) | 7.7544 km/s | -105.8 km | 151.4 km | -104.6 km |
+| inertial | 7.6029 km/s | -555.7 km | 140.4 km | -115.6 km |
 
-The +17.4 km apogee difference equals a speed error of 19.3 km/h (0.07 percent) or a flight path angle error of -0.37 deg.
+The -104.6 km apogee difference equals a speed error of -1743.3 km/h (-6.369 percent) or a flight path angle error of 2.05 deg.
 
 ### Mutation testing of the cleaning layer (evalmut)
 
 | operator | gate-era cleaning | current cleaning |
 |---|---|---|
-| clock_repeat | 0/55 | 40/55 |
-| clock_skip | 0/53 | 42/53 |
+| clock_repeat | 0/57 | 42/57 |
+| clock_skip | 0/55 | 44/55 |
 | decimal_shift | 118/120 | 120/120 |
-| drop_last_digit | 227/232 | 232/232 |
-| extra_digit | 229/231 | 231/231 |
-| junk_run | 64/230 | 212/230 |
-| stuck_value | 0/167 | 167/167 |
-| swap_0_8 | 34/43 | 41/43 |
-| swap_1_7 | 94/101 | 101/101 |
-| swap_3_8 | 28/40 | 37/40 |
+| drop_last_digit | 228/233 | 233/233 |
+| extra_digit | 231/233 | 233/233 |
+| junk_run | 66/230 | 214/230 |
+| stuck_value | 0/169 | 169/169 |
+| swap_0_8 | 33/42 | 41/42 |
+| swap_1_7 | 96/103 | 103/103 |
+| swap_3_8 | 30/42 | 39/42 |
 | swap_5_6 | 16/26 | 25/26 |
-| swap_6_8 | 23/37 | 34/37 |
-| swap_8_6 | 20/31 | 27/31 |
-| swapped_fields | 222/223 | 222/223 |
-| **material mutants caught** | **1075/1589 (67.7 percent)** | **1531/1589 (96.4 percent)** |
+| swap_6_8 | 23/36 | 34/36 |
+| swap_8_6 | 19/30 | 26/30 |
+| swapped_fields | 223/224 | 223/224 |
+| **material mutants caught** | **1083/1600 (67.7 percent)** | **1546/1600 (96.6 percent)** |
 
 ### Broken readers (reference-fleet method)
 
@@ -438,7 +438,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 590 tests.
+Test suite: 683 tests.
 
 <!-- verify_all:end -->
 
@@ -579,7 +579,11 @@ error; it is fixed in the current code.
     line has a slope within 0.25 g (about 8.8 km/h per s, the SECO cutoff level, so no detector
     could tell it from a coast) and residuals of at most 50 km/h (a design choice), so flicker of
     any amplitude up to that around a flat or slowly creeping mean counts, not only steps of a
-    given size. A transition (MECO, SECO, hot staging) is exact only if it is resolved on both
+    given size. Round 12 (R12-1): the search is exact. Every window of read samples is tested
+    (for each start, the farthest end that is still flat), and windows that share a sample are
+    merged into one run, so flicker of any pattern (alternating or random) at any amplitude up
+    to 50 km/h is found at the start, middle or end of a stage's data, not only from the first
+    flat sample onward. A transition (MECO, SECO, hot staging) is exact only if it is resolved on both
     sides by genuine read data, so a flat run counts as evidence of a cutoff only if its far end
     is followed by three more read samples at steps of at most 2 s on the same overlay slot, and
     the step out of it is no catch-up jump (its rate lies within 6 km/h per s of the range from
@@ -590,7 +594,34 @@ error; it is fixed in the current code.
     display steps and whose speed change fits a coast (dv/dt + g dh/dt / v within 0.25 g of 0)
     is a confirmed coast even at an unresolved edge; a coasting stage that climbs or falls must
     change speed, so zero acceleration over many seconds with an unchanged altitude before an
-    unresolved edge is not a confirmed coast. Red team repros (round 11, all four were exact
+    unresolved edge is not a confirmed coast. Round 12 (R12-4) trajectory continuity: a flat
+    run in powered flight (the least squares rates over the 6 s before and the 6 s after it both
+    exceed 0.25 g in the same direction) counts as resolved only if the trajectory is continuous
+    through it: a line fitted to the read samples from 2 s to 8 s after the run (the first 2 s
+    are skipped so a smooth catch-up ramp of up to about 2 s does not set the line; at least 3
+    samples on the same slot), extrapolated back to the run's last time, must land within
+    50 km/h (the same residual tolerance as the flat test, a design choice) of the run's own
+    line over its last 5 s. A genuine flat phase (a hot staging coast) lands at its level
+    (Starship Flights 13, 14 and 15: within 2 km/h); a frozen display resumed with the change it
+    hid lands off by that hidden velocity, whether it comes back as a jump or a smooth ramp. A
+    run with opposite slopes on its two sides is a velocity extremum (booster peak before MECO,
+    boostback minimum) and is not tested. No start-side test is used: a freeze starts at the
+    last true value, so the data before it carry no information about it. Measured on a
+    synthetic grid (frozen 4 to 14 s, catch-up ramp 0 to 5 s, stage 1, stage 2 and ship rates):
+    all 162 cases with a run of 5 s or more are frozen, the 36 cases with a 4 s run are not
+    (below the 5 s minimum, see Timing under repeated frames). Landing: a run that ends at rest
+    on the ground (speed at most 2 km/h, altitude at most 0.1 km) is not frozen. Cost (accepted,
+    round 12): Falcon stage 1 spans after boostback or around the entry burn where the speed
+    is roughly level between same-direction slopes are now frozen (f9a T+360 to 413, old23
+    T+392 to 415, u432 T+393 to 416; no event is lost), and the stage 2 peak bounds of f9b and
+    ng25 move earlier (f9b at least 27748 km/h at T+525 became at least 27682 at T+523; ng25
+    26858 at T+518 became 26795 at T+516). Known limit (not detected): flicker at the very start
+    of a stage's data followed by a smooth powered resume has no read data before it, so it
+    cannot be told from a genuine flat start and fails silently in that narrow case. Red team
+    round 12 repros (`tests/fixtures/rt12_repros/`): `f9a__peak_speed_stage1__flat60_two_k14_gap3_a-10`
+    and `ss14__stage_sep_ship__flat3_rnd_k14_smooth3_a-5` are withheld with the frozen warning;
+    `ss15__peak_ship__rival1.005_L1` gives SECO T+491 26508 again (R12-2: a single read step is
+    no longer a sustained burn, see BUILD_LOG). Red team repros (round 11, all four were exact
     wrong values at exit 0 and are now withheld with the frozen warning):
     `f9b__meco_stage1__jit_alt3_k12_a-6` (7197/7200 flicker T+143 to 155 into the overlay switch
     gap; MECO T+144 7197 exact, true T+150 7986), `f9b__peak_speed_stage1__flick7_k12_a-8`
@@ -711,6 +742,15 @@ error; it is fixed in the current code.
   stage (more than 6 g between neighbours, altitude against speed, history fit). A single wrong
   strip within 6 g, up to about 210 km/h per strip, passes and can set a MECO or peak value
   exactly, with an error up to about 1.5 percent (red team cases: +120 and -150 km/h).
+- Wider frozen spans (round 12, accepted fail closed). The exact flat window search merges windows,
+  so a flat run can start inside genuine data: the last samples of a ramp that fit the 0.25 g
+  slope tolerance together with a flat tail are frozen with it, typically 3 to 8 genuine samples
+  before the first flat sample (measured: tail of 5 s, speed from 3 samples earlier; tail of 30 s,
+  8 samples earlier). They keep their value in the CSV but are not evidence. On real data this
+  freezes the Falcon stage 1 humps f9a T+360 to 413, old23 T+392 to 415 and u432 T+393 to 416
+  (correct values, withheld: 5 u432 holdout values, none wrong), and makes the f9b and ng25 stage 2
+  peak bounds 523/27682 and 516/26795. A flicker at the very start of a stage's data followed by
+  a smooth powered resume is not detected (no read data before it).
 - Timing under missing or repeated frames. With every other second missing (a 2 s step is allowed)
   or repeated or flat frames shorter than the 5 s flat-run minimum (round 12, R12-5, measured,
   not detected), a MECO, hot staging or SECO time can move by up to 3 s in either direction and

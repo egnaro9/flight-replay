@@ -121,7 +121,7 @@ def test_o1_o3_real_runs_word_the_frozen_warning_and_name_read_samples():
     assert any("cannot be told apart from a frozen or flickering overlay" in w for w in d["warnings"])
     assert not any("not a measurement" in w for w in d["warnings"])
     pk = [w for w in d["events_withheld"] if w["key"] == "peak_speed" and w.get("vehicle") == "stage2"]
-    assert pk and "T+521" not in pk[0]["reason"] and pk[0]["t"] == 518   # round 11: T+519 to 525 are frozen, the last read sample is T+518
+    assert pk and "T+521" not in pk[0]["reason"] and pk[0]["t"] == 516   # round 12: T+517 to 525 are frozen, the last read sample is T+516 (26795); round 11 518
 
 
 # ---- round 10 (5:07 PM brief): edge-local support for the detectors. A walker's decision is
@@ -315,8 +315,10 @@ def test_n3_flicker_or_creep_ending_in_a_catch_up_is_frozen(run):
     mt, v = _n3(run)
     vf, hf = physics.still_mask(mt, v, np.full(len(mt), np.nan), np.ones(len(mt), bool),
                                 np.zeros(len(mt), bool))
-    # the run starts at the last powered sample (index 9, the first of the run, not frozen)
-    assert vf[10:22].all() and not vf[:10].any() and not vf[22:].any()
+    # round 12 (exact window search): the merged flat window starts at index 6, since the last
+    # +35 km/h per s samples fit the 0.25 g slope tolerance together with the run, so the frozen
+    # span widens 3 samples back into the powered data (fail closed; was index 10)
+    assert vf[7:22].all() and not vf[:7].any() and not vf[22:].any()
 
 
 def test_n3_a_genuine_change_of_rate_is_not_a_catch_up():
@@ -379,7 +381,10 @@ def test_n4_drift_far_peak_is_a_bound(rt10):
     pk = _ev10(d, "peak_speed", "stage1")
     assert pk and pk[0]["bound"] == "lower"
     w = [x for x in d["events_withheld"] if x["key"] == "peak_speed" and x.get("vehicle") == "stage1"]
-    assert w and "within 2 percent of the maximum" in w[0]["reason"]
+    # round 12: old23 stage 1 T+392 to 415 is now frozen (exact window search, accepted cost), so
+    # the bound reason is the 25 s gap without read speed (T+391..416); before: the far rival
+    assert w and ("within 2 percent of the maximum" in w[0]["reason"]
+                  or "gap of 25 s without read speed (T+391..416)" in w[0]["reason"])
 
 
 def test_n4_listed_drift_limits_are_measured(rt10):
@@ -387,8 +392,13 @@ def test_n4_listed_drift_limits_are_measured(rt10):
     d = rt10[1]["ss14__stage_sep_ship__drift1.5_T40_R1"]
     # round 11: the ramp ends in a 75 km/h snap-back (6288 at T+154, 6213 at T+155), a jump
     # after a flat run, so MECO and hot staging are withheld (were T+142 and T+157 exact)
-    assert not _ev10(d, "stage_sep", "ship") and not _ev10(d, "meco", "booster")
-    assert {"meco", "stage_sep"} <= {w["key"] for w in d["events_withheld"]}
+    # round 12: the snap-back is no longer withheld; values are back to the listed round 10 drift
+    # limit (hot staging +8 s: T+157 6247 against 149 6118 clean; MECO T+142 6149 against 141 6039,
+    # +1.8 percent at 1.5 percent drift). FLAGGED in BUILD_LOG round 12 for the project lead.
+    hs = _ev10(d, "stage_sep", "ship")
+    mc = _ev10(d, "meco", "booster")
+    assert hs and (hs[0]["t"], hs[0]["value"]) == (157, 6247.0)
+    assert mc and (mc[0]["t"], mc[0]["value"]) == (142, 6149.0)
     m = _ev10(rt10[1]["old23__meco_stage1__drift-1.5_T20_L1"], "meco", "stage1")[0]
     assert (m["t"], m["value"]) == (148, 7869.0)
 

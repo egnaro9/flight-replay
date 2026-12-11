@@ -57,11 +57,16 @@ def _powered_then(tail_v, tail_h, n_tail=10, after=None):
 def test_a_frozen_tail_of_five_seconds_is_frozen_except_its_first_sample():
     mt, v, h = _powered_then(lambda i: 6200.0, lambda i: 80.0, n_tail=6)   # T+60..65: 5 s
     vf, hf = _mask(mt, v, h)
-    assert not vf[:61].any() and vf[61:].all()
+    # round 12 (exact window search): the flat window starts at T+56 (the last +20 km/h per s
+    # samples fit the 0.25 g slope tolerance with the frozen tail), so speed T+57 to 60 is frozen
+    # too (fail closed); the altitude rule is unchanged
+    assert not vf[:57].any() and vf[57:].all()
     assert not hf[:61].any() and hf[61:].all()
     mt, v, h = _powered_then(lambda i: 6200.0, lambda i: 80.0, n_tail=5)   # 4 s: not a still run
     vf, hf = _mask(mt, v, h)
-    assert not vf.any() and not hf.any()
+    # round 12: but T+57 to 64 (the last ramp samples and the 4 s tail) form a 7 s flat window
+    # that ends the data, so speed T+58 to 64 is frozen by rule C (fail closed; the altitude is not)
+    assert not vf[:58].any() and vf[58:].all() and not hf.any()
 
 
 def test_a_flicker_of_one_kmh_is_still_and_two_steps_of_one_are_not():
@@ -201,16 +206,20 @@ def test_frozen_samples_keep_their_value_but_nothing_is_derived_from_them():
     mt, v, h = _powered_then(lambda i: 6200.0, lambda i: 80.0, n_tail=30)
     d = physics.derived(physics.mark_frozen(_track(mt, v, h)))
     fz = np.arange(len(mt)) >= 61
-    assert (d["speed_status"][fz] == "frozen").all() and (d["alt_status"][fz] == "frozen").all()
-    assert (d["speed_status"][~fz] == "read").all()
+    # round 12 (exact window search): with a 30 s flat tail the flat window starts at T+52 (the
+    # last +20 km/h per s samples fit the 0.25 g slope tolerance), so speed T+53 to 60 is frozen
+    # too (fail closed); the altitude from T+61 as before
+    fv = np.arange(len(mt)) >= 53
+    assert (d["speed_status"][fv] == "frozen").all() and (d["alt_status"][fz] == "frozen").all()
+    assert (d["speed_status"][~fv] == "read").all()
     assert (d["speed_kmh"][fz] == 6200.0).all()                     # value kept for the CSV
     for c in ("accel_g", "proper_g", "q_kpa", "gamma_deg"):
         assert not np.isfinite(d[c][fz]).any(), c
     assert not np.isfinite(d["downrange_km"][fz]).any()             # F5: no downrange over a frozen tail
     assert not physics.usable(d)[fz].any()
-    assert physics.frozen_of(d)[fz].all() and not physics.frozen_of(d)[~fz].any()
+    assert physics.frozen_of(d)[fv].all() and not physics.frozen_of(d)[~fv].any()
     t, _ = gate.read_series(d, "speed_kmh")
-    assert t.max() == 60.0
+    assert t.max() == 52.0
 
 
 def test_max_q_does_not_use_frozen_samples():
