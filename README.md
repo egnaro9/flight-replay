@@ -749,6 +749,21 @@ error; it is fixed in the current code.
   `f9b__apogee_stage1__freeze_k11_a-7` (11 s frozen at 7196 km/h and 113 km from T+253) moves
   the apogee time from T+261 to T+267 (value 114 km unchanged), at exit 0. Apogee times on a
   whole-km plateau are uncertain by up to half the plateau.
+- Recovery after a frozen run and visible thrust at cutoffs (round 14). The read speeds after a
+  frozen run, up to the first 6 s window that is not a catch-up ramp (the R13-2 reference), are
+  marked 'recovering' and are not evidence; if no window qualifies, the rest of that contiguous
+  data is. A MECO or SECO is exact only if the displayed speed of its own stage (read, frozen,
+  offset or recovering samples alike) rises in every 2 s window within 10 s before it by at least
+  29 km/h, and, for a first-stage MECO, changes by at least 12 km/h in every 2 s window from 2 s
+  to 10 s after it; otherwise it is withheld with the flat stretch named (rule 9). Derivation,
+  fixed before the grid was run: 30 km/h per s is the smallest 2 s rise before any exact cutoff of
+  the nine real runs (ss14 ship, the last 2 s before SECO, throttled and tailing off; about
+  0.85 g), 13 km/h per s the smallest 2 s change after any exact first-stage MECO (old23; an
+  unpowered first stage loses about g sin(gamma)); a 2 s window between two strips can hold only
+  1 s of motion when one strip lags, and each integer display rounds by 0.5 km/h, so the floors
+  are rate * 1 s - 1 km/h. The Starship SECO coast side is not judged (an orbital coast can be
+  nearly flat); Starship booster data end 3 to 4 s after MECO, so its coast side is judged only
+  where 2 s windows exist. Engine starts (SES-1, boostback) are not judged by this rule.
 - Misreads and speed offsets (round 13, R13-3). The cleaning drops a reading only if it is
   impossible for the stage (6 g between neighbours with 1 s of frame-timing jitter, about 424
   km/h on a 1 s step, altitude against speed, history fit). Since round 13 a step of read speed
