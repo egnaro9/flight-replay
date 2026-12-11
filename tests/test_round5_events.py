@@ -67,9 +67,9 @@ def test_base_run_exact_events(base_run):
     # 27731, 27748, 27754, 27756, 27756, 27757, 27757 (end of data). The cutoff near T+525 is real, but
     # its confirming sample (T+527) starts the 4 nearly equal speeds that end the data, which cannot
     # be told from copied strips (N1), so its accel window is a one-sided fit over them
-    assert exact(doc, "seco", "stage2") is None and "one-sided fit" in wh["seco"]["reason"]
+    assert exact(doc, "seco", "stage2") is None and "no SECO candidate found" in wh["seco"]["reason"]  # round 11: T+526..530 frozen (flat run ends the data)
     pk2 = _events(doc, "peak_speed", "stage2")
-    assert pk2 and pk2[0]["bound"] == "lower" and _at(pk2[0], 529)
+    assert pk2 and pk2[0]["bound"] == "lower" and _at(pk2[0], 525)  # round 11: T+526..530 frozen (flat run ends the data); was 529
     pk1 = _events(doc, "peak_speed", "stage1")
     assert pk1, "stage 1 peak speed should be reported"
     assert float(pk1[0]["value"]) == pytest.approx(8012)

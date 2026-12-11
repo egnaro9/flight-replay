@@ -178,7 +178,7 @@ def test_n2_clock_glitch_is_dropped_and_events_hold(n2_run):
     # 27731, 27748, 27754, 27756, 27756, 27757, 27757 (end of data). The cutoff near T+525 is real, but
     # its confirming sample (T+527) starts the 4 nearly equal speeds that end the data, which cannot
     # be told from copied strips (N1), so its accel window is a one-sided fit over them
-    assert "seco" not in ev and "one-sided fit" in wh["seco"]["reason"]
+    assert "seco" not in ev and "no SECO candidate found" in wh["seco"]["reason"]  # round 11: T+526..530 frozen (flat run ends the data)
     assert any(w.startswith("clock glitch") for w in doc["warnings"])
 
 

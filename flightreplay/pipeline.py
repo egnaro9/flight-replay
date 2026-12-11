@@ -435,8 +435,10 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
             mts = d["mt"].to_numpy(float)[st]
             warns.append(f"{vname}: {int(st.sum())} samples (T+{mts.min():g} to T+{mts.max():g}) are implausibly "
                          f"still (speed within {STILL_V_KMH:g} km/h for {STILL_S} s or more that the data after it do not "
-                         "continue or the altitude change does not fit; speed steps of at most 6 km/h for "
-                         f"{STILL_S} s or more that end in a catch-up jump; or an altitude that stops while the stage "
+                         "continue or the altitude change does not fit; a flat run of speed (fitted slope within 0.25 g, "
+                         f"flicker of any amplitude up to 50 km/h about it) for {STILL_S} s or more that is not followed by "
+                         "read data continuing physically (it ends at a gap, an overlay switch, a catch-up jump or the "
+                         "end of data) and whose altitude does not confirm a coast; or an altitude that stops while the stage "
                          "was climbing or falling fast): they cannot be told apart from a frozen or flickering overlay (a real "
                          "coast or apogee plateau followed by a dropout or the end of data looks the same). They are "
                          "marked 'frozen' in telemetry.csv and not used for any event, detector, Max Q or derived value")

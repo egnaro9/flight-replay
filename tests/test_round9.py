@@ -70,7 +70,9 @@ def test_a_flicker_of_one_kmh_is_still_and_two_steps_of_one_are_not():
     assert vf[61:].all() and hf[61:].all()
     mt, v, h = _powered_then(lambda i: 6200.0 + (1 if i % 2 else -2), lambda i: 80.0, n_tail=20)
     vf, _ = _mask(mt, v, h)                     # range 3 km/h: above STILL_V_KMH
-    assert not vf.any()
+    # round 11 (R11-1b): no longer a still run, but a flat run (slope 0) that ends the data with
+    # an unchanged altitude, so it is unresolved and frozen by rule C (it was genuine in round 9)
+    assert vf[61:].all()
 
 
 def test_a_still_run_that_resumes_with_a_jump_is_frozen_and_one_that_continues_is_a_coast():
@@ -118,14 +120,19 @@ def test_a_frozen_speed_with_a_live_altitude_is_frozen_speed_only():
     h[:60] = np.floor(h[:60])
     assert physics._resumes(mt[60:], v[60:], 14, mt, h, np.ones(len(mt), bool))
     vf, hf = _mask(mt, v, h)
-    assert vf[61:75].all() and not vf[75:].any() and not hf.any()
-    # a slow coast whose altitude change fits v * dv / g: genuine, nothing frozen
+    # round 11: the 5 samples after the run (+1 km/h per s while climbing 0.5 km/s, then the data
+    # end) are a flat run that ends the data and does not fit a coast (a climbing coast loses
+    # speed), so they are frozen too; the altitude stays live
+    assert vf[61:75].all() and vf[75:].all() and not hf.any()
+    # a slow coast whose altitude change fits v * dv / g: genuine by rules A and B; round 11:
+    # it is a flat run followed by only 2 samples before the data end, with a one-step altitude
+    # change (two are needed to confirm a coast), so it is unresolved and its speed is frozen
     after = [(7003.0, 80.1), (7004.0, 80.1)]
     mt, v, h = _powered_then(lambda i: 7000.0 + (i % 2), lambda i: 80.0 + (0.1 if i > 5 else 0.0),
                              n_tail=15, after=after)
     h[:60] = 80.0 - 0.01 * (59 - mt[:60])
     vf, hf = _mask(mt, v, h)
-    assert not vf.any() and not hf.any()
+    assert vf[61:].all() and not hf.any()
     # the same run at the end of the data: a consistent altitude step does not prove the speed
     # live, so the speed is frozen; the altitude, which changed, is not
     vf, hf = _mask(mt[:-2], v[:-2], h[:-2])

@@ -91,7 +91,8 @@ def check(name, cfg):
     vi_h = u * np.sin(az) + np.sqrt((u * np.sin(az)) ** 2 - u * u + vh_E ** 2)
     vi = float(np.hypot(vi_h, vE * np.sin(gam)))
     gam_i = float(np.arctan2(vE * np.sin(gam), vi_h))
-    out = {"mission": cfg["mission"], "seco_t": ts, "state_source": source, "speed_after_seco_kmh": round(vE * 3600, 1),
+    out = {"mission": cfg["mission"], "seco_t": ts if source == "SECO event" else None,   # round 11 (R11-4): null when SECO is withheld
+           "state_t": ts, "state_source": source, "speed_after_seco_kmh": round(vE * 3600, 1),
            "alt_km": round(hkm, 2), "gamma_deg": round(np.degrees(gam), 3), "lat_deg_approx": round(phi, 2),
            "co_rotation_speed_m_s": round(u * 1000, 1), "inertial_azimuth_deg": round(np.degrees(az), 2),
            "published": cfg["gcat"], "celestrak_current_reference": cfg["celestrak_current"]}

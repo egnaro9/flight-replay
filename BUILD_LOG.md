@@ -714,7 +714,7 @@ Fixtures added: the six repros handed over with the final report (`ss13__peak_sp
 | O1, O3 | | fixed earlier this round (wording; extremes off frozen samples) |
 | O2 one-sided edge derived values carry status `read` | | listed (README), not changed |
 
-Real runs (against 5b8af26): stage 1 peak speed becomes an at least bound on f9a (8000 km/h at T+151; 7985 at T+367), old23 (7996 at T+149; 7959 at T+371) and u432 (7960 at T+369; 7956 at T+150): in each the falling first stage reads within 0.5 percent of its MECO speed again before the entry burn, so which is the maximum is not determined at 1.5 percent drift. Value and time unchanged; the bound reason names the rival value. The frozen warning text gains the rule C clause (ng25 stage 2 warning reworded). Nothing else changed; telemetry.csv of all nine runs byte-identical.
+Real runs (against 5b8af26): stage 1 peak speed becomes an at least bound on f9a (8000 km/h at T+151; 7985 at T+367), old23 (7996 at T+149; 7959 at T+371) and u432 (7960 at T+369; 7956 at T+150): in each the falling first stage reads within 0.5 percent of its MECO speed again before the entry burn, so which is the maximum is not determined at 1.5 percent drift. Value and time unchanged; the bound reason names the rival value. The frozen warning text gains the rule C clause (ng25 stage 2 warning reworded). Nothing else changed; telemetry.csv of all nine runs byte-identical to the runs of 5b8af26 (the first round 10 commit). Correction (round 11, R11-3): this is not "identical to round 9"; ng25 telemetry.csv differs from round 9 by the round 10 frozen marks, as the red team found.
 
 Mutant re-run (all 65 entries, on the tree before the LOO fix): 62/64 killed, base00 passes (561 tests). Survivors g03 (rival window ignoring the level) and o01 (pipeline not calling `unlisted_extremes`) got `test_n4_rival_window_stops_where_the_level_falls` (fails with g03 applied, checked on a copy of the package) and `test_o4_pipeline_lists_unlisted_extremes_after_the_gate` (a source check: no real run or fixture has an extreme the detector cannot place); the full harness was not rerun after them.
 
@@ -733,3 +733,27 @@ Changed expectation: `test_round7.test_apogee_at_the_end_of_data_needs_the_last_
 
 (An earlier write at 5:40 to 5:54 PM, before the 6:03 PM findings, passed 23/23 with 548 tests; two intermediate writes failed on the leave-one-out test and the README test count, fixed above. The box was under load from other jobs, so runs took 13 to 18 minutes.) Mutants on the final tree: **64/64 killed**, base00 passes (563 tests) (`dev/mut/run_mutants.py`, 65 entries; the two survivors of the previous run, g03 and o01, got tests; g03's test was confirmed to fail with the mutant applied, o01's is a source-order check). Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 693 / 0 / 6 / 5. All sets: 1979 values, 1965 read correct, 0 wrong, 9 filled correct, 5 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Leave-one-out 17 comparisons, 1 false flag (was 20 and 2; N4 rule 7f, not a threshold change, see above). Tests: 519 at the start of round 10, 563 after.
 
+
+
+## Round 11 (Dec 10, from 8:42 PM ET)
+
+Human input: 1 more message (Dec 10 8:42 PM). No Fable calls; spend unchanged, total about $58.89.
+
+Red team report REPORT_round11.md (RC 55378e0): NOT APPROVED. Given repros (the only ones used): f9b__meco_stage1__jit_alt3_k12_a-6, f9b__peak_speed_stage1__flick7_k12_a-8, old23__peak_speed_stage2__flick15_k12_a-8, ss15__peak_speed_ship__creepB7_k12_a-6, now tests/fixtures/rt11_repros (validation/build_rt11.py). Synthetic cases written from the report text are unit tests in tests/test_round11.py (flicker of 3, 7, 15 and 40 km/h ending the data or running into a gap, +7 km/h per s creep into missing data, an overlay switch, a catch-up, a resumption with too few samples, a confirmed coast, a landing). No other fixture was added.
+
+R11-1, R11-1b, R11-5 (one rule): the round 10 catch-up step rule (rule C, `_slow_runs`, `_catch_up`) is replaced by unresolved flat runs. A flat run is 5 s or more of read speeds whose least squares line has a slope within 0.25 g (SECO_LO, about 8.8 km/h per s) and residuals of at most 50 km/h (a design choice), on one overlay slot with steps of at most 2 s. It is resolved only if three more read samples follow at steps of at most 2 s on the same slot and the step out of it is no catch-up jump; otherwise all but its first speed are frozen, and every event inside it or at its start is withheld with the frozen warning, unless its own read altitude changes by two display steps and fits a coast (proper acceleration within 0.25 g). Landing tails (all read altitudes at most 0.1 km) are exempt. The thresholds file is untouched (sha256 aaec8948... unchanged).
+
+| repro | before (RC 55378e0) | after |
+|---|---|---|
+| f9b jit_alt3 (7197/7200 T+143 to 155, then the overlay switch gap) | MECO T+144 7197 km/h exact, rc 0, no warning | MECO withheld (gap or unusable sample T+143..162), frozen warning T+144 to 155 |
+| f9b flick7 (7078/7085 T+142 to 154) | MECO T+143 7078 exact | MECO withheld (T+142..161), frozen warning T+143 to 154 |
+| old23 flick15 stage 2 (25972/25987 T+514 to the data end) | SECO T+515 25972 exact | no SECO; frozen warning T+515 to 523; peak speed an at least bound 25972 at T+514 |
+| ss15 creepB7 ship (+7 km/h per s T+486 to 498, then no ship data) | SECO T+487 26156 exact (true 491, 26508) | SECO withheld (no SECO candidate found), frozen warning T+487 to 498 |
+
+Real runs (all nine, against the committed round 10 runs): f9a, nrol, old23, ss13, ss14, ss15, u432 telemetry.csv and events identical; every MECO and hot staging unchanged. f9b: the stage 2 speeds T+526 to 530 (27754, 27756, 27756, 27757, 27757 km/h after 27731, 27748 at T+524, 525) are a flat run ending the data, now frozen; SECO was already withheld (its reason is now "no SECO candidate found"); the stage 2 peak speed at least bound moves from 27757 at T+529 to 27748 at T+525 (both lower bounds). ng25: the stage 2 frozen tail now starts at T+519 instead of T+520 (raw 26858, 26864, 26865, 26866 x5 from T+518 to the data end at T+525); SECO was already withheld; the stage 2 peak speed bound moves from 26864 at T+519 to 26858 at T+518.
+
+R11-2 (drift, project lead decision): no new detection, the 2 percent rule not tuned. README drift limit rewritten: the tool passes a smooth drift through, values move with it, Max Q about twice as much, times up to 8 s, the measured red team examples; the "up to 1.8 percent" claim is removed and the 2 percent rival rule is documented as a design choice.
+
+R11-3: the round 10 wording above is corrected. R11-4: crosscheck/orbit_check.json `seco_t` is null when SECO is withheld; the state time is `state_t`.
+
+Mutants: c01 to c05 (round 10 catch-up rule) replaced by c01 to c10 for the new rule; tests/test_round11.py added to the harness focus.

@@ -571,16 +571,37 @@ error; it is fixed in the current code.
   - or the altitude stays exactly unchanged for 5 s or more while the altitude rate over the
     6 s before or after the run exceeds one display step per 5 s plus 6 g over 2.5 s (the stage
     was climbing or falling too fast to stop).
-  - or (round 10, N3) the speed moves by at most 6 km/h per step for 5 s or more and the step
-    out of that run is a catch-up jump: it differs by more than 6 km/h per s from the median rate
-    of the next 2 or 3 steps and lies beyond that rate as seen from the run's last rate (a
-    frozen display that resumes shows the hidden change at once; a genuine change of rate, such
-    as the stage 1 entry burn starting near T+405 on f9a, old23 and u432, passes through
-    intermediate rates). This catches flicker wider than 2 km/h and a creeping display (red team
-    `ss13__peak_speed_booster__jit_alt3_k12_a-2`, `ss14__peak_speed_booster__jit_creep2_k12_a-4`,
-    `ss14__meco_booster__jit_alt3_k12_a0`: booster MECO had moved 2 to 4 s and hot staging 1 to
-    3 s as exact values; now both are withheld with the frozen warning). It cannot see a slow
-    run that ends the data or a gap, or one whose resumption has fewer than 2 steps after it.
+  - or (round 11, one rule for the whole freeze, flicker and creep class; it replaces the round
+    10 catch-up step rule) the speed forms a flat run that is not resolved. A flat run is 5 s or
+    more of consecutive read speeds (steps of at most 2 s, one overlay slot) whose least squares
+    line has a slope within 0.25 g (about 8.8 km/h per s, the SECO cutoff level, so no detector
+    could tell it from a coast) and residuals of at most 50 km/h (a design choice), so flicker of
+    any amplitude up to that around a flat or slowly creeping mean counts, not only steps of a
+    given size. A transition (MECO, SECO, hot staging) is exact only if it is resolved on both
+    sides by genuine read data, so a flat run counts as evidence of a cutoff only if its far end
+    is followed by three more read samples at steps of at most 2 s on the same overlay slot, and
+    the step out of it is no catch-up jump (its rate lies within 6 km/h per s of the range from
+    the run's fitted rate to the median rate of the next two steps). A flat run that ends at a
+    gap, an overlay switch, a catch-up jump or the end of the data is unresolved and its speeds
+    (all but the first) are frozen, so every event inside it or at its start is withheld with the
+    frozen warning. Physics exception: a run whose own read altitude changes by at least two
+    display steps and whose speed change fits a coast (dv/dt + g dh/dt / v within 0.25 g of 0)
+    is a confirmed coast even at an unresolved edge; a coasting stage that climbs or falls must
+    change speed, so zero acceleration over many seconds with an unchanged altitude before an
+    unresolved edge is not a confirmed coast. Red team repros (round 11, all four were exact
+    wrong values at exit 0 and are now withheld with the frozen warning):
+    `f9b__meco_stage1__jit_alt3_k12_a-6` (7197/7200 flicker T+143 to 155 into the overlay switch
+    gap; MECO T+144 7197 exact, true T+150 7986), `f9b__peak_speed_stage1__flick7_k12_a-8`
+    (7078/7085, MECO T+143 7078 exact), `old23__peak_speed_stage2__flick15_k12_a-8` (25972/25987
+    from T+514 to the data end; SECO T+515 exact while the stage was under thrust),
+    `ss15__peak_speed_ship__creepB7_k12_a-6` (+7 km/h per s creep T+486 to 498 into missing data;
+    SECO T+487 26156 exact, true T+491 26508). The round 10 repros (flicker or creep ending in a
+    catch-up) stay withheld. What remains, fail closed: a freeze that resumes smoothly with no
+    catch-up and no gap (the flat apogee plateau case below) cannot be seen; a flat run shorter
+    than 5 s is not a run (it is shorter than every quiet window a detector needs, so it cannot
+    confirm a cutoff on its own, and one that ends the data is not genuine support); and a
+    creeping speed whose read altitude genuinely changes by two steps in a way that fits a coast
+    is accepted as a coast.
   A stage at rest on the ground (speed at most 2 km/h, altitude at most 0.1 km) is exempt.
   Frozen samples keep their value in telemetry.csv but are not evidence: no acceleration,
   flight path angle, proper g, dynamic pressure or downrange is derived from them, so no
@@ -633,25 +654,32 @@ error; it is fixed in the current code.
   data end before the altitude falls 1 km (round 10, O4) is now an event made an at least bound
   by the end rule and listed, instead of vanishing: new at least apogees ng25 stage 2 (252 km),
   ss14 ship (190 km) and ss15 ship (193 km).
-- Slow drift (round 9 and 10, listed, not detected). A gauge that drifts slowly stays inside
-  every plausibility rule. Measured bounds on the red team's drift cases (1.5 percent ramps):
-  `ss15__peak_speed_booster__drift_R1`: hot staging T+145 came out T+150 (+5 s), booster MECO
-  value 5845 came out 5924 km/h (+1.4 percent), booster peak speed bound 5883 came out 5971
-  (+1.5 percent); `ss14__stage_sep_ship__drift1.5_T40_R1`: hot staging T+149 came out T+157
-  (+8 s), booster MECO T+141 at 6039 came out T+142 at 6149 km/h (+1.8 percent), booster peak
-  bound 6111 came out 6193; `old23__meco_stage1__drift-1.5_T20_L1`: MECO value 7989 came out
-  7869 km/h (-1.5 percent) at the same time. All at exit 0. The anomaly check flags the
-  Starship hot staging times ("+4.5 s", "+11.5 s from the baseline median") and the ss14 speed
-  profiles; the old23 values are not flagged. So a drifting gauge can move a transition time
-  by up to 8 s and a value by up to 1.8 percent. Round 10 (N4): a drift could also move the
-  time of a maximum far away (old23 drift: stage 1 peak speed T+149 came out T+371 exact, where
-  the falling stage reads 7959 km/h, 0.5 percent below the true 7996). A peak speed or apogee
-  is now exact only if no read value within 2 percent of the maximum (more than the 1.5 percent
-  drift) lies outside the contiguous window around it; otherwise it is an at least bound with
-  the reason naming that value. Cost on real data: stage 1 peak speed becomes an at least
-  bound on f9a (8000 km/h at T+151; 7985 at T+367), old23 (7996 at T+149; 7959 at T+371) and
-  u432 (7960 at T+369; 7956 at T+150): the falling first stage reaches nearly its MECO speed
-  again before the entry burn, so which of the two is the maximum is not determined.
+- Slow drift (rounds 9 to 11, listed, not detected; project lead decision in round 11: no more
+  drift detection). A gauge that drifts slowly and smoothly stays inside every plausibility rule,
+  and the tool passes it through. Event values move roughly with the drift, and Max Q moves about
+  twice as much, since dynamic pressure goes with the square of speed; event times can shift too
+  (measured up to 8 s). There is no claimed maximum drift. Measured examples (red team, exit 0):
+  `ss15__peak_speed_booster__drift_R1` (1.5 percent ramp): hot staging T+145 came out T+150,
+  booster MECO 5845 came out 5924 km/h (+1.4 percent); `ss14__stage_sep_ship__drift1.5_T40_R1`:
+  hot staging T+149 came out T+157 (+8 s), booster MECO 6039 came out 6149 km/h (round 10;
+  since round 11 both are withheld there, because that ramp ends in a 75 km/h snap-back, a jump
+  after a flat run);
+  `old23__meco_stage1__drift-1.5_T20_L1`: MECO 7989 came out 7869 km/h (-1.5 percent);
+  `ss14__meco_booster__drift2.5_T20_R1`: MECO 6039 came out 6226 km/h (+3.1 percent); f9a and
+  f9b MECO with a 3.0 percent drift: 7998 came out 8238 and 7986 came out 8252 km/h (+3.0 and
+  +3.3 percent); f9a Max Q: a 1.5 percent ramp gives 34.74 came out 33.71 kPa (-3.0 percent),
+  a 3.0 percent drift 36.84 kPa (+6.0 percent). The anomaly check flags some of these (the
+  Starship hot staging times, the ss14 speed profiles) but not the Falcon values or Max Q.
+  Peak speed and apogee (round 10, N4) are exact only if no read value within 2 percent of the
+  maximum lies outside the contiguous window around it; otherwise they are an at least bound
+  whose reason names that value. The 2 percent is a design choice, not a bound derived from data:
+  it was set above the 1.5 percent ramps of the round 10 repros, and a drift of 2 percent or
+  more can lift the ascent maximum past it again (red team `f9a__peak_speed_stage1__drift2.0`
+  and `drift3.0`: the f9a stage 1 peak came out exact, 8240 km/h at T+151). Cost on real data:
+  stage 1 peak speed becomes an at least bound on f9a (8000 km/h at T+151; 7985 at T+367),
+  old23 (7996 at T+149; 7959 at T+371) and u432 (7960 at T+369; 7956 at T+150): the falling
+  first stage reads nearly its MECO speed again before the entry burn, so which of the two is
+  the maximum is not determined.
 - Apogee time on a flat plateau (round 10, N2, listed, not detected). The altitude is shown in
   whole km on Falcon, so stage 1 apogee is a plateau of 10 to 16 s and its time is the middle
   of the plateau. A full freeze of both gauges on that plateau that resumes smoothly cannot be

@@ -230,7 +230,7 @@ def test_ng25_regression(ng25_run):
     # (T+520 to 525), indistinguishable from a frozen tail, so it is withheld (fail closed)
     assert not any(e["key"] == "seco" for e in _doc(out)["events"])
     assert any(w["key"] == "seco" for w in _doc(out)["events_withheld"])
-    assert any(w.startswith("stage2: 6 samples (T+520 to T+525) are implausibly still") for w in _doc(out)["warnings"])
+    assert any(w.startswith("stage2: 7 samples (T+519 to T+525) are implausibly still") for w in _doc(out)["warnings"])
     s1 = _veh(_tel(out), "stage1")
     assert float(s1["speed_kmh"].max()) < 9000
 

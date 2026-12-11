@@ -854,47 +854,93 @@ def _resumes(tv, vv, b, mt, h, h_ok):
     return True
 
 
-def _slow_runs(t, x):
-    """Round 10 (N3): maximal runs of consecutive read speeds (steps of at most STILL_GAP_S s)
-    whose every step changes by at most RESUME_V_KMH km/h, lasting STILL_S s or more, as
-    (first, last) positions. A frozen display that flickers (+-3 km/h) or creeps (+2 km/h per
-    s) is such a run; so is a genuine slow phase (a coast, a plateau)."""
-    out, a, m = [], 0, len(t)
-    for k in range(1, m + 1):
-        if k == m or t[k] - t[k - 1] > STILL_GAP_S or abs(x[k] - x[k - 1]) > RESUME_V_KMH:
-            if t[k - 1] - t[a] >= STILL_S:
-                out.append((a, k - 1))
-            a = k
+# ---- round 11: one rule for the freeze / flicker / creep class (R11-1, R11-1b, R11-5) ----
+# A transition event is exact only when it is resolved on both sides by genuine read data. A
+# run of read speeds that looks like a coast (a flat run) is evidence of a cutoff only when its
+# far end is followed by read data that continue physically. Flat is decided by a least squares
+# fit over the run, not by step size, so flicker of any amplitude around a flat mean counts.
+FLAT_RATE_KMHS = SECO_LO * G0 * 3.6   # km/h per s: |fitted slope| below the SECO cutoff level
+#                                       (0.25 g, about 8.8 km/h per s): no detector can tell such a
+#                                       run from a coast, so it is treated as one
+FLAT_RES_KMH = 50.0                   # km/h: largest residual about the fit (design choice: far
+#                                       above any display flicker seen, far below the change one
+#                                       second of a powered stage makes over a run)
+
+
+def _fit(t, x):
+    """(slope, max |residual|) of a least squares line through (t, x); (None, None) if fewer
+    than 2 distinct t."""
+    r = _slope(t, x)
+    if r is None:
+        return None, None
+    res = x - (np.mean(x) + r * (t - np.mean(t)))
+    return r, float(np.max(np.abs(res)))
+
+
+def _is_flat(t, x):
+    if len(t) == 2:                       # one step: its size is no slope; only the residual bound
+        return abs(float(x[1] - x[0])) <= FLAT_RES_KMH
+    r, e = _fit(t, x)
+    return r is not None and abs(r) <= FLAT_RATE_KMHS and e <= FLAT_RES_KMH
+
+
+def _flat_runs(t, x, slot=None):
+    """Round 11: greedy maximal flat runs of consecutive read speeds (steps of at most
+    STILL_GAP_S s, one overlay slot), lasting STILL_S s or more, as (first, last) positions."""
+    out, p, m = [], 0, len(t)
+    while p < m:
+        last = p
+        while last + 1 < m and t[last + 1] - t[last] <= STILL_GAP_S \
+                and (slot is None or slot[last + 1] == slot[p]) \
+                and _is_flat(t[p:last + 2], x[p:last + 2]):
+            last += 1
+        if STILL_S <= t[last] - t[p]:                # same minimum span as a still run
+            out.append((p, last))
+            p = last + 1
+        else:
+            p += 1
     return out
 
 
-def _catch_up(t, x, b):
-    """Round 10 (N3): True if the step out of a slow run ending at b is a catch-up jump: the
-    rate of that step differs by more than RESUME_V_KMH km/h per s from the median rate of the
-    (at least two, at most three) steps right after it, and lies beyond that rate as seen from
-    the run's last rate (an overshoot, not an intermediate rate). A frozen display that resumes shows the
-    change it hid in one step and then the normal rate again; a genuine slow phase continues
-    smoothly. Undecidable (False) when the data after the step are too short or broken."""
-    c = b + 1
-    if c >= len(t) or t[c] - t[b] > STILL_GAP_S:
+def _resolved(t, x, a, b, slot=None):
+    """Round 11: True if the flat run a..b is followed by read data that continue physically:
+    the next three read samples follow at steps of at most STILL_GAP_S s on the same overlay
+    slot (no gap, no overlay switch, no data end), and the step out of the run is no catch-up
+    jump: its rate lies within RESUME_V_KMH km/h per s of the range spanned by the run's fitted
+    rate and the median rate of the steps after it (a genuine change of rate passes through
+    intermediate rates; a frozen display that resumes shows the hidden change in one step)."""
+    if b + 3 > len(t) - 1:
         return False
-    r0 = (x[c] - x[b]) / (t[c] - t[b])
-    rates = []
-    for k in range(c + 1, min(c + 4, len(t))):
-        if t[k] - t[k - 1] > STILL_GAP_S:
-            break
-        rates.append((x[k] - x[k - 1]) / (t[k] - t[k - 1]))
-    if len(rates) < 2 or b < 1:
-        return False
-    rl = (x[b] - x[b - 1]) / (t[b] - t[b - 1])         # last rate inside the run
-    rf = float(np.median(rates))                       # rate after the step
-    # a catch-up overshoots: the step goes past the later rate, away from the run's rate; a
-    # genuine change of rate (an entry burn starting, an engine lighting) passes through
-    # intermediate rates instead (f9a, old23, u432 stage 1 near T+405)
-    return bool(abs(r0 - rf) > RESUME_V_KMH and (r0 - rf) * (rf - rl) > 0)
+    for k in range(b + 1, b + 4):
+        if t[k] - t[k - 1] > STILL_GAP_S or (slot is not None and slot[k] != slot[b]):
+            return False
+    r0 = (x[b + 1] - x[b]) / (t[b + 1] - t[b])
+    rf = float(np.median([(x[k] - x[k - 1]) / (t[k] - t[k - 1]) for k in (b + 2, b + 3)]))
+    rl = _slope(t[a:b + 1], x[a:b + 1])
+    lo, hi = min(rl, rf) - RESUME_V_KMH, max(rl, rf) + RESUME_V_KMH
+    return bool(lo <= r0 <= hi)
 
 
-def still_mask(mt, v, h, vread, hread):
+def _coast_confirmed(t0, t1, mean_v, slope_v, mt, h, h_ok):
+    """Round 11 (physics): a flat run whose read altitude changes by at least two display steps
+    and whose speed changes as a coast must (proper acceleration dv/dt + g dh/dt / v within
+    SECO_LO g of zero) is a confirmed coast even if its far edge is unresolved: a frozen
+    display freezes the altitude too. A coast that climbs or falls must change speed; a stage
+    with zero acceleration over many seconds and no altitude change is not confirmed."""
+    m = h_ok & (mt >= t0) & (mt <= t1)
+    if m.sum() < 2:
+        return False
+    hs, ts = h[m], mt[m]
+    if float(np.max(hs) - np.min(hs)) < 2 * alt_step(hs) - 1e-9:
+        return False
+    dh = _slope(ts, hs)
+    if dh is None or not mean_v > 0:
+        return False
+    a_p = slope_v / 3.6 + G0 * dh * 1000.0 / (mean_v / 3.6)     # m/s^2
+    return abs(a_p) <= SECO_LO * G0
+
+
+def still_mask(mt, v, h, vread, hread, slot=None):
     """mt float seconds ascending; v km/h; h km (NaN allowed); vread, hread: the speed /
     altitude of the sample was READ. Returns (v_frozen, h_frozen). A: a run of read speeds
     within STILL_V_KMH for STILL_S s or more is frozen (all but its first sample) when no
@@ -903,14 +949,18 @@ def still_mask(mt, v, h, vread, hread):
     speed allows (speed frozen only). A vehicle on the ground is exempt. B: a run of exactly
     unchanged read altitudes for STILL_S s or more is frozen (all but its first sample) when
     the vertical rate just before or after it is too large to stop within STILL_S s at 6 g.
-    C (round 10): a run of read speeds whose steps stay within RESUME_V_KMH for STILL_S s or
-    more is frozen (speed, all but its first sample) when the step out of it is a catch-up jump
-    (_catch_up): flicker beyond the still tolerance or a creeping display."""
+    C (round 11, replaces the round 10 step rule): a flat run of read speeds (_flat_runs: a
+    least squares fit with |slope| <= FLAT_RATE_KMHS and residuals <= FLAT_RES_KMH, STILL_S s
+    or more) is frozen (speed, all but its first sample) unless its far end is resolved by read
+    data that continue physically (_resolved) or its own read altitude confirms a coast
+    (_coast_confirmed). slot: optional overlay slot per sample; a slot change ends a run and
+    leaves it unresolved."""
     mt = np.asarray(mt, dtype=float)
     v = np.asarray(v, dtype=float)
     h = np.asarray(h, dtype=float)
     vread = np.asarray(vread, dtype=bool)
     hread = np.asarray(hread, dtype=bool)
+    slot = None if slot is None else np.asarray(slot, dtype=object).astype(str)
     n = len(mt)
     v_frozen = np.zeros(n, dtype=bool)
     h_frozen = np.zeros(n, dtype=bool)
@@ -947,12 +997,17 @@ def still_mask(mt, v, h, vread, hread):
                 v_frozen[run[1:]] = True
                 if flat:
                     h_frozen[h_ok & (mt > t0) & (mt <= t1)] = True
-        # ---- C. (round 10, N3) slow runs that end in a catch-up jump ----
-        for a, b in _slow_runs(tv, vv):
-            if np.max(np.abs(vv[a:b + 1])) <= STILL_V_KMH:
-                continue                                    # at rest on the ground
-            if _catch_up(tv, vv, b):
-                v_frozen[vi[a + 1:b + 1]] = True
+        # ---- C. (round 11) unresolved flat runs ----
+        for a, b in _flat_runs(tv, vv, None if slot is None else slot[vi]):
+            hg = h[h_ok & (mt >= tv[a]) & (mt <= tv[b])]
+            if np.max(np.abs(vv[a:b + 1])) <= STILL_V_KMH or (hg.size and np.all(hg <= GROUND_ALT_KM)):
+                continue                                    # at rest on (or landing on) the ground
+            if _resolved(tv, vv, a, b, None if slot is None else slot[vi]):
+                continue
+            if _coast_confirmed(tv[a], tv[b], float(np.mean(vv[a:b + 1])),
+                                _slope(tv[a:b + 1], vv[a:b + 1]), mt, h, h_ok):
+                continue
+            v_frozen[vi[a + 1:b + 1]] = True
 
     # ---- B. altitude-still runs ----
     hi = np.nonzero(h_ok)[0]
@@ -989,7 +1044,8 @@ def mark_frozen(d):
     hread = (d["alt_status"].to_numpy(object).astype(str) == "read") if "alt_status" in d \
         else np.zeros(len(d), bool)
     h = _col(d, "alt_km") if "alt_km" in d else np.full(len(d), np.nan)
-    vf, hf = still_mask(_col(d, "mt"), _col(d, "speed_kmh"), h, vread, hread)
+    slot = d["source_slot"].to_numpy(object) if "source_slot" in d else None
+    vf, hf = still_mask(_col(d, "mt"), _col(d, "speed_kmh"), h, vread, hread, slot)
     if vf.any():
         d.loc[vf, "speed_status"] = "frozen"
     if hf.any():
