@@ -161,8 +161,8 @@ heading. In `telemetry.csv`, `g_status` says whether G was read, dropped or abse
 `track_status` is `derived` where downrange, lat and lon come from read values and `model` where
 they rest on a modelled altitude or the boostback model. The overlay speed is Earth-relative (it reads 0 on the pad; the orbit check below is
 not assessed while the f9b SECO is withheld (round 12): it gives no pass or fail, verify_all
-treats that as fail closed, not as a gate failure, and the figure it shows comes from
-pre-cutoff read samples and is not a validation), and its G value is proper acceleration (about 1 g on the pad).
+treats that as fail closed, not as a gate failure, and since round 13 it outputs only the
+labelled pre-cutoff speed, no after-SECO speed and no orbit error figure), and its G value is proper acceleration (about 1 g on the pad).
 
 ## How well it works
 
@@ -605,7 +605,20 @@ error; it is fixed in the current code.
     (Starship Flights 13, 14 and 15: within 2 km/h); a frozen display resumed with the change it
     hid lands off by that hidden velocity, whether it comes back as a jump or a smooth ramp. A
     run with opposite slopes on its two sides is a velocity extremum (booster peak before MECO,
-    boostback minimum) and is not tested. No start-side test is used: a freeze starts at the
+    boostback minimum) and is not tested. Round 13 (R13-2): the 2 s to 8 s line lies on a
+    catch-up ramp longer than about 6 s and points back to the frozen level, so the reference
+    line is now the first 6 s window, starting 2 s after the run and moving on in 1 s steps up to
+    24 s, that is not a catch-up ramp; a window is a ramp when its slope is steeper, in the
+    direction the speed moved before the run, than the slope of some later window by more than
+    0.25 g. A catch-up that never ends before a gap, an overlay switch or the end of the data
+    makes the run not continuous (fail closed). Measured: the red team's grid (12 s held,
+    catch-up 0 to 12 s) extended to 16 and 20 s is frozen in every case, and the synthetic
+    grid (frozen 5 to 14 s, catch-up 0 to 20 s, stage 1, stage 2 and ship rates) in all 630
+    cases; repros `f9a__meco_stage1__xtrV_m10_k12_amp30_a-6` (MECO T+144 7289 and an invented
+    boostback) and `ss13__seco_ship__xtrfull_m6_k10_amp30_a-6` (SECO +11 s) are withheld with
+    the frozen warning; Starship Flights 13, 14 and 15 are byte-identical. Cost: Falcon stage 1
+    descent spans f9a T+360 to 478, old23 T+392 to 482 and nrol T+375 to 395 are frozen (no
+    event changes). No start-side test is used: a freeze starts at the
     last true value, so the data before it carry no information about it. Measured on a
     synthetic grid (frozen 4 to 14 s, catch-up ramp 0 to 5 s, stage 1, stage 2 and ship rates):
     all 162 cases with a run of 5 s or more are frozen, the 36 cases with a 4 s run are not
@@ -613,7 +626,8 @@ error; it is fixed in the current code.
     on the ground (speed at most 2 km/h, altitude at most 0.1 km) is not frozen. Cost (accepted,
     round 12): Falcon stage 1 spans after boostback or around the entry burn where the speed
     is roughly level between same-direction slopes are now frozen (f9a T+360 to 413, old23
-    T+392 to 415, u432 T+393 to 416; no event is lost), and the stage 2 peak bounds of f9b and
+    T+392 to 415, u432 T+393 to 416, round 13 also f9a T+414 to 478, old23 T+416 to 482 and nrol
+    T+375 to 395; no event is lost), and the stage 2 peak bounds of f9b and
     ng25 move earlier (f9b at least 27748 km/h at T+525 became at least 27682 at T+523; ng25
     26858 at T+518 became 26795 at T+516). Known limit (not detected): flicker at the very start
     of a stage's data followed by a smooth powered resume has no read data before it, so it
@@ -711,9 +725,9 @@ error; it is fixed in the current code.
   Measured examples (red team, exit 0):
   `ss15__peak_speed_booster__drift_R1` (1.5 percent ramp): hot staging T+145 came out T+150,
   booster MECO 5845 came out 5924 km/h (+1.4 percent); `ss14__stage_sep_ship__drift1.5_T40_R1`:
-  hot staging T+149 came out T+157 (+8 s), booster MECO 6039 came out 6149 km/h (round 10;
-  since round 11 both are withheld there, because that ramp ends in a 75 km/h snap-back, a jump
-  after a flat run);
+  hot staging T+149 came out T+157 (+8 s), booster MECO 6039 came out 6149 km/h (rounds 10 and
+  12 to 13; round 11 withheld both, round 12 no longer does, and both are now exact wrong values
+  that only the anomaly check flags);
   `old23__meco_stage1__drift-1.5_T20_L1`: MECO 7989 came out 7869 km/h (-1.5 percent);
   `ss14__meco_booster__drift2.5_T20_R1`: MECO 6039 came out 6226 km/h (+3.1 percent); f9a and
   f9b MECO with a 3.0 percent drift: 7998 came out 8238 and 7986 came out 8252 km/h (+3.0 and
@@ -738,10 +752,27 @@ error; it is fixed in the current code.
   `f9b__apogee_stage1__freeze_k11_a-7` (11 s frozen at 7196 km/h and 113 km from T+253) moves
   the apogee time from T+261 to T+267 (value 114 km unchanged), at exit 0. Apogee times on a
   whole-km plateau are uncertain by up to half the plateau.
-- Misreads inside 6 g survive. The cleaning drops a reading only if it is impossible for the
-  stage (more than 6 g between neighbours, altitude against speed, history fit). A single wrong
-  strip within 6 g, up to about 210 km/h per strip, passes and can set a MECO or peak value
-  exactly, with an error up to about 1.5 percent (red team cases: +120 and -150 km/h).
+- Misreads and speed offsets (round 13, R13-3). The cleaning drops a reading only if it is
+  impossible for the stage (6 g between neighbours with 1 s of frame-timing jitter, about 424
+  km/h on a 1 s step, altitude against speed, history fit). Since round 13 a step of read speed
+  that the acceleration trend cannot explain (the median step rate of up to 3 read steps on each
+  side, same slot) is a discontinuity: a step outside the band of the two trends by more than
+  2 s of the faster trend plus 6 km/h. The samples after it are marked 'offset' (warned, not
+  evidence) until a step of the opposite sign undoes it, or, if none does, to the end of that
+  slot's data, so a persistent level shift (red team `f9a__peak_speed_stage1__step250_w1_pre_p_a-15`:
+  +250 km/h from T+136, MECO 8248 exact before) now withholds MECO and a temporary bump is
+  excluded. What still passes, not detected: a step within that allowance, which at 110 km/h
+  per s (Falcon stage 1 before MECO) is up to about 226 km/h and at 50 km/h per s about
+  106 km/h; such an offset, single strip or persistent, can set a MECO, SECO or peak value
+  exactly with an error up to that size (about 3 percent at MECO speeds) and, as a temporary
+  bump on a slowly accelerating stage, move a transition time by a few seconds (red team: a
+  +130 km/h bump moved a Starship booster MECO 4 s early; a synthetic +130 km/h bump at
+  50 km/h per s is now excluded, the red team's own case was not handed over and is not
+  measured). An offset spread over several strips at less than the trend
+  allowance each is the slow drift case below. No real flight has a step that is marked.
+- Display lag (round 13, R13-5, listed, not detected). A display that runs a few seconds behind
+  the mission clock with correct values shifts every event time by the lag: a 3 s lag moved a
+  MECO 3 s late with the right value. Nothing in the overlay alone can see a constant lag.
 - Wider frozen spans (round 12, accepted fail closed). The exact flat window search merges windows,
   so a flat run can start inside genuine data: the last samples of a ramp that fit the 0.25 g
   slope tolerance together with a flat tail are frozen with it, typically 3 to 8 genuine samples
@@ -756,7 +787,20 @@ error; it is fixed in the current code.
   not detected), a MECO, hot staging or SECO time can move by up to 3 s in either direction and
   its value by up to about 2 percent (red team: old23 `alt_p1` and ss15 booster `dup_k2` 1 to 2 s
   early and about 1.1 percent low; 4 s flat runs ending in a catch-up jump: ss13 ship SECO 3 s
-  late, ss14 booster MECO 2 s late and +1.7 percent). Freezes of 5 s or more are handled by the frozen rule above; before round 9
+  late, ss14 booster MECO 2 s late and +1.7 percent). Round 13 (R13-4, listed, not detected): a
+  held booster speed at Starship staging is given to no stage, so the booster track ends and the
+  held run is shorter than 5 s; booster MECO and hot staging can then move further. The
+  booster's own read data end about 3 s after MECO on the real flights too (Flights 13, 14 and
+  15: T+142, 144 and 142 for MECO at T+139, 141 and 139), so requiring own-track support would
+  withhold every real booster MECO and is not done. Measured on a grid (the repro's pattern:
+  booster speed held with a 3 km/h two-value flicker for 4 to 12 strips starting 2 s after to
+  10 s before the clean MECO, then 4 strips 40 km/h low; Flights 13, 14 and 15, 195 runs):
+  175 booster MECOs withheld, 20 exact and wrong by up to 4 s early and 2.4 percent low; hot
+  staging 189 withheld, 6 wrong by up to 1 s and 0.95 percent. The red team repro
+  `ss14__peak_speed_booster__flat3_two_k8_jump-_a-4` gives booster MECO T+137 5902 (clean T+141
+  6039, -4 s, -2.3 percent) and hot staging T+145 5973 (clean T+149 6118, -4 s, -2.4 percent),
+  outside the grid's hot staging range, so the listed bound for this case is 4 s and 2.5
+  percent for both. Freezes of 5 s or more are handled by the frozen rule above; before round 9
   they moved events by 3 to 12 s. Repeated frames that erase the
   true peak sample can move a stage 1 peak time (u432 `dup_k4`: T+369 to T+150, value within 0.05
   percent).
