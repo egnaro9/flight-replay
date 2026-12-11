@@ -31,7 +31,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from .physics import supported, EXCLUDED_STATUS
+from .physics import supported, EXCLUDED_STATUS, STILL_V_KMH, FLAT_RES_KMH, SLOPE_WIN_S
 
 
 # s: covers the 5 s sustain and confirmation spans of the detectors twice.
@@ -213,7 +213,9 @@ def _transition_reason(ev, tracks, family, taint):
     return (_taint_reason(taint, t - before, t + after, max(before, after))
             or window_reason(times, t, before, after)
             or _pg_reason(ev, tracks[name], family, before, after)
-            or _thrust_floor_reason(ev, tracks.get(ev.get("vehicle")), family))
+            or _thrust_floor_reason(ev, tracks.get(ev.get("vehicle")), family)
+            or _post_rise_reason(ev, tracks.get(ev.get("vehicle")), family)
+            or _stall_reason(ev, tracks.get(ev.get("vehicle"))))
 
 
 # ---- round 14 (R14-4 and R14-2, event side): an engine cutoff is exact only if the overlay shows
@@ -281,6 +283,115 @@ def _thrust_floor_reason(ev, d, family):
                         "held or catching-up display)" % (val[b] - val[a], _tp(a), _tp(b),
                                                           NAMES.get(key, key), _tp(t), need_c,
                                                           FLOOR_WIN_S))
+    return None
+
+
+def _shown(d):
+    """(times, values) of every displayed speed (read, frozen, offset or recovering), by time."""
+    mt = pd.to_numeric(d["mt"], errors="coerce").to_numpy(float)
+    v = pd.to_numeric(d["speed_kmh"], errors="coerce").to_numpy(float)
+    st = d["speed_status"].to_numpy(object).astype(str)
+    k = np.isin(st, ("read",) + tuple(EXCLUDED_STATUS)) & np.isfinite(mt) & np.isfinite(v)
+    o = np.argsort(mt[k], kind="stable")
+    return mt[k][o], v[k][o]
+
+
+def _usable_track(ev, d):
+    return ev["key"] in ("meco", "seco") and d is not None and "mt" in d and "speed_kmh" in d \
+        and "speed_status" in d
+
+
+# ---- round 14, principle A (approved by Erik, 8:50 AM): no speed gain after a cutoff. After the
+# engines stop, the only forces along the track are drag and gravity: dv/dt = -D/m - g sin(gamma).
+# While the stage still climbs (gamma > 0) both terms are negative, so the speed cannot rise. The
+# displayed speed may still move up by display rounding (FLOOR_ROUND_KMH) plus the documented
+# flicker tolerance (STILL_V_KMH, one display step plus one step of flicker). So from
+# FLOOR_COAST_SKIP_S s after the cutoff (the thrust tail-off and one jitter second, rule 9) to the
+# displayed apogee (the highest read altitude after the cutoff) or the start of an identified new
+# burn (the first-stage boostback), no displayed speed may exceed the lowest earlier displayed
+# speed of that stretch by more than POST_RISE_KMH. A rise means the candidate is not a real cutoff:
+# the event is withheld, with the bound candidate .. end of the rise in the reason. Applies to every
+# vehicle and stage, the Starship SECO coast side included. Not to the Starship booster: in hot
+# staging its centre engines keep burning until separation, which its own readout never reaches
+# (the booster track ends STACK_KEEP_S s after MECO), so its post-MECO samples are not a coast.
+POST_RISE_KMH = FLOOR_ROUND_KMH + STILL_V_KMH
+
+
+def _post_rise_reason(ev, d, family):
+    if not _usable_track(ev, d) or (family == "starship" and ev.get("vehicle") == "booster"):
+        return None
+    t = float(ev["t"])
+    tv, vv = _shown(d)
+    end = tv[-1] if tv.size else t
+    bb = (d.attrs or {}).get("boostback") if hasattr(d, "attrs") else None
+    if bb and bb.get("t_start") is not None and float(bb["t_start"]) > t:
+        end = min(end, float(bb["t_start"]))
+    if "alt_km" in d and "alt_status" in d:
+        mt = pd.to_numeric(d["mt"], errors="coerce").to_numpy(float)
+        h = pd.to_numeric(d["alt_km"], errors="coerce").to_numpy(float)
+        ok = (d["alt_status"].to_numpy(object).astype(str) == "read") & np.isfinite(h) & \
+            (mt > t) & (mt <= end)
+        if ok.any():
+            hm, hh = mt[ok], h[ok]
+            end = min(end, float(hm[int(np.argmax(hh))]))
+        else:
+            end = min(end, t + W)
+    k = (tv >= t + FLOOR_COAST_SKIP_S) & (tv <= end)
+    lo, lo_t = None, None
+    for a, x in zip(tv[k], vv[k]):
+        if lo is not None and x - lo > POST_RISE_KMH:
+            return ("the displayed speed rises %g km/h from %s to %s, after the %s at %s and before "
+                    "apogee or any identified burn; a stage coasting upward cannot gain speed "
+                    "(principle A: more than %g km/h of rounding and flicker), so this is not a real "
+                    "cutoff (the cutoff lies between %s and %s or the display was held)"
+                    % (x - lo, _tp(lo_t), _tp(a), NAMES.get(ev["key"], ev["key"]), _tp(t),
+                       POST_RISE_KMH, _tp(t), _tp(a)))
+        if lo is None or x < lo:
+            lo, lo_t = x, a
+    return None
+
+
+# ---- round 14, principle B (approved by Erik, 8:50 AM): generalized recovery. A stall candidate
+# is any window during a burn whose net displayed rise is below the rule 9 floor, whatever marked
+# it or not and whatever flicker it carries. Window: the shortest one in which integer display
+# rounding cannot hide a floor-rate rise, THRUST_RATE_KMHS * (w - FLOOR_JITTER_S) > FLOOR_ROUND_KMH,
+# so w = 2 s at 1 s sampling (STALL_WIN_S, computed below; not the 5 s stillness constant). "During a
+# burn": the SLOPE_WIN_S s before the window rise at least at the floor rate (the floor is the
+# least powered rate near cutoff; a heavy stage just after liftoff is slower, and is not judged).
+# After a stall the samples are recovering until the data rejoin the pre-stall trend (least squares
+# line over those SLOPE_WIN_S s) extrapolated across the elapsed time, by the R14-4 rejoin test:
+# within FLAT_RES_KMH of it (reaching or passing it counts; a stage under thrust only gains
+# acceleration as its mass falls). A cutoff with recovering samples between it and the stall cannot
+# be exact: withheld, with the bound stall start .. candidate in the reason.
+STALL_WIN_S = next(w for w in range(1, 10) if THRUST_RATE_KMHS * (w - FLOOR_JITTER_S) > FLOOR_ROUND_KMH)
+
+
+def _stall_reason(ev, d):
+    if not _usable_track(ev, d):
+        return None
+    t = float(ev["t"])
+    tv, vv = _shown(d)
+    val = dict(zip(tv.tolist(), vv.tolist()))
+    need = THRUST_RATE_KMHS * (STALL_WIN_S - FLOOR_JITTER_S) - FLOOR_ROUND_KMH
+    for a in tv[(tv <= t - STALL_WIN_S)][::-1]:
+        b = a + STALL_WIN_S
+        if b not in val or val[b] - val[a] >= need:
+            continue
+        k = (tv >= a - SLOPE_WIN_S) & (tv <= a)
+        if k.sum() < 3 or np.ptp(tv[k]) < SLOPE_WIN_S - 1e-9:
+            continue
+        r, c0 = np.polyfit(tv[k] - a, vv[k], 1)
+        if r < THRUST_RATE_KMHS:
+            continue
+        j = (tv > b) & (tv <= t)
+        back = vv[j] >= c0 + r * (tv[j] - a) - FLAT_RES_KMH
+        if not back.any():
+            return ("the displayed speed rises only %g km/h from %s to %s during the burn (pre-stall "
+                    "trend %.0f km/h per s) and has not rejoined that trend, extrapolated across the "
+                    "elapsed time, by the %s at %s (principle B: the samples between are recovering), "
+                    "so the cutoff lies between %s and %s" % (val[b] - val[a], _tp(a), _tp(b), r,
+                                                              NAMES.get(ev["key"], ev["key"]),
+                                                              _tp(t), _tp(a), _tp(t)))
     return None
 
 
