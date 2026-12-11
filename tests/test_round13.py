@@ -74,6 +74,19 @@ def test_a_catch_up_that_runs_into_the_data_end_is_not_continuous():
     assert not physics._continuous(t, x, a, b)
 
 
+def test_a_catch_up_that_keeps_slowing_through_every_window_is_not_continuous():
+    # held 10 s, then a speed that decelerates by 12 km/h per s per s (more than the 8.8 km/h per s
+    # flat rate between neighbouring windows) for 36 s: every window that can be compared is
+    # steeper than a later one, there is no reference, the run is not continuous (fail closed)
+    v = [6000.0 + 100.0 * k for k in range(10)] + [6900.0] * 10
+    v += [6900.0 + 200.0 * s - 6.0 * s * s for s in range(1, 37)]
+    t = np.arange(len(v), dtype=float)
+    x = np.array(v)
+    (a, b), = [r for r in physics._flat_runs(t, x) if r[0] <= 12 <= r[1]]
+    assert not physics._continuous(t, x, a, b)
+    assert _mask(t, x)[a + 1:b + 1].all()
+
+
 def test_cont_max_bounds_the_scan():
     assert physics.CONT_MAX_S == 24.0 and physics.CONT_SKIP_S == 2.0
 
