@@ -788,6 +788,14 @@ error; it is fixed in the current code.
   is the longest real plateau plus one jitter second plus one display step: 8 + 2 = 10 s. A longer
   plateau means the display held: MECO is withheld with the interval candidate .. plateau end in the
   entry (bound_interval). With no identified ship ignition, MECO is withheld.
+- Velocity continuity across Starship staging (round 14, principle D). Until separation the stack
+  is one body, so the ship's steady ramp must start from the booster MECO speed plus what the
+  plateau adds. The ramp is the first 6 s window from 2 s after the identified ignition that is not
+  a catch-up ramp (the R14-4 reference), extrapolated back to the ignition. Set once from the real
+  runs: back-extrapolation residuals -11.5 (ss13), -8.0 (ss14), -14.0 (ss15) km/h; plateau rises
+  60, 79, 29 km/h. Limit: the largest plateau rise 79 plus the largest residual 14 plus one display
+  step 1 plus the flicker tolerance 2, so 96 km/h above the MECO speed. Above it, or with no steady
+  ramp to extrapolate, booster MECO is withheld with the interval candidate .. ignition.
 - Misreads and speed offsets (round 13, R13-3). The cleaning drops a reading only if it is
   impossible for the stage (6 g between neighbours with 1 s of frame-timing jitter, about 424
   km/h on a 1 s step, altitude against speed, history fit). Since round 13 a step of read speed

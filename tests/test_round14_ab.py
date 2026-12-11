@@ -121,3 +121,37 @@ def test_c_gate_writes_the_interval(monkeypatch):
                            {}, "starship", set(), wh)
     e = [w for w in wh if w["key"] == "meco"]
     assert e and e[0].get("bound_interval") == [130, 145] and "principle C" in e[0]["reason"]
+
+
+def _stack(vals, t0=100):
+    import pandas as pd
+    n = len(vals)
+    return pd.DataFrame({"mt": [float(t0 + i) for i in range(n)], "speed_kmh": [float(x) for x in vals],
+                         "speed_status": ["read"] * n})
+
+
+def test_d_limit_from_the_real_runs():
+    assert gate.CONTINUITY_MAX_KMH == 79.0 + 14.0 + 1.0 + 2.0 == 96.0
+
+
+def _staging(jump):
+    burn = [5000 + 35 * i for i in range(30)]                      # T+100..129, MECO T+129
+    plateau = [burn[-1] + x for x in (20, 30, 35, 35, 34, 35, 36)]  # T+130..136, ignition T+136
+    ship = [plateau[-1] + jump + 16 * (i + 1) for i in range(30)]
+    return burn + plateau + ship
+
+
+def test_d_passes_a_continuous_ramp_and_bounds_a_jumped_one():
+    m = {"key": "meco", "vehicle": "booster", "t": 129, "value": 5000 + 35 * 29}
+    evs = [m, {"key": "stage_sep", "vehicle": "ship", "t": 136}]
+    assert gate._continuity_reason(m, evs, {"ship": _stack(_staging(0))}, "starship") is None
+    r = gate._continuity_reason(m, evs, {"ship": _stack(_staging(150))}, "starship")
+    assert "principle D" in r and (r.lo, r.hi) == (129, 136)
+
+
+def test_d_skips_other_events_and_withholds_without_a_reference():
+    m = {"key": "meco", "vehicle": "booster", "t": 129, "value": 6015}
+    evs = [m, {"key": "stage_sep", "vehicle": "ship", "t": 136}]
+    short = _stack(_staging(0)[:39])
+    assert "principle D" in gate._continuity_reason(m, evs, {"ship": short}, "starship")
+    assert gate._continuity_reason({"key": "meco", "vehicle": "stage1", "t": 129}, evs, {}, "falcon") is None
