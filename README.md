@@ -779,6 +779,15 @@ error; it is fixed in the current code.
   are recovering until the data come back to within 50 km/h of the pre-stall trend line, extrapolated
   across the elapsed time (the R14-4 tolerance). A cutoff with recovering samples between it and the
   stall is withheld, with the bound from the stall start to the candidate in the reason.
+- A flickering hold on the Starship ship coast withholds SECO (round 14, principle A): flicker above
+  the 3 km/h tolerance after SECO reads as a speed gain, so the cutoff is not reported as exact.
+- Stack readout plateau after a Starship booster MECO (round 14, principle C). The booster and
+  stack readout is one signal through hot staging. The plateau is the time from the candidate
+  booster MECO to the identified ship ignition (the hot staging event). Measured once on the real
+  Starship runs only: ss13 7 s (T+139..146), ss14 8 s (T+141..149), ss15 6 s (T+139..145). The limit
+  is the longest real plateau plus one jitter second plus one display step: 8 + 2 = 10 s. A longer
+  plateau means the display held: MECO is withheld with the interval candidate .. plateau end in the
+  entry (bound_interval). With no identified ship ignition, MECO is withheld.
 - Misreads and speed offsets (round 13, R13-3). The cleaning drops a reading only if it is
   impossible for the stage (6 g between neighbours with 1 s of frame-timing jitter, about 424
   km/h on a 1 s step, altitude against speed, history fit). Since round 13 a step of read speed

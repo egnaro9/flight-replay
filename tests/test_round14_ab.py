@@ -89,3 +89,35 @@ def test_b_counts_frozen_and_recovering_samples_and_the_floor_edge():
     d = _track(stalled)
     d.loc[d.index[21:30], "speed_status"] = "frozen"
     assert "principle B" in gate._stall_reason({"key": "seco", "vehicle": "ship", "t": 134}, d)
+
+
+def _ev(key, vehicle, t):
+    return {"key": key, "vehicle": vehicle, "t": t}
+
+
+def test_c_limit_is_the_longest_real_plateau_plus_two():
+    assert gate.REAL_PLATEAU_S == 8.0 and gate.PLATEAU_MAX_S == 10.0
+
+
+def test_c_bounds_a_long_plateau_and_passes_the_limit():
+    m = _ev("meco", "booster", 130)
+    r = gate._plateau_reason(m, [m, _ev("stage_sep", "ship", 141)], "starship")
+    assert "principle C" in r and (r.lo, r.hi) == (130, 141)
+    assert gate._plateau_reason(m, [m, _ev("stage_sep", "ship", 140)], "starship") is None
+
+
+def test_c_withholds_without_ignition_and_skips_other_events():
+    m = _ev("meco", "booster", 130)
+    r = gate._plateau_reason(m, [m], "starship")
+    assert "no ship ignition" in r and not hasattr(r, "lo")
+    assert gate._plateau_reason(_ev("meco", "stage1", 130), [], "falcon") is None
+    assert gate._plateau_reason(_ev("seco", "ship", 500), [], "starship") is None
+
+
+def test_c_gate_writes_the_interval(monkeypatch):
+    monkeypatch.setattr(gate, "_transition_reason", lambda *a, **k: None)
+    wh = []
+    gate._gate_transitions([_ev("meco", "booster", 130), _ev("stage_sep", "ship", 145)],
+                           {}, "starship", set(), wh)
+    e = [w for w in wh if w["key"] == "meco"]
+    assert e and e[0].get("bound_interval") == [130, 145] and "principle C" in e[0]["reason"]
