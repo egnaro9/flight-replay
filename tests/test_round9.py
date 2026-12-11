@@ -411,6 +411,10 @@ def test_f3_drift_is_the_documented_limit_and_raises_the_anomaly_flag(rt9):
     res, docs, _ = rt9
     d = docs[F3]
     ev = {(e["key"], e["vehicle"]): e for e in d["events"]}
-    assert ev[("stage_sep", "ship")]["t"] == 150 and ev[("meco", "booster")]["value"] == 5924.0
-    assert any(w.startswith("anomaly: stage_sep (ship) at T+2:30 is +4.5 s") for w in d["warnings"])
+    # round 13 (R13-3): the ramp snap-back is a step the acceleration trend cannot explain; ship
+    # speeds T+148..189 are offset and hot staging and MECO are withheld (were T+150 and 5924)
+    assert ("stage_sep", "ship") not in ev and ("meco", "booster") not in ev
+    wk = {(w["key"], w.get("vehicle")) for w in d["events_withheld"]}
+    assert ("meco", "booster") in wk
+    assert any("follow a step that the acceleration trend" in w for w in d["warnings"])
     assert d["meta"].get("severity", "anomaly") != "ok" or any(w.startswith("anomaly:") for w in d["warnings"])

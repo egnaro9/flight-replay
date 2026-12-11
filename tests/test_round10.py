@@ -383,8 +383,11 @@ def test_n4_drift_far_peak_is_a_bound(rt10):
     w = [x for x in d["events_withheld"] if x["key"] == "peak_speed" and x.get("vehicle") == "stage1"]
     # round 12: old23 stage 1 T+392 to 415 is now frozen (exact window search, accepted cost), so
     # the bound reason is the 25 s gap without read speed (T+391..416); before: the far rival
+    # round 13 (R13-3): the drift snap-back at T+154 is a step the acceleration trend cannot
+    # explain, so stage 1 speeds T+154..504 are offset; the bound reason is now that the read
+    # data ends 4 s after the event (peak 7876 at T+149, lower bound)
     assert w and ("within 2 percent of the maximum" in w[0]["reason"]
-                  or "gap of 25 s without read speed (T+391..416)" in w[0]["reason"])
+                  or "data ends 4 s after the event" in w[0]["reason"])
 
 
 def test_n4_listed_drift_limits_are_measured(rt10):
@@ -397,10 +400,17 @@ def test_n4_listed_drift_limits_are_measured(rt10):
     # +1.8 percent at 1.5 percent drift). FLAGGED in BUILD_LOG round 12 for the project lead.
     hs = _ev10(d, "stage_sep", "ship")
     mc = _ev10(d, "meco", "booster")
-    assert hs and (hs[0]["t"], hs[0]["value"]) == (157, 6247.0)
+    # round 13 (R13-3): the 75 km/h snap-back at T+155 is a step the acceleration trend cannot
+    # explain, so ship speeds T+155..196 are offset and hot staging is withheld (was 157 6247)
+    assert hs == []
+    assert any(w["key"] == "stage_sep" and w.get("vehicle") == "ship" for w in d["events_withheld"])
+    assert any("follow a step that the acceleration trend" in w for w in d["warnings"])
     assert mc and (mc[0]["t"], mc[0]["value"]) == (142, 6149.0)
-    m = _ev10(rt10[1]["old23__meco_stage1__drift-1.5_T20_L1"], "meco", "stage1")[0]
-    assert (m["t"], m["value"]) == (148, 7869.0)
+    # round 13 (R13-3): old23 MECO (was T+148 7869, -1.5 percent) is withheld, the read data
+    # ends at the offset step T+154
+    o23 = rt10[1]["old23__meco_stage1__drift-1.5_T20_L1"]
+    assert _ev10(o23, "meco", "stage1") == []
+    assert any(w["key"] == "meco" and w.get("vehicle") == "stage1" for w in o23["events_withheld"])
 
 
 def test_n2_plateau_freeze_is_a_listed_limit(rt10):

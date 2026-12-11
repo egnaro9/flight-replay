@@ -723,12 +723,16 @@ error; it is fixed in the current code.
   | 4.0 percent | 4.3 percent | not measured |
 
   Measured examples (red team, exit 0):
-  `ss15__peak_speed_booster__drift_R1` (1.5 percent ramp): hot staging T+145 came out T+150,
-  booster MECO 5845 came out 5924 km/h (+1.4 percent); `ss14__stage_sep_ship__drift1.5_T40_R1`:
-  hot staging T+149 came out T+157 (+8 s), booster MECO 6039 came out 6149 km/h (rounds 10 and
-  12 to 13; round 11 withheld both, round 12 no longer does, and both are now exact wrong values
-  that only the anomaly check flags);
-  `old23__meco_stage1__drift-1.5_T20_L1`: MECO 7989 came out 7869 km/h (-1.5 percent);
+  `ss15__peak_speed_booster__drift_R1` (1.5 percent ramp): up to round 12 hot staging T+145
+  came out T+150 and booster MECO 5845 came out 5924 km/h (+1.4 percent); since round 13 the
+  snap-back at the end of the ramp is a step the acceleration trend cannot explain, so the ship
+  speeds from T+148 on are marked offset and hot staging and MECO are withheld;
+  `ss14__stage_sep_ship__drift1.5_T40_R1`: booster MECO 6039 came out 6149 km/h at T+142 against
+  T+141 (an exact wrong value that only the anomaly check flags); hot staging T+149 came out
+  T+157 (+8 s) up to round 12 and is withheld since round 13 (the 75 km/h snap-back at T+155
+  marks the ship speeds T+155 to 196 offset);
+  `old23__meco_stage1__drift-1.5_T20_L1`: MECO 7989 came out 7869 km/h (-1.5 percent) up to
+  round 12 and is withheld since round 13 (the snap-back at T+154 marks stage 1 offset);
   `ss14__meco_booster__drift2.5_T20_R1`: MECO 6039 came out 6226 km/h (+3.1 percent); f9a and
   f9b MECO with a 3.0 percent drift: 7998 came out 8238 and 7986 came out 8252 km/h (+3.0 and
   +3.3 percent); f9a Max Q: a 1.5 percent ramp gives 34.74 came out 33.71 kPa (-3.0 percent),
