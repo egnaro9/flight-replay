@@ -39,7 +39,7 @@ M = [
     ("f27_no_mark_frozen", PL, "    return derived(mark_frozen(d)), fl", "    return derived(d), fl"),
     ("f28_no_frozen_warning", PL, "        st = frozen_of(d)\n        if st.any():", "        st = frozen_of(d)\n        if False:"),
     # gate: proper_g coverage
-    ("f29_pg_reason_off", G, "            or _pg_reason(ev, tracks[name], family, before, after))", "            or None)"),
+    ("f29_pg_reason_off", G, "            or _pg_reason(ev, tracks[name], family, before, after)\n", "            or None\n"),
     ("f30_pg_overlay_not_exempt", G, '    if ev["key"] == "stage_sep" and family == "falcon":\n        return None', '    if False:\n        return None'),
     # vehicles / pipeline: pair swap at separation (F4)
     ("f31_dual_after_kept", V, "        v1[i] = h1[i] = v2[i] = h2[i] = np.nan", "        pass"),
@@ -124,4 +124,12 @@ M = [
     ('h05_excluded_rule_off', 'flightreplay/gate.py', '            or _excluded_reason(d, EXTREME_COL[key], times, vals, m, rate, what))', '            or None)'),
     ('h06_excluded_near_off', 'flightreplay/gate.py', '    near = ex & (v >= (1.0 - RIVAL_REL) * m)', '    near = ex & False'),
     ('h07_excluded_edge_off', 'flightreplay/gate.py', '            if not edge_v + rate * abs(far - edge_t) <= m:', '            if False:'),
+# round 14: rule 9 thrust floor
+    ('h08_floor_off', 'flightreplay/gate.py', '            or _thrust_floor_reason(ev, tracks.get(ev.get("vehicle")), family))', '            or None)'),
+    ('h09_floor_rate_low', 'flightreplay/gate.py', 'THRUST_RATE_KMHS = 30.0', 'THRUST_RATE_KMHS = 10.0'),
+    ('h10_floor_no_jitter', 'flightreplay/gate.py', 'FLOOR_JITTER_S = 1.0', 'FLOOR_JITTER_S = 0.0'),
+    ('h11_coast_off', 'flightreplay/gate.py', '    if key == "meco" and first_stage:', '    if False:'),
+    ('h12_coast_on_seco', 'flightreplay/gate.py', '    first_stage = (family == "falcon" and ev.get("vehicle") == "stage1") or \\', '    first_stage = True or \\'),
+    ('h13_floor_read_only', 'flightreplay/gate.py', '    shown = np.isin(st, ("read",) + tuple(EXCLUDED_STATUS)) & np.isfinite(mt) & np.isfinite(v)', '    shown = np.isin(st, ("read",)) & np.isfinite(mt) & np.isfinite(v)'),
+    ('h14_coast_rate_low', 'flightreplay/gate.py', 'COAST_RATE_KMHS = 13.0', 'COAST_RATE_KMHS = 1.0'),
 ]
