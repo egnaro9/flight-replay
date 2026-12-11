@@ -373,7 +373,7 @@ def _stall_reason(ev, d):
     tv, vv = _shown(d)
     val = dict(zip(tv.tolist(), vv.tolist()))
     need = THRUST_RATE_KMHS * (STALL_WIN_S - FLOOR_JITTER_S) - FLOOR_ROUND_KMH
-    for a in tv[(tv <= t - STALL_WIN_S)][::-1]:
+    for a in tv[(tv <= t - STALL_WIN_S)]:          # earliest stall first: the widest bound
         b = a + STALL_WIN_S
         if b not in val or val[b] - val[a] >= need:
             continue

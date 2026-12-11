@@ -764,6 +764,21 @@ error; it is fixed in the current code.
   are rate * 1 s - 1 km/h. The Starship SECO coast side is not judged (an orbital coast can be
   nearly flat); Starship booster data end 3 to 4 s after MECO, so its coast side is judged only
   where 2 s windows exist. Engine starts (SES-1, boostback) are not judged by this rule.
+- No speed gain after a cutoff, and recovery after a stall (round 14, principles A and B).
+  A: after the engines stop, only drag and gravity act along the track, dv/dt = -D/m - g sin(gamma),
+  and both are negative while the stage still climbs. So from 2 s after a MECO or SECO (thrust
+  tail-off plus one jitter second) up to the displayed apogee or an identified new burn (the
+  boostback), no displayed speed may exceed the lowest earlier one by more than 3 km/h (1 km/h of
+  rounding plus the 2 km/h flicker tolerance). A rise means the candidate is not a real cutoff, and
+  the event is withheld. The Starship booster is not judged: in hot staging its centre engines burn
+  until separation, which its own readout (it ends 3 s after MECO) never reaches.
+  B: a stall candidate is any 2 s window during a burn whose displayed rise is below the rule 9 floor
+  (29 km/h), whether or not stillness or continuity marked it. 2 s is the shortest window in which
+  integer rounding cannot hide a floor-rate rise: 30 x (w - 1 s jitter) > 1 km/h. "During a burn"
+  means the 6 s before the window rose at least at the 30 km/h per s floor. The samples after a stall
+  are recovering until the data come back to within 50 km/h of the pre-stall trend line, extrapolated
+  across the elapsed time (the R14-4 tolerance). A cutoff with recovering samples between it and the
+  stall is withheld, with the bound from the stall start to the candidate in the reason.
 - Misreads and speed offsets (round 13, R13-3). The cleaning drops a reading only if it is
   impossible for the stage (6 g between neighbours with 1 s of frame-timing jitter, about 424
   km/h on a 1 s step, altitude against speed, history fit). Since round 13 a step of read speed
