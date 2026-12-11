@@ -31,7 +31,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from .physics import supported, EXCLUDED_STATUS, STILL_V_KMH, FLAT_RES_KMH, SLOPE_WIN_S, _reference
+from .physics import supported, EXCLUDED_STATUS, STILL_V_KMH, FLAT_RES_KMH, SLOPE_WIN_S
 
 
 # s: covers the 5 s sustain and confirmation spans of the detectors twice.
@@ -395,113 +395,44 @@ def _stall_reason(ev, d):
     return None
 
 
-# ---- round 14, principle C (approved by Erik, 9:07 AM): the Starship booster and stack readout
-# is one continuous signal through hot staging. After a booster MECO the stack readout holds a
-# plateau (the booster's centre engines tail off, then the ship lights) until the identified ship
-# ignition ramp (the stage_sep event, "ship acceleration recovery after booster MECO"). Plateau =
-# the time from the candidate MECO to that ignition. Measured once on the real Starship runs only
-# (the set holds ss13, ss14, ss15), before any grid run:
-#   ss13 MECO T+139, ignition T+146: 7 s (5909 5940 5961 5966 5964 5962 5963 5969)
-#   ss14 MECO T+141, ignition T+149: 8 s (6039 6074 6100 6111 6111 6108 6108 6111 6118)
-#   ss15 MECO T+139, ignition T+145: 6 s (5845 5872 5883 5883 5877 5873 5874)
-# Longest real plateau 8 s (ss14); limit = 8 + 2 s (one jitter second plus one display step),
-# PLATEAU_MAX_S = 10, not changed afterwards. A longer plateau means the display held: the MECO is
-# not exact and is bounded from the candidate to the plateau end (the true cutoff can only be
-# later than a hold start). No identified ship ignition: withheld.
-REAL_PLATEAU_S = 8.0
-PLATEAU_MAX_S = REAL_PLATEAU_S + FLOOR_JITTER_S + 1.0
+# ---- round 14 (Erik, 9:28 AM ET): Starship booster MECO is never exact. During hot staging the
+# booster and stack readout is one speed signal, and a booster cutoff cannot be told apart from a
+# short overlay hold by speed alone (rounds 14 C and D, a plateau length limit and a velocity
+# continuity check, caught none of the 29 grid holds of 8 s and were removed). So a Starship
+# booster MECO that passes every other rule is reported as a bound: its time lies between the
+# candidate and the identified ship ignition (the hot staging event), and its speed is at least
+# the candidate value (the booster can only have burned on past a hold start). With no ship
+# ignition identified after the candidate, it is withheld.
+HOT_STAGING_REASON = "hot staging: booster cutoff not separable from overlay hold by speed alone"
 
 
-class _Interval(str):
-    """A withheld reason that carries a bound interval [lo, hi] (s)."""
-    def __new__(cls, text, lo, hi):
-        o = str.__new__(cls, text)
-        o.lo, o.hi = lo, hi
-        return o
-
-
-def _plateau_reason(ev, events, family):
-    if family != "starship" or ev["key"] != "meco" or ev.get("vehicle") != "booster":
+def _hot_staging(ev, events, family):
+    """None for every event but a Starship booster MECO; else ("bound", ignition t) or
+    ("withhold", reason)."""
+    if family != "starship" or ev.get("key") != "meco" or ev.get("vehicle") != "booster":
         return None
     t = float(ev["t"])
-    ign = [float(e["t"]) for e in events if e.get("key") == "stage_sep" and e.get("vehicle") == "ship"
+    ign = [e["t"] for e in events if e.get("key") == "stage_sep" and e.get("vehicle") == "ship"
            and e.get("t") is not None and float(e["t"]) > t]
     if not ign:
-        return ("no ship ignition is identified after the booster MECO at %s, so the stack readout "
-                "plateau cannot be measured (principle C)" % _tp(t))
-    p = min(ign) - t
-    if p > PLATEAU_MAX_S:
-        lo, hi = ev["t"], min(ign)
-        hi = int(hi) if float(hi).is_integer() else hi
-        return _Interval("the stack readout holds a plateau of %g s from the booster MECO at %s to "
-                         "the ship ignition at %s, longer than the %g s limit (the longest real "
-                         "plateau, %g s on ss14, plus one jitter second and one display step; "
-                         "principle C): the display held, so the cutoff lies between %s and %s"
-                         % (p, _tp(t), _tp(min(ign)), PLATEAU_MAX_S, REAL_PLATEAU_S, _tp(t),
-                            _tp(min(ign))), lo, hi)
-    return None
+        return ("withhold", "no ship ignition is identified after the booster MECO at %s, so the "
+                "hot staging interval cannot be given (%s)" % (_tp(t), HOT_STAGING_REASON))
+    return ("bound", min(ign, key=float))
 
 
-# ---- round 14, principle D (approved by Erik, 9:18 AM): velocity continuity across staging. Until
-# separation the stack is one body, so the ship's steady ramp must start from the booster MECO speed
-# plus what the plateau adds (tail-off and the ship's first thrust). The ramp: the R14-4 reference
-# (physics._reference, the first SLOPE_WIN_S s window from CONT_SKIP_S s after the ignition that is
-# not a catch-up ramp), on the read stack/ship samples, back-extrapolated to the identified ignition.
-# Tolerance set once from the real Starship runs only, before any grid run:
-#   ss13 MECO T+139 5909, ignition T+146 5969; window T+148..154 (5995 6011 6028 6046 6065 6083
-#        6102), slope 17.93 km/h per s, back 5957.5, residual -11.5, plateau rise 60, excess 48.5
-#   ss14 MECO T+141 6039, ignition T+149 6118; window T+151..157 (6145 6161 6178 6195 6213 6230
-#        6247), slope 17.11, back 6110.0, residual -8.0, plateau rise 79, excess 71.0
-#   ss15 MECO T+139 5845, ignition T+145 5874; window T+147..153 (5890 5903 5917 5931 5946 5961
-#        5976), slope 14.39, back 5860.0, residual -14.0, plateau rise 29, excess 15.0
-# Largest plateau rise allowed: 79 km/h (ss14). Tolerance: largest |residual| 14 + one display step
-# (FLOOR_ROUND_KMH) + the flicker tolerance (STILL_V_KMH) = 17 km/h. Limit on back - MECO speed:
-# 79 + 17 = 96 km/h. Above it the booster burned past the candidate: MECO withheld, bounded from
-# the candidate to the ignition. No reference (every window a catch-up ramp, or too few samples):
-# withheld.
-REAL_PLATEAU_RISE_KMH = 79.0
-REAL_BACK_RESID_KMH = 14.0
-CONTINUITY_MAX_KMH = REAL_PLATEAU_RISE_KMH + REAL_BACK_RESID_KMH + FLOOR_ROUND_KMH + STILL_V_KMH
-
-
-def _continuity_reason(ev, events, tracks, family):
-    if family != "starship" or ev["key"] != "meco" or ev.get("vehicle") != "booster":
-        return None
-    t = float(ev["t"])
-    ign = [float(e["t"]) for e in events if e.get("key") == "stage_sep" and e.get("vehicle") == "ship"
-           and e.get("t") is not None and float(e["t"]) > t]
-    d = (tracks or {}).get("ship")
-    if not ign or d is None or "mt" not in d or "speed_kmh" not in d or "speed_status" not in d:
-        return None                                  # principle C or the other rules decide
-    ti = min(ign)
-    mt = pd.to_numeric(d["mt"], errors="coerce").to_numpy(float)
-    v = pd.to_numeric(d["speed_kmh"], errors="coerce").to_numpy(float)
-    ok = (d["speed_status"].to_numpy(object).astype(str) == "read") & np.isfinite(mt) & np.isfinite(v)
-    tv, vv = mt[ok], v[ok]
-    o = np.argsort(tv, kind="stable")
-    tv, vv = tv[o], vv[o]
-    ia, ib = np.flatnonzero(tv == t), np.flatnonzero(tv == ti)
-    lo, hi = ev["t"], (int(ti) if float(ti).is_integer() else ti)
-    if not ia.size or not ib.size:
-        return _Interval("the stack readout is not read at the booster MECO at %s or the ship ignition "
-                         "at %s, so velocity continuity across staging cannot be checked "
-                         "(principle D); the cutoff lies between %s and %s"
-                         % (_tp(t), _tp(ti), _tp(t), _tp(ti)), lo, hi)
-    kind, ref, s_ref, _ = _reference(tv, vv, int(ia[0]), int(ib[0]))
-    if kind != "ok":
-        return _Interval("no steady ship ramp after the ignition at %s to extrapolate back (every "
-                         "window is a catch-up ramp or too few samples; principle D); the booster MECO "
-                         "at %s lies between %s and %s" % (_tp(ti), _tp(t), _tp(t), _tp(ti)), lo, hi)
-    ex = ref[1] - float(ev.get("value") if ev.get("value") is not None else vv[ia[0]])
-    if ex > CONTINUITY_MAX_KMH:
-        return _Interval("the ship's steady ramp (%.1f km/h per s from %s) extrapolates back to %.0f "
-                         "km/h at the ignition at %s, %.0f km/h above the booster MECO speed, more than "
-                         "the %g km/h allowed (largest real plateau rise plus fit residual, display "
-                         "step and flicker; principle D): the booster burned past %s, so the cutoff "
-                         "lies between %s and %s" % (ref[0], _tp(ti + s_ref), ref[1], _tp(ti), ex,
-                                                     CONTINUITY_MAX_KMH, _tp(t), _tp(t), _tp(ti)),
-                         lo, hi)
-    return None
+def _interval_bound(ev, t_hi):
+    """Return the bound copy of a Starship booster MECO: t from the candidate to t_hi, value a
+    lower bound at the candidate value."""
+    b = dict(ev)
+    b["bound"] = "interval"
+    b["t_hi"] = t_hi
+    b["bound_reason"] = HOT_STAGING_REASON
+    b["label"] = "%s, between %s and %s, at least %g km/h" % (ev.get("label", ev["key"]), _tp(ev["t"]),
+                                                             _tp(t_hi), float(ev["value"]))
+    b["method"] = (str(ev.get("method", "")) + "; BOUND: the cutoff lies between %s and %s and its "
+                   "speed is at least the value given (%s)" % (_tp(ev["t"]), _tp(t_hi),
+                                                               HOT_STAGING_REASON))
+    return b
 
 
 def _pg_reason(ev, d, family, before, after):
@@ -562,17 +493,25 @@ def _gate_transitions(events, tracks, family, taint, withheld):
              if e["key"] != "liftoff" and e["key"] not in EXTREME_COL]
     for ev in sorted(trans, key=lambda e: rank.get(e["key"], len(ORDER))):
         reason = (_dep_reason(ev, kept, family)
-                  or _transition_reason(ev, tracks, family, taint)
-                  or _plateau_reason(ev, events, family)
-                  or _continuity_reason(ev, events, tracks, family))
+                  or _transition_reason(ev, tracks, family, taint))
+        hs = None if reason else _hot_staging(ev, events, family)
+        if hs is not None and hs[0] == "withhold":
+            reason = hs[1]
         if reason:
-            entry = _entry(ev, reason)
-            if isinstance(reason, _Interval):
-                entry["bound_interval"] = [reason.lo, reason.hi]
-            withheld.append(entry)
+            withheld.append(_entry(ev, reason))
+        elif hs is not None:
+            kept.append(_interval_bound(ev, hs[1]))
         else:
             kept.append(ev)
-    return _settle(kept, withheld, family)
+    kept = _settle(kept, withheld, family)
+    for e in kept:
+        if e.get("bound") == "interval":
+            entry = _entry(e, HOT_STAGING_REASON)
+            entry["label"] = str(e["label"]).split(", between")[0]
+            entry["bound"] = "interval"
+            entry["t_hi"] = e["t_hi"]
+            withheld.append(entry)
+    return kept
 
 
 def _value_reason(ev, times, vals, m):

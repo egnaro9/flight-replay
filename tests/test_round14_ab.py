@@ -91,67 +91,43 @@ def test_b_counts_frozen_and_recovering_samples_and_the_floor_edge():
     assert "principle B" in gate._stall_reason({"key": "seco", "vehicle": "ship", "t": 134}, d)
 
 
-def _ev(key, vehicle, t):
-    return {"key": key, "vehicle": vehicle, "t": t}
+
+def _ev(key, vehicle, t, value=None):
+    e = {"key": key, "vehicle": vehicle, "t": t, "label": key.upper()}
+    if value is not None:
+        e["value"] = value
+    return e
 
 
-def test_c_limit_is_the_longest_real_plateau_plus_two():
-    assert gate.REAL_PLATEAU_S == 8.0 and gate.PLATEAU_MAX_S == 10.0
-
-
-def test_c_bounds_a_long_plateau_and_passes_the_limit():
-    m = _ev("meco", "booster", 130)
-    r = gate._plateau_reason(m, [m, _ev("stage_sep", "ship", 141)], "starship")
-    assert "principle C" in r and (r.lo, r.hi) == (130, 141)
-    assert gate._plateau_reason(m, [m, _ev("stage_sep", "ship", 140)], "starship") is None
-
-
-def test_c_withholds_without_ignition_and_skips_other_events():
-    m = _ev("meco", "booster", 130)
-    r = gate._plateau_reason(m, [m], "starship")
-    assert "no ship ignition" in r and not hasattr(r, "lo")
-    assert gate._plateau_reason(_ev("meco", "stage1", 130), [], "falcon") is None
-    assert gate._plateau_reason(_ev("seco", "ship", 500), [], "starship") is None
-
-
-def test_c_gate_writes_the_interval(monkeypatch):
+def test_hot_staging_bounds_a_starship_booster_meco(monkeypatch):
     monkeypatch.setattr(gate, "_transition_reason", lambda *a, **k: None)
     wh = []
-    gate._gate_transitions([_ev("meco", "booster", 130), _ev("stage_sep", "ship", 145)],
-                           {}, "starship", set(), wh)
-    e = [w for w in wh if w["key"] == "meco"]
-    assert e and e[0].get("bound_interval") == [130, 145] and "principle C" in e[0]["reason"]
+    kept = gate._gate_transitions([_ev("meco", "booster", 139, 5909.0), _ev("stage_sep", "ship", 146)],
+                                  {}, "starship", set(), wh)
+    m = [e for e in kept if e["key"] == "meco"][0]
+    assert m["bound"] == "interval" and m["t"] == 139 and m["t_hi"] == 146 and m["value"] == 5909.0
+    assert m["bound_reason"] == gate.HOT_STAGING_REASON
+    assert "between T+139 and T+146" in m["label"] and "at least 5909" in m["label"]
+    w = [x for x in wh if x["key"] == "meco"][0]
+    assert w["bound"] == "interval" and w["t_hi"] == 146 and w["reason"] == gate.HOT_STAGING_REASON
+    assert any(e["key"] == "stage_sep" for e in kept)       # the dependent event stays
 
 
-def _stack(vals, t0=100):
-    import pandas as pd
-    n = len(vals)
-    return pd.DataFrame({"mt": [float(t0 + i) for i in range(n)], "speed_kmh": [float(x) for x in vals],
-                         "speed_status": ["read"] * n})
+def test_hot_staging_withholds_without_ignition_and_spares_falcon(monkeypatch):
+    monkeypatch.setattr(gate, "_transition_reason", lambda *a, **k: None)
+    wh = []
+    kept = gate._gate_transitions([_ev("meco", "booster", 139, 5909.0),
+                                   _ev("stage_sep", "ship", 130)], {}, "starship", set(), wh)
+    assert not any(e["key"] == "meco" for e in kept)
+    w = [x for x in wh if x["key"] == "meco"][0]
+    assert "no ship ignition" in w["reason"] and "bound" not in w
+    wh = []
+    kept = gate._gate_transitions([_ev("meco", "stage1", 150, 7998.0)], {}, "falcon", set(), wh)
+    assert kept[-1] == _ev("meco", "stage1", 150, 7998.0) and not wh
 
 
-def test_d_limit_from_the_real_runs():
-    assert gate.CONTINUITY_MAX_KMH == 79.0 + 14.0 + 1.0 + 2.0 == 96.0
-
-
-def _staging(jump):
-    burn = [5000 + 35 * i for i in range(30)]                      # T+100..129, MECO T+129
-    plateau = [burn[-1] + x for x in (20, 30, 35, 35, 34, 35, 36)]  # T+130..136, ignition T+136
-    ship = [plateau[-1] + jump + 16 * (i + 1) for i in range(30)]
-    return burn + plateau + ship
-
-
-def test_d_passes_a_continuous_ramp_and_bounds_a_jumped_one():
-    m = {"key": "meco", "vehicle": "booster", "t": 129, "value": 5000 + 35 * 29}
-    evs = [m, {"key": "stage_sep", "vehicle": "ship", "t": 136}]
-    assert gate._continuity_reason(m, evs, {"ship": _stack(_staging(0))}, "starship") is None
-    r = gate._continuity_reason(m, evs, {"ship": _stack(_staging(150))}, "starship")
-    assert "principle D" in r and (r.lo, r.hi) == (129, 136)
-
-
-def test_d_skips_other_events_and_withholds_without_a_reference():
-    m = {"key": "meco", "vehicle": "booster", "t": 129, "value": 6015}
-    evs = [m, {"key": "stage_sep", "vehicle": "ship", "t": 136}]
-    short = _stack(_staging(0)[:39])
-    assert "principle D" in gate._continuity_reason(m, evs, {"ship": short}, "starship")
-    assert gate._continuity_reason({"key": "meco", "vehicle": "stage1", "t": 129}, evs, {}, "falcon") is None
+def test_hot_staging_does_not_touch_the_ship_seco(monkeypatch):
+    monkeypatch.setattr(gate, "_transition_reason", lambda *a, **k: None)
+    assert gate._hot_staging(_ev("seco", "ship", 500), [], "starship") is None
+    assert gate._hot_staging(_ev("meco", "booster", 139), [_ev("stage_sep", "ship", 146)],
+                             "starship") == ("bound", 146)
