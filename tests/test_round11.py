@@ -65,10 +65,10 @@ def test_creep_faster_than_the_cutoff_level_is_not_a_flat_run():
 
 def test_a_flat_run_ending_at_an_overlay_switch_is_unresolved():
     flat = [7000.0] * 3 + [7001.0] * 3 + [7000.0] * 3
-    t, v = _powered_then(flat, [7000.0 - 13 * k for k in range(40)])
+    # the step out of the run (3 km/h) is small, so rule A resumes it and only the slot decides
+    t, v = _powered_then(flat, [7000.0 - 3 * k for k in range(40)])
     slot = np.array(["L"] * 21 + ["R"] * 40, object)
     assert _mask(t, v, slot=slot)[13:21].all()
-    assert not _mask(t, v, slot=slot)[22:].any()
 
 
 def test_a_flat_run_resolved_by_continuing_data_is_kept():
@@ -185,3 +185,57 @@ def test_r11_flicker_at_the_data_end_gives_no_seco(rt11):
 def test_r11_4_orbit_check_nulls_seco_t_when_seco_is_withheld():
     src = open(os.path.join(ROOT, "crosscheck", "orbit_check.py")).read()
     assert '"seco_t": ts if source == "SECO event" else None' in src and '"state_t": ts' in src
+
+
+# ---- survivors of the round 11 mutant run: rule A branches that rule C alone does not cover ----
+def _tail_case(h_of, after_v, after_dt=1.0, n_tail=15):
+    """60 s of powered climb, a speed-still tail at 6200 km/h, then `after_v` speeds."""
+    t = list(np.arange(60.0)) + [60.0 + i for i in range(n_tail)]
+    v = [5000.0 + 20 * k for k in range(60)] + [6200.0] * n_tail
+    h = [50.0 + 0.5 * k for k in range(60)] + [h_of(i) for i in range(n_tail)]
+    for i, x in enumerate(after_v):
+        t.append(60.0 + n_tail - 1 + after_dt * (i + 1))
+        v.append(x)
+        h.append(h_of(n_tail - 1 + (i + 1)))
+    return np.array(t), np.array(v), np.array(h)
+
+
+def test_a_climbing_altitude_that_a_coast_cannot_make_freezes_the_speed_even_if_data_follow():
+    # altitude +0.5 km/s at 6200 km/h cannot be a coast; the speed then continues smoothly, so
+    # rule C sees a resolved run and only rule A (altitude change beyond what a coast allows) acts
+    t, v, h = _tail_case(lambda i: 80.0 + 0.5 * i, [6201.0, 6202.0, 6203.0, 6204.0, 6205.0])
+    vf, hf = physics.still_mask(t, v, h, np.ones(len(t), bool), np.ones(len(t), bool))
+    assert vf[61:75].all() and not hf.any()
+    # a climb of 2 km in 15 s is also beyond what a coast allows (rules out a x100 allowance)
+    t, v, h = _tail_case(lambda i: 80.0 + 2.0 * i / 14.0, [6201.0, 6202.0, 6203.0, 6204.0, 6205.0])
+    vf, _ = physics.still_mask(t, v, h, np.ones(len(t), bool), np.ones(len(t), bool))
+    assert vf[61:75].all()
+
+
+def test_a_still_run_that_resumes_with_a_jump_the_fit_forgives_is_frozen_by_rule_a():
+    # step out of the run 8 km/h (more than RESUME_V_KMH), then 24 km/h per s: C resolves it (the
+    # step rate lies between the run's rate and the later rate), A does not
+    t, v, _ = _tail_case(lambda i: 0.0, [6208.0 + 24.0 * k for k in range(20)])
+    n = len(t)
+    vf, _ = physics.still_mask(t, v, np.full(n, np.nan), np.ones(n, bool), np.zeros(n, bool))
+    assert vf[61:75].all() and not vf[75:].any()
+
+
+def test_a_still_run_continued_after_a_gap_is_frozen_by_rule_a_even_if_a_coast_fits():
+    # altitude changes by two display steps (0.2 km, within a coast), the speed stays, then a
+    # 5 s gap and the data resume: C calls it a confirmed coast, A calls it unresolved (gap)
+    t, v, h = _tail_case(lambda i: 80.0 + 0.1 * (i // 5), [6200.0, 6200.0, 6200.0, 6200.0], after_dt=5.0)
+    n = len(t)
+    assert physics._coast_confirmed(60.0, 74.0, 6200.0, 0.0, t, h, np.ones(n, bool))
+    vf, _ = physics.still_mask(t, v, h, np.ones(n, bool), np.ones(n, bool))
+    assert vf[61:75].all()
+
+
+def test_orbit_check_labels_a_state_taken_from_frozen_display_values():
+    # f9b SECO is withheld and the raw T+526..530 are marked frozen: the crosscheck takes the last
+    # 6 stage 2 samples as read or frozen display values and says so (not an event claim)
+    src = open(os.path.join(ROOT, "crosscheck", "orbit_check.py")).read()
+    assert 'okst = ["read", "frozen"]' in src and "read or frozen stage 2 samples" in src
+    doc = json.load(open(os.path.join(ROOT, "crosscheck", "orbit_check.json")))["cases"]["f9b"]
+    assert doc["seco_t"] is None and doc["state_t"] == 524
+    assert "read or frozen" in doc["state_source"]

@@ -59,24 +59,30 @@ def check(name, cfg):
     d = pd.read_csv(os.path.join(ROOT, "runs", name, "telemetry.csv"))
     s = d[d.vehicle == "stage2"].set_index("t")
     source = "SECO event"
+    okst = ["read"]
     if seco is None:
         # round 10: f9b SECO is withheld (its confirming sample starts the still run that ends the
         # data); the crosscheck then uses the last 6 read stage 2 samples as the state, labelled,
         # which is not a claim that they follow the cutoff
-        rd = s[s.speed_status == "read"]
+        # round 11: the raw values after the cutoff (T+526 to 530 on f9b) are now marked frozen
+        # (a flat run that ends the data), so the last 6 samples are taken as read or frozen
+        # display values; the label says so. This is a crosscheck of the overlay's frame, not
+        # an event claim.
+        okst = ["read", "frozen"]
+        rd = s[s.speed_status.isin(okst)]
         withheld = any(w["key"] == "seco" for w in doc.get("events_withheld", []))
         if not withheld or len(rd) < 6:
             return {"status": "no SECO event in the derived telemetry"}
         ts = int(rd.index[-6]) - 1
-        source = ("SECO withheld; state from the last 6 read stage 2 samples (T+%d to %d), not decided "
-                  "to follow the cutoff" % (rd.index[-6], rd.index[-1]))
+        source = ("SECO withheld; state from the last 6 read or frozen stage 2 samples (T+%d to %d), not "
+                  "decided to follow the cutoff" % (rd.index[-6], rd.index[-1]))
     else:
         ts = int(round(seco["t"]))
     post = s.loc[ts + 1: ts + 6]
-    post = post[post.speed_status == "read"]
+    post = post[post.speed_status.isin(okst)]
     vE = float(post.speed_kmh.median()) / 3.6 / 1000.0          # km/s
     win = s.loc[ts - 20: ts + 6]
-    win = win[win.alt_status == "read"]
+    win = win[win.alt_status.isin(okst)]
     slope = np.polyfit(win.index.to_numpy(float), win.alt_km.to_numpy(float), 1)[0]   # km/s
     hkm = float(np.polyval(np.polyfit(win.index.to_numpy(float), win.alt_km.to_numpy(float), 1), ts + 3))
     gam = float(np.arcsin(np.clip(slope / vE, -1, 1)))

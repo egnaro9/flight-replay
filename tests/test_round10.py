@@ -121,7 +121,7 @@ def test_o1_o3_real_runs_word_the_frozen_warning_and_name_read_samples():
     assert any("cannot be told apart from a frozen or flickering overlay" in w for w in d["warnings"])
     assert not any("not a measurement" in w for w in d["warnings"])
     pk = [w for w in d["events_withheld"] if w["key"] == "peak_speed" and w.get("vehicle") == "stage2"]
-    assert pk and "T+521" not in pk[0]["reason"] and pk[0]["t"] == 519
+    assert pk and "T+521" not in pk[0]["reason"] and pk[0]["t"] == 518   # round 11: T+519 to 525 are frozen, the last read sample is T+518
 
 
 # ---- round 10 (5:07 PM brief): edge-local support for the detectors. A walker's decision is

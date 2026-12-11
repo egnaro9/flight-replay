@@ -127,7 +127,7 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 
 This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and inertial speed. The 25 km pass threshold was chosen after seeing the result.
 
-State used (SECO withheld; state from the last 6 read stage 2 samples (T+525 to 530), not decided to follow the cutoff).
+State used (SECO withheld; state from the last 6 read or frozen stage 2 samples (T+525 to 530), not decided to follow the cutoff).
 
 State after SECO from the overlay: 27756 km/h at 137.8 km, flight path angle -0.31 deg. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
 
@@ -174,5 +174,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 563 tests.
+Test suite: 590 tests.
 

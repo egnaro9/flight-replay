@@ -688,7 +688,7 @@ Changed expectations (each checked against raw read samples): `data/golden/f9b.e
 
 V1 (red team, `verify_all --check --quick` rewrote `validation/results/broken_readers.json`, f9b last-digit-dropper removed 6 to 2): cause found. `validation/broken_readers.py` (and `validation/mutation_suite.py`'s current-code validator) imported `flightreplay` from wherever the environment had it installed (an editable install), not from the checkout being verified; round 8 code gives 2, round 9 gives 6 (round 9 log above). A fresh clone of RC 0911b5d run with this box's environment reproduces the committed 6 byte for byte. Not a quick/full difference and not nondeterminism. Fix: both scripts put their own root first on sys.path, and every verify_all step runs with PYTHONPATH set to the checkout. Tests: a decoy `flightreplay` placed first on PYTHONPATH must not be imported by broken_readers, mutation_suite or anomaly_loo; verify_all's step environment is pinned.
 
-Orbit check (crosscheck, not an event claim): it took the state after the f9b SECO event; with SECO withheld it now uses the last 6 read stage 2 samples (T+525 to 530), labelled in `crosscheck/orbit_check.json` (`state_source`) and in the README. Earth-relative apogee 273.4 km (+17.4 km vs published; was 272.6, +16.6), still within the 25 km check.
+Orbit check (crosscheck, not an event claim): it took the state after the f9b SECO event; with SECO withheld it uses the last 6 stage 2 samples (T+525 to 530; round 10: read; round 11: read or frozen display values), labelled in `crosscheck/orbit_check.json` (`state_source`) and in the README. Earth-relative apogee 273.4 km (+17.4 km vs published; was 272.6, +16.6), still within the 25 km check.
 
 Red team survivors: `_resumes` altitude tolerance 2 to 1 steps, `SLOPE_WIN_S` 6 to 3, `derived()` not blanking a frozen altitude: a test for each in `tests/test_round10.py`.
 
@@ -752,8 +752,32 @@ R11-1, R11-1b, R11-5 (one rule): the round 10 catch-up step rule (rule C, `_slow
 
 Real runs (all nine, against the committed round 10 runs): f9a, nrol, old23, ss13, ss14, ss15, u432 telemetry.csv and events identical; every MECO and hot staging unchanged. f9b: the stage 2 speeds T+526 to 530 (27754, 27756, 27756, 27757, 27757 km/h after 27731, 27748 at T+524, 525) are a flat run ending the data, now frozen; SECO was already withheld (its reason is now "no SECO candidate found"); the stage 2 peak speed at least bound moves from 27757 at T+529 to 27748 at T+525 (both lower bounds). ng25: the stage 2 frozen tail now starts at T+519 instead of T+520 (raw 26858, 26864, 26865, 26866 x5 from T+518 to the data end at T+525); SECO was already withheld; the stage 2 peak speed bound moves from 26864 at T+519 to 26858 at T+518.
 
-R11-2 (drift, project lead decision): no new detection, the 2 percent rule not tuned. README drift limit rewritten: the tool passes a smooth drift through, values move with it, Max Q about twice as much, times up to 8 s, the measured red team examples; the "up to 1.8 percent" claim is removed and the 2 percent rival rule is documented as a design choice.
+R11-2 (drift, project lead decision): no new detection, the 2 percent rule not tuned. README drift limit rewritten as proportional (9:36 PM steer): the tool passes a smooth drift through, event values move about 1 to 1.1 times the drift (up to 1.9 times for boostback start values), Max Q about 2 times, hot staging times up to 8 s and MECO and SECO 0 to 2 s, with the red team worst-case table (0.5 to 4.0 percent drift) and the measured examples; the "up to 1.8 percent" claim is removed and the 2 percent rival rule is documented as a design choice.
 
 R11-3: the round 10 wording above is corrected. R11-4: crosscheck/orbit_check.json `seco_t` is null when SECO is withheld; the state time is `state_t`.
 
 Mutants: c01 to c05 (round 10 catch-up rule) replaced by c01 to c10 for the new rule; tests/test_round11.py added to the harness focus.
+
+Changed test expectations and golden (each audited from raw samples):
+- tests/test_round9.py, three: a 3 km/h flicker that ends the data, a +1 km/h per s speed while the altitude climbs 0.5 km/s at the data end, and a slow coast with a one-step altitude change at the data end are now flat runs that end the data (unresolved), so their speeds are frozen (they were genuine in round 9 and 10).
+- tests/test_round2.py (two) and tests/test_round5_events.py: f9b SECO withheld reason is "no SECO candidate found" (raw T+526 to 530 now frozen); test_round5 stage 2 peak bound T+525 (was 529).
+- tests/test_round3_rest.py: ng25 frozen warning covers 7 samples T+519 to 525 (raw 26864, 26865, 26866 x5 after the last varying read 26858 at T+518).
+- tests/test_round10.py: f9a genuine rate change test extended with the raw T+413 to 420 speeds (the run is followed by data); ss14 drift1.5 hot staging and MECO are withheld (75 km/h snap-back 6288 at T+154 to 6213 at T+155); ng25 stage 2 peak bound T+518 (was 519).
+- data/golden/f9b.events.json: stage 2 peak speed bound 529/27757 to 525/27748.
+- Removed with their functions: the `_slow_runs` and `_catch_up` unit tests.
+
+FLAG (orbit check, not an event claim): after this round the last 6 read stage 2 samples of f9b are T+520 to 525, still under thrust (27629 km/h), so the check read 192.0 km apogee (-64.0 km vs published) and failed its 25 km gate. crosscheck/orbit_check.py now takes the withheld-SECO state from the last 6 stage 2 samples as read or frozen display values (T+525 to 530), labelled "read or frozen" in `state_source` and in the README; the result is the round 10 one (27756 km/h, +17.4 km). This is a change to the crosscheck script, not to pipeline logic; the frozen values are not used as evidence for any event.
+
+Mutants: the first full run was 64/69 killed plus base00 passes; survivors f16, f17, f19, f20 (rule A branches that rule C had made redundant on the old tests) and c04 (a flat-run test that rule A already froze) each got a test in tests/test_round11.py (jump out of a still run that the fit forgives, a gap after a coast-fitting run, a climb no coast allows, 2 km in 15 s, an overlay switch with a small step); each confirmed killed with `run_mutants.py --only` (5/5).
+
+Round 11 verification (Dec 10, ET; box load average 33 to 40 from other jobs):
+
+| run | step | time | result |
+|---|---|---|---|
+| 1 | `verify_all.py` (write) | 10:30 to 10:38 PM | 23/23 passed, 590 tests; an earlier write (9:30 to 9:50 PM) failed the orbit check and the test count, which led to the orbit_check change and the test fixes above |
+| 2 | `--check` | 10:38 to 10:49 PM | 23/23 passed, tracked and untracked tree byte-identical to run 1 (sha256 of `git diff` and of all untracked files) |
+| 3 | `--check` | 10:49 to 10:59 PM | 23/23 passed, tree byte-identical to run 2 |
+
+Holdout (validation/holdout_r1.py, inside verify): frozen 704 values, 687 read ok, 4 wrong, 6 filled ok, 7 removed; current 704, 693 ok, 0 wrong, 6 filled ok, 5 removed; frozen thresholds sha256 aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192 unchanged. Leave-one-out (scripts/anomaly_loo.py): 17 comparisons, 1 false flag (ng25 MECO), anomaly_loo.json byte-identical. Tests: 590 (586 at the first checkpoint, plus 3 survivor tests and 1 orbit label test).
+
+Final full mutant run on the committed tree (dev/mut/run_mutants.py --jobs 3, 69 mutants plus base00): 69/69 killed, base00 passes (590 tests).

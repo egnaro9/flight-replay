@@ -389,7 +389,7 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 
 This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and inertial speed. The 25 km pass threshold was chosen after seeing the result.
 
-State used (SECO withheld; state from the last 6 read stage 2 samples (T+525 to 530), not decided to follow the cutoff).
+State used (SECO withheld; state from the last 6 read or frozen stage 2 samples (T+525 to 530), not decided to follow the cutoff).
 
 State after SECO from the overlay: 27756 km/h at 137.8 km, flight path angle -0.31 deg. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
 
@@ -436,7 +436,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 563 tests.
+Test suite: 590 tests.
 
 <!-- verify_all:end -->
 
@@ -656,9 +656,23 @@ error; it is fixed in the current code.
   ss14 ship (190 km) and ss15 ship (193 km).
 - Slow drift (rounds 9 to 11, listed, not detected; project lead decision in round 11: no more
   drift detection). A gauge that drifts slowly and smoothly stays inside every plausibility rule,
-  and the tool passes it through. Event values move roughly with the drift, and Max Q moves about
-  twice as much, since dynamic pressure goes with the square of speed; event times can shift too
-  (measured up to 8 s). There is no claimed maximum drift. Measured examples (red team, exit 0):
+  and the tool passes it through. The error is proportional to the drift, with no claimed
+  maximum drift: event values (MECO, peak speed, SECO) move about 1 to 1.1 times the drift (up
+  to about 1.9 times for boostback start values), and Max Q moves about 2 times the drift, since
+  dynamic pressure goes with the square of speed. Event times shift by up to 8 s for Starship
+  hot staging, and by 0 to 2 s for MECO and SECO. Worst cases measured by the red team over
+  their drift runs (exit 0):
+
+  | drift | worst event value error | worst Max Q error |
+  |---|---|---|
+  | 0.5 percent | 1.5 percent | 1.0 percent |
+  | 1.0 percent | 2.0 percent | 2.1 percent |
+  | 1.5 percent | 2.9 percent | 3.1 percent |
+  | 2.0 percent | 3.0 percent | 4.1 percent |
+  | 3.0 percent | 4.8 percent | 6.1 percent |
+  | 4.0 percent | 4.3 percent | not measured |
+
+  Measured examples (red team, exit 0):
   `ss15__peak_speed_booster__drift_R1` (1.5 percent ramp): hot staging T+145 came out T+150,
   booster MECO 5845 came out 5924 km/h (+1.4 percent); `ss14__stage_sep_ship__drift1.5_T40_R1`:
   hot staging T+149 came out T+157 (+8 s), booster MECO 6039 came out 6149 km/h (round 10;

@@ -2,8 +2,9 @@
  "cases": {
   "f9b": {
    "mission": "Starlink 15-18",
-   "seco_t": 524,
-   "state_source": "SECO withheld; state from the last 6 read stage 2 samples (T+525 to 530), not decided to follow the cutoff",
+   "seco_t": null,
+   "state_t": 524,
+   "state_source": "SECO withheld; state from the last 6 read or frozen stage 2 samples (T+525 to 530), not decided to follow the cutoff",
    "speed_after_seco_kmh": 27756.0,
    "alt_km": 137.84,
    "gamma_deg": -0.31,
