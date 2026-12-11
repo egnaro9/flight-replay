@@ -27,7 +27,8 @@ FIXDIRS = {"rt7": os.path.join(ROOT, "tests", "fixtures", "rt7_repros"),
            "rt9": os.path.join(ROOT, "tests", "fixtures", "rt9_repros"),
            "rt10": os.path.join(ROOT, "tests", "fixtures", "rt10_repros"),
            "rt11": os.path.join(ROOT, "tests", "fixtures", "rt11_repros"),
-           "rt12": os.path.join(ROOT, "tests", "fixtures", "rt12_repros")}
+           "rt12": os.path.join(ROOT, "tests", "fixtures", "rt12_repros"),
+           "rt13": os.path.join(ROOT, "tests", "fixtures", "rt13_repros")}
 FIX = FIXDIRS["rt7"]
 WRONG = ("WRONG", "EXACT_WHERE_CLEAN_BOUND", "EXACT_WHERE_CLEAN_WITHHELD", "BOUND_ABOVE_TRUTH")
 

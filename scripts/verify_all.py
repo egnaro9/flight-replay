@@ -16,7 +16,7 @@ Steps (no webcast footage needed; the glyph readings of each webcast are in data
   9. pytest, readme-test-count and deadgate
 Every step must pass its stated criterion; the script exits 1 otherwise.
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, fcntl, json, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
@@ -59,6 +59,18 @@ def main():
     ap.add_argument("--check", action="store_true", help="fail if README.md differs from the generated block")
     ap.add_argument("--quick", action="store_true", help="skip the mutation runs (use saved results)")
     a = ap.parse_args()
+    # round 13 (R13-7): verify runs rewrite runs/, results and README on one tree, so two at once
+    # corrupt each other (the unresolved 21/23 --check of round 12 had another run overlapping it).
+    # An exclusive lock in the git directory (outside the hashed tree) makes a second run refuse.
+    gd = os.path.join(ROOT, ".git")
+    lock_path = os.path.join(gd if os.path.isdir(gd) else os.path.join(ROOT, "tmp"), "verify_all.lock")
+    os.makedirs(os.path.dirname(lock_path), exist_ok=True)
+    lock = open(lock_path, "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("verify_all: another verify_all run holds %s; refusing to run concurrently" % lock_path)
+        sys.exit(2)
     fails, log = [], []
 
     def step(name, ok, detail=""):
@@ -269,17 +281,22 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     L.append("This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and "
              "inertial speed. The 25 km pass threshold was chosen after seeing the result.\n")
     if not orb.get("assessed", True):   # round 12 (R12-3): f9b SECO is withheld
-        L.append("**Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made. The figures "
-                 f"below are shown for reference only: {orb['state_source']}.\n")
-    lab = "State after SECO from the overlay" if orb.get("assessed", True) else "Pre-cutoff state from the overlay (not a validation)"
-    L.append(f"{lab}: {orb['speed_after_seco_kmh']:.0f} km/h at {orb['alt_km']:.1f} km, flight path angle {orb['gamma_deg']} deg. "
-             f"Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x {orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")
-    L.append("| overlay speed taken as | inertial speed | perigee | apogee | apogee vs published |")
-    L.append("|---|---|---|---|---|")
-    L.append(f"| Earth-relative (plus {orb['co_rotation_speed_m_s']:.0f} m/s co-rotation) | {e['v_inertial_km_s']} km/s | {e['perigee_km']} km | {e['apogee_km']} km | {e['apogee_minus_published_km']:+} km |")
-    L.append(f"| inertial | {i['v_inertial_km_s']} km/s | {i['perigee_km']} km | {i['apogee_km']} km | {i['apogee_minus_published_km']:+} km |\n")
-    L.append(f"The {e['apogee_minus_published_km']:+} km apogee difference equals a speed error of {orb['equivalent_errors']['speed_kmh']} km/h "
-             f"({orb['equivalent_errors']['speed_pct']} percent) or a flight path angle error of {orb['equivalent_errors']['gamma_deg']} deg.\n")
+        L.append("**Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made: "
+                 f"{orb['state_source']}.\n")
+    if not orb.get("assessed", True):
+        # round 13 (R13-6): only the labelled pre-cutoff speed; no orbit or error figure is shown
+        L.append(f"Pre-cutoff state from the overlay (not a validation): {orb['pre_cutoff_speed_kmh']:.0f} km/h at "
+                 f"{orb['alt_km']:.1f} km. Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x "
+                 f"{orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")
+    else:
+        L.append(f"State after SECO from the overlay: {orb['speed_after_seco_kmh']:.0f} km/h at {orb['alt_km']:.1f} km, flight path angle {orb['gamma_deg']} deg. "
+                 f"Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x {orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")
+        L.append("| overlay speed taken as | inertial speed | perigee | apogee | apogee vs published |")
+        L.append("|---|---|---|---|---|")
+        L.append(f"| Earth-relative (plus {orb['co_rotation_speed_m_s']:.0f} m/s co-rotation) | {e['v_inertial_km_s']} km/s | {e['perigee_km']} km | {e['apogee_km']} km | {e['apogee_minus_published_km']:+} km |")
+        L.append(f"| inertial | {i['v_inertial_km_s']} km/s | {i['perigee_km']} km | {i['apogee_km']} km | {i['apogee_minus_published_km']:+} km |\n")
+        L.append(f"The {e['apogee_minus_published_km']:+} km apogee difference equals a speed error of {orb['equivalent_errors']['speed_kmh']} km/h "
+                 f"({orb['equivalent_errors']['speed_pct']} percent) or a flight path angle error of {orb['equivalent_errors']['gamma_deg']} deg.\n")
     L.append("### Mutation testing of the cleaning layer (evalmut)\n")
     L.append("| operator | gate-era cleaning | current cleaning |")
     L.append("|---|---|---|")

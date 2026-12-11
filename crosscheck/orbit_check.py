@@ -116,6 +116,13 @@ def check(name, cfg):
                                 "gamma_deg": round(diff / sens["per_0p1_deg_gamma"] * 0.1, 2)}
     out["assessed"] = source == "SECO event"
     out["status"] = "assessed" if out["assessed"] else "not assessed (SECO withheld)"
+    if not out["assessed"]:
+        # round 13 (R13-6): no figure that reads as an after-SECO state or an orbit error is output
+        # when the check is not assessed; only the labelled pre-cutoff speed is kept
+        out["pre_cutoff_speed_kmh"] = out.pop("speed_after_seco_kmh")
+        out.pop("equivalent_errors", None)
+        for key in ("hypothesis_earth_relative", "hypothesis_inertial"):
+            out[key].pop("apogee_minus_published_km", None)
     out["verdict"] = ("not assessed (SECO withheld): no pass or fail; the figures above come from pre-cutoff "
                       "read samples and are not a validation" if not out["assessed"] else "Earth-relative hypothesis reproduces the published orbit within the stated sensitivities; "
                       "inertial hypothesis is suborbital (perigee below the surface), so the overlay speed is not inertial"

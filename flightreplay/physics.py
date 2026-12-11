@@ -1281,6 +1281,13 @@ def step_mask(mt, v, vread, slot=None):
                     end = k2 + 1
                     break
             out[sg[k + 1:end]] = True
+            if end == len(sg):
+                # not undone in this contiguous data: the offset may persist across a gap, so
+                # every later read sample on the same slot is not evidence either
+                later = idx[mt[idx] > mt[sg[-1]]]
+                if slot is not None:
+                    later = later[slot[later] == slot[sg[-1]]]
+                out[later] = True
             q2 = q + 1
             while q2 < len(flags) and flags[q2][0] < end - 1:
                 q2 += 1
