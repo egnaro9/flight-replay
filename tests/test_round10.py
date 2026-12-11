@@ -1,7 +1,7 @@
 """Round 10 tests (director-written, Grok Bot): the end rule and the detectors use only derived
 values whose smoothing windows are covered by genuine read samples (N1), the frozen warning
 wording (O1), extremes never on frozen samples (O3), an apogee cut off by the end of data is
-listed (O4). Repros: tests/fixtures/rt10_repros (three given by the red team, one synthetic)."""
+listed (O4). Repros: tests/fixtures/rt10_repros (nine given by the red team, one synthetic)."""
 import json
 import os
 import sys
@@ -294,3 +294,132 @@ def test_covered_rejects_a_step_longer_than_the_gap_limit():
     assert physics._covered(tg, 4.0, 3) is False
     assert physics._covered(np.arange(0.0, 9.0), 4.0, 3) is True
     assert physics._covered(np.array([0.0, 2.0, 4.0, 6.0, 8.0]), 4.0, 3) is True
+
+
+# ---- round 10 final report (6:03 PM): N3 catch-up rule C, N4 far near-equal maximum, O4 general
+
+def _n3(seq_run, tail_rates=(18.0, 17.0, 19.0, 18.0), resume=170.0):
+    """Powered speeds (+35 km/h per s), a slow run, a catch-up step, then the normal rate."""
+    v = [5000.0 + 35.0 * k for k in range(10)]
+    v += [v[-1] + x for x in seq_run]
+    v.append(v[-1] + resume)
+    for r in tail_rates:
+        v.append(v[-1] + r)
+    mt = np.arange(len(v), dtype=float)
+    return mt, np.array(v)
+
+
+@pytest.mark.parametrize("run", [[0, 3, 0, 3, 0, 3, 0, 3, 0, 3, 0, 3],      # flicker +-3 (alt3)
+                                 [2.0 * k for k in range(12)]])              # creep +2 per s
+def test_n3_flicker_or_creep_ending_in_a_catch_up_is_frozen(run):
+    mt, v = _n3(run)
+    vf, hf = physics.still_mask(mt, v, np.full(len(mt), np.nan), np.ones(len(mt), bool),
+                                np.zeros(len(mt), bool))
+    # the run starts at the last powered sample (index 9, the first of the run, not frozen)
+    assert vf[10:22].all() and not vf[:10].any() and not vf[22:].any()
+
+
+def test_n3_a_genuine_change_of_rate_is_not_a_catch_up():
+    # f9a stage 1 near T+405 (raw): 5326 5332 5336 5339 5340 5339 5335 5329 5320 5307 5289 5268 5240
+    v = np.array([5326, 5332, 5336, 5339, 5340, 5339, 5335, 5329, 5320, 5307, 5289, 5268, 5240], float)
+    mt = np.arange(len(v), dtype=float)
+    assert not physics._catch_up(mt, v, 7)
+    vf, _ = physics.still_mask(mt, v, np.full(len(v), np.nan), np.ones(len(v), bool), np.zeros(len(v), bool))
+    assert not vf.any()
+
+
+def test_n3_catch_up_needs_two_steps_after_it_and_an_overshoot():
+    t = np.arange(9.0)
+    assert not physics._catch_up(t[:8], np.array([0, 0, 0, 0, 0, 0, 170, 188.0]), 5)   # one step after
+    assert physics._catch_up(t, np.array([0, 0, 0, 0, 0, 0, 170, 188, 206.0]), 5)
+    assert not physics._catch_up(t, np.array([0, 0, 0, 0, 0, 0, 10, 40, 80.0]), 5)  # passes through
+
+
+def test_slow_runs_split_on_a_large_step_or_a_gap():
+    t = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14.0])
+    x = np.array([0, 3, 0, 3, 0, 3, 20, 21, 22, 23, 24, 25.0])
+    assert physics._slow_runs(t, x) == [(0, 5)]
+
+
+def test_n4_a_near_equal_maximum_far_away_makes_the_peak_a_bound():
+    times = np.array([148, 149, 150, 151, 152, 360, 361, 362, 371, 372], float)
+    vals = np.array([7980, 7996, 7983, 7900, 7700, 7806, 7900, 7930, 7959, 7941], float)
+    r = gate._rival_reason(times, vals, 7996.0, 149.0)
+    assert r is not None and "7959" in r and "T+371" in r
+    assert gate.RIVAL_REL == 0.02
+    # within 2 percent only inside the contiguous window: exact
+    assert gate._rival_reason(times[:5], vals[:5], 7996.0, 149.0) is None
+    # a value just more than 2 percent below the maximum does not count
+    v2 = vals.copy(); v2[5:] = 7996.0 * 0.979
+    assert gate._rival_reason(times, v2, 7996.0, 149.0) is None
+
+
+def test_o4_unlisted_extremes_are_listed():
+    from flightreplay import pipeline
+    d = pd.DataFrame({"mt": [0.0, 1.0], "speed_kmh": [10.0, 20.0], "speed_status": "read",
+                      "alt_km": [1.0, 2.0], "alt_status": "read"})
+    out = pipeline.unlisted_extremes([], [], {"stage1": d})
+    assert {(o["key"], o["vehicle"]) for o in out} == {("peak_speed", "stage1"), ("apogee", "stage1")}
+    assert all(o["t"] is None and "no " in o["reason"] for o in out)
+    have = [{"key": "apogee", "vehicle": "stage1"}]
+    assert [o["key"] for o in pipeline.unlisted_extremes(have, [], {"stage1": d})] == ["peak_speed"]
+    d2 = d.assign(alt_status="missing")
+    assert [o["key"] for o in pipeline.unlisted_extremes([], [], {"stage1": d2})] == ["peak_speed"]
+
+
+def _ev10(doc, key, veh):
+    return [e for e in doc["events"] if e["key"] == key and e.get("vehicle") == veh]
+
+
+@pytest.mark.parametrize("rid", ["ss13__peak_speed_booster__jit_alt3_k12_a-2",
+                                 "ss14__peak_speed_booster__jit_creep2_k12_a-4",
+                                 "ss14__meco_booster__jit_alt3_k12_a0"])
+def test_n3_jitter_and_creep_withhold_booster_meco_and_hot_staging(rt10, rid):
+    res, docs = rt10
+    d = docs[rid]
+    assert res[rid]["events"] == []                 # no wrong exact event
+    assert not _ev10(d, "meco", "booster") and not _ev10(d, "stage_sep", "ship")
+    wh = {w["key"] for w in d["events_withheld"]}
+    assert {"meco", "stage_sep"} <= wh
+    assert any("implausibly still" in w for w in d["warnings"])
+
+
+def test_n4_drift_far_peak_is_a_bound(rt10):
+    res, docs = rt10
+    d = docs["old23__meco_stage1__drift-1.5_T20_L1"]
+    pk = _ev10(d, "peak_speed", "stage1")
+    assert pk and pk[0]["bound"] == "lower"
+    w = [x for x in d["events_withheld"] if x["key"] == "peak_speed" and x.get("vehicle") == "stage1"]
+    assert w and "within 2 percent of the maximum" in w[0]["reason"]
+
+
+def test_n4_listed_drift_limits_are_measured(rt10):
+    # listed (README slow drift): ss14 hot staging +8 s, flagged by the anomaly check
+    d = rt10[1]["ss14__stage_sep_ship__drift1.5_T40_R1"]
+    assert _ev10(d, "stage_sep", "ship")[0]["t"] == 157
+    assert any(w.startswith("anomaly: stage_sep (ship)") for w in d["warnings"])
+    m = _ev10(rt10[1]["old23__meco_stage1__drift-1.5_T20_L1"], "meco", "stage1")[0]
+    assert (m["t"], m["value"]) == (148, 7869.0)
+
+
+def test_n2_plateau_freeze_is_a_listed_limit(rt10):
+    # listed (README apogee time on a flat plateau): time 261 -> 267, value unchanged
+    ap = _ev10(rt10[1]["f9b__apogee_stage1__freeze_k11_a-7"], "apogee", "stage1")[0]
+    assert (ap["t"], ap["value"], ap.get("bound")) == (267, 114.0, None)
+
+
+def test_n4_rival_window_stops_where_the_level_falls():
+    # contiguous samples (no gap): the window around the maximum ends where values fall below
+    # 98 percent; a later near-equal value is a rival (mutant g03)
+    times = np.arange(0.0, 31.0)
+    vals = np.full(31, 900.0)
+    vals[5], vals[25] = 1000.0, 990.0
+    assert gate._rival_reason(times, vals, 1000.0, 5.0) is not None
+
+
+def test_o4_pipeline_lists_unlisted_extremes_after_the_gate():
+    from flightreplay import pipeline
+    src = open(pipeline.__file__).read()
+    gate_at = src.index("ev, ev_withheld = gate(ev, vehicles, fam")
+    call_at = src.index("ev_withheld += unlisted_extremes(ev, ev_withheld, vehicles)")
+    assert call_at > gate_at

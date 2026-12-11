@@ -69,4 +69,14 @@ M = [
     ('v01_broken_readers_installed_pkg', 'validation/broken_readers.py', 'sys.path.insert(0, ROOT)\nimport accuracy', 'import accuracy'),
     ('v02_mutation_suite_installed_pkg', 'validation/mutation_suite.py', 'sys.path.insert(0, ROOT)   # round 10 (V1)', 'pass   # round 10 (V1)'),
     ('v03_verify_env_off', 'scripts/verify_all.py', 'text=True, env=env, **kw)', 'text=True, **kw)'),
+    # round 10 final report (6:03 PM): N3 rule C, N4 rule 7f, O4 general
+    ('c01_catch_up_rule_off', 'flightreplay/physics.py', '            if _catch_up(tv, vv, b):\n                v_frozen[vi[a + 1:b + 1]] = True', '            if False:\n                v_frozen[vi[a + 1:b + 1]] = True'),
+    ('c02_slow_step_still_v', 'flightreplay/physics.py', 'or abs(x[k] - x[k - 1]) > RESUME_V_KMH:', 'or abs(x[k] - x[k - 1]) > STILL_V_KMH:'),
+    ('c03_no_overshoot_test', 'flightreplay/physics.py', 'abs(r0 - rf) > RESUME_V_KMH and (r0 - rf) * (rf - rl) > 0', 'abs(r0 - rf) > RESUME_V_KMH'),
+    ('c04_one_step_after', 'flightreplay/physics.py', '    if len(rates) < 2 or b < 1:', '    if len(rates) < 1 or b < 1:'),
+    ('c05_freeze_run_start', 'flightreplay/physics.py', '                v_frozen[vi[a + 1:b + 1]] = True', '                v_frozen[vi[a:b + 1]] = True'),
+    ('g01_rival_off', 'flightreplay/gate.py', '            or _rival_reason(times, vals, m, t))', '            or None)'),
+    ('g02_rival_rel_1pct', 'flightreplay/gate.py', 'RIVAL_REL = 0.02', 'RIVAL_REL = 0.01'),
+    ('g03_rival_window_ignores_level', 'flightreplay/gate.py', '    while b < len(times) - 1 and near[b + 1] and times[b + 1] - times[b] <= GAP_S:', '    while b < len(times) - 1 and times[b + 1] - times[b] <= GAP_S:'),
+    ('o01_unlisted_extremes_off', 'flightreplay/pipeline.py', '        ev_withheld += unlisted_extremes(ev, ev_withheld, vehicles)\n', ''),
 ]

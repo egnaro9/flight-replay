@@ -206,13 +206,16 @@ def test_true_leave_one_out_counts_on_normals(normal_docs):
         for f in r["flags"]:
             assert n not in f["baseline_names"]
     assert compared["ss13"] == 0 and compared["ss15"] == 0   # Starship: no out-of-sample check
-    assert sum(compared.values()) == 20   # 30 before round 6, 23 before round 7: round 7 also withholds nrol MECO and boostback (gap T+120..132)
+    # round 10 (N4, rule 7f): f9a, old23 and u432 stage 1 peak speed are at least bounds (a read
+    # value within 2 percent far from the maximum), so they are not compared: 20 -> 17, and the
+    # u432 peak false flag goes with it
+    assert sum(compared.values()) == 17   # 20 in rounds 7 to 10 before rule 7f; 30 before round 6, 23 before round 7: round 7 also withholds nrol MECO and boostback (gap T+120..132)
     # Round 7: ng25 MECO (T+2:17, 12.5 s before the other flights, threshold 4.5 s) and u432
     # peak speed (+220 s: its data ends late in the coast) are flagged; both are false flags on
     # real flights, reported in README. f9b stage 2 peak is a bound and no longer flagged.
     assert flags == {"f9a": [], "f9b": [], "nrol": [], "old23": [],
                      "ng25": [("meco", "stage1")],
-                     "u432": [("peak_speed", "stage1")], "ss13": [], "ss15": []}
+                     "u432": [], "ss13": [], "ss15": []}
 
 
 # Director-written (Grok Bot), round 5: kill mutants a07 (assess accepts n=1 stats) and

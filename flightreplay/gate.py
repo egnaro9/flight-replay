@@ -363,6 +363,36 @@ def _seco_before(ev, kept):
                and k["t"] <= ev["t"] for k in kept)
 
 
+# round 10 (N4): the overlay can drift by up to 1.5 percent (README drift limit), so two read
+# values within RIVAL_REL of each other cannot be ordered; a near-equal value far from the event
+# means the time of the maximum is not determined
+RIVAL_REL = 0.02
+
+
+def _rival_reason(times, vals, m, t):
+    """Rule 7f (round 10, N4): None if every read value within RIVAL_REL of the maximum m lies in
+    the contiguous window (steps of at most GAP_S s) of such values around the event time t;
+    else the reason naming the largest such value."""
+    thr = (1.0 - RIVAL_REL) * m
+    near = vals >= thr
+    if not near.any():
+        return None
+    k = int(np.argmin(np.abs(times - t)))
+    a = b = k
+    while a > 0 and near[a - 1] and times[a] - times[a - 1] <= GAP_S:
+        a -= 1
+    while b < len(times) - 1 and near[b + 1] and times[b + 1] - times[b] <= GAP_S:
+        b += 1
+    out = np.flatnonzero(near)
+    out = out[(out < a) | (out > b)]
+    if not out.size:
+        return None
+    j = int(out[np.argmax(vals[out])])
+    return ("a read value of %g at %s lies within %g percent of the maximum but outside its window "
+            "(%s..%s): the overlay can drift by that much, so the time of the maximum is not "
+            "determined" % (vals[j], _tp(times[j]), RIVAL_REL * 100, _tp(times[a]), _tp(times[b])))
+
+
 def _extreme_reason(ev, d, taint, kept, times, vals, m):
     """Return the first failing check of rule 7a to 7e, or None if exact."""
     key, t = ev["key"], ev["t"]
@@ -377,7 +407,8 @@ def _extreme_reason(ev, d, taint, kept, times, vals, m):
             or window_reason(times, t, W, after, what)
             or _taint_reason(taint, t - W, t + W, W)
             or _hole_reason(times, vals, m, rate, what)
-            or _end_reason(key, d, m, speeds, alts))
+            or _end_reason(key, d, m, speeds, alts)
+            or _rival_reason(times, vals, m, t))
 
 
 def _bound(ev, m, t_m, reason):

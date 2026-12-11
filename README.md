@@ -119,7 +119,7 @@ A run with anything not assessed has status `incomplete` and the viewer shows NO
 
 How good is it? The honest answer is: not validated out of sample for Starship.
 
-- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`: refit the thresholds on the other normals, assess the one left out) makes 20 event comparisons, all on Falcon, and raises 2 false flags on 2 of the 6 Falcon flights: ng25 MECO (T+2:17, 12.5 s before its peers, threshold 4.5 s) and u432 stage 1 peak speed (+220 s, threshold 42 s). Round 5 had 30 comparisons and 4 false flags, round 6 had 23 and 2 (f9b stage 2 peak speed instead of ng25 MECO). In round 7 the f9b and ng25 stage separation and SES-1 and the nrol MECO are withheld, so those events have fewer peers or none, and f9b stage 2 peak speed is an at-least bound. The count falls and the flag moves: that is fewer comparisons, not a better false alarm rate. Lower-bound event times (peak speed and apogee) count as baseline peers in the frozen thresholds and in this leave-one-out; excluding them everywhere gives the same 20 comparisons and the same 2 flags (u432's threshold then falls to the 3 s floor, deviation 219 s). The frozen thresholds file is not changed. Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
+- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`: refit the thresholds on the other normals, assess the one left out) makes 17 event comparisons, all on Falcon, and raises 1 false flag: ng25 MECO (T+2:17, 12.5 s before its peers, threshold 4.5 s). Round 10 (rule 7f) made the stage 1 peak speeds of f9a, old23 and u432 at least bounds, which are not compared, so u432's false flag on its peak speed (+220 s) is gone with the comparison: fewer comparisons, not a better false alarm rate. Rounds 7 to 10 had 20 comparisons and 2 false flags. Round 5 had 30 comparisons and 4 false flags, round 6 had 23 and 2 (f9b stage 2 peak speed instead of ng25 MECO). In round 7 the f9b and ng25 stage separation and SES-1 and the nrol MECO are withheld, so those events have fewer peers or none, and f9b stage 2 peak speed is an at-least bound. The count falls and the flag moves: that is fewer comparisons, not a better false alarm rate. Lower-bound event times (peak speed and apogee) count as baseline peers in the frozen thresholds and in this leave-one-out; excluding them everywhere gives the same 20 comparisons and the same 2 flags (u432's threshold then falls to the 3 s floor, deviation 219 s). The frozen thresholds file is not changed. Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
 - Starship has 2 normal flights, so leaving one out leaves a single peer: 0 comparisons. The rule that flags Flight 14 has no out-of-sample validation.
 - Against the frozen file itself no normal flight is flagged. That is in sample by construction (each normal is part of its own threshold) and is not evidence of a low false alarm rate. The test `test_frozen_threshold_other_flight_median_check_in_sample` recomputes only the median on the other flights with the frozen threshold; it is not leave-one-out.
 
@@ -436,7 +436,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 548 tests.
+Test suite: 563 tests.
 
 <!-- verify_all:end -->
 
@@ -547,8 +547,11 @@ error; it is fixed in the current code.
   runs have no such frame.
 - Truncated data (class E). When the data ends, events after the end are not detected (listed
   as withheld), and peaks and apogees are bounds whenever the stage could still be powered,
-  climbing or falling faster after the last sample. A webcast cut short therefore loses events
-  rather than giving a wrong one.
+  climbing or falling faster after the last sample. Round 10 (O4): every track with read speeds
+  has a peak speed and every track with read altitudes an apogee, either among the events or
+  listed as withheld ("no speed/altitude maximum could be placed in the data"), so nothing
+  vanishes from both lists. A webcast cut short therefore loses events rather than giving a
+  wrong one.
 - Max Q is not part of the read-sample window rule (it has its own coverage rule, see above). A
   hole of 1 or 2 s beside the peak window is allowed and can shift the reported value by about
   1 to 1.5 percent.
@@ -568,6 +571,16 @@ error; it is fixed in the current code.
   - or the altitude stays exactly unchanged for 5 s or more while the altitude rate over the
     6 s before or after the run exceeds one display step per 5 s plus 6 g over 2.5 s (the stage
     was climbing or falling too fast to stop).
+  - or (round 10, N3) the speed moves by at most 6 km/h per step for 5 s or more and the step
+    out of that run is a catch-up jump: it differs by more than 6 km/h per s from the median rate
+    of the next 2 or 3 steps and lies beyond that rate as seen from the run's last rate (a
+    frozen display that resumes shows the hidden change at once; a genuine change of rate, such
+    as the stage 1 entry burn starting near T+405 on f9a, old23 and u432, passes through
+    intermediate rates). This catches flicker wider than 2 km/h and a creeping display (red team
+    `ss13__peak_speed_booster__jit_alt3_k12_a-2`, `ss14__peak_speed_booster__jit_creep2_k12_a-4`,
+    `ss14__meco_booster__jit_alt3_k12_a0`: booster MECO had moved 2 to 4 s and hot staging 1 to
+    3 s as exact values; now both are withheld with the frozen warning). It cannot see a slow
+    run that ends the data or a gap, or one whose resumption has fewer than 2 steps after it.
   A stage at rest on the ground (speed at most 2 km/h, altitude at most 0.1 km) is exempt.
   Frozen samples keep their value in telemetry.csv but are not evidence: no acceleration,
   flight path angle, proper g, dynamic pressure or downrange is derived from them, so no
@@ -620,12 +633,33 @@ error; it is fixed in the current code.
   data end before the altitude falls 1 km (round 10, O4) is now an event made an at least bound
   by the end rule and listed, instead of vanishing: new at least apogees ng25 stage 2 (252 km),
   ss14 ship (190 km) and ss15 ship (193 km).
-- Slow drift (round 9, listed, not detected). A gauge that drifts slowly stays inside every
-  plausibility rule. Measured on red team `ss15__peak_speed_booster__drift_R1` (the right speed
-  ramps to +1.5 percent over 20 s): hot staging T+145 came out T+150 (+5 s), booster MECO value
-  5845 came out 5924 km/h (+1.4 percent), the booster peak speed bound 5883 came out 5971
-  (+1.5 percent), all at exit 0. The anomaly check flags the hot staging time there ("+4.5 s
-  from the baseline median"), but the values are not withheld.
+- Slow drift (round 9 and 10, listed, not detected). A gauge that drifts slowly stays inside
+  every plausibility rule. Measured bounds on the red team's drift cases (1.5 percent ramps):
+  `ss15__peak_speed_booster__drift_R1`: hot staging T+145 came out T+150 (+5 s), booster MECO
+  value 5845 came out 5924 km/h (+1.4 percent), booster peak speed bound 5883 came out 5971
+  (+1.5 percent); `ss14__stage_sep_ship__drift1.5_T40_R1`: hot staging T+149 came out T+157
+  (+8 s), booster MECO T+141 at 6039 came out T+142 at 6149 km/h (+1.8 percent), booster peak
+  bound 6111 came out 6193; `old23__meco_stage1__drift-1.5_T20_L1`: MECO value 7989 came out
+  7869 km/h (-1.5 percent) at the same time. All at exit 0. The anomaly check flags the
+  Starship hot staging times ("+4.5 s", "+11.5 s from the baseline median") and the ss14 speed
+  profiles; the old23 values are not flagged. So a drifting gauge can move a transition time
+  by up to 8 s and a value by up to 1.8 percent. Round 10 (N4): a drift could also move the
+  time of a maximum far away (old23 drift: stage 1 peak speed T+149 came out T+371 exact, where
+  the falling stage reads 7959 km/h, 0.5 percent below the true 7996). A peak speed or apogee
+  is now exact only if no read value within 2 percent of the maximum (more than the 1.5 percent
+  drift) lies outside the contiguous window around it; otherwise it is an at least bound with
+  the reason naming that value. Cost on real data: stage 1 peak speed becomes an at least
+  bound on f9a (8000 km/h at T+151; 7985 at T+367), old23 (7996 at T+149; 7959 at T+371) and
+  u432 (7960 at T+369; 7956 at T+150): the falling first stage reaches nearly its MECO speed
+  again before the entry burn, so which of the two is the maximum is not determined.
+- Apogee time on a flat plateau (round 10, N2, listed, not detected). The altitude is shown in
+  whole km on Falcon, so stage 1 apogee is a plateau of 10 to 16 s and its time is the middle
+  of the plateau. A full freeze of both gauges on that plateau that resumes smoothly cannot be
+  told from the real plateau: on f9b the real speed also stays within 1 km/h for 10 s there
+  (7194, 7193 x6, 7194 at T+255 to 264) at 114 km. Red team
+  `f9b__apogee_stage1__freeze_k11_a-7` (11 s frozen at 7196 km/h and 113 km from T+253) moves
+  the apogee time from T+261 to T+267 (value 114 km unchanged), at exit 0. Apogee times on a
+  whole-km plateau are uncertain by up to half the plateau.
 - Misreads inside 6 g survive. The cleaning drops a reading only if it is impossible for the
   stage (more than 6 g between neighbours, altitude against speed, history fit). A single wrong
   strip within 6 g, up to about 210 km/h per strip, passes and can set a MECO or peak value
@@ -681,7 +715,7 @@ error; it is fixed in the current code.
   at-least ship apogee of ss15 in four holed runs; the clean run does not report an apogee).
   That sweep is in sample for the rules of rounds 6 and 7 and is not evidence about the unseen one.
 - Anomaly flags: see the section above for what is not validated (Starship has no
-  out-of-sample check; 2 false flags in 20 Falcon leave-one-out comparisons; thin baselines;
+  out-of-sample check; 1 false flag in 17 Falcon leave-one-out comparisons; thin baselines;
   the frozen file's Starship ship altitude band seconds T+139 to 424 were fitted on modelled seconds and are not compared: they are recorded as not assessed, `band_modelled`).
 - Not affiliated with or endorsed by SpaceX. No webcast footage is redistributed.
 

@@ -698,11 +698,38 @@ Mutants (`dev/mut/mutants_r9.py`, 55 plus base00): n09 to n14 (edge-local detect
 
 Spend: no calls; total about $58.89.
 
-Human input: 1 more message, Dec 10 4:25 PM (round 10).
+Human input: 4 more messages in round 10 (Dec 10 4:25 PM, 5:07 PM, 6:03 PM, 6:48 PM), plus a 7:38 PM resume after an interrupt.
 
-## Round 10 verification runs (scripts/verify_all.py, 23 steps each)
+### Round 10, final red team report (Dec 10, 6:00 PM steer and 6:03 PM message)
+
+Fixtures added: the six repros handed over with the final report (`ss13__peak_speed_booster__jit_alt3_k12_a-2`, `ss14__peak_speed_booster__jit_creep2_k12_a-4`, `ss14__meco_booster__jit_alt3_k12_a0`, `ss14__stage_sep_ship__drift1.5_T40_R1`, `old23__meco_stage1__drift-1.5_T20_L1`, `f9b__apogee_stage1__freeze_k11_a-7`), built by `validation/build_rt10.py --given` into `tests/fixtures/rt10_repros/` (10 fixtures now: 9 given, 1 synthetic). No sweep data read.
+
+| finding | before (round 10 code at 5b8af26) | after |
+|---|---|---|
+| N3 flicker +-3 or creep +2 km/h per s for 12 s on the booster (3 repros) | ss13 MECO T+139 came out T+137, hot staging T+146 came out T+149; ss14 creep MECO T+141 came out T+137; ss14 alt3 MECO T+141 came out T+138, hot staging T+149 came out T+150; all exact. Raw stack speeds (ss14 alt3): 6002, 6002, 6005, 6002, 6005 ... to T+152, then 6178, 6195, 6213 (clean: 6039, 6074, 6100, 6111, 6111, 6108 ...) | `still_mask` rule C (`_slow_runs`, `_catch_up`): a run whose steps stay within 6 km/h (RESUME_V_KMH) for 5 s or more is frozen when the step out of it is a catch-up jump that overshoots the following rate (173 km/h then 17 to 19 per s). Booster MECO and hot staging withheld with the frozen warning. A first version without the overshoot test marked the genuine entry burn onset on f9a, old23 and u432 (stage 1 speeds 5336, 5339, 5340, 5339, 5335, 5329, 5320, 5307, 5289 ...) frozen; with it the nine real runs are byte-identical. Booster MECOs on real data unchanged |
+| N4 drift (old23 drift-1.5) | stage 1 peak speed T+149 (7996) came out T+371 (7959) exact | gate rule 7f (`_rival_reason`, RIVAL_REL 2 percent, above the 1.5 percent drift): a peak or apogee with a read value within 2 percent of it outside its contiguous window is an at least bound naming that value |
+| N4 drift (ss14 drift1.5) | hot staging +8 s, MECO value +1.8 percent, anomaly flagged | unchanged; README drift limit now states the measured bounds (up to 8 s and 1.8 percent) |
+| N2 11 s plateau freeze (f9b stage 1 apogee) | apogee time 261 came out 267, value 114 | unchanged, listed: the real f9b speed also stays within 1 km/h for 10 s on that plateau (7194, 7193 x6, 7194 at T+255 to 264), so a smoothly resuming two-gauge freeze cannot be told from it; README says apogee times on a whole-km plateau are uncertain by up to half the plateau |
+| O4 general | an extreme the detector could not place vanished from both lists | `pipeline.unlisted_extremes`: every track with read speeds (altitudes) has a peak speed (apogee) in events or withheld |
+| O1, O3 | | fixed earlier this round (wording; extremes off frozen samples) |
+| O2 one-sided edge derived values carry status `read` | | listed (README), not changed |
+
+Real runs (against 5b8af26): stage 1 peak speed becomes an at least bound on f9a (8000 km/h at T+151; 7985 at T+367), old23 (7996 at T+149; 7959 at T+371) and u432 (7960 at T+369; 7956 at T+150): in each the falling first stage reads within 0.5 percent of its MECO speed again before the entry burn, so which is the maximum is not determined at 1.5 percent drift. Value and time unchanged; the bound reason names the rival value. The frozen warning text gains the rule C clause (ng25 stage 2 warning reworded). Nothing else changed; telemetry.csv of all nine runs byte-identical.
+
+Mutant re-run (all 65 entries, on the tree before the LOO fix): 62/64 killed, base00 passes (561 tests). Survivors g03 (rival window ignoring the level) and o01 (pipeline not calling `unlisted_extremes`) got `test_n4_rival_window_stops_where_the_level_falls` (fails with g03 applied, checked on a copy of the package) and `test_o4_pipeline_lists_unlisted_extremes_after_the_gate` (a source check: no real run or fixture has an extreme the detector cannot place); the full harness was not rerun after them.
+
+Leave-one-out change 20/2 to 17/1 (for the red team's audit): it comes from rule 7f (N4, 2 percent) bounding three stage 1 peak speeds (f9a, old23, u432), which are then not compared (lower bounds are not in the comparison), and u432's peak false flag goes with its comparison. It is not a threshold change: `data/anomaly_thresholds.json` is untouched, sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`. The comparison count fell, the false alarm rate did not improve. `test_round8.test_anomaly_loo_artifact_matches_the_readme` and `test_anomaly.test_true_leave_one_out_counts_on_normals` changed accordingly. Detail: 17 comparisons and 1 false flag (was 20 and 2): the f9a, old23 and u432 stage 1 peak speeds are now bounds and not compared, and u432's peak false flag goes with them; `test_anomaly.test_true_leave_one_out_counts_on_normals` updated with that reason; `validation/results/anomaly_loo.json` regenerated (it is not a verify_all step).
+
+Mutants added: c01 to c05 (rule C), g01 to g03 (rule 7f), o01 (O4 general).
+
+Changed expectation: `test_round7.test_apogee_at_the_end_of_data_needs_the_last_altitude_one_km_below_it` moved its synthetic apogee from 100 km (base 90) to 40 km (base 30): at 100 km the last reading 98.9 km lies within 2 percent of the apogee 100 s away, which rule 7f now bounds on its own; at 40 km 1 km is more than 2 percent, so the test still checks the 1 km end rule alone (same four cases, same expected results).
+
+## Round 10 verification runs (scripts/verify_all.py, 23 steps each; final tree)
 | run | mode | time (ET) | result |
 |---|---|---|---|
-| 1 | write | 5:40 to 5:54 PM | 23/23 passed (548 tests) |
+| 1 | write | 7:14 to 7:32 PM | 23/23 passed (563 tests) |
+| 2 | `--check` | 7:39 to 7:52 PM | 23/23 passed, tracked and untracked tree byte-identical to run 1 (sha256 of `git diff` and of all untracked files unchanged) |
+| 3 | `--check` | 7:52 to 8:05 PM | 23/23 passed, tree byte-identical to run 2 |
 
-The two `--check` runs were not done this round (time). Frozen holdout unchanged: 704 values, 4 read wrong, 0 filled wrong, 7 removed. Current code on those launches: 0 read wrong, 0 filled wrong, 5 removed. All sets: 1979 values, 0 wrong, 5 removed. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Leave-one-out 20 comparisons, 2 false flags. Tests: 519 before the round, 548 after.
+(An earlier write at 5:40 to 5:54 PM, before the 6:03 PM findings, passed 23/23 with 548 tests; two intermediate writes failed on the leave-one-out test and the README test count, fixed above. The box was under load from other jobs, so runs took 13 to 18 minutes.) Mutants on the final tree: **64/64 killed**, base00 passes (563 tests) (`dev/mut/run_mutants.py`, 65 entries; the two survivors of the previous run, g03 and o01, got tests; g03's test was confirmed to fail with the mutant applied, o01's is a source-order check). Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 693 / 0 / 6 / 5. All sets: 1979 values, 1965 read correct, 0 wrong, 9 filled correct, 5 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Leave-one-out 17 comparisons, 1 false flag (was 20 and 2; N4 rule 7f, not a threshold change, see above). Tests: 519 at the start of round 10, 563 after.
+

@@ -169,10 +169,11 @@ def test_anomaly_loo_artifact_matches_the_readme():
     loo = json.load(open(os.path.join(ROOT, "validation", "results", "anomaly_loo.json")))
     readme = open(os.path.join(ROOT, "README.md")).read()
     n, f = loo["event_compared"], loo["event_false_flags"]
-    assert (n, f) == (20, 2)
-    assert "makes %d event comparisons" % n in readme and "raises %d false flags" % f in readme
+    # round 10 (N4, rule 7f): 20/2 became 17/1, three stage 1 peaks are bounds (not compared)
+    assert (n, f) == (17, 1)
+    assert "makes %d event comparisons" % n in readme and "raises %d false flag:" % f in readme
     flagged = {(k, e["key"], e["vehicle"]) for k, v in loo["flights"].items() for e in v["event_flags"]}
-    assert flagged == {("ng25", "meco", "stage1"), ("u432", "peak_speed", "stage1")}
+    assert flagged == {("ng25", "meco", "stage1")}
 
 
 # ---------------------------------------------------------------- survivors of the first mut8 pass (w05, w07, v06)

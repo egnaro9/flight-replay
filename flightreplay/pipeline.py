@@ -435,7 +435,8 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
             mts = d["mt"].to_numpy(float)[st]
             warns.append(f"{vname}: {int(st.sum())} samples (T+{mts.min():g} to T+{mts.max():g}) are implausibly "
                          f"still (speed within {STILL_V_KMH:g} km/h for {STILL_S} s or more that the data after it do not "
-                         "continue or the altitude change does not fit, or an altitude that stops while the stage "
+                         "continue or the altitude change does not fit; speed steps of at most 6 km/h for "
+                         f"{STILL_S} s or more that end in a catch-up jump; or an altitude that stops while the stage "
                          "was climbing or falling fast): they cannot be told apart from a frozen or flickering overlay (a real "
                          "coast or apogee plateau followed by a dropout or the end of data looks the same). They are "
                          "marked 'frozen' in telemetry.csv and not used for any event, detector, Max Q or derived value")
@@ -495,6 +496,7 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         ev, ev_withheld = gate(ev, vehicles, fam, taint=taint, undecided=undecided,
                                skip_missing=skip)
         ev_withheld = ev_withheld_pre + ev_withheld
+        ev_withheld += unlisted_extremes(ev, ev_withheld, vehicles)
     else:
         ev_withheld = []
     severity = withheld_warnings(ev_withheld, warns, severity)
@@ -538,6 +540,28 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     with open(out / "debug.json", "w", encoding="ascii") as f:
         json.dump(debug, f, indent=2)
     return doc
+
+
+def unlisted_extremes(ev, ev_withheld, vehicles):
+    """Round 10 (O4, general): every track with read speeds has a peak speed and every track
+    with read altitudes an apogee, either among the events or listed as withheld; an extreme the
+    detector could not place (too few readings, or the data end before it) is listed here
+    instead of vanishing from both."""
+    have = {(e["key"], e.get("vehicle")) for e in list(ev) + list(ev_withheld)}
+    out = []
+    for vname, d in vehicles.items():
+        for key, col, word, label in (("peak_speed", "speed_kmh", "speed", "Peak speed"),
+                                      ("apogee", "alt_km", "altitude", "Apogee")):
+            stc = "speed_status" if col == "speed_kmh" else "alt_status"
+            if (key, vname) in have or col not in d or stc not in d:
+                continue
+            read = (d[stc].to_numpy(object).astype(str) == "read") & np.isfinite(d[col].to_numpy(float))
+            if not read.any():
+                continue
+            out.append({"key": key, "label": f"{label} ({vname})", "t": None, "vehicle": vname,
+                        "reason": f"no {word} maximum could be placed in the data (too few readings, "
+                                  "or the data end before the value falls away from its largest reading)"})
+    return out
 
 
 def withheld_warnings(ev_withheld, warns, severity):

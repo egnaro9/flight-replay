@@ -333,11 +333,14 @@ def test_apogee_at_the_end_of_data_needs_the_last_altitude_one_km_below_it():
     # mutant that drops the check
     ts = R(0, 200)
     v = [1000.0 + 5.0 * t for t in ts]          # round 10: a nearly constant speed to the end is a trailing still run
-    for last, bound in ((99.5, True), (99.1, True), (98.9, False), (90.0, False)):
-        alt = [90.0] * 201
-        alt[100] = 100.0
+    # round 10: at 100 km a last reading of 98.9 km lies within 2 percent of the apogee far from it,
+    # which rule 7f (N4) makes a bound on its own; at 40 km, 1 km is more than 2 percent, so the
+    # end rule is tested alone
+    for last, bound in ((39.5, True), (39.1, True), (38.9, False), (30.0, False)):
+        alt = [30.0] * 201
+        alt[100] = 40.0
         alt[-1] = last
-        kept, wh = _gate([_ev("apogee", 100, 100.0)], _peak(ts, v, alt=alt))
+        kept, wh = _gate([_ev("apogee", 100, 40.0)], _peak(ts, v, alt=alt))
         assert (kept["apogee"].get("bound") == "lower") is bound, last
         if bound:
             assert "below the largest read altitude" in wh["apogee"]["reason"]

@@ -854,6 +854,46 @@ def _resumes(tv, vv, b, mt, h, h_ok):
     return True
 
 
+def _slow_runs(t, x):
+    """Round 10 (N3): maximal runs of consecutive read speeds (steps of at most STILL_GAP_S s)
+    whose every step changes by at most RESUME_V_KMH km/h, lasting STILL_S s or more, as
+    (first, last) positions. A frozen display that flickers (+-3 km/h) or creeps (+2 km/h per
+    s) is such a run; so is a genuine slow phase (a coast, a plateau)."""
+    out, a, m = [], 0, len(t)
+    for k in range(1, m + 1):
+        if k == m or t[k] - t[k - 1] > STILL_GAP_S or abs(x[k] - x[k - 1]) > RESUME_V_KMH:
+            if t[k - 1] - t[a] >= STILL_S:
+                out.append((a, k - 1))
+            a = k
+    return out
+
+
+def _catch_up(t, x, b):
+    """Round 10 (N3): True if the step out of a slow run ending at b is a catch-up jump: the
+    rate of that step differs by more than RESUME_V_KMH km/h per s from the median rate of the
+    (at least two, at most three) steps right after it, and lies beyond that rate as seen from
+    the run's last rate (an overshoot, not an intermediate rate). A frozen display that resumes shows the
+    change it hid in one step and then the normal rate again; a genuine slow phase continues
+    smoothly. Undecidable (False) when the data after the step are too short or broken."""
+    c = b + 1
+    if c >= len(t) or t[c] - t[b] > STILL_GAP_S:
+        return False
+    r0 = (x[c] - x[b]) / (t[c] - t[b])
+    rates = []
+    for k in range(c + 1, min(c + 4, len(t))):
+        if t[k] - t[k - 1] > STILL_GAP_S:
+            break
+        rates.append((x[k] - x[k - 1]) / (t[k] - t[k - 1]))
+    if len(rates) < 2 or b < 1:
+        return False
+    rl = (x[b] - x[b - 1]) / (t[b] - t[b - 1])         # last rate inside the run
+    rf = float(np.median(rates))                       # rate after the step
+    # a catch-up overshoots: the step goes past the later rate, away from the run's rate; a
+    # genuine change of rate (an entry burn starting, an engine lighting) passes through
+    # intermediate rates instead (f9a, old23, u432 stage 1 near T+405)
+    return bool(abs(r0 - rf) > RESUME_V_KMH and (r0 - rf) * (rf - rl) > 0)
+
+
 def still_mask(mt, v, h, vread, hread):
     """mt float seconds ascending; v km/h; h km (NaN allowed); vread, hread: the speed /
     altitude of the sample was READ. Returns (v_frozen, h_frozen). A: a run of read speeds
@@ -862,7 +902,10 @@ def still_mask(mt, v, h, vread, hread):
     channels are then frozen) and the data do not continue right after it (_resumes) or when the altitude changes by more than a coast at that
     speed allows (speed frozen only). A vehicle on the ground is exempt. B: a run of exactly
     unchanged read altitudes for STILL_S s or more is frozen (all but its first sample) when
-    the vertical rate just before or after it is too large to stop within STILL_S s at 6 g."""
+    the vertical rate just before or after it is too large to stop within STILL_S s at 6 g.
+    C (round 10): a run of read speeds whose steps stay within RESUME_V_KMH for STILL_S s or
+    more is frozen (speed, all but its first sample) when the step out of it is a catch-up jump
+    (_catch_up): flicker beyond the still tolerance or a creeping display."""
     mt = np.asarray(mt, dtype=float)
     v = np.asarray(v, dtype=float)
     h = np.asarray(h, dtype=float)
@@ -904,6 +947,12 @@ def still_mask(mt, v, h, vread, hread):
                 v_frozen[run[1:]] = True
                 if flat:
                     h_frozen[h_ok & (mt > t0) & (mt <= t1)] = True
+        # ---- C. (round 10, N3) slow runs that end in a catch-up jump ----
+        for a, b in _slow_runs(tv, vv):
+            if np.max(np.abs(vv[a:b + 1])) <= STILL_V_KMH:
+                continue                                    # at rest on the ground
+            if _catch_up(tv, vv, b):
+                v_frozen[vi[a + 1:b + 1]] = True
 
     # ---- B. altitude-still runs ----
     hi = np.nonzero(h_ok)[0]
