@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from flightreplay import physics
@@ -210,3 +211,21 @@ def test_verify_all_refuses_while_another_run_holds_the_lock(tmp_path):
                            cwd=ROOT, capture_output=True, text=True, timeout=60, env=env)
         fcntl.flock(f, fcntl.LOCK_UN)
     assert r.returncode == 2 and "refusing to run concurrently" in r.stdout
+
+
+def test_seco_ignores_a_single_speed_step_by_the_step_robust_proper_g():
+    # R12-2 (d11_seco_pr_off): the SECO walk must pass the step-robust proper g (pr) to the
+    # sustained test. Round 12 pinned this through the pipeline on the ss15 rival1.005 repro; since
+    # round 13 (R13-3) that repro's +131 km/h step at T+524 is marked offset before the SECO walk,
+    # so the pipeline test no longer reaches pr. Here the real ss15 ship track gets one persistent
+    # +131 km/h step at T+524 and goes through derived() and events() WITHOUT mark_frozen, so the
+    # step stays read and only pr keeps SECO at the true cutoff T+491 26508 (without pr: T+525).
+    d = pd.read_csv(os.path.join(ROOT, "runs", "ss15", "telemetry.csv"))
+    d = d[d.vehicle == "ship"].reset_index(drop=True).rename(columns={"t": "mt"})
+    m = d.mt >= 524
+    d.loc[m, "speed_kmh_raw"] = d.loc[m, "speed_kmh_raw"] + 131.0
+    d.loc[m, "speed_kmh"] = d.loc[m, "speed_kmh"] + 131.0
+    assert (d.loc[m, "speed_status"] == "read").all()   # the step and everything after it are read
+    ev = physics.events({"ship": physics.derived(d)}, "starship")
+    sc = [(e["t"], e["value"]) for e in ev if e["key"] == "seco"]
+    assert sc == [(491, 26508.0)]
