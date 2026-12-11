@@ -912,3 +912,11 @@ Findings and what is done so far (frozen thresholds unchanged):
 - Tests: 722 passed (709 plus 13 in tests/test_round14.py) on the round 14 code with the committed round 13 runs/ (verify not yet re-run).
 - Mutants: h01 to h07 added for the recovery mask and rule 7g; the snippets of f26, n06, g01, e03, e10 and e11 follow the refactor (`_reference`, EXCLUDED_STATUS). 104 mutants plus base00. h01 to h07 run alone: 7/7 killed. The full run of all 104 has not been made.
 
+
+### Round 14 rule 9 grid result (gridC, same 600 runs, before any retune)
+
+Rule 9 constants were fixed before the grid and are NOT retuned. Result: withheld 291, bound 0, ok 117, WRONG 72, NOCLEAN 120 (gridB before rule 9: WRONG 98; RC baseline gridRC: WRONG 124). Acceptance 1 is NOT met. Remaining WRONG classes, with measured worst case:
+- Starship booster MECO (52 runs, ss13/ss14/ss15, m 12 to 40): up to -11 s and -7.73 percent. The catch-up ramp rises 30 to 35 km/h per s, the booster's own late-burn rate, so the powered side shows thrust; the booster data end 3 to 4 s after MECO, so no coast window exists to contradict it.
+- Starship ship SECO (17 runs): up to +40 s (-0.25 percent) when a catch-up ramp at about 27 km/h per s (the ship's burn rate) runs past the true cutoff; up to -10 s and -3.70 percent when a 12 s hold with +8 flicker is not marked frozen and sits on the SECO coast side, which rule 9 does not judge by design.
+- Falcon stage1 MECO (3 runs): f9a/f9b o-10 k4 m12 +6 s (-0.91, -0.45 percent), a 4 s hold below STILL_S followed by an 85 km/h per s ramp; f9b o-2 k4 m12 -2 s -3.83 percent, where the coast side RISES 12.5 km/h per s after MECO and passes because the coast check uses |change|. An unpowered first stage must lose speed (about g sin(gamma) plus drag), so the absolute value in the implementation is weaker than the derivation; this is reported, not changed.
+The full gate was not run because the code is not final.
