@@ -35,19 +35,19 @@ After cleaning, per vehicle value, by final status:
 
 | launch | truth set | values | read correct | read wrong | filled correct | filled wrong | removed | time base excluded (strips) |
 |---|---|---|---|---|---|---|---|---|
-| Falcon 9 USSF-627 | development | 116 | 112 | 0 | 0 | 0 | 4 | 0 |
-| Falcon 9 USSF-627 | reader holdout | 116 | 114 | 0 | 0 | 0 | 2 | 0 |
+| Falcon 9 USSF-627 | development | 116 | 110 | 0 | 0 | 0 | 6 | 0 |
+| Falcon 9 USSF-627 | reader holdout | 116 | 113 | 0 | 0 | 0 | 3 | 0 |
 | Falcon 9 Starlink 15-18 | development | 194 | 194 | 0 | 0 | 0 | 0 | 0 |
 | Falcon 9 Starlink 15-18 | reader holdout | 184 | 184 | 0 | 0 | 0 | 0 | 0 |
-| Falcon 9 NROL-136 | new launch, reader frozen | 102 | 99 | 0 | 0 | 0 | 3 | 0 |
-| Falcon 9 Starlink 6-13 | new launch, reader frozen | 182 | 179 | 0 | 0 | 0 | 3 | 0 |
+| Falcon 9 NROL-136 | new launch, reader frozen | 102 | 98 | 0 | 0 | 0 | 4 | 0 |
+| Falcon 9 Starlink 6-13 | new launch, reader frozen | 182 | 178 | 0 | 0 | 0 | 4 | 0 |
 | Starship Flight 14 | new launch, reader frozen | 115 | 115 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | development | 139 | 139 | 0 | 0 | 0 | 0 | 0 |
 | Starship Flight 15 | reader holdout | 127 | 124 | 0 | 3 | 0 | 0 | 1 |
 | Starship Flight 13 | holdout launches, current code (in-sample after the NG-25 fix) | 226 | 225 | 0 | 0 | 0 | 1 | 0 |
 | Falcon 9 NG-25 | holdout launches, current code (in-sample after the NG-25 fix) | 284 | 274 | 0 | 6 | 0 | 4 | 0 |
 | Falcon 9 USSF-432 | holdout launches, current code (in-sample after the NG-25 fix) | 194 | 189 | 0 | 0 | 0 | 5 | 0 |
-| **all** | | 1979 | 1948 | 0 | 9 | 0 | 22 | 1 |
+| **all** | | 1979 | 1943 | 0 | 9 | 0 | 27 | 1 |
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
@@ -138,18 +138,18 @@ Pre-cutoff state from the overlay (not a validation): 27370 km/h at 137.9 km. Pu
 | clock_repeat | 0/55 | 39/55 |
 | clock_skip | 0/53 | 41/53 |
 | decimal_shift | 118/120 | 120/120 |
-| drop_last_digit | 227/232 | 232/232 |
+| drop_last_digit | 227/233 | 233/233 |
 | extra_digit | 231/233 | 233/233 |
-| junk_run | 68/229 | 213/229 |
-| stuck_value | 0/167 | 167/167 |
-| swap_0_8 | 33/44 | 43/44 |
-| swap_1_7 | 98/104 | 104/104 |
-| swap_3_8 | 29/41 | 38/41 |
-| swap_5_6 | 17/28 | 26/28 |
-| swap_6_8 | 24/36 | 34/36 |
-| swap_8_6 | 18/29 | 25/29 |
-| swapped_fields | 222/224 | 222/224 |
-| **material mutants caught** | **1085/1595 (68.0 percent)** | **1537/1595 (96.4 percent)** |
+| junk_run | 66/230 | 213/230 |
+| stuck_value | 0/169 | 169/169 |
+| swap_0_8 | 32/40 | 39/40 |
+| swap_1_7 | 97/103 | 103/103 |
+| swap_3_8 | 29/42 | 38/42 |
+| swap_5_6 | 18/29 | 27/29 |
+| swap_6_8 | 23/36 | 34/36 |
+| swap_8_6 | 19/30 | 26/30 |
+| swapped_fields | 223/224 | 223/224 |
+| **material mutants caught** | **1083/1597 (67.8 percent)** | **1538/1597 (96.3 percent)** |
 
 ### Broken readers (reference-fleet method)
 
@@ -167,5 +167,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 709 tests.
+Test suite: 742 tests.
 

@@ -354,7 +354,7 @@
      "caught_rate": 0.0,
      "cleaned_wrong_on_truth": 35,
      "cleaned_wrong_material": 32,
-     "removed_on_truth": 3,
+     "removed_on_truth": 4,
      "status": "not detected",
      "clock_offset_s": 913.0,
      "clock_offset_changed": false

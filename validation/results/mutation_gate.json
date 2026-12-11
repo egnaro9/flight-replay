@@ -2,15 +2,15 @@
  "validator": "gate",
  "cases": 240,
  "baseline_failures": 0,
- "applied": 2105,
+ "applied": 2106,
  "errors": 0,
- "material_applied": 1595,
- "material_caught": 1085,
- "material_kill_rate": 0.6803,
- "immaterial_applied": 510,
+ "material_applied": 1597,
+ "material_caught": 1083,
+ "material_kill_rate": 0.6781,
+ "immaterial_applied": 509,
  "immaterial_caught": 8,
- "evalmut_blind_spots": 510,
- "evalmut_coverage_gaps": 502,
+ "evalmut_blind_spots": 514,
+ "evalmut_coverage_gaps": 501,
  "by_operator": {
   "clock_repeat": {
    "material": "0/55",
@@ -25,47 +25,47 @@
    "immaterial": "0/0"
   },
   "drop_last_digit": {
-   "material": "227/232",
-   "immaterial": "6/8"
+   "material": "227/233",
+   "immaterial": "6/7"
   },
   "extra_digit": {
    "material": "231/233",
    "immaterial": "0/0"
   },
   "junk_run": {
-   "material": "68/229",
-   "immaterial": "0/1"
+   "material": "66/230",
+   "immaterial": "0/0"
   },
   "stuck_value": {
-   "material": "0/167",
-   "immaterial": "0/58"
+   "material": "0/169",
+   "immaterial": "0/56"
   },
   "swap_0_8": {
-   "material": "33/44",
+   "material": "32/40",
    "immaterial": "0/17"
   },
   "swap_1_7": {
-   "material": "98/104",
-   "immaterial": "0/17"
+   "material": "97/103",
+   "immaterial": "0/18"
   },
   "swap_3_8": {
-   "material": "29/41",
+   "material": "29/42",
    "immaterial": "0/13"
   },
   "swap_5_6": {
-   "material": "17/28",
-   "immaterial": "0/36"
+   "material": "18/29",
+   "immaterial": "0/35"
   },
   "swap_6_8": {
-   "material": "24/36",
-   "immaterial": "0/24"
+   "material": "23/36",
+   "immaterial": "0/27"
   },
   "swap_8_6": {
-   "material": "18/29",
+   "material": "19/30",
    "immaterial": "2/40"
   },
   "swapped_fields": {
-   "material": "222/224",
+   "material": "223/224",
    "immaterial": "0/0"
   }
  }
