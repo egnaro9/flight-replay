@@ -444,6 +444,16 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
                          "marked 'frozen' in telemetry.csv and not used for any event, detector, Max Q or derived value")
             if severity == "ok":
                 severity = "warn"
+    for vname, d in vehicles.items():           # round 13 (R13-3): unexplained speed steps
+        st = d["speed_status"].to_numpy(object).astype(str) == "offset" if "speed_status" in d else np.zeros(0, bool)
+        if st.any():
+            mts = d["mt"].to_numpy(float)[st]
+            warns.append(f"{vname}: {int(st.sum())} speed samples (T+{mts.min():g} to T+{mts.max():g}) follow a step "
+                         "that the acceleration trend of the read speeds on both sides cannot explain (a display offset "
+                         "or misread that persists); until a step undoes it they are marked 'offset' in telemetry.csv and "
+                         "not used for any event, detector, Max Q or derived value")
+            if severity == "ok":
+                severity = "warn"
     fam_warns += family_warnings(fam, tracks=vehicles, meco_t=info["meco_t"])
     if fam_warns:
         warns += fam_warns

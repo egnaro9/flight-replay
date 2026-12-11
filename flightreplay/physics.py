@@ -574,7 +574,7 @@ def derived(df):
     # round 9: a frozen speed or altitude is not a measurement; nothing is derived from it
     for c, x in (("speed_status", v), ("alt_status", h)):
         if c in out:
-            x[out[c].to_numpy(object).astype(str) == "frozen"] = np.nan
+            x[np.isin(out[c].to_numpy(object).astype(str), ("frozen", "offset"))] = np.nan
     vk = v / 3600.0
     acc = _sg_rate(v / 3.6, SG_WIN) / G0
     hd = _sg_rate(h, ALT_RATE_WIN, shrink=True)                      # km/s
@@ -1220,6 +1220,76 @@ def still_mask(mt, v, h, vread, hread, slot=None):
     return v_frozen, h_frozen
 
 
+# ---- round 13 (R13-3): multi-frame speed offsets. A sample-to-sample step of read speed that
+# the local acceleration trend cannot explain is a display discontinuity (a digit misread that
+# persists, a temporary bump, an overlay offset). The trend is robust: the median step rate of up
+# to STEP_TREND_N read steps on each side (same overlay slot, steps of at most STILL_GAP_S s),
+# at least 2 on each side. A step is a discontinuity when it leaves the band spanned by the two
+# trends (a genuine change of rate, such as MECO, passes through intermediate rates) by more than
+# the frame-timing allowance: GATE_JITTER_S at each end of the step at the faster trend (each of
+# the two restream frames can lag by up to a second, so a 1 s step may hold up to 3 s of change)
+# plus RESUME_V_KMH (display step and flicker). The samples from a discontinuity up to the step that undoes it (a later discontinuity
+# of the opposite sign on the same slot) or, if none does, to the end of that contiguous read
+# data are not evidence: speed_status 'offset', excluded like frozen samples.
+STEP_TREND_N = 3
+
+
+def step_mask(mt, v, vread, slot=None):
+    """Round 13 (R13-3): bool array, True for read speed samples after an unexplained step (see
+    above) until the step that undoes it or the end of the contiguous read data."""
+    mt = np.asarray(mt, float)
+    v = np.asarray(v, float)
+    out = np.zeros(len(mt), bool)
+    idx = np.flatnonzero(np.asarray(vread, bool) & np.isfinite(v))
+    if idx.size < 2 * STEP_TREND_N + 1:
+        return out
+    # contiguous same-slot segments of read samples
+    segs, cur = [], [idx[0]]
+    for p, q in zip(idx[:-1], idx[1:]):
+        if mt[q] - mt[p] > STILL_GAP_S or (slot is not None and slot[q] != slot[p]):
+            segs.append(cur)
+            cur = []
+        cur.append(q)
+    segs.append(cur)
+    for sg in segs:
+        sg = np.asarray(sg)
+        if sg.size < 5:
+            continue
+        tt, xx = mt[sg], v[sg]
+        dt = np.diff(tt)
+        dv = np.diff(xx)
+        rate = dv / dt
+        flags = []                                   # (step index k: between sg[k] and sg[k+1], sign)
+        for k in range(len(dv)):
+            bef = rate[max(0, k - STEP_TREND_N):k]
+            aft = rate[k + 1:k + 1 + STEP_TREND_N]
+            if bef.size < 2 or aft.size < 2:
+                continue
+            rb, ra = float(np.median(bef)), float(np.median(aft))
+            lo, hi = min(rb, ra), max(rb, ra)
+            allow = max(abs(rb), abs(ra)) * 2 * GATE_JITTER_S + RESUME_V_KMH
+            if dv[k] > hi * dt[k] + allow:
+                flags.append((k, 1))
+            elif dv[k] < lo * dt[k] - allow:
+                flags.append((k, -1))
+        q = 0
+        while q < len(flags):
+            k, sgn = flags[q]
+            end = len(sg)                           # exclusive
+            for k2, s2 in flags[q + 1:]:
+                if s2 == -sgn:
+                    end = k2 + 1
+                    break
+            out[sg[k + 1:end]] = True
+            q2 = q + 1
+            while q2 < len(flags) and flags[q2][0] < end - 1:
+                q2 += 1
+            if q2 < len(flags) and flags[q2][0] == end - 1:
+                q2 += 1                              # the undoing step itself
+            q = q2
+    return out
+
+
 def mark_frozen(d):
     """Director glue (round 9): run still_mask on the READ samples of a cleaned track and
     mark the implausibly still ones with status 'frozen' (speed and/or altitude). Frozen
@@ -1238,6 +1308,11 @@ def mark_frozen(d):
         d.loc[vf, "speed_status"] = "frozen"
     if hf.any():
         d.loc[hf, "alt_status"] = "frozen"
+    # round 13 (R13-3): unexplained speed steps among the samples still read
+    vread2 = d["speed_status"].to_numpy(object).astype(str) == "read"
+    of = step_mask(_col(d, "mt"), _col(d, "speed_kmh"), vread2, slot)
+    if of.any():
+        d.loc[of, "speed_status"] = "offset"
     return d
 
 
@@ -1671,7 +1746,7 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
         # round 10 (O3): frozen samples are not read evidence, so no extreme is placed on one
         for c, x in (("speed_status", v), ("alt_status", h)):
             if c in d:
-                x[d[c].to_numpy(object).astype(str) == "frozen"] = np.nan
+                x[np.isin(d[c].to_numpy(object).astype(str), ("frozen", "offset"))] = np.nan
         if np.isfinite(v).any():
             i = int(np.nanargmax(v))
             ev.append(_event("peak_speed", f"Peak speed ({name})", mt[i], v[i], name,
