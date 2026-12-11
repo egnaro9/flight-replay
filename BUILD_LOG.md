@@ -947,3 +947,24 @@ Fallback measured, not adopted (withhold booster MECO when the plateau holds 2+ 
 Starship booster MECO that passes every other rule is kept as bound "interval": t = candidate, t_hi = identified ship ignition, value a lower bound, reason "hot staging: booster cutoff not separable from overlay hold by speed alone"; no ignition: withheld. Principles C and D removed (code, tests, README); no C or D mutants had been added. Mutants h15 to h28 added (A, B, bound); h08 snippet updated.
 Real runs: only ss13/14/15 booster MECO change, exact to interval: ss13 5909 at T+139 to [T+139, T+146] at least 5909; ss14 6039 at T+141 to [T+141, T+149] at least 6039; ss15 5845 at T+139 to [T+139, T+145] at least 5845; each contains the old exact value. Plus one bound warning and one "anomaly check not assessed: event bound_only meco" warning per run. The recovering spans of f9a, nrol and old23 (R14-4, no event change) also differ from the committed round 13 runs/.
 gridG (600): withheld 399, bound 81, ok 0, WRONG 0, NOCLEAN 120. Interval bounds over all grid outputs: 261, of which 254 contain the clean time and speed and 7 do NOT: ss13 o-10 k8 m40 [128, 135] (clean T+139), ss14 o-10 k8 m40 [130, 137] (T+141), ss15 o-10 k8 m40 [128, 134], o-10 k12 m40 [128, 138], o-6 k8 m12/m22/m40 [131, 138] (T+139). The identified ship ignition is itself moved to the end of the hold, which can come before the true cutoff. Acceptance 2 fails; stopped, gate not run.
+
+### Round 14 verification (final tree; steps strictly one at a time)
+
+Real runs against round 13 (RC 217f85b): only the ss13, ss14 and ss15 booster MECO change, from exact to a one-sided lower bound at the old exact time and speed: ss13 T+139 5909 km/h (at or after T+139, at least 5909), ss14 T+141 6039, ss15 T+139 5845. The f9a, nrol and old23 recovering spans (R14-4, no event change) are kept as accepted. counts.py per vehicle (exact / bound / withheld, round 13 to round 14): stage1 25/6/1 unchanged, stage2 0/6/9 unchanged, booster 9/6/0 to 6/9/0, ship 6/6/0 unchanged.
+
+| step | result |
+|---|---|
+| grid (600 runs, gridH) | 0 silent wrong exact events; 399 withheld, 81 bound, 120 not assessable; 261 booster MECO lower bounds, all 261 at or below the clean time and speed |
+| tests, 10:03 to 10:10 AM ET | 742 passed |
+| mutants, full run 10:10 to 10:55 AM ET | 123/125 killed, base00 passes; survivors h12_coast_on_seco and h20_stall_off |
+| `verify_all.py` (write), 1:47 to 2:00 PM ET | 23/23 passed; committed b0e8870 |
+| `--check` pass 1, 2:00 to 2:10 PM ET | 23/23, tree hash 6cae7bc113ab7307, runs-content hash 5ed031854213c1e4 |
+| `--check` pass 2, 2:10 to 2:21 PM ET | 23/23, tree hash 6cae7bc113ab7307, runs-content hash 5ed031854213c1e4 |
+| leave-one-out | unchanged: 17 event comparisons, 1 false flag (ng25); thresholds sha256 aaec8948...a192 unchanged |
+| holdout frozen | unchanged from round 13: 704 values, read correct 687, read wrong 4, filled correct 6, removed 7; the removed rows are identical to round 13 |
+| holdout current | unchanged from round 13: 704 values, read correct 688, read wrong 0, filled correct 6, filled wrong 0, removed 10; the 10 removed rows are identical to round 13 (ss13 booster speed T+411; ng25 stage 2 speed and alt T+495, speed and alt T+524; u432 stage 1 speed T+403, 406, 409, 412, 416) |
+| tests for the survivors (test-only, tests/test_round14_mut.py) | h12: the coast check is guarded by key == "meco", so it never reaches a SECO; h12 (first_stage always true) instead coast-checks a MECO on a stage that is not a first stage, and the new test pins that. h20: principle B switched off in the gate; the new test runs a ship SECO after a stall through _transition_reason and requires "principle B" |
+| mutants h12, h20, base00 rerun (after the test-only change) | 2/2 killed, base00 passes (744 passed). Only tests changed, so the other 123 mutants were not rerun; with h12 and h20 killed that is 125/125 killed |
+| full pytest after the new tests | 744 passed |
+
+Human inputs in round 14: 8:06, 8:34, 8:50, 9:07, 9:18, 9:28 and 9:42 AM ET. Fable calls: none (total spend unchanged, about $58.89).
