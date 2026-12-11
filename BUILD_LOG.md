@@ -842,3 +842,28 @@ UNRESOLVED (logged honestly): one earlier `--check` pass (2:33 to 2:43 AM, befor
 Real-run changes against round 11 (all nine real runs through the pipeline): f9a, old23 and u432 stage 1 gain a frozen span (T+360 to 413, T+392 to 415, T+393 to 416) with no event changed; f9b stage 2 peak bound 525/27748 to 523/27682; ng25 stage 2 peak bound 518/26858 to 516/26795; nrol, ss13, ss14, ss15 identical (booster MECO and hot staging at round 11 values).
 
 Mutants: 82 (c07 dropped, d01 to d14 added), 82/82 killed, base00 passes (683 tests). Survivors on the first run (c08, c10, d01, d11, d12, d13, g01) got tests in tests/test_round12.py.
+
+## Round 13 (red team on RC 1416506, NOT APPROVED; Dec 11 4:07 AM ET; one more human input, no Fable calls)
+
+Findings and fixes (one principle per class; frozen thresholds unchanged, sha256 aaec8948...a192):
+
+- R13-2 (high): a freeze followed by a smooth catch-up longer than about 6 to 8 s was judged continuous. Principle: the reference trajectory after a flat run must be one the later data continue physically. `_continuous` now scans 6 s windows from T_end+2 s to T_end+24 s (CONT_MAX_S) and takes the first window whose slope is not steeper, in the pre-run direction, than every later window by more than the 0.25 g flat rate; if no window qualifies (a catch-up running into the end of data) the run is not continuous (fail closed). min_r13_2 grid: catch-ups 0, 2, 4, 6, 8, 10, 12, 16 and 20 s all frozen; smooth-resume grid extended to 20 s ramps: 630/630 frozen. ss13, ss14 and ss15 real csv byte-identical to round 12. f9a and ss13 repros withheld.
+- R13-3 (medium): multi-frame speed offsets of 70 to 400 km/h passed. Principle: a step between consecutive read speeds on one overlay slot that the median acceleration trend of up to 3 read steps on each side cannot explain (allowance 2 s of the faster trend, for a lag at either end, plus 6 km/h) marks the following samples 'offset' until an opposite step undoes it; if it is never undone, every later read sample on that slot is offset too. Offset samples are not evidence for any event, detector, Max Q, derived value or extreme, and a warning names them. step250 repro: MECO withheld. Real cost: none (all nine real runs, no event changed; the first allowance of one jitter flagged the old23 lagged frame at T+432 and ss15 ship steps, which is why both ends of a step get the jitter).
+- R13-4 (medium): a freeze at Starship staging empties the booster track. Failing closed (the booster needs its own read coverage of 10 s each side) withheld every real Starship booster MECO and hot staging (real booster reads end at T+142, 144 and 142 for MECO T+139, 141 and 139 on ss13, ss14 and ss15), so it was reverted and the true bound is documented in the README from a 195-run grid in the repro family: booster MECO 175 withheld, 20 wrong (worst -4 s, -2.4 percent); hot staging 189 withheld, 6 wrong (worst 1 s, 0.95 percent); the repro itself (ss14 flat3) gives booster MECO T+137 5902 (listed). README bound: 4 s and 2.5 percent.
+- R13-5 (low): display lag added to the README known limits.
+- R13-1 (low): README ss14 drift1.5 sentence corrected (see changed expectations: hot staging is now withheld by R13-3; MECO T+142 6149 remains, flagged by the anomaly check).
+- R13-6 (info): when the orbit check is not assessed, speed_after_seco_kmh becomes pre_cutoff_speed_kmh and equivalent_errors and apogee_minus_published_km are dropped; verify_all renders only the labelled pre-cutoff line.
+- R13-7 (process): verify_all takes an exclusive non-blocking lock (.git/verify_all.lock) and exits 2 with a message if another run holds it; checks are run strictly one at a time. Likely cause of the unresolved round 12 2:43 AM check (643 tests, 21/23): two verify runs overlapping in the same tree.
+
+Real-run changes against round 12 (no event changed on any real run): f9a stage 1 frozen T+360 to 478 (was 360 to 413); old23 T+392 to 482 (was 392 to 415); nrol T+375 to 395 new; f9b, ng25, ss13, ss14, ss15 and u432 csv identical.
+
+Changed expectations (raw values):
+
+| test | before | after | cause |
+|---|---|---|---|
+| test_round10::test_n4_drift_far_peak_is_a_bound (old23 drift-1.5) | bound reason: gap T+391..416 or rival | bound reason "data ends 4 s after the event" (peak 7876 at T+149, lower) | R13-3: snap-back at T+154 marks stage 1 T+154..504 offset |
+| test_round10::test_n4_listed_drift_limits_are_measured (ss14 drift1.5) | hot staging T+157 6247 | withheld; ship T+155..196 offset (75 km/h snap-back 6288 to 6213) | R13-3 |
+| same test (old23 drift-1.5) | MECO T+148 7869 | withheld (data ends 5 s after the event) | R13-3 |
+| test_round9::test_f3_drift_... (ss15 drift_R1) | hot staging T+150, MECO 5924 | both withheld; ship T+148..189 offset | R13-3 |
+
+Mutants: 98 (e01 to e15 added for R13-2, R13-3, R13-6 and R13-7; f26, f28 and n06 snippets follow the new code). Gate status: see the round 13 verification section (pending at the time of this entry).
