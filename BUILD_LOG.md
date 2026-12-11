@@ -828,3 +828,17 @@ Further round 12 work (project lead 12:50 AM ET: continuity rule, later-half coa
 - README known limits: new entry "Wider frozen spans" (3 to 8 genuine samples before a flat run frozen with it; the Falcon humps; the 5 u432 holdout removals) and the start-of-data flicker limit.
 - Survivor tests in tests/test_round12.py (found by random search or built for the rule): farthest flat end (d01), catch-up jump after a held run in powered flight (c08), slow vehicle held flat at the ground (c10), the three rt12 repros through the pipeline (d11), orbit_check.check with SECO withheld (d12), verify_all not-assessed step text (d13), rival rule through gate.gate (g01). Full mutant run: 82/82 killed, base00 passes (683 tests).
 - Human inputs this round: 3 (11:54 PM, 12:02 AM, 12:50 AM ET).
+
+Round 12 verification (Dec 11, ET; box load average 23 to 30 from other jobs):
+
+| run | step | time | result |
+|---|---|---|---|
+| 1 | `verify_all.py` (write) | 2:21 to 3:02 AM (w3 and w4; w3 2:21 to 2:33 AM) | 23/23 passed, 683 tests; mutants 82/82 killed (base00 passes) before it; LOO 17 comparisons, 1 false flag (ng25 MECO); thresholds sha256 aaec8948bee1... unchanged; holdout frozen 704/687/4/6/7 unchanged, current 704/688/0/6/10 |
+| 2 | `--check` | 3:02 to 3:14 AM | 23/23 passed, 683 tests, tree hash 6cae7bc113ab7307, byte-identical to the write |
+| 3 | `--check` | 3:14 to 3:29 AM | 23/23 passed, 683 tests, tree hash 6cae7bc113ab7307, byte-identical to run 2 |
+
+UNRESOLVED (logged honestly): one earlier `--check` pass (2:33 to 2:43 AM, before the tree was last verified) reported 21/23 with "pytest 643 passed" and no named failure, and a README results block that differed only in the test count (643 for 683). The log was overwritten by the next run and the failure did not recur in the two passes above, in two verify writes, or in three standalone pytest runs (683 passed each time). 683 minus 643 is 40, the size of tests/test_round1.py, and verify_all fails the pytest step when the word "error" follows "passed", so a transient collection error in that file is the likeliest cause, but this is an inference, not a measurement. Logs of every verify run are now kept under flight-replay-notes/r12/final/.
+
+Real-run changes against round 11 (all nine real runs through the pipeline): f9a, old23 and u432 stage 1 gain a frozen span (T+360 to 413, T+392 to 415, T+393 to 416) with no event changed; f9b stage 2 peak bound 525/27748 to 523/27682; ng25 stage 2 peak bound 518/26858 to 516/26795; nrol, ss13, ss14, ss15 identical (booster MECO and hot staging at round 11 values).
+
+Mutants: 82 (c07 dropped, d01 to d14 added), 82/82 killed, base00 passes (683 tests). Survivors on the first run (c08, c10, d01, d11, d12, d13, g01) got tests in tests/test_round12.py.
