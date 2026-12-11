@@ -395,43 +395,41 @@ def _stall_reason(ev, d):
     return None
 
 
-# ---- round 14 (Erik, 9:28 AM ET): Starship booster MECO is never exact. During hot staging the
-# booster and stack readout is one speed signal, and a booster cutoff cannot be told apart from a
-# short overlay hold by speed alone (rounds 14 C and D, a plateau length limit and a velocity
-# continuity check, caught none of the 29 grid holds of 8 s and were removed). So a Starship
-# booster MECO that passes every other rule is reported as a bound: its time lies between the
-# candidate and the identified ship ignition (the hot staging event), and its speed is at least
-# the candidate value (the booster can only have burned on past a hold start). With no ship
+# ---- round 14 (Erik, 9:28 and 9:42 AM ET): Starship booster MECO is never exact. During hot staging
+# the booster and stack readout is one speed signal, and a booster cutoff cannot be told apart from
+# a short overlay hold by speed alone (rounds 14 C and D, a plateau length limit and a velocity
+# continuity check, caught none of the 29 grid holds of 8 s and were removed). A hold can only
+# delay the displayed cutoff, so a Starship booster MECO that passes every other rule is reported
+# as a lower bound: at or after the candidate time, at least the candidate speed. No upper time end
+# is given (the identified ship ignition moves with the hold, so it is no upper end). With no ship
 # ignition identified after the candidate, it is withheld.
-HOT_STAGING_REASON = "hot staging: booster cutoff not separable from overlay hold by speed alone"
+HOT_STAGING_REASON = ("hot staging: booster cutoff not separable from an overlay hold by speed "
+                      "alone; a hold can only delay the displayed cutoff")
 
 
 def _hot_staging(ev, events, family):
-    """None for every event but a Starship booster MECO; else ("bound", ignition t) or
-    ("withhold", reason)."""
+    """None for every event but a Starship booster MECO; else "bound" or ("withhold", reason)."""
     if family != "starship" or ev.get("key") != "meco" or ev.get("vehicle") != "booster":
         return None
     t = float(ev["t"])
     ign = [e["t"] for e in events if e.get("key") == "stage_sep" and e.get("vehicle") == "ship"
            and e.get("t") is not None and float(e["t"]) > t]
     if not ign:
-        return ("withhold", "no ship ignition is identified after the booster MECO at %s, so the "
-                "hot staging interval cannot be given (%s)" % (_tp(t), HOT_STAGING_REASON))
-    return ("bound", min(ign, key=float))
+        return ("withhold", "no ship ignition is identified after the booster MECO at %s (%s)"
+                % (_tp(t), HOT_STAGING_REASON))
+    return "bound"
 
 
-def _interval_bound(ev, t_hi):
-    """Return the bound copy of a Starship booster MECO: t from the candidate to t_hi, value a
-    lower bound at the candidate value."""
+def _hot_staging_bound(ev):
+    """Return the lower-bound copy of a Starship booster MECO: at or after the candidate time,
+    at least the candidate value."""
     b = dict(ev)
-    b["bound"] = "interval"
-    b["t_hi"] = t_hi
+    b["bound"] = "lower"
     b["bound_reason"] = HOT_STAGING_REASON
-    b["label"] = "%s, between %s and %s, at least %g km/h" % (ev.get("label", ev["key"]), _tp(ev["t"]),
-                                                             _tp(t_hi), float(ev["value"]))
-    b["method"] = (str(ev.get("method", "")) + "; BOUND: the cutoff lies between %s and %s and its "
-                   "speed is at least the value given (%s)" % (_tp(ev["t"]), _tp(t_hi),
-                                                               HOT_STAGING_REASON))
+    b["label"] = "%s, at or after %s, at least %g km/h" % (ev.get("label", ev["key"]), _tp(ev["t"]),
+                                                          float(ev["value"]))
+    b["method"] = (str(ev.get("method", "")) + "; LOWER BOUND: the cutoff is at or after %s and its "
+                   "speed is at least the value given (%s)" % (_tp(ev["t"]), HOT_STAGING_REASON))
     return b
 
 
@@ -495,21 +493,21 @@ def _gate_transitions(events, tracks, family, taint, withheld):
         reason = (_dep_reason(ev, kept, family)
                   or _transition_reason(ev, tracks, family, taint))
         hs = None if reason else _hot_staging(ev, events, family)
-        if hs is not None and hs[0] == "withhold":
+        if isinstance(hs, tuple):
             reason = hs[1]
         if reason:
             withheld.append(_entry(ev, reason))
-        elif hs is not None:
-            kept.append(_interval_bound(ev, hs[1]))
+        elif hs == "bound":
+            kept.append(_hot_staging_bound(ev))
         else:
             kept.append(ev)
     kept = _settle(kept, withheld, family)
     for e in kept:
-        if e.get("bound") == "interval":
+        if e.get("bound_reason") == HOT_STAGING_REASON:
             entry = _entry(e, HOT_STAGING_REASON)
-            entry["label"] = str(e["label"]).split(", between")[0]
-            entry["bound"] = "interval"
-            entry["t_hi"] = e["t_hi"]
+            entry["label"] = str(e["label"]).split(", at or after")[0]
+            entry["bound"] = "lower"
+            entry["hot_staging"] = True
             withheld.append(entry)
     return kept
 

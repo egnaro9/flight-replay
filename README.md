@@ -783,13 +783,14 @@ error; it is fixed in the current code.
   the 3 km/h tolerance after SECO reads as a speed gain, so the cutoff is not reported as exact.
 - Starship booster MECO is never exact (round 14). During hot staging the booster and the stack
   share one speed readout, and with speed alone a booster cutoff cannot be told apart from a short
-  overlay hold (a hold of about 8 s looks the same as a real hot staging plateau of 6 to 8 s). So
-  every Starship booster MECO is reported as a bound: its time lies between the candidate and the
-  identified ship ignition (the hot staging event), and its speed is at least the candidate value,
-  with the reason "hot staging: booster cutoff not separable from overlay hold by speed alone". If
-  no ship ignition is identified, the MECO is withheld. Two attempts to separate the cases (a
-  plateau length limit and a velocity continuity check across staging) caught none of the test
-  holds and were removed.
+  overlay hold (a hold of about 8 s looks the same as a real hot staging plateau of 6 to 8 s). A
+  hold can only delay the displayed cutoff, so every Starship booster MECO is reported as a lower
+  bound: at or after the candidate time and at least the candidate speed, with no upper time end.
+  The reason given is "hot staging: booster cutoff not separable from an overlay hold by speed
+  alone; a hold can only delay the displayed cutoff". If no ship ignition is identified after the
+  candidate, the MECO is withheld. Two attempts to separate the cases (a plateau length limit and a
+  velocity continuity check across staging) caught none of the test holds and were removed, and an
+  upper time end at the identified ship ignition was dropped because the hold moves that too.
 - Misreads and speed offsets (round 13, R13-3). The cleaning drops a reading only if it is
   impossible for the stage (6 g between neighbours with 1 s of frame-timing jitter, about 424
   km/h on a 1 s step, altitude against speed, history fit). Since round 13 a step of read speed

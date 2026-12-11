@@ -105,11 +105,12 @@ def test_hot_staging_bounds_a_starship_booster_meco(monkeypatch):
     kept = gate._gate_transitions([_ev("meco", "booster", 139, 5909.0), _ev("stage_sep", "ship", 146)],
                                   {}, "starship", set(), wh)
     m = [e for e in kept if e["key"] == "meco"][0]
-    assert m["bound"] == "interval" and m["t"] == 139 and m["t_hi"] == 146 and m["value"] == 5909.0
+    assert m["bound"] == "lower" and m["t"] == 139 and m["value"] == 5909.0 and "t_hi" not in m
     assert m["bound_reason"] == gate.HOT_STAGING_REASON
-    assert "between T+139 and T+146" in m["label"] and "at least 5909" in m["label"]
+    assert m["label"] == "MECO, at or after T+139, at least 5909 km/h"
     w = [x for x in wh if x["key"] == "meco"][0]
-    assert w["bound"] == "interval" and w["t_hi"] == 146 and w["reason"] == gate.HOT_STAGING_REASON
+    assert w["bound"] == "lower" and w["hot_staging"] and w["reason"] == gate.HOT_STAGING_REASON
+    assert w["label"] == "MECO" and w["t"] == 139
     assert any(e["key"] == "stage_sep" for e in kept)       # the dependent event stays
 
 
@@ -126,11 +127,10 @@ def test_hot_staging_withholds_without_ignition_and_spares_falcon(monkeypatch):
     assert kept[-1] == _ev("meco", "stage1", 150, 7998.0) and not wh
 
 
-def test_hot_staging_does_not_touch_the_ship_seco(monkeypatch):
-    monkeypatch.setattr(gate, "_transition_reason", lambda *a, **k: None)
+def test_hot_staging_does_not_touch_the_ship_seco():
     assert gate._hot_staging(_ev("seco", "ship", 500), [], "starship") is None
     assert gate._hot_staging(_ev("meco", "booster", 139), [_ev("stage_sep", "ship", 146)],
-                             "starship") == ("bound", 146)
+                             "starship") == "bound"
 
 
 def test_b_does_not_judge_a_slow_stretch_before_floor_rate_thrust():
@@ -138,11 +138,12 @@ def test_b_does_not_judge_a_slow_stretch_before_floor_rate_thrust():
     assert gate._stall_reason({"key": "meco", "vehicle": "stage1", "t": 131}, _track(v)) is None
 
 
-def test_interval_bound_warning_text():
+def test_hot_staging_warning_text():
     from flightreplay.pipeline import withheld_warnings
     warns = []
-    sev = withheld_warnings([{"key": "meco", "label": "MECO", "t": 139, "t_hi": 146, "vehicle": "booster",
-                              "reason": gate.HOT_STAGING_REASON, "bound": "interval"}], warns, "ok")
+    sev = withheld_warnings([{"key": "meco", "label": "MECO", "t": 139, "vehicle": "booster",
+                              "reason": gate.HOT_STAGING_REASON, "bound": "lower",
+                              "hot_staging": True}], warns, "ok")
     assert sev == "warn"
-    assert warns == ["MECO reported only as a bound, between T+139 and T+146 s and at least the value "
-                     "given: " + gate.HOT_STAGING_REASON]
+    assert warns == ["MECO reported only as a lower bound, at or after T+139 s and at least the "
+                     "value given: " + gate.HOT_STAGING_REASON]

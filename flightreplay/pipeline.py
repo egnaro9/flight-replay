@@ -590,9 +590,9 @@ def withheld_warnings(ev_withheld, warns, severity):
     """Append one warning per withheld or bounded event; raise severity ok to warn if any.
     Director glue (round 6), split out of run so it can be tested on its own."""
     for w in ev_withheld:
-        if w.get("bound") == "interval":
-            warns.append(f"{w['label']} reported only as a bound, between T+{w['t']} and "
-                         f"T+{w['t_hi']} s and at least the value given: {w['reason']}")
+        if w.get("hot_staging"):
+            warns.append(f"{w['label']} reported only as a lower bound, at or after T+{w['t']} s and "
+                         f"at least the value given: {w['reason']}")
         elif w.get("bound"):
             warns.append(f"{w['label']} reported only as a lower bound: {w['reason']}; the true "
                          "maximum and its time may lie in the missing data")

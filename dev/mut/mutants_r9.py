@@ -143,8 +143,8 @@ M = [
     ('h22_stall_rejoin_wide', 'flightreplay/gate.py', '        back = vv[j] >= c0 + r * (tv[j] - a) - FLAT_RES_KMH', '        back = vv[j] >= c0 + r * (tv[j] - a) - 1e9'),
     ('h23_stall_window_5', 'flightreplay/gate.py', 'STALL_WIN_S = next(w for w in range(1, 10) if THRUST_RATE_KMHS * (w - FLOOR_JITTER_S) > FLOOR_ROUND_KMH)', 'STALL_WIN_S = 5'),
     ('h24_hot_staging_off', 'flightreplay/gate.py', '        hs = None if reason else _hot_staging(ev, events, family)', '        hs = None'),
-    ('h25_hot_staging_no_ignition_kept', 'flightreplay/gate.py', '    if not ign:\n        return ("withhold",', '    if not ign:\n        return None\n        return ("withhold",'),
-    ('h26_hot_staging_t_hi_candidate', 'flightreplay/gate.py', '    return ("bound", min(ign, key=float))', '    return ("bound", ev["t"])'),
+    ('h25_hot_staging_no_ignition_kept', 'flightreplay/gate.py', '    if not ign:\n        return ("withhold",', '    if not ign:\n        return "bound"\n        return ("withhold",'),
+    ('h26_hot_staging_label_no_time', 'flightreplay/gate.py', '    b["label"] = "%s, at or after %s, at least %g km/h" % (ev.get("label", ev["key"]), _tp(ev["t"]),', '    b["label"] = "%s, %s, at least %g km/h" % (ev.get("label", ev["key"]), _tp(ev["t"]),'),
     ('h27_hot_staging_falcon_too', 'flightreplay/gate.py', '    if family != "starship" or ev.get("key") != "meco" or ev.get("vehicle") != "booster":\n        return None\n    t = float(ev["t"])\n    ign', '    if ev.get("key") != "meco":\n        return None\n    t = float(ev["t"])\n    ign'),
-    ('h28_hot_staging_no_withheld_entry', 'flightreplay/pipeline.py', '        if w.get("bound") == "interval":\n            warns.append', '        if False:\n            warns.append'),
+    ('h28_hot_staging_no_withheld_entry', 'flightreplay/pipeline.py', '        if w.get("hot_staging"):\n            warns.append', '        if False:\n            warns.append'),
 ]
