@@ -63,7 +63,8 @@ def main():
     # corrupt each other (the unresolved 21/23 --check of round 12 had another run overlapping it).
     # An exclusive lock in the git directory (outside the hashed tree) makes a second run refuse.
     gd = os.path.join(ROOT, ".git")
-    lock_path = os.path.join(gd if os.path.isdir(gd) else os.path.join(ROOT, "tmp"), "verify_all.lock")
+    lock_path = os.environ.get("FLIGHTREPLAY_VERIFY_LOCK") or os.path.join(
+        gd if os.path.isdir(gd) else os.path.join(ROOT, "tmp"), "verify_all.lock")
     os.makedirs(os.path.dirname(lock_path), exist_ok=True)
     lock = open(lock_path, "w")
     try:

@@ -199,16 +199,14 @@ def test_orbit_check_not_assessed_drops_after_seco_and_error_figures():
 
 # ---- R13-7: verify_all refuses to run concurrently
 
-def test_verify_all_refuses_while_another_run_holds_the_lock():
-    gd = os.path.join(ROOT, ".git")
-    lock_path = os.path.join(gd if os.path.isdir(gd) else os.path.join(ROOT, "tmp"), "verify_all.lock")
-    os.makedirs(os.path.dirname(lock_path), exist_ok=True)
+def test_verify_all_refuses_while_another_run_holds_the_lock(tmp_path):
+    # a private lock file (FLIGHTREPLAY_VERIFY_LOCK), so the test never skips while a real
+    # verify_all run holds the default lock
+    lock_path = str(tmp_path / "verify_all.lock")
+    env = dict(os.environ, FLIGHTREPLAY_VERIFY_LOCK=lock_path)
     with open(lock_path, "w") as f:
-        try:
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            pytest.skip("a real verify_all run holds the lock")
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
         r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "verify_all.py"), "--quick"],
-                           cwd=ROOT, capture_output=True, text=True, timeout=60)
+                           cwd=ROOT, capture_output=True, text=True, timeout=60, env=env)
         fcntl.flock(f, fcntl.LOCK_UN)
     assert r.returncode == 2 and "refusing to run concurrently" in r.stdout
