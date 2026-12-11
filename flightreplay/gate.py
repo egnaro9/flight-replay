@@ -395,6 +395,53 @@ def _stall_reason(ev, d):
     return None
 
 
+# ---- round 14, principle C (approved by Erik, 9:07 AM): the Starship booster and stack readout
+# is one continuous signal through hot staging. After a booster MECO the stack readout holds a
+# plateau (the booster's centre engines tail off, then the ship lights) until the identified ship
+# ignition ramp (the stage_sep event, "ship acceleration recovery after booster MECO"). Plateau =
+# the time from the candidate MECO to that ignition. Measured once on the real Starship runs only
+# (the set holds ss13, ss14, ss15), before any grid run:
+#   ss13 MECO T+139, ignition T+146: 7 s (5909 5940 5961 5966 5964 5962 5963 5969)
+#   ss14 MECO T+141, ignition T+149: 8 s (6039 6074 6100 6111 6111 6108 6108 6111 6118)
+#   ss15 MECO T+139, ignition T+145: 6 s (5845 5872 5883 5883 5877 5873 5874)
+# Longest real plateau 8 s (ss14); limit = 8 + 2 s (one jitter second plus one display step),
+# PLATEAU_MAX_S = 10, not changed afterwards. A longer plateau means the display held: the MECO is
+# not exact and is bounded from the candidate to the plateau end (the true cutoff can only be
+# later than a hold start). No identified ship ignition: withheld.
+REAL_PLATEAU_S = 8.0
+PLATEAU_MAX_S = REAL_PLATEAU_S + FLOOR_JITTER_S + 1.0
+
+
+class _Interval(str):
+    """A withheld reason that carries a bound interval [lo, hi] (s)."""
+    def __new__(cls, text, lo, hi):
+        o = str.__new__(cls, text)
+        o.lo, o.hi = lo, hi
+        return o
+
+
+def _plateau_reason(ev, events, family):
+    if family != "starship" or ev["key"] != "meco" or ev.get("vehicle") != "booster":
+        return None
+    t = float(ev["t"])
+    ign = [float(e["t"]) for e in events if e.get("key") == "stage_sep" and e.get("vehicle") == "ship"
+           and e.get("t") is not None and float(e["t"]) > t]
+    if not ign:
+        return ("no ship ignition is identified after the booster MECO at %s, so the stack readout "
+                "plateau cannot be measured (principle C)" % _tp(t))
+    p = min(ign) - t
+    if p > PLATEAU_MAX_S:
+        lo, hi = ev["t"], min(ign)
+        hi = int(hi) if float(hi).is_integer() else hi
+        return _Interval("the stack readout holds a plateau of %g s from the booster MECO at %s to "
+                         "the ship ignition at %s, longer than the %g s limit (the longest real "
+                         "plateau, %g s on ss14, plus one jitter second and one display step; "
+                         "principle C): the display held, so the cutoff lies between %s and %s"
+                         % (p, _tp(t), _tp(min(ign)), PLATEAU_MAX_S, REAL_PLATEAU_S, _tp(t),
+                            _tp(min(ign))), lo, hi)
+    return None
+
+
 def _pg_reason(ev, d, family, before, after):
     """Round 9 (director, F2 freezeH): every transition except the Falcon overlay switch is
     decided from proper_g, which needs speed AND altitude (flight path angle). Read speed
@@ -453,9 +500,13 @@ def _gate_transitions(events, tracks, family, taint, withheld):
              if e["key"] != "liftoff" and e["key"] not in EXTREME_COL]
     for ev in sorted(trans, key=lambda e: rank.get(e["key"], len(ORDER))):
         reason = (_dep_reason(ev, kept, family)
-                  or _transition_reason(ev, tracks, family, taint))
+                  or _transition_reason(ev, tracks, family, taint)
+                  or _plateau_reason(ev, events, family))
         if reason:
-            withheld.append(_entry(ev, reason))
+            entry = _entry(ev, reason)
+            if isinstance(reason, _Interval):
+                entry["bound_interval"] = [reason.lo, reason.hi]
+            withheld.append(entry)
         else:
             kept.append(ev)
     return _settle(kept, withheld, family)
