@@ -182,7 +182,10 @@ def test_r13_4_booster_freeze_at_staging_is_the_listed_bound(rt13):
     res, docs = rt13
     d = docs["ss14__peak_speed_booster__flat3_two_k8_jump-_a-4"]
     m = _ev(d, "meco", "booster")
-    assert m and (m[0]["t"], m[0]["value"]) == (137, 5902.0)
+    # round 14 (hot staging): a Starship booster MECO is never exact; with no ship ignition
+    # identified after it, it is withheld (it was exact T+137 5902 before round 14)
+    assert not m
+    assert any(w["key"] == "meco" and "no ship ignition" in w["reason"] for w in d["events_withheld"])
 
 
 # ---- R13-6: orbit check output when not assessed

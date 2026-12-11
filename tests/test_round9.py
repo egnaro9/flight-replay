@@ -16,6 +16,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = lambda a, b: np.arange(a, b + 1, dtype=float)  # noqa: E731
 
 
+
+@pytest.fixture(autouse=True)
+def _round14_physical_rules_off(monkeypatch):
+    """Round 14: these fixtures use constant or slow synthetic speeds to isolate the rule under
+    test; the round 14 physical rules (rule 9 thrust floor, principles A and B, the hot staging
+    bound) rightly reject such profiles and are tested on their own in test_round14*.py."""
+    from flightreplay import gate as _g
+    for name in ("_thrust_floor_reason", "_post_rise_reason", "_stall_reason", "_hot_staging"):
+        monkeypatch.setattr(_g, name, lambda *a, **k: None)
+
 def _mask(mt, v, h, vread=None, hread=None):
     mt = np.asarray(mt, float)
     n = len(mt)

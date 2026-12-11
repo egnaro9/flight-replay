@@ -229,7 +229,10 @@ def _ev12(doc, key, veh):
 def test_red_team_round12_repros_through_the_pipeline(rt12):
     d = rt12["ss15__peak_ship__rival1.005_L1"]                      # R12-2: one step is no burn
     sc = _ev12(d, "seco", "ship")
-    assert sc and (sc[0]["t"], sc[0]["value"]) == (491, 26508.0)
+    # round 14 (principle A): the +131 km/h step at T+524 is a speed gain on the coast after
+    # SECO, so SECO is withheld (it was exact T+491 26508 before round 14)
+    assert not sc
+    assert any(w["key"] == "seco" and "principle A" in w["reason"] for w in d["events_withheld"])
     d = rt12["f9a__peak_speed_stage1__flat60_two_k14_gap3_a-10"]    # R12-1: exact window search
     assert not _ev12(d, "meco", "stage1")
     d = rt12["ss14__stage_sep_ship__flat3_rnd_k14_smooth3_a-5"]     # R12-4: continuity
