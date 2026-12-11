@@ -454,6 +454,16 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
                          "not used for any event, detector, Max Q or derived value")
             if severity == "ok":
                 severity = "warn"
+    for vname, d in vehicles.items():           # round 14 (R14-4): recovery after a frozen run
+        st = d["speed_status"].to_numpy(object).astype(str) == "recovering" if "speed_status" in d else np.zeros(0, bool)
+        if st.any():
+            mts = d["mt"].to_numpy(float)[st]
+            warns.append(f"{vname}: {int(st.sum())} speed samples (T+{mts.min():g} to T+{mts.max():g}) follow a frozen "
+                         "run before the data rejoin a trajectory that continues it (a catch-up of the display, not "
+                         "the vehicle); they are marked 'recovering' in telemetry.csv and not used for any event, "
+                         "detector, Max Q or derived value")
+            if severity == "ok":
+                severity = "warn"
     fam_warns += family_warnings(fam, tracks=vehicles, meco_t=info["meco_t"])
     if fam_warns:
         warns += fam_warns

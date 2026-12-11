@@ -574,7 +574,7 @@ def derived(df):
     # round 9: a frozen speed or altitude is not a measurement; nothing is derived from it
     for c, x in (("speed_status", v), ("alt_status", h)):
         if c in out:
-            x[np.isin(out[c].to_numpy(object).astype(str), ("frozen", "offset"))] = np.nan
+            x[np.isin(out[c].to_numpy(object).astype(str), EXCLUDED_STATUS)] = np.nan
     vk = v / 3600.0
     acc = _sg_rate(v / 3.6, SG_WIN) / G0
     hd = _sg_rate(h, ALT_RATE_WIN, shrink=True)                      # km/s
@@ -1004,23 +1004,14 @@ CONT_MAX_S = 24.0      # s: latest start of the reference window after a flat ru
                        # catch-up ramp of up to 20 s plus CONT_SKIP_S, rounded up to whole seconds)
 
 
-def _continuous(t, x, a, b, slot=None):
-    """Round 12 (R12-4, trajectory continuity), round 13 (R13-2, reference beyond any catch-up
-    ramp): a genuine flat phase leaves no hidden velocity behind it. Reference: a least squares
-    line through SLOPE_WIN_S s of read speeds after the run (same overlay slot, contiguous read
-    data at steps of at most STILL_GAP_S s, at least 3 samples), extrapolated back to the run's
-    last time; it must land within FLAT_RES_KMH of the run's own fitted level there. A freeze
-    hides the change the vehicle made meanwhile, so the trajectory after it sits off the flat
-    level by about the hidden change, whether the display resumes with a jump or a ramp.
-    Round 13: a smooth catch-up ramp points back to the frozen level, so the reference window is
-    the first one, starting CONT_SKIP_S s after the run and moving on in 1 s steps up to
-    CONT_MAX_S s, that is not a catch-up ramp. A window is a catch-up ramp when its slope is
-    steeper, in the direction the speed moved before the run, than the slope of some later window
-    (up to CONT_MAX_S s) by more than FLAT_RATE_KMHS (the 0.25 g flat-rate limit): the display
-    is still catching up with the vehicle. If every window that can be compared is a ramp (the catch-up
-    runs into a gap, an overlay switch or the end of the data), the run is not continuous (fail
-    closed). True (nothing to judge here) when fewer than 3 samples follow 2 s after the run;
-    the exit is then judged by _resolved."""
+
+def _reference(t, x, a, b, slot=None):
+    """Round 13 (R13-2) reference scan, factored out in round 14 (R14-4): the reference window
+    after the flat or still run a..b (see _continuous). Returns (kind, ref, s_ref, c): kind
+    "short" (fewer than 3 samples from CONT_SKIP_S s on: nothing to judge), "none" (every window
+    that can be compared is a catch-up ramp: no reference), or "ok" with ref = (slope,
+    back-extrapolated level at t[b], start offset s_ref in s after t[b]); c is the last index of
+    the contiguous same-slot data after the run."""
     n = len(t)
     sl = np.ones(n, bool) if slot is None else (slot == slot[b])
     # contiguous read data after the run on the same slot
@@ -1041,18 +1032,18 @@ def _continuous(t, x, a, b, slot=None):
         r = _slope(t[k], x[k])
         if r is None:
             return None
-        return r, float(np.mean(x[k]) + r * (t[b] - np.mean(t[k])))
+        return r, float(np.mean(x[k]) + r * (t[b] - np.mean(t[k]))), s
 
     first = win(CONT_SKIP_S)
     if first is None:
         # fewer than SLOPE_WIN_S s of data from CONT_SKIP_S s on: the round 12 short window
         k = np.flatnonzero(sl & (np.arange(n) > b) & (np.arange(n) <= c) & (t >= t[b] + CONT_SKIP_S))
         if k.size < 3:
-            return True
+            return "short", None, None, c
         r = _slope(t[k], x[k])
         if r is None:
-            return True
-        first = (r, float(np.mean(x[k]) + r * (t[b] - np.mean(t[k]))))
+            return "short", None, None, c
+        first = (r, float(np.mean(x[k]) + r * (t[b] - np.mean(t[k]))), CONT_SKIP_S)
         ref = first
     else:
         ws = [first]
@@ -1073,7 +1064,33 @@ def _continuous(t, x, a, b, slot=None):
                     ref = ws[q]
                     break
         if ref is None:
-            return False
+            return "none", None, None, c
+    return "ok", ref, ref[2], c
+
+
+def _continuous(t, x, a, b, slot=None):
+    """Round 12 (R12-4, trajectory continuity), round 13 (R13-2, reference beyond any catch-up
+    ramp): a genuine flat phase leaves no hidden velocity behind it. Reference: a least squares
+    line through SLOPE_WIN_S s of read speeds after the run (same overlay slot, contiguous read
+    data at steps of at most STILL_GAP_S s, at least 3 samples), extrapolated back to the run's
+    last time; it must land within FLAT_RES_KMH of the run's own fitted level there. A freeze
+    hides the change the vehicle made meanwhile, so the trajectory after it sits off the flat
+    level by about the hidden change, whether the display resumes with a jump or a ramp.
+    Round 13: a smooth catch-up ramp points back to the frozen level, so the reference window is
+    the first one, starting CONT_SKIP_S s after the run and moving on in 1 s steps up to
+    CONT_MAX_S s, that is not a catch-up ramp. A window is a catch-up ramp when its slope is
+    steeper, in the direction the speed moved before the run, than the slope of some later window
+    (up to CONT_MAX_S s) by more than FLAT_RATE_KMHS (the 0.25 g flat-rate limit): the display
+    is still catching up with the vehicle. If every window that can be compared is a ramp (the catch-up
+    runs into a gap, an overlay switch or the end of the data), the run is not continuous (fail
+    closed). True (nothing to judge here) when fewer than 3 samples follow 2 s after the run;
+    the exit is then judged by _resolved."""
+    kind, ref, s_ref, c = _reference(t, x, a, b, slot)
+    if kind == "short":
+        return True
+    if kind == "none":
+        return False
+    n = len(t)
     back = ref[1]
     # the run's level at its end: its own line over its last STILL_S s (robust to flicker; a
     # merged run can be long and slowly curving, so its whole-run line is not its end level)
@@ -1297,6 +1314,55 @@ def step_mask(mt, v, vread, slot=None):
     return out
 
 
+# ---- round 14 (R14-4): recovery after a frozen run. A held display that resumes with a smooth
+# catch-up shows a ramp that is no trajectory of the vehicle (a 26 km/h per s catch-up reads as a
+# 0.7 g burn). The R13-2 reference scan (_reference) finds where the data rejoin a trajectory
+# consistent with continuation: the first window after the run that is not a catch-up ramp. The
+# read speeds between the end of the frozen run and the start of that window are recovery, not
+# evidence: speed_status 'recovering', excluded like frozen samples. When no window qualifies
+# (the catch-up runs into a gap, an overlay switch or the end of the data), every read sample of
+# that contiguous data after the run is recovering (fail closed). When the first window already
+# qualifies (no ramp to skip) or too few samples follow, nothing is marked.
+EXCLUDED_STATUS = ("frozen", "offset", "recovering")
+
+
+def recovery_mask(mt, v, vread, vfrozen, slot=None):
+    """Round 14 (R14-4): bool array, True for the read speed samples after a frozen run up to the
+    reference window that the data rejoin (see above). vread: the speed was READ before the
+    frozen marks; vfrozen: still_mask's speed marks."""
+    mt = np.asarray(mt, float)
+    v = np.asarray(v, float)
+    vfrozen = np.asarray(vfrozen, bool)
+    out = np.zeros(len(mt), bool)
+    vi = np.flatnonzero(np.asarray(vread, bool) & np.isfinite(v) & np.isfinite(mt))
+    if vi.size < 3:
+        return out
+    tv, vv, fz = mt[vi], v[vi], vfrozen[vi]
+    sv = None if slot is None else np.asarray(slot, dtype=object).astype(str)[vi]
+    p = 0
+    while p < len(vi):
+        if not fz[p]:
+            p += 1
+            continue
+        q = p
+        while q + 1 < len(vi) and fz[q + 1]:
+            q += 1
+        a, b = max(p - 1, 0), q                     # the run starts one sample before its marks
+        kind, ref, s_ref, c = _reference(tv, vv, a, b, sv)
+        if kind == "none":
+            hi = tv[c] + 1e-9
+        elif kind == "ok" and s_ref > CONT_SKIP_S:
+            hi = tv[b] + s_ref - 1e-9
+        else:
+            hi = None
+        if hi is not None:
+            pos = np.arange(b + 1, c + 1)
+            pos = pos[(tv[pos] <= hi) & ~fz[pos]]
+            out[vi[pos]] = True
+        p = q + 1
+    return out
+
+
 def mark_frozen(d):
     """Director glue (round 9): run still_mask on the READ samples of a cleaned track and
     mark the implausibly still ones with status 'frozen' (speed and/or altitude). Frozen
@@ -1315,6 +1381,10 @@ def mark_frozen(d):
         d.loc[vf, "speed_status"] = "frozen"
     if hf.any():
         d.loc[hf, "alt_status"] = "frozen"
+    # round 14 (R14-4): recovery after a frozen run
+    rc = recovery_mask(_col(d, "mt"), _col(d, "speed_kmh"), vread, vf, slot)
+    if rc.any():
+        d.loc[rc, "speed_status"] = "recovering"
     # round 13 (R13-3): unexplained speed steps among the samples still read
     vread2 = d["speed_status"].to_numpy(object).astype(str) == "read"
     of = step_mask(_col(d, "mt"), _col(d, "speed_kmh"), vread2, slot)
@@ -1753,7 +1823,7 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
         # round 10 (O3): frozen samples are not read evidence, so no extreme is placed on one
         for c, x in (("speed_status", v), ("alt_status", h)):
             if c in d:
-                x[np.isin(d[c].to_numpy(object).astype(str), ("frozen", "offset"))] = np.nan
+                x[np.isin(d[c].to_numpy(object).astype(str), EXCLUDED_STATUS)] = np.nan
         if np.isfinite(v).any():
             i = int(np.nanargmax(v))
             ev.append(_event("peak_speed", f"Peak speed ({name})", mt[i], v[i], name,

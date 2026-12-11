@@ -31,7 +31,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from .physics import supported
+from .physics import supported, EXCLUDED_STATUS
 
 
 # s: covers the 5 s sustain and confirmation spans of the detectors twice.
@@ -393,6 +393,41 @@ def _rival_reason(times, vals, m, t):
             "determined" % (vals[j], _tp(times[j]), RIVAL_REL * 100, _tp(times[a]), _tp(times[b])))
 
 
+def _excluded_reason(d, col, times, vals, m, rate, what):
+    """Rule 7g (round 14, R14-1): an extreme is exact only if no excluded sample of the stage
+    (status frozen, offset or recovering: a displayed value that is not evidence) could exceed
+    it. A sample could exceed it if its displayed value lies within RIVAL_REL of the maximum (an
+    offset or drift of that size is not excluded), or, for excluded samples before the first or
+    after the last read sample (no read value bounds them on that side), if the read value at
+    that edge plus the reach rate over the excluded time passes the maximum. Excluded samples
+    between read samples are gaps of the read series and are judged by rule 7d."""
+    status = STATUS_COL.get(col)
+    if d is None or len(d) == 0 or status not in d or col not in d or "mt" not in d or not times.size:
+        return None
+    mt = pd.to_numeric(d["mt"], errors="coerce").to_numpy(float)
+    v = pd.to_numeric(d[col], errors="coerce").to_numpy(float)
+    st = d[status].to_numpy(object).astype(str)
+    ex = np.isin(st, EXCLUDED_STATUS) & np.isfinite(mt) & np.isfinite(v)
+    if not ex.any():
+        return None
+    near = ex & (v >= (1.0 - RIVAL_REL) * m)
+    if near.any():
+        j = int(np.flatnonzero(near)[np.argmax(v[near])])
+        return ("an excluded %s value of %g at %s (status %s, not evidence) lies within %g percent of "
+                "the maximum or above it, so the maximum is not determined" % (what, v[j], _tp(mt[j]), st[j],
+                                                                               RIVAL_REL * 100))
+    for side, sel, edge_t, edge_v in (("after", ex & (mt > times[-1]), times[-1], vals[-1]),
+                                      ("before", ex & (mt < times[0]), times[0], vals[0])):
+        if sel.any():
+            far = float(mt[sel].max() if side == "after" else mt[sel].min())
+            if not edge_v + rate * abs(far - edge_t) <= m:
+                kinds = "/".join(sorted(set(st[sel])))
+                return ("%d %s %s samples (%s..%s, not evidence) %s could hide a higher value"
+                        % (int(sel.sum()), kinds, what, _tp(min(edge_t, far)), _tp(max(edge_t, far)),
+                           "after the last read sample" if side == "after" else "before the first read sample"))
+    return None
+
+
 def _extreme_reason(ev, d, taint, kept, times, vals, m):
     """Return the first failing check of rule 7a to 7e, or None if exact."""
     key, t = ev["key"], ev["t"]
@@ -408,7 +443,8 @@ def _extreme_reason(ev, d, taint, kept, times, vals, m):
             or _taint_reason(taint, t - W, t + W, W)
             or _hole_reason(times, vals, m, rate, what)
             or _end_reason(key, d, m, speeds, alts)
-            or _rival_reason(times, vals, m, t))
+            or _rival_reason(times, vals, m, t)
+            or _excluded_reason(d, EXTREME_COL[key], times, vals, m, rate, what))
 
 
 def _bound(ev, m, t_m, reason):
