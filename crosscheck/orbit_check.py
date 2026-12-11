@@ -64,18 +64,16 @@ def check(name, cfg):
         # round 10: f9b SECO is withheld (its confirming sample starts the still run that ends the
         # data); the crosscheck then uses the last 6 read stage 2 samples as the state, labelled,
         # which is not a claim that they follow the cutoff
-        # round 11: the raw values after the cutoff (T+526 to 530 on f9b) are now marked frozen
-        # (a flat run that ends the data), so the last 6 samples are taken as read or frozen
-        # display values; the label says so. This is a crosscheck of the overlay's frame, not
-        # an event claim.
-        okst = ["read", "frozen"]
+        # round 12 (R12-3): frozen samples are not evidence, so only read samples are used, and
+        # with SECO withheld the check is not assessed: the last 6 read samples precede the
+        # cutoff (the stage is still under thrust), so their figure is no validation
         rd = s[s.speed_status.isin(okst)]
         withheld = any(w["key"] == "seco" for w in doc.get("events_withheld", []))
         if not withheld or len(rd) < 6:
             return {"status": "no SECO event in the derived telemetry"}
         ts = int(rd.index[-6]) - 1
-        source = ("SECO withheld; state from the last 6 read or frozen stage 2 samples (T+%d to %d), not "
-                  "decided to follow the cutoff" % (rd.index[-6], rd.index[-1]))
+        source = ("SECO withheld; figure from the last 6 read stage 2 samples (T+%d to %d), which precede "
+                  "the cutoff; pre-cutoff, not a validation" % (rd.index[-6], rd.index[-1]))
     else:
         ts = int(round(seco["t"]))
     post = s.loc[ts + 1: ts + 6]
@@ -116,7 +114,10 @@ def check(name, cfg):
     out["equivalent_errors"] = {"speed_kmh": round(diff / sens["per_10_kmh"] * 10, 1),
                                 "speed_pct": round(diff / sens["per_10_kmh"] * 10 / out["speed_after_seco_kmh"] * 100, 3),
                                 "gamma_deg": round(diff / sens["per_0p1_deg_gamma"] * 0.1, 2)}
-    out["verdict"] = ("Earth-relative hypothesis reproduces the published orbit within the stated sensitivities; "
+    out["assessed"] = source == "SECO event"
+    out["status"] = "assessed" if out["assessed"] else "not assessed (SECO withheld)"
+    out["verdict"] = ("not assessed (SECO withheld): no pass or fail; the figures above come from pre-cutoff "
+                      "read samples and are not a validation" if not out["assessed"] else "Earth-relative hypothesis reproduces the published orbit within the stated sensitivities; "
                       "inertial hypothesis is suborbital (perigee below the surface), so the overlay speed is not inertial"
                       if out["hypothesis_inertial"]["perigee_km"] < 0 else "inconclusive")
     return out

@@ -110,10 +110,16 @@ def main():
     rc, out, _ = sh([PY, "crosscheck/orbit_check.py"])
     orb = load("crosscheck/orbit_check.json")["cases"]["f9b"]
     e = orb["hypothesis_earth_relative"]
-    # fails if the Earth-relative apogee is more than 25 km off or the inertial hypothesis is not suborbital
-    step("orbit check: Earth-relative apogee within 25 km of published, inertial suborbital",
-         rc == 0 and abs(e["apogee_minus_published_km"]) <= 25 and orb["hypothesis_inertial"]["perigee_km"] < 0,
-         f"apogee {e['apogee_km']} vs {orb['published']['apogee_km']} km")
+    # fails if the Earth-relative apogee is more than 25 km off or the inertial hypothesis is not suborbital.
+    # Round 12 (R12-3): with SECO withheld the check is not assessed: no pass or fail, fail closed
+    # (no claim is made), and not a gate failure; the step says so.
+    if orb.get("assessed", True):
+        step("orbit check: Earth-relative apogee within 25 km of published, inertial suborbital",
+             rc == 0 and abs(e["apogee_minus_published_km"]) <= 25 and orb["hypothesis_inertial"]["perigee_km"] < 0,
+             f"apogee {e['apogee_km']} vs {orb['published']['apogee_km']} km")
+    else:
+        step("orbit check: not assessed (SECO withheld; no orbit claim is made, not a gate failure)", rc == 0,
+             orb.get("status", ""))
 
     if not a.quick:
         for which in ("gate", "current"):
@@ -262,9 +268,11 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     L.append("\n### Orbit check (Starlink 15-18, SECO-1)\n")
     L.append("This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and "
              "inertial speed. The 25 km pass threshold was chosen after seeing the result.\n")
-    if orb.get("state_source", "SECO event") != "SECO event":   # round 10: f9b SECO is withheld
-        L.append(f"State used ({orb['state_source']}).\n")
-    L.append(f"State after SECO from the overlay: {orb['speed_after_seco_kmh']:.0f} km/h at {orb['alt_km']:.1f} km, flight path angle {orb['gamma_deg']} deg. "
+    if not orb.get("assessed", True):   # round 12 (R12-3): f9b SECO is withheld
+        L.append("**Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made. The figures "
+                 f"below are shown for reference only: {orb['state_source']}.\n")
+    lab = "State after SECO from the overlay" if orb.get("assessed", True) else "Pre-cutoff state from the overlay (not a validation)"
+    L.append(f"{lab}: {orb['speed_after_seco_kmh']:.0f} km/h at {orb['alt_km']:.1f} km, flight path angle {orb['gamma_deg']} deg. "
              f"Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x {orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")
     L.append("| overlay speed taken as | inertial speed | perigee | apogee | apogee vs published |")
     L.append("|---|---|---|---|---|")

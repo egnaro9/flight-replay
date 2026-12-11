@@ -159,8 +159,10 @@ The thresholds were not changed after seeing these results.
 as its assumptions: the azimuth is assumed for some flights, and downrange assumes a constant
 heading. In `telemetry.csv`, `g_status` says whether G was read, dropped or absent, and
 `track_status` is `derived` where downrange, lat and lon come from read values and `model` where
-they rest on a modelled altitude or the boostback model. The overlay speed is Earth-relative (it reads 0 on the pad, and the orbit check below
-confirms it), and its G value is proper acceleration (about 1 g on the pad).
+they rest on a modelled altitude or the boostback model. The overlay speed is Earth-relative (it reads 0 on the pad; the orbit check below is
+not assessed while the f9b SECO is withheld (round 12): it gives no pass or fail, verify_all
+treats that as fail closed, not as a gate failure, and the figure it shows comes from
+pre-cutoff read samples and is not a validation), and its G value is proper acceleration (about 1 g on the pad).
 
 ## How well it works
 
@@ -657,10 +659,13 @@ error; it is fixed in the current code.
 - Slow drift (rounds 9 to 11, listed, not detected; project lead decision in round 11: no more
   drift detection). A gauge that drifts slowly and smoothly stays inside every plausibility rule,
   and the tool passes it through. The error is proportional to the drift, with no claimed
-  maximum drift: event values (MECO, peak speed, SECO) move about 1 to 1.1 times the drift (up
-  to about 1.9 times for boostback start values), and Max Q moves about 2 times the drift, since
+  maximum drift: event values (MECO, peak speed, SECO) typically move about 1 to 1.1 times the
+  drift, and the worst cases in the table below are up to 3 times the drift at small drift (1.5
+  percent error at 0.5 percent drift) and about 1.6 to 2 times at 1 to 3 percent drift (up to
+  about 1.9 times for boostback start values); Max Q moves about 2 times the drift, since
   dynamic pressure goes with the square of speed. Event times shift by up to 8 s for Starship
-  hot staging, and by 0 to 2 s for MECO and SECO. Worst cases measured by the red team over
+  hot staging and by up to 3 s for MECO and SECO (ss14 ship SECO T+506 came out T+503 at -2.5
+  percent drift). Worst cases measured by the red team over
   their drift runs (exit 0):
 
   | drift | worst event value error | worst Max Q error |
@@ -707,9 +712,11 @@ error; it is fixed in the current code.
   strip within 6 g, up to about 210 km/h per strip, passes and can set a MECO or peak value
   exactly, with an error up to about 1.5 percent (red team cases: +120 and -150 km/h).
 - Timing under missing or repeated frames. With every other second missing (a 2 s step is allowed)
-  or two repeated restreamed frames (shorter than the 5 s still window), a MECO or hot staging
-  time can come out 1 to 2 s early with the value about 1.1 percent low (old23 `alt_p1`, ss15
-  booster `dup_k2`). Freezes of 5 s or more are handled by the frozen rule above; before round 9
+  or repeated or flat frames shorter than the 5 s flat-run minimum (round 12, R12-5, measured,
+  not detected), a MECO, hot staging or SECO time can move by up to 3 s in either direction and
+  its value by up to about 2 percent (red team: old23 `alt_p1` and ss15 booster `dup_k2` 1 to 2 s
+  early and about 1.1 percent low; 4 s flat runs ending in a catch-up jump: ss13 ship SECO 3 s
+  late, ss14 booster MECO 2 s late and +1.7 percent). Freezes of 5 s or more are handled by the frozen rule above; before round 9
   they moved events by 3 to 12 s. Repeated frames that erase the
   true peak sample can move a stage 1 peak time (u432 `dup_k4`: T+369 to T+150, value within 0.05
   percent).

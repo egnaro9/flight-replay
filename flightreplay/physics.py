@@ -764,9 +764,49 @@ def _event(key, label, t, value, vehicle, method, nd=2):
             "method": method}
 
 
-def _sustained(pg, i, level):
+def _sustained(pg, i, level, pr=None):
+    """Median proper g over the SUSTAIN_S s before i above level. Round 12 (R12-2): with pr
+    (step_proper_g), the same must hold for the step-robust proper g where it is known, so a
+    powered phase is real only if the raw speed steps show it: a single in-limit step is spread
+    by the SG_WIN smoothing over several samples of smoothed proper g, but it is one step, and
+    the median step over the window does not see it."""
     w = pg[max(i - SUSTAIN_S, 0):i + 1]
-    return bool(np.isfinite(w).any() and np.nanmedian(w) > level)
+    if not (np.isfinite(w).any() and np.nanmedian(w) > level):
+        return False
+    if pr is not None:
+        r = pr[max(i - SUSTAIN_S, 0):i + 1]
+        if np.isfinite(r).any() and not np.nanmedian(r) > level:
+            return False
+    return True
+
+
+def step_proper_g(d):
+    """Round 12 (R12-2): proper g from the median raw speed step: for each row, the median rate of
+    the steps between consecutive READ speeds (at most GAP_S s apart) whose midpoints lie within
+    SUPPORT_V_S s of it (at least 3 steps, else NaN), plus g sin(gamma). Robust to a single step,
+    which the least squares smoothing spreads over SG_WIN samples."""
+    n = 0 if d is None else len(d)
+    out = np.full(n, np.nan)
+    if n == 0 or "speed_status" not in d or "gamma_deg" not in d:
+        return out
+    mt, v = _col(d, "mt"), _col(d, "speed_kmh")
+    gam = _col(d, "gamma_deg")
+    k = np.flatnonzero((d["speed_status"].to_numpy(object).astype(str) == "read") & np.isfinite(v)
+                       & np.isfinite(mt))
+    if k.size < 4:
+        return out
+    a, b = k[:-1], k[1:]
+    dt = mt[b] - mt[a]
+    good = (dt > 0) & (dt <= GAP_S)
+    mid = ((mt[a] + mt[b]) / 2.0)[good]
+    rate = ((v[b] - v[a]) / np.where(dt > 0, dt, 1.0))[good]           # km/h per s
+    for i in range(n):
+        if not (np.isfinite(mt[i]) and np.isfinite(gam[i])):
+            continue
+        m = np.abs(mid - mt[i]) <= SUPPORT_V_S
+        if m.sum() >= 3:
+            out[i] = (float(np.median(rate[m])) / 3.6 + G0 * np.sin(np.radians(gam[i]))) / G0
+    return out
 
 
 # ---- round 9: implausible stillness (frozen or flickering overlay). Replaces the round 8
@@ -878,28 +918,82 @@ def _fit(t, x):
 
 
 def _is_flat(t, x):
-    if len(t) == 2:                       # one step: its size is no slope; only the residual bound
-        return abs(float(x[1] - x[0])) <= FLAT_RES_KMH
     r, e = _fit(t, x)
     return r is not None and abs(r) <= FLAT_RATE_KMHS and e <= FLAT_RES_KMH
 
 
 def _flat_runs(t, x, slot=None):
-    """Round 11: greedy maximal flat runs of consecutive read speeds (steps of at most
-    STILL_GAP_S s, one overlay slot), lasting STILL_S s or more, as (first, last) positions."""
-    out, p, m = [], 0, len(t)
-    while p < m:
-        last = p
-        while last + 1 < m and t[last + 1] - t[last] <= STILL_GAP_S \
-                and (slot is None or slot[last + 1] == slot[p]) \
-                and _is_flat(t[p:last + 2], x[p:last + 2]):
-            last += 1
-        if STILL_S <= t[last] - t[p]:                # same minimum span as a still run
-            out.append((p, last))
-            p = last + 1
+    """Round 12 (R12-1, exact): every maximal flat run of consecutive read speeds (steps of at
+    most STILL_GAP_S s, one overlay slot), as (first, last) positions. Every window of STILL_S
+    s or more is tested with _is_flat (not grown from a prefix, so flicker of any amplitude up to
+    FLAT_RES_KMH is found wherever it starts); for each start the farthest flat end is kept, and
+    windows that share a sample are merged."""
+    m = len(t)
+    t = np.asarray(t, float)
+    x = np.asarray(x, float)
+    seg = np.zeros(m, int)
+    for k in range(1, m):
+        brk = t[k] - t[k - 1] > STILL_GAP_S or (slot is not None and slot[k] != slot[k - 1])
+        seg[k] = seg[k - 1] + (1 if brk else 0)
+    iv = []
+    for p in range(m):
+        e = p
+        while e + 1 < m and seg[e + 1] == seg[p]:
+            e += 1
+        if t[e] - t[p] < STILL_S:
+            continue
+        tt, xx = t[p:e + 1], x[p:e + 1]
+        dt = tt - tt[0]
+        # necessary condition: all values within the line +- FLAT_RES_KMH
+        rng = np.maximum.accumulate(xx) - np.minimum.accumulate(xx)
+        ok = rng <= FLAT_RATE_KMHS * dt + 2 * FLAT_RES_KMH + 1e-9
+        L = int(np.flatnonzero(~ok)[0]) if (~ok).any() else len(xx)
+        if L < 2 or dt[L - 1] < STILL_S:
+            continue
+        tt, xx, dt = tt[:L], xx[:L], dt[:L]
+        nn = np.arange(1, L + 1, dtype=float)
+        st, sx = np.cumsum(dt), np.cumsum(xx)
+        stt, stx = np.cumsum(dt * dt), np.cumsum(dt * xx)
+        mt_, mx_ = st / nn, sx / nn
+        den = stt - nn * mt_ * mt_
+        with np.errstate(invalid="ignore", divide="ignore"):
+            slope = np.where(den > 0, (stx - nn * mt_ * mx_) / np.where(den > 0, den, 1.0), np.nan)
+        cand = np.flatnonzero((dt >= STILL_S) & (np.abs(slope) <= FLAT_RATE_KMHS))
+        best = None
+        for q in cand[::-1]:
+            res = xx[:q + 1] - (mx_[q] + slope[q] * (dt[:q + 1] - mt_[q]))
+            if np.max(np.abs(res)) <= FLAT_RES_KMH:
+                best = int(q)
+                break
+        if best is not None:
+            iv.append((p, p + best))
+    out = []
+    for a, b in iv:                       # starts ascending: merge windows that share a sample
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
         else:
-            p += 1
+            out.append((a, b))
     return out
+
+
+def _powered_through(t, x, a, b, slot=None):
+    """Round 12 (R12-4): True if the read speeds just before the flat run a..b and just after it
+    (least squares over SLOPE_WIN_S s, at least 3 samples on each side, same overlay slot) both
+    change faster than FLAT_RATE_KMHS in the same direction: the vehicle keeps accelerating or
+    decelerating through the run, so the read data next to it do not support flatness."""
+    def side(m):
+        k = np.flatnonzero(m)
+        if k.size < 3:
+            return None
+        return _slope(t[k], x[k])
+    sl = np.ones(len(t), bool) if slot is None else (slot == slot[a])
+    r_in = side(sl & (t >= t[a] - SLOPE_WIN_S) & (t < t[a]))
+    sl = np.ones(len(t), bool) if slot is None else (slot == slot[b])
+    r_out = side(sl & (t > t[b]) & (t <= t[b] + SLOPE_WIN_S))
+    if r_in is None or r_out is None:
+        return False
+    return bool((r_in > FLAT_RATE_KMHS and r_out > FLAT_RATE_KMHS)
+                or (r_in < -FLAT_RATE_KMHS and r_out < -FLAT_RATE_KMHS))
 
 
 def _resolved(t, x, a, b, slot=None):
@@ -1002,7 +1096,10 @@ def still_mask(mt, v, h, vread, hread, slot=None):
             hg = h[h_ok & (mt >= tv[a]) & (mt <= tv[b])]
             if np.max(np.abs(vv[a:b + 1])) <= STILL_V_KMH or (hg.size and np.all(hg <= GROUND_ALT_KM)):
                 continue                                    # at rest on (or landing on) the ground
-            if _resolved(tv, vv, a, b, None if slot is None else slot[vi]):
+            if abs(vv[b]) <= STILL_V_KMH and hg.size and hg[-1] <= GROUND_ALT_KM:
+                continue                                    # round 12: a run that ends at rest on the ground (a landing)
+            sv = None if slot is None else slot[vi]
+            if not _powered_through(tv, vv, a, b, sv) and _resolved(tv, vv, a, b, sv):
                 continue
             if _coast_confirmed(tv[a], tv[b], float(np.mean(vv[a:b + 1])),
                                 _slope(tv[a:b + 1], vv[a:b + 1]), mt, h, h_ok):
@@ -1164,7 +1261,7 @@ def _deciding(fn, pg, i):
     return [i] if j is None else [i, j]
 
 
-def on_usable(fn, mt, pg, ok, *args, sup=None):
+def on_usable(fn, mt, pg, ok, *args, sup=None, pr=None):
     """Run a walker on the usable samples only (director code). An unusable sample is a
     missing sample: the walker stops only where consecutive usable samples are more than
     GAP_S apart, the same continuity rule the gate uses. The returned index refers to the
@@ -1176,7 +1273,8 @@ def on_usable(fn, mt, pg, ok, *args, sup=None):
     accel and proper g are one-sided fits. Away from such edges every sample is supported and
     nothing changes."""
     idx = np.flatnonzero(ok)
-    w = fn(mt[idx], pg[idx], np.ones(len(idx), bool), *args)
+    kw = {} if pr is None else {"pr": pr[idx]}
+    w = fn(mt[idx], pg[idx], np.ones(len(idx), bool), *args, **kw)
     if isinstance(w, dict) and w.get("i") is not None:
         if sup is not None:
             bad = [int(idx[k]) for k in _deciding(fn, pg[idx], w["i"]) if not sup[idx[k]]]
@@ -1195,6 +1293,7 @@ def meco_walk(d, limit=None, taint=()):
     """walk_meco on a derived track: dict(t, reason, last_thrust_t) (t None if undecided)."""
     mt, pg = _col(d, "mt"), _col(d, "proper_g")
     w = on_usable(walk_meco, mt, pg, usable(d, taint), MECO_FALLBACK_LIMIT_S if limit is None else limit,
+                  pr=step_proper_g(d),
                   sup=_detector_support(d))
     w["t"] = None if w["i"] is None else int(mt[w["i"]])
     return w
@@ -1225,7 +1324,7 @@ def _broken(mt, ok, k):
     return bool(not ok[k] or (k > 0 and mt[k] - mt[k - 1] > GAP_S))
 
 
-def walk_meco(mt, pg, ok, limit):
+def walk_meco(mt, pg, ok, limit, pr=None):
     """Walk forward from MECO_MIN_S to limit and return the first thrust cutoff
     (sustained > MECO_HI, then < MECO_LO within MECO_WITHIN_S) as
     dict(i, reason, last_thrust_t). Stops undecided at the first gap or
@@ -1245,7 +1344,7 @@ def walk_meco(mt, pg, ok, limit):
         if not ok[i] or (i > start and mt[i] - mt[i - 1] > GAP_S):
             res["reason"] = _gap_reason(mt, ok, i)
             return res
-        if pg[i] > MECO_HI and _sustained(pg, i, MECO_HI):
+        if pg[i] > MECO_HI and _sustained(pg, i, MECO_HI, pr):
             res["last_thrust_t"] = float(mt[i])
             j = i + 1
             while j < n and mt[j] <= mt[i] + MECO_WITHIN_S:
@@ -1300,7 +1399,7 @@ def walk_recovery(mt, pg, ok, t0, need_dip, within=None):
     return dict(i=None, reason="no recovery found")
 
 
-def _seco_candidate(mt, p):
+def _seco_candidate(mt, p, pr=None):
     """Candidate index as in the old _find_seco, on proper g masked to ok samples."""
     fin = np.flatnonzero(np.isfinite(p))
     if not len(fin):
@@ -1308,7 +1407,7 @@ def _seco_candidate(mt, p):
     end = int(fin[-1]) + 1
     with np.errstate(invalid="ignore"):
         for i in np.flatnonzero((mt > SECO_AFTER_S) & (p > SECO_HI))[::-1]:
-            if not _sustained(p, i, SECO_HI):
+            if not _sustained(p, i, SECO_HI, pr):
                 continue
             for j in range(i + 1, min(i + 1 + SECO_LAG_S, end)):
                 w = p[j:min(j + SECO_QUIET_S, end)]
@@ -1321,11 +1420,11 @@ def _seco_candidate(mt, p):
     return None
 
 
-def walk_seco(mt, pg, ok):
+def walk_seco(mt, pg, ok, pr=None):
     """SECO candidate found from the end using ok samples only, as
     dict(i, reason). Undecided if any sample from the candidate to the end of
     the track is unusable or follows a gap (a later burn could hide there)."""
-    i = _seco_candidate(mt, np.where(ok, pg, np.nan))
+    i = _seco_candidate(mt, np.where(ok, pg, np.nan), pr)
     if i is None:
         return dict(i=None, reason="no SECO candidate found")
     for k in range(i + 1, len(mt)):
@@ -1461,13 +1560,14 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
     if second in tracks:
         d = tracks[second]
         mt, pg = _col(d, "mt"), _col(d, "proper_g")
-        w = on_usable(walk_seco, mt, pg, usable(d, taint), sup=_detector_support(d))
+        pr = step_proper_g(d)
+        w = on_usable(walk_seco, mt, pg, usable(d, taint), sup=_detector_support(d), pr=pr)
         i = w["i"]
         if i is None:
             und["seco"] = w["reason"]
             # director edit: say when a cutoff is visible only with unusable samples
             fin = np.isfinite(pg)
-            w_all = on_usable(walk_seco, mt, pg, fin) if fin.any() else {"i": None}
+            w_all = on_usable(walk_seco, mt, pg, fin, pr=pr) if fin.any() else {"i": None}
             if w["reason"] == "no SECO candidate found" and w_all.get("i") is not None:
                 und["seco"] = (f"the cutoff near T+{int(mt[w_all['i']])} is seen only in samples "
                                "that are not read, are frozen (implausibly still) or are of uncertain stage identity")
