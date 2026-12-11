@@ -35,9 +35,9 @@ M = [
     ("f24_ruleB_limit_x10", P, "            limit = step / STILL_S + A_V_KMS2 * STILL_S / 2.0", "            limit = 10 * (step / STILL_S + A_V_KMS2 * STILL_S / 2.0)"),
     ("f25_ruleB_no_ground", P, "            if np.max(rh) <= GROUND_ALT_KM:\n                continue", "            if False:\n                continue"),
     # glue
-    ("f26_derived_keeps_frozen", P, '            x[out[c].to_numpy(object).astype(str) == "frozen"] = np.nan', "            pass"),
+    ("f26_derived_keeps_frozen", P, '            x[np.isin(out[c].to_numpy(object).astype(str), ("frozen", "offset"))] = np.nan', "            pass"),
     ("f27_no_mark_frozen", PL, "    return derived(mark_frozen(d)), fl", "    return derived(d), fl"),
-    ("f28_no_frozen_warning", PL, "        if st.any():\n            mts = ", "        if False:\n            mts = "),
+    ("f28_no_frozen_warning", PL, "        st = frozen_of(d)\n        if st.any():", "        st = frozen_of(d)\n        if False:"),
     # gate: proper_g coverage
     ("f29_pg_reason_off", G, "            or _pg_reason(ev, tracks[name], family, before, after))", "            or None)"),
     ("f30_pg_overlay_not_exempt", G, '    if ev["key"] == "stage_sep" and family == "falcon":\n        return None', '    if False:\n        return None'),
@@ -53,7 +53,7 @@ M = [
     ("n02_no_trailing_still", P, "    tail = trailing_still(d)\n", "    tail = np.zeros(n, bool)\n"),
     ("n04_alt_support_3", P, "SUPPORT_H_S = ALT_RATE_WIN // 2 + GAMMA_SMOOTH_S // 2", "SUPPORT_H_S = 3"),
     ("n05_covered_no_gap", P, "    return bool(w.size == 1 or np.max(np.diff(w)) <= GAP_S)", "    return True"),
-    ("n06_extremes_on_frozen", P, "                x[d[c].to_numpy(object).astype(str) == \"frozen\"] = np.nan\n        if np.isfinite(v).any():", "                pass\n        if np.isfinite(v).any():"),
+    ("n06_extremes_on_frozen", P, "                x[np.isin(d[c].to_numpy(object).astype(str), (\"frozen\", \"offset\"))] = np.nan\n        if np.isfinite(v).any():", "                pass\n        if np.isfinite(v).any():"),
     ("n07_no_cutoff_apogee", P, "            elif i > fin[0] + 5:", "            elif False:"),
     ("n08_covered_edge_3", P, "    if w.size == 0 or w[0] - (t - half) > 1.0 + 1e-9 or (t + half) - w[-1] > 1.0 + 1e-9:", "    if w.size == 0 or w[0] - (t - half) > 3.0 + 1e-9 or (t + half) - w[-1] > 3.0 + 1e-9:"),
     # round 10, 5:07 PM and 5:15 PM briefs: edge-local detector support, red team survivors, V1
@@ -100,4 +100,20 @@ M = [
     ('g02_rival_rel_1pct', 'flightreplay/gate.py', 'RIVAL_REL = 0.02', 'RIVAL_REL = 0.01'),
     ('g03_rival_window_ignores_level', 'flightreplay/gate.py', '    while b < len(times) - 1 and near[b + 1] and times[b + 1] - times[b] <= GAP_S:', '    while b < len(times) - 1 and times[b + 1] - times[b] <= GAP_S:'),
     ('o01_unlisted_extremes_off', 'flightreplay/pipeline.py', '        ev_withheld += unlisted_extremes(ev, ev_withheld, vehicles)\n', ''),
+# round 13: continuity reference scan, step (offset) mask, orbit not-assessed fields, verify lock
+    ('e01_cont_first_window_only', 'flightreplay/physics.py', '        if len(ws) == 1:\n            ref = ws[0]', '        if True:\n            ref = ws[0]'),
+    ('e02_cont_no_rate_slack', 'flightreplay/physics.py', '                if sgn * ws[q][0] <= later + FLAT_RATE_KMHS:', '                if sgn * ws[q][0] <= later + 1e9:'),
+    ('e03_cont_no_ref_true', 'flightreplay/physics.py', '        if ref is None:\n            return False\n    back = ref[1]', '        if ref is None:\n            return True\n    back = ref[1]'),
+    ('e04_cont_max_short', 'flightreplay/physics.py', 'CONT_MAX_S = 24.0', 'CONT_MAX_S = 8.0'),
+    ('e05_step_allow_wide', 'flightreplay/physics.py', '            allow = max(abs(rb), abs(ra)) * 2 * GATE_JITTER_S + RESUME_V_KMH', '            allow = max(abs(rb), abs(ra)) * 2 * GATE_JITTER_S + 200.0'),
+    ('e06_step_allow_narrow', 'flightreplay/physics.py', '            allow = max(abs(rb), abs(ra)) * 2 * GATE_JITTER_S + RESUME_V_KMH', '            allow = max(abs(rb), abs(ra)) * 0 * GATE_JITTER_S + RESUME_V_KMH'),
+    ('e07_step_no_undo', 'flightreplay/physics.py', '                if s2 == -sgn:\n                    end = k2 + 1', '                if False:\n                    end = k2 + 1'),
+    ('e08_step_no_persist', 'flightreplay/physics.py', '                out[later] = True\n', '                pass\n'),
+    ('e09_step_mask_off', 'flightreplay/physics.py', '    if of.any():\n        d.loc[of, "speed_status"] = "offset"', '    if False:\n        d.loc[of, "speed_status"] = "offset"'),
+    ('e10_offset_not_nan_derived', 'flightreplay/physics.py', '            x[np.isin(out[c].to_numpy(object).astype(str), ("frozen", "offset"))] = np.nan', '            x[np.isin(out[c].to_numpy(object).astype(str), ("frozen",))] = np.nan'),
+    ('e11_offset_not_nan_extremes', 'flightreplay/physics.py', '                x[np.isin(d[c].to_numpy(object).astype(str), ("frozen", "offset"))] = np.nan', '                x[np.isin(d[c].to_numpy(object).astype(str), ("frozen",))] = np.nan'),
+    ('e12_orbit_keep_errors', 'crosscheck/orbit_check.py', '        out.pop("equivalent_errors", None)\n', ''),
+    ('e13_orbit_keep_apogee_diff', 'crosscheck/orbit_check.py', '            out[key].pop("apogee_minus_published_km", None)', '            pass'),
+    ('e14_orbit_keep_speed_name', 'crosscheck/orbit_check.py', '        out["pre_cutoff_speed_kmh"] = out.pop("speed_after_seco_kmh")', '        out["pre_cutoff_speed_kmh"] = out["speed_after_seco_kmh"]'),
+    ('e15_verify_no_lock', 'scripts/verify_all.py', '        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)', '        pass'),
 ]
