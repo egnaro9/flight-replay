@@ -5,7 +5,6 @@
    "seco_t": null,
    "state_t": 517,
    "state_source": "SECO withheld; figure from the last 6 read stage 2 samples (T+518 to 523), which precede the cutoff; pre-cutoff, not a validation",
-   "speed_after_seco_kmh": 27370.5,
    "alt_km": 137.86,
    "gamma_deg": -0.577,
    "lat_deg_approx": 22.25,
@@ -27,27 +26,21 @@
    "hypothesis_earth_relative": {
     "v_inertial_km_s": 7.7544,
     "perigee_km": -105.8,
-    "apogee_km": 151.4,
-    "apogee_minus_published_km": -104.6
+    "apogee_km": 151.4
    },
    "hypothesis_inertial": {
     "v_inertial_km_s": 7.6029,
     "perigee_km": -555.7,
-    "apogee_km": 140.4,
-    "apogee_minus_published_km": -115.6
+    "apogee_km": 140.4
    },
    "sensitivity_apogee_km": {
     "per_10_kmh": 0.6,
     "per_1_km_alt": 1.1,
     "per_0p1_deg_gamma": -5.1
    },
-   "equivalent_errors": {
-    "speed_kmh": -1743.3,
-    "speed_pct": -6.369,
-    "gamma_deg": 2.05
-   },
    "assessed": false,
    "status": "not assessed (SECO withheld)",
+   "pre_cutoff_speed_kmh": 27370.5,
    "verdict": "not assessed (SECO withheld): no pass or fail; the figures above come from pre-cutoff read samples and are not a validation"
   }
  },

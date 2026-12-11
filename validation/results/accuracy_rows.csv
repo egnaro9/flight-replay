@@ -107,7 +107,7 @@ f9a,development,1321,465,stage1,speed,1046.0,1046.0,1046.0,read,True,correct,rea
 f9a,development,1321,465,stage1,alt,5.7,5.7,5.7,read,True,correct,read_correct,False
 f9a,development,1323,467,stage1,speed,1023.0,1023.0,1023.0,read,True,correct,read_correct,False
 f9a,development,1323,467,stage1,alt,5.3,5.3,5.3,read,True,correct,read_correct,False
-f9a,development,1328,472,stage1,speed,971.0,971.0,971.0,read,True,correct,read_correct,False
+f9a,development,1328,472,stage1,speed,971.0,971.0,971.0,frozen,True,removed,removed,False
 f9a,development,1328,472,stage1,alt,4.3,4.3,4.3,read,True,correct,read_correct,False
 f9a,development,1336,480,stage1,speed,865.0,865.0,865.0,read,True,correct,read_correct,False
 f9a,development,1336,480,stage1,alt,2.6,2.6,2.6,read,True,correct,read_correct,False
@@ -227,7 +227,7 @@ f9a,reader holdout,1319,463,stage1,speed,1071.0,1071.0,1071.0,read,True,correct,
 f9a,reader holdout,1319,463,stage1,alt,6.1,6.1,6.1,read,True,correct,read_correct,False
 f9a,reader holdout,1326,470,stage1,speed,990.0,990.0,990.0,read,True,correct,read_correct,False
 f9a,reader holdout,1326,470,stage1,alt,4.7,4.7,4.7,read,True,correct,read_correct,False
-f9a,reader holdout,1334,478,stage1,speed,919.0,919.0,919.0,read,True,correct,read_correct,False
+f9a,reader holdout,1334,478,stage1,speed,919.0,919.0,919.0,frozen,True,removed,removed,False
 f9a,reader holdout,1334,478,stage1,alt,3.0,3.0,3.0,read,True,correct,read_correct,False
 f9a,reader holdout,1346,490,stage1,speed,418.0,418.0,418.0,read,True,correct,read_correct,False
 f9a,reader holdout,1346,490,stage1,alt,0.9,0.9,0.9,read,True,correct,read_correct,False
@@ -693,11 +693,11 @@ nrol,"new launch, reader frozen",1271,358,stage1,speed,4408.0,4408.0,4408.0,read
 nrol,"new launch, reader frozen",1271,358,stage1,alt,52.2,52.2,52.2,read,True,correct,read_correct,False
 nrol,"new launch, reader frozen",1284,371,stage1,speed,3230.0,3230.0,3230.0,read,True,correct,read_correct,False
 nrol,"new launch, reader frozen",1284,371,stage1,alt,38.8,38.8,38.8,read,True,correct,read_correct,False
-nrol,"new launch, reader frozen",1299,386,stage1,speed,2918.0,2918.0,2918.0,read,True,correct,read_correct,False
+nrol,"new launch, reader frozen",1299,386,stage1,speed,2918.0,2918.0,2918.0,frozen,True,removed,removed,False
 nrol,"new launch, reader frozen",1299,386,stage1,alt,27.1,27.1,27.1,read,True,correct,read_correct,False
-nrol,"new launch, reader frozen",1301,388,stage1,speed,2926.0,2926.0,2926.0,read,True,correct,read_correct,False
+nrol,"new launch, reader frozen",1301,388,stage1,speed,2926.0,2926.0,2926.0,frozen,True,removed,removed,False
 nrol,"new launch, reader frozen",1301,388,stage1,alt,25.6,25.6,25.6,read,True,correct,read_correct,False
-nrol,"new launch, reader frozen",1302,389,stage1,speed,2924.0,2924.0,2924.0,read,True,correct,read_correct,False
+nrol,"new launch, reader frozen",1302,389,stage1,speed,2924.0,2924.0,2924.0,frozen,True,removed,removed,False
 nrol,"new launch, reader frozen",1302,389,stage1,alt,24.8,24.8,24.8,read,True,correct,read_correct,False
 nrol,"new launch, reader frozen",1315,402,stage1,speed,2388.0,2388.0,2388.0,read,True,correct,read_correct,False
 nrol,"new launch, reader frozen",1315,402,stage1,alt,15.4,15.4,15.4,read,True,correct,read_correct,False
@@ -877,7 +877,7 @@ old23,"new launch, reader frozen",873,468,stage1,speed,1041.0,1041.0,1041.0,read
 old23,"new launch, reader frozen",873,468,stage1,alt,4.9,4.9,4.9,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",873,468,stage2,speed,21179.0,21179.0,21179.0,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",873,468,stage2,alt,156.0,156.0,156.0,read,True,correct,read_correct,False
-old23,"new launch, reader frozen",887,482,stage1,speed,894.0,894.0,894.0,read,True,correct,read_correct,False
+old23,"new launch, reader frozen",887,482,stage1,speed,894.0,894.0,894.0,frozen,True,removed,removed,False
 old23,"new launch, reader frozen",887,482,stage1,alt,2.0,2.0,2.0,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",887,482,stage2,speed,22492.0,22492.0,22492.0,read,True,correct,read_correct,False
 old23,"new launch, reader frozen",887,482,stage2,alt,155.0,155.0,155.0,read,True,correct,read_correct,False
