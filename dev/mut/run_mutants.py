@@ -12,7 +12,7 @@ import argparse, importlib, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FOCUS = ["tests/test_round14.py", "tests/test_round13.py", "tests/test_round12.py", "tests/test_round11.py", "tests/test_round10.py", "tests/test_round9.py", "tests/test_round8.py"]
+FOCUS = ["tests/test_round14_ab.py", "tests/test_round14.py", "tests/test_round13.py", "tests/test_round12.py", "tests/test_round11.py", "tests/test_round10.py", "tests/test_round9.py", "tests/test_round8.py"]
 
 
 def snapshot(dst):

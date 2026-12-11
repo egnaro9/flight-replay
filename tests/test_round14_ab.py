@@ -131,3 +131,18 @@ def test_hot_staging_does_not_touch_the_ship_seco(monkeypatch):
     assert gate._hot_staging(_ev("seco", "ship", 500), [], "starship") is None
     assert gate._hot_staging(_ev("meco", "booster", 139), [_ev("stage_sep", "ship", 146)],
                              "starship") == ("bound", 146)
+
+
+def test_b_does_not_judge_a_slow_stretch_before_floor_rate_thrust():
+    v = [10 * i for i in range(20)] + [140] * 12
+    assert gate._stall_reason({"key": "meco", "vehicle": "stage1", "t": 131}, _track(v)) is None
+
+
+def test_interval_bound_warning_text():
+    from flightreplay.pipeline import withheld_warnings
+    warns = []
+    sev = withheld_warnings([{"key": "meco", "label": "MECO", "t": 139, "t_hi": 146, "vehicle": "booster",
+                              "reason": gate.HOT_STAGING_REASON, "bound": "interval"}], warns, "ok")
+    assert sev == "warn"
+    assert warns == ["MECO reported only as a bound, between T+139 and T+146 s and at least the value "
+                     "given: " + gate.HOT_STAGING_REASON]
