@@ -180,6 +180,15 @@ def main():
     step("readme-test-count", rc_rtc == 0, last(out_rtc))
     step("deadgate (no CI check that cannot fail)", rc_dg == 0, last(out_dg))
 
+    # round 14: content hash of every run's outputs (all runs/*/telemetry.csv in name order, then all
+    # runs/*/telemetry.json; the same bytes as `cat runs/*/telemetry.csv runs/*/telemetry.json`),
+    # so a reviewer sees in the output itself which outputs a pass checked or wrote
+    import glob, hashlib
+    hsh = hashlib.sha256()
+    for fn in ("telemetry.csv", "telemetry.json"):
+        for fp in sorted(glob.glob(os.path.join(ROOT, "runs", "*", fn))):
+            hsh.update(open(fp, "rb").read())
+    print("runs-content sha256 (runs/*/telemetry.csv then runs/*/telemetry.json): %s" % hsh.hexdigest()[:16])
     print(f"\n{len(log) - len(fails)}/{len(log)} steps passed")
     if fails:
         print("FAILED:", ", ".join(fails))

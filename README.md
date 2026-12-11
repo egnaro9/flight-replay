@@ -756,7 +756,11 @@ error; it is fixed in the current code.
   side, same slot) is a discontinuity: a step outside the band of the two trends by more than
   2 s of the faster trend plus 6 km/h. The samples after it are marked 'offset' (warned, not
   evidence) until a step of the opposite sign undoes it, or, if none does, to the end of that
-  slot's data, so a persistent level shift (red team `f9a__peak_speed_stage1__step250_w1_pre_p_a-15`:
+  slot's data. A single step that is never undone therefore removes the whole rest of that
+  stage's speed as evidence, whatever follows (red team `old23__meco_stage1__drift-1.5_T20_L1`:
+  the snap-back at T+154 marks 320 stage 1 samples, T+154 to 504, offset, including the
+  boostback, entry burn and landing; every event after it on that stage is withheld or a bound),
+  so a persistent level shift (red team `f9a__peak_speed_stage1__step250_w1_pre_p_a-15`:
   +250 km/h from T+136, MECO 8248 exact before) now withholds MECO and a temporary bump is
   excluded. What still passes, not detected: a step within that allowance, which at 110 km/h
   per s (Falcon stage 1 before MECO) is up to about 226 km/h and at 50 km/h per s about
