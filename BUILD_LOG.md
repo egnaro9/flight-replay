@@ -875,3 +875,17 @@ Raw-sample justification for the new real-run frozen spans (telemetry.csv speed_
 - nrol T+375 to 395: 2766, 2756, 2769, 2789 at T+375 to 378 rising to 2892, 2870, 2842, 2808 at T+392 to 395 (a 21 s run, fitted slope +5.3 km/h per s, flicker +-34), then 2767, 2719, 2664 at T+396 to 398. Windows after the run have slopes -68.1 to -87.4 km/h per s and back-extrapolate to 2868, 2892, 2919, 2946 against the run's end level 2818 (50 to 179 km/h off).
 
 Why fail closed: in each case a run whose rate stays at or below the flat-rate limit is followed by data that fall far faster than the run, and extrapolated back they do not meet the run's end level. A real hover or a held display both look like this from the samples alone, so the samples are marked frozen and not used; no event changed on any real run. A hidden wrong value would be an event taken from a frozen sample; none of the nine real runs has an event inside these spans (the stage 1 events of f9a, old23 and nrol are all before T+262).
+
+### Round 13 verification (final tree; every run one at a time, never overlapping; verify_all now holds .git/verify_all.lock)
+
+| step | result |
+|---|---|
+| `verify_all.py` (write), 5:10 to 5:21 AM ET | 23/23 passed, 708 tests (the lock test no longer skips under verify: its lock file is FLIGHTREPLAY_VERIFY_LOCK; the first write at 4:47 AM counted 707 passed because the test skipped while the real run held the lock, and failed readme-test-count 707 vs 708; fixed, not retuned) |
+| `--check` pass 1, 5:21 to 5:32 AM | 23/23, 708 tests, tree hash 6cae7bc113ab7307 (clean tree) |
+| `--check` pass 2, 5:32 to 5:45 AM | 23/23, 708 tests, tree hash 6cae7bc113ab7307; log identical to pass 1 apart from the elapsed seconds |
+| leave-one-out (scripts/anomaly_loo.py) | unchanged: 17 event comparisons, 1 false flag (ng25 MECO -12.5, limit 4.5); thresholds sha256 aaec8948...a192 unchanged. No change because no anomaly input moved: all nine real runs have no changed event |
+| holdout frozen | unchanged: 704 values, read correct 687, read wrong 4, filled correct 6, removed 7 |
+| holdout current | unchanged from round 12: 704 values, read correct 688, read wrong 0, filled correct 6, filled wrong 0, removed 10. The 10 removals are the 5 old ones (ss13 booster speed T+411 truth 0; ng25 stage 2 speed T+495 truth 23700 and alt T+495 truth 252; ng25 stage 2 speed T+524 raw 26866 equals truth and alt T+524 raw 252 equals truth) and the 5 u432 stage 1 speeds (T+403, 406, 409, 412, 416; raw equals truth 5106, 5117, 5112, 5082, 4982). Round 13 added no holdout removal: the new frozen spans (f9a, old23, nrol) are not in the holdout truth |
+| mutants (98 = 83 + e01 to e15) | MUTANTS_RESULT |
+
+Human inputs in round 13: one more (4:07 AM) plus the 4:45 AM and 5:10 AM instructions. Fable calls: none (total spend unchanged, about $58.89).
