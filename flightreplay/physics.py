@@ -1000,26 +1000,84 @@ CONT_SKIP_S = 2.0     # s: samples this close after a flat run are skipped by _c
 #                      display that resumes may ramp to the true value over a second or two)
 
 
+CONT_MAX_S = 24.0      # s: latest start of the reference window after a flat run (round 13: a
+                       # catch-up ramp of up to 20 s plus CONT_SKIP_S, rounded up to whole seconds)
+
+
 def _continuous(t, x, a, b, slot=None):
-    """Round 12 (R12-4, trajectory continuity): a genuine flat phase leaves no hidden velocity
-    behind it. A least squares line through the read speeds from CONT_SKIP_S to CONT_SKIP_S +
-    SLOPE_WIN_S s after the run (same overlay slot, at least 3 samples), extrapolated back to the
-    run's last time, must land within FLAT_RES_KMH of the run's own fitted level there. A freeze
-    hides the change the vehicle made meanwhile, so the line after it sits off the flat level by
-    about the hidden change, whether the display resumes with a jump or a smooth ramp. True
-    (nothing to judge here) when fewer than 3 such samples exist; the exit is then judged by
-    _resolved."""
-    sl = np.ones(len(t), bool) if slot is None else (slot == slot[b])
-    k = np.flatnonzero(sl & (t >= t[b] + CONT_SKIP_S) & (t <= t[b] + CONT_SKIP_S + SLOPE_WIN_S))
-    if k.size < 3:
-        return True
-    r = _slope(t[k], x[k])
-    if r is None:
-        return True
-    back = float(np.mean(x[k]) + r * (t[b] - np.mean(t[k])))
+    """Round 12 (R12-4, trajectory continuity), round 13 (R13-2, reference beyond any catch-up
+    ramp): a genuine flat phase leaves no hidden velocity behind it. Reference: a least squares
+    line through SLOPE_WIN_S s of read speeds after the run (same overlay slot, contiguous read
+    data at steps of at most STILL_GAP_S s, at least 3 samples), extrapolated back to the run's
+    last time; it must land within FLAT_RES_KMH of the run's own fitted level there. A freeze
+    hides the change the vehicle made meanwhile, so the trajectory after it sits off the flat
+    level by about the hidden change, whether the display resumes with a jump or a ramp.
+    Round 13: a smooth catch-up ramp points back to the frozen level, so the reference window is
+    the first one, starting CONT_SKIP_S s after the run and moving on in 1 s steps up to
+    CONT_MAX_S s, that is not a catch-up ramp. A window is a catch-up ramp when its slope is
+    steeper, in the direction the speed moved before the run, than the slope of some later window
+    (up to CONT_MAX_S s) by more than FLAT_RATE_KMHS (the 0.25 g flat-rate limit): the display
+    is still catching up with the vehicle. If every window that can be compared is a ramp (the catch-up
+    runs into a gap, an overlay switch or the end of the data), the run is not continuous (fail
+    closed). True (nothing to judge here) when fewer than 3 samples follow 2 s after the run;
+    the exit is then judged by _resolved."""
+    n = len(t)
+    sl = np.ones(n, bool) if slot is None else (slot == slot[b])
+    # contiguous read data after the run on the same slot
+    c = b
+    while c + 1 < n and sl[c + 1] and t[c + 1] - t[c] <= STILL_GAP_S:
+        c += 1
+    t_end = t[c] if c > b else t[b]
+    # direction the speed moved in before the run (powered or braking)
+    k0 = np.flatnonzero(sl & (t >= t[a] - SLOPE_WIN_S) & (t < t[a]))
+    r_in = _slope(t[k0], x[k0]) if k0.size >= 3 else None
+    sgn = 1.0 if (r_in is None or r_in >= 0) else -1.0
+
+    def win(s):
+        k = np.flatnonzero(sl & (np.arange(n) > b) & (np.arange(n) <= c)
+                           & (t >= t[b] + s) & (t <= t[b] + s + SLOPE_WIN_S))
+        if k.size < 3 or t[k[-1]] - t[k[0]] < SLOPE_WIN_S - 1e-9:
+            return None
+        r = _slope(t[k], x[k])
+        if r is None:
+            return None
+        return r, float(np.mean(x[k]) + r * (t[b] - np.mean(t[k])))
+
+    first = win(CONT_SKIP_S)
+    if first is None:
+        # fewer than SLOPE_WIN_S s of data from CONT_SKIP_S s on: the round 12 short window
+        k = np.flatnonzero(sl & (np.arange(n) > b) & (np.arange(n) <= c) & (t >= t[b] + CONT_SKIP_S))
+        if k.size < 3:
+            return True
+        r = _slope(t[k], x[k])
+        if r is None:
+            return True
+        first = (r, float(np.mean(x[k]) + r * (t[b] - np.mean(t[k]))))
+        ref = first
+    else:
+        ws = [first]
+        s = CONT_SKIP_S + 1.0
+        while s <= CONT_MAX_S:
+            w = win(s)
+            if w is None:
+                break
+            ws.append(w)
+            s += 1.0
+        ref = None
+        if len(ws) == 1:
+            ref = ws[0]
+        else:
+            for q in range(len(ws) - 1):
+                later = min(sgn * w[0] for w in ws[q + 1:])
+                if sgn * ws[q][0] <= later + FLAT_RATE_KMHS:
+                    ref = ws[q]
+                    break
+        if ref is None:
+            return False
+    back = ref[1]
     # the run's level at its end: its own line over its last STILL_S s (robust to flicker; a
     # merged run can be long and slowly curving, so its whole-run line is not its end level)
-    e = np.flatnonzero((np.arange(len(t)) >= a) & (np.arange(len(t)) <= b) & (t >= t[b] - STILL_S))
+    e = np.flatnonzero((np.arange(n) >= a) & (np.arange(n) <= b) & (t >= t[b] - STILL_S))
     re = _slope(t[e], x[e])
     level = float(np.mean(x[e]) + (re or 0.0) * (t[b] - np.mean(t[e])))
     return abs(back - level) <= FLAT_RES_KMH
