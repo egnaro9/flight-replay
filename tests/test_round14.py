@@ -152,3 +152,72 @@ def test_r14_1_lagged_peak_with_an_offset_rival_is_a_bound(rt14):
     assert pk and pk[0]["bound"] == "lower"
     w = [x for x in d["events_withheld"] if x["key"] == "peak_speed" and x.get("vehicle") == "stage1"]
     assert w and "7960" in w[0]["reason"] and "offset" in w[0]["reason"]
+
+
+# ---- rule 9 (round 14): a cutoff is exact only if the overlay shows thrust up to it
+
+def _cut_track(v, vs=None):
+    n = len(v)
+    return pd.DataFrame({"mt": np.arange(float(n)), "speed_kmh": np.asarray(v, float),
+                         "speed_status": vs or ["read"] * n})
+
+
+def test_thrust_floor_constants_are_the_derived_ones():
+    assert gate.THRUST_RATE_KMHS == 30.0 and gate.COAST_RATE_KMHS == 13.0
+    assert gate.FLOOR_WIN_S == 2 and gate.FLOOR_JITTER_S == 1.0 and gate.FLOOR_ROUND_KMH == 1.0
+    assert gate.FLOOR_COAST_SKIP_S == 2 and gate.W == 10
+
+
+def test_a_held_powered_side_makes_the_cutoff_not_exact():
+    # rising 110 km/h per s, held 4 s (+8 flicker) just before the identified MECO at T+30
+    v = [5000.0 + 110 * k for k in range(40)]
+    for k in range(25, 29):
+        v[k] = v[24] + (8 if k % 2 else 0)
+    ev = {"key": "seco", "vehicle": "stage2", "t": 30}
+    r = gate._thrust_floor_reason(ev, _cut_track(v), "falcon")
+    assert r and "powered side" in r
+    # the same track without the hold is exact
+    v2 = [5000.0 + 110 * k for k in range(40)]
+    assert gate._thrust_floor_reason(ev, _cut_track(v2), "falcon") is None
+
+
+def test_the_powered_floor_at_its_edge():
+    # a 2 s window rising exactly 29 km/h (30 km/h per s over 1 s, less 1 km/h) passes, 28 fails
+    for rise, ok in ((29.0, True), (28.0, False)):
+        v = [5000.0 + 100 * k for k in range(20)] + [6900.0 + rise * 0.5 * k for k in range(1, 3)]
+        v += [v[-1] - 1.0 * k for k in range(1, 15)]
+        ev = {"key": "seco", "vehicle": "ship", "t": 21}
+        assert (gate._thrust_floor_reason(ev, _cut_track(v), "starship") is None) == ok
+
+
+def test_a_flat_coast_after_a_first_stage_meco_makes_it_not_exact():
+    # Falcon stage 1: powered up to T+30, then held 8 s instead of the 15 km/h per s coast
+    v = [5000.0 + 110 * k for k in range(31)] + [8300.0] * 8 + [8300.0 - 15 * k for k in range(1, 20)]
+    ev = {"key": "meco", "vehicle": "stage1", "t": 30}
+    r = gate._thrust_floor_reason(ev, _cut_track(v), "falcon")
+    assert r and "coast side" in r
+    v2 = [5000.0 + 110 * k for k in range(31)] + [8300.0 - 15 * k for k in range(1, 28)]
+    assert gate._thrust_floor_reason(ev, _cut_track(v2), "falcon") is None
+
+
+def test_no_coast_side_check_for_a_starship_seco():
+    # a nearly flat orbital coast after SECO is genuine
+    v = [25000.0 + 90 * k for k in range(31)] + [27700.0 - 0.5 * k for k in range(1, 20)]
+    ev = {"key": "seco", "vehicle": "ship", "t": 30}
+    assert gate._thrust_floor_reason(ev, _cut_track(v), "starship") is None
+
+
+def test_frozen_samples_count_as_displayed_for_the_floor():
+    v = [5000.0 + 110 * k for k in range(40)]
+    for k in range(24, 29):
+        v[k] = v[23]
+    vs = ["read"] * 24 + ["frozen"] * 5 + ["read"] * 11
+    ev = {"key": "seco", "vehicle": "stage2", "t": 30}
+    assert gate._thrust_floor_reason(ev, _cut_track(v, vs), "falcon")
+
+
+def test_r14_2_hold_at_meco_is_withheld(rt14):
+    d = rt14["f9a__peak_speed_stage1__xtrV_m10_k6_amp8_a-2"]
+    assert _ev(d, "meco", "stage1") == []
+    w = [x for x in d["events_withheld"] if x["key"] == "meco" and x.get("vehicle") == "stage1"]
+    assert w and "rule 9" in w[0]["reason"]
