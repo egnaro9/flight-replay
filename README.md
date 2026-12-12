@@ -550,7 +550,7 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 
 ### Orbit check (Starlink 15-18, SECO-1)
 
-This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and inertial speed. The 25 km pass threshold was chosen after seeing the result.
+This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and inertial speed. The 25 km pass threshold of this check was chosen after seeing the result on this launch, so it has no independent justification; the v1 insights orbit_truth verdict does not use it and takes its range from the display quantization alone (see v1 insights).
 
 **Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made: SECO withheld; figure from the last 6 read stage 2 samples (T+518 to 523), which precede the cutoff; pre-cutoff, not a validation.
 
@@ -1066,10 +1066,19 @@ error; it is fixed in the current code.
 - Wind is ignored in dynamic pressure. q uses the overlay speed (Earth-relative) as airspeed,
   both in `telemetry.json` and in the `density` section. Winds aloft change the true airspeed
   and are not modelled.
-- Soundings are not taken at the launch time or place. A radiosonde sounding can be up to 12 h
-  from the launch and comes from the station's location, not the flight path. It reaches only
-  to about 32 km. Above that the profile is USSA76 scaled, labelled as such, and is not a
-  measurement. With no sounding the section is a labelled USSA76 fallback.
+- Soundings are not taken at the launch time or place. For each run the sounding closest in time
+  to the launch is used (data/soundings, chosen from the station's 00Z and 12Z soundings of the
+  launch day and neighbours; a sounding must also reach 15 km, start below 1 km and have no gap
+  over 2 km). It must be within 6 h of the launch, a limit fixed in advance as half the 12 h
+  interval between soundings; beyond that the section is a labelled USSA76 fallback (ss14, whose
+  nearest Brownsville sounding is 11.2 h away, and which therefore uses USSA76). Within 3 h the
+  offset class is "near", from 3 to 6 h "far"; both carry a caution and the offset in
+  `sounding_offset_h`. Air density changes between soundings (4.4 percent at 12 km between the
+  Vandenberg soundings of 2026-11-22 12Z and 2026-11-23 00Z), so the ratios are point values with
+  an uncertainty of a few percent that is not quantified. The sounding comes from the station's
+  location, not the flight path, and reaches only to about 32 km (about 18 to 19 km for the
+  12Z Vandenberg and Cape Canaveral soundings). Above that the profile is USSA76 scaled, labelled
+  as such, and is not a measurement.
 - Telemetry q stays on USSA76. The frozen anomaly thresholds and the gated Max Q use it, so the
   sounding-based density does not change any event, threshold or flag. The two q figures can
   differ, and only the USSA76 one is gated.
@@ -1077,6 +1086,20 @@ error; it is fixed in the current code.
   `orbit_truth` is not assessed and gives no pass or fail (Starlink 15-18: SECO withheld). The
   reference is GCAT only; CelesTrak was unreachable from the build machine and Space-Track was
   not used. The comparison is a consistency check, not an accuracy measurement.
+- The `orbit_truth` verdict has no tolerance. The flight path angle comes from a line fit of
+  altitudes that the overlay shows in whole km (0.1 km below 100 km), so one display step changes
+  the angle by up to about 1 degree on Starship. The section evaluates the orbit at the extremes of
+  the display rounding of angle, altitude and speed (21 angles by 3 altitudes by 3 speeds) and
+  reports the resulting apogee and perigee ranges. The verdict is "inconsistent" only when the
+  published apogee lies entirely outside the apogee range, "not contradicted" when it lies inside,
+  and "not determinable" when some state in the range has no bound orbit. "Not contradicted" is
+  weaker than agreement: on ss13, ss14 and ss15 the apogee ranges are 144 to 219 km, 160 to 337 km
+  and 169 to 372 km against 195, 278 and 278 km published, so the check cannot tell a good
+  insertion from a poor one. The speed check is separate: the overlay speed minus the speed the
+  published orbit implies at the cutoff radius is -16.5, -39.5 and -44.0 km/h on ss13, ss14 and
+  ss15 (0.06 to 0.17 percent); the 1 km/h display step does not explain them and this README
+  does not claim a cause. The latitude used (from the approximate ground track) is not propagated
+  into the range.
 - Engine inferences are not engine telemetry. `engine_inferred` is computed from overlay speed
   and altitude under stated assumptions. It is always labelled inferred and given as a range. It
   says nothing measured about any engine.
