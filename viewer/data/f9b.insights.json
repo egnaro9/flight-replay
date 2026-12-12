@@ -2,6 +2,8 @@
  "density": {
   "density_source": "sounding 72393 VBG Vandenberg SFB CA 2026-10-31 00:00 (-4.08 h from launch)",
   "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
+  "offset_caution": "the sounding is more than 3.0 h from launch; the ratios are point values and the density can differ by several percent (4.4 percent at 12 km between two soundings 12 h apart at Vandenberg, 2026-11-22 12Z and 2026-11-23 00Z)",
+  "offset_class": "far",
   "profile": {
    "above_top": "USSA76 scaled above 34.065 km",
    "below_bottom": "USSA76 scaled below 0.121 km",
@@ -45,6 +47,7 @@
     "status": "assessed"
    }
   ],
+  "sounding_offset_h": -4.08,
   "source": "data/soundings/f9b.json",
   "status": "assessed",
   "vehicles": [
@@ -495,7 +498,7 @@
  "family_source": "meta.family",
  "name": "f9b",
  "orbit_truth": {
-  "apogee_tol_km": 25.0,
+  "apogee_range_km": null,
   "derived": {
    "apogee_km": null,
    "perigee_km": null,
@@ -511,14 +514,17 @@
   "flags": [],
   "implied_speed": {
    "delta_kmh": null,
+   "delta_range_kmh": null,
    "overlay_kmh": null,
+   "overlay_range_kmh": null,
    "published_kmh": null,
-   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied",
+   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied; the ranges are the overlay speed +- half of the 1 km/h display step",
    "status": "not assessed: SECO withheld (no SECO candidate found)"
   },
   "launch_tag": "2026-246",
   "notes": [
-   "no pass or fail claim beyond the numbers; verdict is only |apogee difference| <= APOGEE_TOL_KM"
+   "no pass or fail claim beyond the numbers; the verdict only says whether the published apogee (+-0.5 km) lies inside the derived apogee range from display quantization, no tolerance is applied",
+   "latitude comes from the approximate ground track and is not propagated into the range"
   ],
   "published": {
    "apogee_km": 271.0,
@@ -528,20 +534,6 @@
    "perigee_km": 135.0,
    "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used",
    "status": "assessed"
-  },
-  "sensitivity": {
-   "apogee_km": {
-    "per_0p1_deg_gamma": null,
-    "per_10_kmh": null,
-    "per_1_km_alt": null
-   },
-   "perigee_km": {
-    "per_0p1_deg_gamma": null,
-    "per_10_kmh": null,
-    "per_1_km_alt": null
-   },
-   "source": "derived orbit recomputed with overlay speed +10 km/h, altitude +1 km, gamma +0.1 deg",
-   "status": "not assessed: SECO withheld (no SECO candidate found)"
   },
   "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: nearest read sample within 2 s; altitude and gamma: line fit of read altitudes within 5 s; lat: approximate ground track)",
   "state": {
@@ -556,8 +548,24 @@
    "status": "not assessed: SECO withheld (no SECO candidate found)"
   },
   "status": "not assessed: SECO withheld (no SECO candidate found)",
+  "uncertainty": {
+   "alt_km": null,
+   "apogee_diff_km": null,
+   "apogee_km": null,
+   "contributions": {
+    "apogee_km_alt_only": null,
+    "apogee_km_gamma_only": null,
+    "apogee_km_speed_only": null
+   },
+   "gamma_deg": null,
+   "perigee_km": null,
+   "source": "display quantization: altitude step 1 km at 100 km or more and 0.1 km below, speed step 1 km/h, half a step is the possible rounding error; worst case slope error of the altitude line fit gives the gamma range; ranges are the min and max of the derived orbit over a grid of 21 or more gamma values (range ends and fitted gamma included) times altitude minus, zero, plus half a step times speed minus, zero, plus half a step; apogee_diff_km is the apogee range minus the published apogee; contributions are apogee extremes when only one input is varied",
+   "speed_kmh": null,
+   "status": "not assessed: SECO withheld (no SECO candidate found)"
+  },
   "vehicle": "stage2",
-  "verdict": null
+  "verdict": null,
+  "verdict_basis": "the verdict compares the published apogee (+-0.5 km, GCAT lists whole km) with the derived apogee range propagated from the display uncertainty (quantization of altitude and speed); no tolerance is applied; 'not contradicted' is weaker than agreement; apogee_range_km is the width of that range and is reported only"
  },
  "overlay_checks": {
   "source": "telemetry.json vehicles",

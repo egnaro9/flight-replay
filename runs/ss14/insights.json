@@ -1,74 +1,64 @@
 {
  "density": {
-  "density_source": "sounding 72250 BRO Brownsville TX 2026-09-29 00:00 (11.18 h from launch)",
+  "density_source": "USSA76 fallback: sounding is 11.18 h from launch, more than 6 h",
   "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
-  "profile": {
-   "above_top": "USSA76 scaled above 31.831 km",
-   "below_bottom": "USSA76 scaled below 0.014 km",
-   "bottom_km": 0.014,
-   "levels_dewpoint_capped": 0,
-   "levels_dry": 0,
-   "levels_skipped": 0,
-   "levels_used": 125,
-   "scale_bottom": 0.928,
-   "scale_top": 1.0,
-   "source": "data/soundings/ss14.json",
-   "status": "assessed",
-   "top_km": 31.831
-  },
+  "offset_caution": null,
+  "offset_class": null,
+  "profile": null,
   "ratios": [
    {
     "alt_km": 5.0,
-    "density_part": "sounding",
-    "ratio": 0.966,
-    "rho_sounding": 0.711,
-    "rho_ussa76": 0.736,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
     "source": "data/soundings/ss14.json vs flightreplay.physics.rho_ussa76",
-    "status": "assessed"
+    "status": "not assessed: no usable sounding"
    },
    {
     "alt_km": 10.0,
-    "density_part": "sounding",
-    "ratio": 1.01,
-    "rho_sounding": 0.418,
-    "rho_ussa76": 0.414,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
     "source": "data/soundings/ss14.json vs flightreplay.physics.rho_ussa76",
-    "status": "assessed"
+    "status": "not assessed: no usable sounding"
    },
    {
     "alt_km": 12.0,
-    "density_part": "sounding",
-    "ratio": 1.065,
-    "rho_sounding": 0.332,
-    "rho_ussa76": 0.312,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
     "source": "data/soundings/ss14.json vs flightreplay.physics.rho_ussa76",
-    "status": "assessed"
+    "status": "not assessed: no usable sounding"
    }
   ],
+  "sounding_offset_h": null,
   "source": "data/soundings/ss14.json",
-  "status": "assessed",
+  "status": "not assessed: USSA76 fallback: sounding is 11.18 h from launch, more than 6 h",
   "vehicles": [
    {
     "comparison": {
-     "q_delta_kpa": 1.185,
-     "q_ratio_sounding_over_telemetry": 1.03,
+     "q_delta_kpa": null,
+     "q_ratio_sounding_over_telemetry": null,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
-     "status": "assessed",
-     "t_delta_s": 0.0
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding",
+     "t_delta_s": null
     },
     "max_q_sounding": {
-     "alt_km": 11.2,
-     "alt_status": "read",
-     "density_part": "sounding",
-     "evidence": "read",
-     "q_kpa": 40.575,
-     "samples_filled": 2,
-     "samples_used": 183,
+     "alt_km": null,
+     "alt_status": null,
+     "density_part": null,
+     "evidence": null,
+     "q_kpa": null,
+     "samples_filled": 0,
+     "samples_used": 0,
      "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings/ss14.json",
-     "speed_kmh": 1699.0,
-     "speed_status": "read",
-     "status": "assessed",
-     "t": 69.0
+     "speed_kmh": null,
+     "speed_status": null,
+     "status": "not assessed: no usable sounding",
+     "t": null
     },
     "max_q_telemetry": {
      "q_kpa": 39.39,
@@ -77,16 +67,16 @@
      "t": 69.0
     },
     "ratio_at_max_q": {
-     "alt_km": 11.2,
-     "density_part": "sounding",
-     "ratio": 1.03,
-     "rho_sounding": 0.364,
-     "rho_ussa76": 0.354,
+     "alt_km": null,
+     "density_part": null,
+     "ratio": null,
+     "rho_sounding": null,
+     "rho_ussa76": null,
      "source": "data/soundings/ss14.json vs flightreplay.physics.rho_ussa76",
-     "status": "assessed"
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding"
     },
     "source": "telemetry.json vehicles.booster with data/soundings/ss14.json",
-    "status": "assessed",
+    "status": "not assessed: no usable sounding",
     "vehicle": "booster"
    },
    {
@@ -94,22 +84,22 @@
      "q_delta_kpa": null,
      "q_ratio_sounding_over_telemetry": null,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
-     "status": "not assessed: telemetry Max Q not assessed: no Max Q event for this vehicle in telemetry.json",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding",
      "t_delta_s": null
     },
     "max_q_sounding": {
-     "alt_km": 11.2,
-     "alt_status": "read",
-     "density_part": "sounding",
-     "evidence": "read",
-     "q_kpa": 40.575,
-     "samples_filled": 3,
-     "samples_used": 353,
+     "alt_km": null,
+     "alt_status": null,
+     "density_part": null,
+     "evidence": null,
+     "q_kpa": null,
+     "samples_filled": 0,
+     "samples_used": 0,
      "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings/ss14.json",
-     "speed_kmh": 1699.0,
-     "speed_status": "read",
-     "status": "assessed",
-     "t": 69.0
+     "speed_kmh": null,
+     "speed_status": null,
+     "status": "not assessed: no usable sounding",
+     "t": null
     },
     "max_q_telemetry": {
      "q_kpa": null,
@@ -118,16 +108,16 @@
      "t": null
     },
     "ratio_at_max_q": {
-     "alt_km": 11.2,
-     "density_part": "sounding",
-     "ratio": 1.03,
-     "rho_sounding": 0.364,
-     "rho_ussa76": 0.354,
+     "alt_km": null,
+     "density_part": null,
+     "ratio": null,
+     "rho_sounding": null,
+     "rho_ussa76": null,
      "source": "data/soundings/ss14.json vs flightreplay.physics.rho_ussa76",
-     "status": "assessed"
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding"
     },
     "source": "telemetry.json vehicles.ship with data/soundings/ss14.json",
-    "status": "assessed",
+    "status": "not assessed: no usable sounding",
     "vehicle": "ship"
    }
   ]
@@ -434,7 +424,7 @@
  "family_source": "meta.family",
  "name": "ss14",
  "orbit_truth": {
-  "apogee_tol_km": 25.0,
+  "apogee_range_km": 176.6,
   "derived": {
    "apogee_km": 229.58,
    "perigee_km": -27.412,
@@ -452,14 +442,23 @@
   ],
   "implied_speed": {
    "delta_kmh": -39.452,
+   "delta_range_kmh": [
+    -39.952,
+    -38.952
+   ],
    "overlay_kmh": 26503.0,
+   "overlay_range_kmh": [
+    26502.5,
+    26503.5
+   ],
    "published_kmh": 26542.452,
-   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied",
+   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied; the ranges are the overlay speed +- half of the 1 km/h display step",
    "status": "assessed"
   },
   "launch_tag": "2026-225",
   "notes": [
-   "no pass or fail claim beyond the numbers; verdict is only |apogee difference| <= APOGEE_TOL_KM"
+   "no pass or fail claim beyond the numbers; the verdict only says whether the published apogee (+-0.5 km) lies inside the derived apogee range from display quantization, no tolerance is applied",
+   "latitude comes from the approximate ground track and is not propagated into the range"
   ],
   "published": {
    "apogee_km": 278.0,
@@ -468,20 +467,6 @@
    "mission": "Ship 41",
    "perigee_km": -40.0,
    "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used",
-   "status": "assessed"
-  },
-  "sensitivity": {
-   "apogee_km": {
-    "per_0p1_deg_gamma": 9.554,
-    "per_10_kmh": 2.569,
-    "per_1_km_alt": 1.604
-   },
-   "perigee_km": {
-    "per_0p1_deg_gamma": -9.597,
-    "per_10_kmh": 6.535,
-    "per_1_km_alt": 2.528
-   },
-   "source": "derived orbit recomputed with overlay speed +10 km/h, altitude +1 km, gamma +0.1 deg",
    "status": "assessed"
   },
   "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: nearest read sample within 2 s; altitude and gamma: line fit of read altitudes within 5 s; lat: approximate ground track)",
@@ -497,8 +482,51 @@
    "status": "assessed"
   },
   "status": "assessed",
+  "uncertainty": {
+   "alt_km": [
+    163.955,
+    164.955
+   ],
+   "apogee_diff_km": [
+    -117.528,
+    59.072
+   ],
+   "apogee_km": [
+    160.472,
+    337.072
+   ],
+   "contributions": {
+    "apogee_km_alt_only": [
+     228.781,
+     230.381
+    ],
+    "apogee_km_gamma_only": [
+     160.972,
+     335.963
+    ],
+    "apogee_km_speed_only": [
+     229.455,
+     229.705
+    ]
+   },
+   "gamma_deg": [
+    0.0,
+    2.123
+   ],
+   "perigee_km": [
+    -135.863,
+    43.436
+   ],
+   "source": "display quantization: altitude step 1 km at 100 km or more and 0.1 km below, speed step 1 km/h, half a step is the possible rounding error; worst case slope error of the altitude line fit gives the gamma range; ranges are the min and max of the derived orbit over a grid of 21 or more gamma values (range ends and fitted gamma included) times altitude minus, zero, plus half a step times speed minus, zero, plus half a step; apogee_diff_km is the apogee range minus the published apogee; contributions are apogee extremes when only one input is varied",
+   "speed_kmh": [
+    26502.5,
+    26503.5
+   ],
+   "status": "assessed"
+  },
   "vehicle": "ship",
-  "verdict": "inconsistent"
+  "verdict": "not contradicted",
+  "verdict_basis": "the verdict compares the published apogee (+-0.5 km, GCAT lists whole km) with the derived apogee range propagated from the display uncertainty (quantization of altitude and speed); no tolerance is applied; 'not contradicted' is weaker than agreement; apogee_range_km is the width of that range and is reported only"
  },
  "overlay_checks": {
   "source": "telemetry.json vehicles",

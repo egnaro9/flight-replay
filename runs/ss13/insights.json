@@ -2,6 +2,8 @@
  "density": {
   "density_source": "sounding 72250 BRO Brownsville TX 2026-07-25 00:00 (1.15 h from launch)",
   "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
+  "offset_caution": "the ratios are point values for the sounding time; air density changes between soundings, so they carry an uncertainty of a few percent that is not quantified here",
+  "offset_class": "near",
   "profile": {
    "above_top": "USSA76 scaled above 32.699 km",
    "below_bottom": "USSA76 scaled below 0.007 km",
@@ -45,6 +47,7 @@
     "status": "assessed"
    }
   ],
+  "sounding_offset_h": 1.15,
   "source": "data/soundings/ss13.json",
   "status": "assessed",
   "vehicles": [
@@ -416,7 +419,7 @@
  "family_source": "meta.family",
  "name": "ss13",
  "orbit_truth": {
-  "apogee_tol_km": 25.0,
+  "apogee_range_km": 75.043,
   "derived": {
    "apogee_km": 144.449,
    "perigee_km": 43.635,
@@ -432,14 +435,23 @@
   "flags": [],
   "implied_speed": {
    "delta_kmh": -16.513,
+   "delta_range_kmh": [
+    -17.013,
+    -16.013
+   ],
    "overlay_kmh": 26502.0,
+   "overlay_range_kmh": [
+    26501.5,
+    26502.5
+   ],
    "published_kmh": 26518.513,
-   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied",
+   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied; the ranges are the overlay speed +- half of the 1 km/h display step",
    "status": "assessed"
   },
   "launch_tag": "2026-U04",
   "notes": [
-   "no pass or fail claim beyond the numbers; verdict is only |apogee difference| <= APOGEE_TOL_KM"
+   "no pass or fail claim beyond the numbers; the verdict only says whether the published apogee (+-0.5 km) lies inside the derived apogee range from display quantization, no tolerance is applied",
+   "latitude comes from the approximate ground track and is not propagated into the range"
   ],
   "published": {
    "apogee_km": 195.0,
@@ -448,20 +460,6 @@
    "mission": "Ship 40",
    "perigee_km": 8.0,
    "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used",
-   "status": "assessed"
-  },
-  "sensitivity": {
-   "apogee_km": {
-    "per_0p1_deg_gamma": 1.119,
-    "per_10_kmh": -0.0,
-    "per_1_km_alt": 1.0
-   },
-   "perigee_km": {
-    "per_0p1_deg_gamma": -1.121,
-    "per_10_kmh": 9.101,
-    "per_1_km_alt": 3.152
-   },
-   "source": "derived orbit recomputed with overlay speed +10 km/h, altitude +1 km, gamma +0.1 deg",
    "status": "assessed"
   },
   "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: nearest read sample within 2 s; altitude and gamma: line fit of read altitudes within 5 s; lat: approximate ground track)",
@@ -477,8 +475,51 @@
    "status": "assessed"
   },
   "status": "assessed",
+  "uncertainty": {
+   "alt_km": [
+    147.5,
+    148.5
+   ],
+   "apogee_diff_km": [
+    -51.051,
+    23.991
+   ],
+   "apogee_km": [
+    143.949,
+    218.991
+   ],
+   "contributions": {
+    "apogee_km_alt_only": [
+     143.949,
+     144.949
+    ],
+    "apogee_km_gamma_only": [
+     144.449,
+     218.016
+    ],
+    "apogee_km_speed_only": [
+     144.449,
+     144.449
+    ]
+   },
+   "gamma_deg": [
+    -1.061,
+    1.061
+   ],
+   "perigee_km": [
+    -31.716,
+    45.666
+   ],
+   "source": "display quantization: altitude step 1 km at 100 km or more and 0.1 km below, speed step 1 km/h, half a step is the possible rounding error; worst case slope error of the altitude line fit gives the gamma range; ranges are the min and max of the derived orbit over a grid of 21 or more gamma values (range ends and fitted gamma included) times altitude minus, zero, plus half a step times speed minus, zero, plus half a step; apogee_diff_km is the apogee range minus the published apogee; contributions are apogee extremes when only one input is varied",
+   "speed_kmh": [
+    26501.5,
+    26502.5
+   ],
+   "status": "assessed"
+  },
   "vehicle": "ship",
-  "verdict": "inconsistent"
+  "verdict": "not contradicted",
+  "verdict_basis": "the verdict compares the published apogee (+-0.5 km, GCAT lists whole km) with the derived apogee range propagated from the display uncertainty (quantization of altitude and speed); no tolerance is applied; 'not contradicted' is weaker than agreement; apogee_range_km is the width of that range and is reported only"
  },
  "overlay_checks": {
   "source": "telemetry.json vehicles",

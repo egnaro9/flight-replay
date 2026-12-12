@@ -1,27 +1,29 @@
 {
  "density": {
-  "density_source": "sounding 72393 VBG Vandenberg SFB CA 2026-11-23 00:00 (11.6 h from launch)",
+  "density_source": "sounding 72393 VBG Vandenberg SFB CA 2026-11-22 12:00 (-0.4 h from launch)",
   "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
+  "offset_caution": "the ratios are point values for the sounding time; air density changes between soundings, so they carry an uncertainty of a few percent that is not quantified here",
+  "offset_class": "near",
   "profile": {
-   "above_top": "USSA76 scaled above 31.659 km",
+   "above_top": "USSA76 scaled above 19.034 km",
    "below_bottom": "USSA76 scaled below 0.121 km",
    "bottom_km": 0.121,
    "levels_dewpoint_capped": 0,
    "levels_dry": 0,
    "levels_skipped": 0,
-   "levels_used": 102,
-   "scale_bottom": 1.011,
-   "scale_top": 0.928,
+   "levels_used": 63,
+   "scale_bottom": 1.02,
+   "scale_top": 0.994,
    "source": "data/soundings/nrol.json",
    "status": "assessed",
-   "top_km": 31.659
+   "top_km": 19.034
   },
   "ratios": [
    {
     "alt_km": 5.0,
     "density_part": "sounding",
-    "ratio": 1.003,
-    "rho_sounding": 0.739,
+    "ratio": 0.997,
+    "rho_sounding": 0.734,
     "rho_ussa76": 0.736,
     "source": "data/soundings/nrol.json vs flightreplay.physics.rho_ussa76",
     "status": "assessed"
@@ -29,8 +31,8 @@
    {
     "alt_km": 10.0,
     "density_part": "sounding",
-    "ratio": 1.004,
-    "rho_sounding": 0.415,
+    "ratio": 1.017,
+    "rho_sounding": 0.421,
     "rho_ussa76": 0.414,
     "source": "data/soundings/nrol.json vs flightreplay.physics.rho_ussa76",
     "status": "assessed"
@@ -38,37 +40,38 @@
    {
     "alt_km": 12.0,
     "density_part": "sounding",
-    "ratio": 0.99,
-    "rho_sounding": 0.309,
+    "ratio": 1.033,
+    "rho_sounding": 0.322,
     "rho_ussa76": 0.312,
     "source": "data/soundings/nrol.json vs flightreplay.physics.rho_ussa76",
     "status": "assessed"
    }
   ],
+  "sounding_offset_h": -0.4,
   "source": "data/soundings/nrol.json",
   "status": "assessed",
   "vehicles": [
    {
     "comparison": {
-     "q_delta_kpa": -0.015,
-     "q_ratio_sounding_over_telemetry": 1.0,
+     "q_delta_kpa": 0.789,
+     "q_ratio_sounding_over_telemetry": 1.023,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "assessed",
-     "t_delta_s": -4.0
+     "t_delta_s": -1.0
     },
     "max_q_sounding": {
-     "alt_km": 9.5,
+     "alt_km": 10.6,
      "alt_status": "read",
      "density_part": "sounding",
      "evidence": "read",
-     "q_kpa": 34.455,
+     "q_kpa": 35.259,
      "samples_filled": 0,
      "samples_used": 221,
      "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings/nrol.json",
-     "speed_kmh": 1422.0,
+     "speed_kmh": 1526.0,
      "speed_status": "read",
      "status": "assessed",
-     "t": 64.0
+     "t": 67.0
     },
     "max_q_telemetry": {
      "q_kpa": 34.47,
@@ -77,11 +80,11 @@
      "t": 68.0
     },
     "ratio_at_max_q": {
-     "alt_km": 9.5,
+     "alt_km": 10.6,
      "density_part": "sounding",
-     "ratio": 1.005,
-     "rho_sounding": 0.442,
-     "rho_ussa76": 0.44,
+     "ratio": 1.023,
+     "rho_sounding": 0.392,
+     "rho_ussa76": 0.384,
      "source": "data/soundings/nrol.json vs flightreplay.physics.rho_ussa76",
      "status": "assessed"
     },
@@ -311,7 +314,7 @@
  "family_source": "meta.family",
  "name": "nrol",
  "orbit_truth": {
-  "apogee_tol_km": 25.0,
+  "apogee_range_km": null,
   "derived": {
    "apogee_km": null,
    "perigee_km": null,
@@ -327,14 +330,17 @@
   "flags": [],
   "implied_speed": {
    "delta_kmh": null,
+   "delta_range_kmh": null,
    "overlay_kmh": null,
+   "overlay_range_kmh": null,
    "published_kmh": null,
-   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied",
+   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied; the ranges are the overlay speed +- half of the 1 km/h display step",
    "status": "not assessed: published perigee or apogee unknown"
   },
   "launch_tag": "2026-262",
   "notes": [
-   "no pass or fail claim beyond the numbers; verdict is only |apogee difference| <= APOGEE_TOL_KM"
+   "no pass or fail claim beyond the numbers; the verdict only says whether the published apogee (+-0.5 km) lies inside the derived apogee range from display quantization, no tolerance is applied",
+   "latitude comes from the approximate ground track and is not propagated into the range"
   ],
   "published": {
    "apogee_km": null,
@@ -344,20 +350,6 @@
    "perigee_km": null,
    "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used",
    "status": "withheld: published perigee or apogee unknown ('-')"
-  },
-  "sensitivity": {
-   "apogee_km": {
-    "per_0p1_deg_gamma": null,
-    "per_10_kmh": null,
-    "per_1_km_alt": null
-   },
-   "perigee_km": {
-    "per_0p1_deg_gamma": null,
-    "per_10_kmh": null,
-    "per_1_km_alt": null
-   },
-   "source": "derived orbit recomputed with overlay speed +10 km/h, altitude +1 km, gamma +0.1 deg",
-   "status": "not assessed: published perigee or apogee unknown"
   },
   "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: nearest read sample within 2 s; altitude and gamma: line fit of read altitudes within 5 s; lat: approximate ground track)",
   "state": {
@@ -372,8 +364,24 @@
    "status": "not assessed: published perigee or apogee unknown"
   },
   "status": "not assessed: published perigee or apogee unknown",
+  "uncertainty": {
+   "alt_km": null,
+   "apogee_diff_km": null,
+   "apogee_km": null,
+   "contributions": {
+    "apogee_km_alt_only": null,
+    "apogee_km_gamma_only": null,
+    "apogee_km_speed_only": null
+   },
+   "gamma_deg": null,
+   "perigee_km": null,
+   "source": "display quantization: altitude step 1 km at 100 km or more and 0.1 km below, speed step 1 km/h, half a step is the possible rounding error; worst case slope error of the altitude line fit gives the gamma range; ranges are the min and max of the derived orbit over a grid of 21 or more gamma values (range ends and fitted gamma included) times altitude minus, zero, plus half a step times speed minus, zero, plus half a step; apogee_diff_km is the apogee range minus the published apogee; contributions are apogee extremes when only one input is varied",
+   "speed_kmh": null,
+   "status": "not assessed: published perigee or apogee unknown"
+  },
   "vehicle": null,
-  "verdict": null
+  "verdict": null,
+  "verdict_basis": "the verdict compares the published apogee (+-0.5 km, GCAT lists whole km) with the derived apogee range propagated from the display uncertainty (quantization of altitude and speed); no tolerance is applied; 'not contradicted' is weaker than agreement; apogee_range_km is the width of that range and is reported only"
  },
  "overlay_checks": {
   "source": "telemetry.json vehicles",
