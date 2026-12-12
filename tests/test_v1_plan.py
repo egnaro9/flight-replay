@@ -108,7 +108,7 @@ def test_parse_hms():
 
 
 def test_registered_in_build():
-    assert build.SECTIONS[-1] == ("plan_vs_actual", plan.section)
+    assert ("plan_vs_actual", plan.section) in build.SECTIONS
     assert build.SECTIONS[0][0] == "events"
     assert len([n for n, _ in build.SECTIONS if n == "plan_vs_actual"]) == 1
 

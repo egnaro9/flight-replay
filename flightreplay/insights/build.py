@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from . import density
+from . import engine
 from . import orbit
 from . import overlay_checks
 from . import plan
@@ -195,6 +196,7 @@ SECTIONS = [
     (orbit.SECTION_NAME, orbit.section),
     (density.SECTION_NAME, density.section),
     (trends.SECTION_NAME, trends.section),
+    (engine.SECTION_NAME, engine.section),
 ]
 
 

@@ -11,6 +11,163 @@ the flight back on a 3D globe.
 
 *Starship Flight 15, replayed from numbers read off the webcast. Speed and the booster altitude are read; the ship altitude for 273 s (T+2:20 to T+6:52) is modelled because the overlay hides it (dotted), and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4).*
 
+## Not SpaceX data
+
+flightreplay analyzes public webcast overlays. Its output is not SpaceX data: it is what a
+template matcher read off video frames, plus values derived from those readings. The project is
+not affiliated with or endorsed by SpaceX. No webcast footage ships with this repository.
+
+## How the numbers are checked
+
+### What can go wrong when reading a webcast overlay
+
+- **Misread digits.** The reader can accept a wrong digit at a high score. On Starship Flight 15
+  it read an 8 as a 6 at correlation 0.887, above the 0.80 reject level. The 0.80 level rejects
+  unreadable strips; it does not guarantee that an accepted digit is right.
+- **Frozen or flickering display.** The overlay can hold a value for seconds while the vehicle
+  keeps moving, then resume. A held speed looks like an engine cutoff.
+- **Stalls, replays and clock glitches.** The stream can stall, repeat mission time already
+  shown, or show a clock that disagrees with the gauges.
+- **Stage mix-ups.** After separation the overlay shows two vehicles, the gauge pairs can swap
+  sides, and a G value can sit where a speed is expected.
+- **Hidden readouts.** Starship hides the ship altitude for several minutes (273 s on Flight 15)
+  and the booster readout during boostback. Those spans are modelled and marked `model`.
+- **Truncated data.** A webcast that ends early can hide a later peak, apogee or cutoff.
+- **Offsets, slow drift and display lag.** A step the acceleration trend cannot explain is marked
+  `offset`. A slow smooth drift and a constant display lag are not detected. Both are listed with
+  measured error sizes under Limitations.
+
+### The fail-closed rule
+
+Every event is one of three things:
+
+- **exact**: read samples of the event's own signal and stage cover the window around it, no
+  frame in that window was given to no stage or assigned on swapped sides, the detector decided
+  without falling back to another candidate, and the events it depends on are kept;
+- **a lower bound** (peak speed and apogee only, label ", at least", `bound: "lower"`): taken from
+  read samples only, with a warning, and not compared by the anomaly check;
+- **withheld**: listed in `events_withheld` with the reason, and printed as a "not reported"
+  warning.
+
+Samples that are implausibly still are marked `frozen`, and samples after an unexplained step are
+marked `offset`. They keep their value in `telemetry.csv` but are not evidence for any event. The
+tool withholds in those cases instead of smoothing over them. Exit code 3 means the outputs were
+written but a high-severity warning says they need review. The rules and their constants are in
+the Limitations section (`flightreplay/gate.py`).
+
+### One command regenerates the results
+
+```bash
+pip install -e ".[test,verify]"
+python scripts/verify_all.py
+```
+
+`scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
+evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
+broken-reader fleet and the test suite (760 tests). It then rewrites the results block in "How
+well it works". CI runs it with `--check`, which fails if this README no longer matches byte for
+byte.
+
+### Mutation testing
+
+- **Of the cleaning layer.** 240 trusted readings get planted reader faults (digit swaps, dropped
+  digits, decimal shifts, frozen frames, clock skips, junk runs). The current cleaning catches
+  1538 of 1597 material mutants (96.3 percent). The gate-era cleaning caught 1083 of 1597 (67.8
+  percent). The 59 survivors are described under "What survives".
+- **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`. The suite was checked
+  against 18 single-line parameter mutants of the package, and `tests/test_round1.py` holds the
+  targeted tests.
+- **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
+  The control must come out not detected, and it does. Two members (glyph-8-as-6 and stale-frame)
+  are also not detected, and the table says so.
+
+### Held-out flights, frozen code
+
+After red team round 1 the cleaning was frozen (`dev/freeze_r1/`, with SHA-256 hashes). Only then
+were three new launches (Starship Flight 13, Falcon 9 NG-25, Falcon 9 USSF-432) and a fresh seed
+drawn. `validation/holdout_r1.py` scores the frozen copy on them. The frozen-code result on 704
+values:
+
+| read correct | read wrong | filled correct | filled wrong | removed |
+|---|---|---|---|---|
+| 687 | 4 | 6 | 0 | 7 |
+
+The 4 wrong values all come from one new NG-25 overlay layout, where a G reading was taken as a
+stage 2 speed. The current code was changed after seeing them, so its rows for these launches are
+labelled in-sample. The truth is a transcription by a vision model with an AI spot check of 36
+strips; no human checked it.
+
+### Frozen anomaly thresholds
+
+`data/anomaly_thresholds.json` was fitted on eight normal flights and then frozen (sha256
+`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`, commit 76424d5). A missing or
+unreadable file, or one with any other hash, gives anomaly status `unavailable`, never a pass. The
+"Anomaly flags" section states what is not validated:
+
+- the freeze was not a blind test;
+- Starship has 2 normal flights and no out-of-sample check;
+- leave-one-out on the Falcon flights raises 1 false flag in 17 comparisons.
+
+### Independent review
+
+Red team rounds and cold critic reviews are recorded in [BUILD_LOG.md](BUILD_LOG.md), with what
+each found and what changed. The Limitations section names the red team repros that are now
+withheld and the ones that still pass undetected. Fixtures are under `tests/fixtures/`.
+
+### Outside ground truth
+
+- **GCAT orbital elements**: data from GCAT (J. McDowell, planet4589.org/space/gcat), released under CC-BY-4.0, McDowell, Jonathan C., 2020, General Catalog of Artificial Space Objects, https://planet4589.org/space/gcat. Cached rows and notice: `data/orbit/`. Published orbit: the published orbit of the Starlink 15-18
+  payloads is 245 x 256 km at 70.0 deg. The orbit comparison runs only where SECO is exact. For
+  Starlink 15-18 the SECO is withheld, so the check reports "not assessed", with no pass or fail.
+- **NOAA/NWS radiosonde soundings**, taken from the University of Wyoming archive: used by the
+  v1 insights to compare air density with the US Standard Atmosphere 1976 (see "v1 insights").
+- **Not used:** CelesTrak was unreachable from the build machine, and Space-Track was not used.
+- **SpaceX published timelines and webcast host callouts:** compared event by event in the
+  results block. Timelines are pre-launch nominal values, so differences of a few seconds are
+  expected.
+
+## v1 insights
+
+Each run also has `runs/<n>/insights.json`. It is built from `telemetry.json` and the outside
+sources above, and it changes nothing in `telemetry.json`. Every number in it carries its source
+and a status. Anything uncertain is withheld with a reason or given as a bound. Sections:
+
+| section | contents |
+|---|---|
+| `events` | each event as exact, bound or withheld (with the reason), beside the same event on past flights of the family |
+| `overlay_checks` | consistency checks on the overlay readings; flags only, they never change a value |
+| `plan_vs_actual` | derived event times against the archived SpaceX nominal timeline |
+| `orbit_truth` | the state after SECO propagated to an orbit and compared with GCAT elements, only where SECO is exact; otherwise not assessed, with the reason |
+| `density` | air density from the radiosonde sounding, or a labelled USSA76 fallback when no sounding is available |
+| `trends` | event times and values across the flights of a family |
+| `engine_inferred` | quantities inferred about the engines from speed and altitude; always labelled inferred, always given with ranges |
+
+The dynamic pressure in `telemetry.json` and `telemetry.csv` stays on USSA76, because the frozen
+anomaly thresholds and the gated events (Max Q) were computed with it. The sounding-based density
+appears only in `insights.json`. Known limits of the insights are listed under Limitations.
+
+## Prior work
+
+Extracting telemetry from SpaceX webcasts is not new. shahar603's
+[SpaceXtract](https://github.com/shahar603/SpaceXtract) extracts telemetry from SpaceX webcasts,
+and [Telemetry-Data](https://github.com/shahar603/Telemetry-Data) with its Launch Dashboard
+publishes and presents such data. This project builds on the same idea.
+
+What this tool adds:
+
+- per-event gating: each event is exact, a lower bound, or withheld, with the reason recorded;
+- frozen-display and offset detection that withholds the affected events rather than smoothing
+  across them;
+- a reproducible verification script (`scripts/verify_all.py`), with CI failing when the README
+  numbers no longer match;
+- mutation testing of the cleaning layer and of the test suite;
+- held-out scoring with frozen code (`validation/holdout_r1.py`, `dev/freeze_r1/`);
+- checks against outside ground truth (GCAT orbital elements, radiosonde soundings).
+
+## Demo and quick start
+
+The demo and the install steps follow.
+
 ## Quick start
 
 ```bash
@@ -901,6 +1058,37 @@ error; it is fixed in the current code.
   out-of-sample check; 1 false flag in 17 Falcon leave-one-out comparisons; thin baselines;
   the frozen file's Starship ship altitude band seconds T+139 to 424 were fitted on modelled seconds and are not compared: they are recorded as not assessed, `band_modelled`).
 - Not affiliated with or endorsed by SpaceX. No webcast footage is redistributed.
+
+- v1 insights (`runs/<n>/insights.json`) are derived from `telemetry.json` and outside sources.
+  They inherit every limit above: a withheld event stays withheld in `events`, and a bound stays
+  a bound. An insight section with a missing or unusable input is recorded as not assessed with
+  a reason, never as a pass.
+- Wind is ignored in dynamic pressure. q uses the overlay speed (Earth-relative) as airspeed,
+  both in `telemetry.json` and in the `density` section. Winds aloft change the true airspeed
+  and are not modelled.
+- Soundings are not taken at the launch time or place. A radiosonde sounding can be up to 12 h
+  from the launch and comes from the station's location, not the flight path. It reaches only
+  to about 32 km. Above that the profile is USSA76 scaled, labelled as such, and is not a
+  measurement. With no sounding the section is a labelled USSA76 fallback.
+- Telemetry q stays on USSA76. The frozen anomaly thresholds and the gated Max Q use it, so the
+  sounding-based density does not change any event, threshold or flag. The two q figures can
+  differ, and only the USSA76 one is gated.
+- The orbit comparison runs only where SECO is exact. Where SECO is withheld or missing,
+  `orbit_truth` is not assessed and gives no pass or fail (Starlink 15-18: SECO withheld). The
+  reference is GCAT only; CelesTrak was unreachable from the build machine and Space-Track was
+  not used. The comparison is a consistency check, not an accuracy measurement.
+- Engine inferences are not engine telemetry. `engine_inferred` is computed from overlay speed
+  and altitude under stated assumptions. It is always labelled inferred and given as a range. It
+  says nothing measured about any engine.
+- Overlay checks never change values. `overlay_checks` only raises flags. A flagged reading keeps
+  its value and status in `telemetry.csv` and `telemetry.json`, and a check without a flag is not
+  proof that the reading is right.
+- `plan_vs_actual` compares against SpaceX pre-launch nominal timelines. Differences of a few
+  seconds are expected and are not errors of the flight or of the tool. Max Q is biased late
+  (see above).
+- `trends` and the past-flight columns in `events` rest on the same thin baselines as the anomaly
+  check (Starship: 2 normal flights). Lower bounds and withheld events are shown as such and are
+  not treated as exact points.
 
 ## Repository layout
 

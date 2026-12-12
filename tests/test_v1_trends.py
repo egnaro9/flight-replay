@@ -66,7 +66,7 @@ def test_constants_pinned():
 def test_registry_appended_and_existing_kept():
     names = [n for n, _ in build.SECTIONS]
     assert names[0] == "events"
-    assert names[-1] == "trends"
+    assert "trends" in names
     assert len(names) == len(set(names)) and len(names) >= 6
     assert dict(build.SECTIONS)["trends"] is trends.section
 
