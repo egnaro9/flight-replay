@@ -159,3 +159,44 @@ def test_low_confidence_flag_warning_is_labelled():
     prof = dict(flag, kind="profile", confidence="low", floor_bound=False, quantity="speed_kmh",
                 t0=100, t1=110, at_t=105, max_abs_deviation=94.5, value=1.0, baseline_median=2.0)
     assert anomaly.flag_warning(prof).endswith("[low confidence: baseline of 2 flights]")
+
+
+# ---- found by search against mutants i03 and i05 (a hole step must not carry a trend, and the
+# trend after a hole step starts at the first read step after it). Synthetic ramps with a
+# 1 to 5 s hole; the expected marks are those of the committed step_mask.
+_NO_FALSE_OFFSET_T = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]
+_NO_FALSE_OFFSET_V = [4999, 5106, 5207, 5315, 5422, 5528, 5629, 5738, 5843, 5943, 6047, 6156, 6262, 6367, 6472, 6577, 6681, 6786, 6893, 6996, 7099, 7208, 7311, 7417, 7521, 7626, 7731, 7837, 7832, 8132, 8135, 8137, 8137, 8138, 8134, 8134, 8133, 8132, 8135, 8138, 8133, 8132, 8134, 8134, 8138]
+_REAL_OFFSET_T = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]
+_REAL_OFFSET_V = [5000, 5039, 5083, 5118, 5157, 5203, 5238, 5281, 5323, 5357, 5400, 5441, 5481, 5519, 5562, 5598, 5640, 5641, 5638, 5637, 5638, 5640, 5640, 5643, 5638, 5640, 5643, 5637, 5640, 5638, 5642, 5639, 5642, 5639, 5637, 5638, 5639, 5637, 5639, 5642, 5639, 5642, 5637, 5643, 5641, 5638, 5638, 5640]
+
+
+def test_a_hole_step_is_not_part_of_the_trend_so_no_false_offset():
+    t, v = np.array(_NO_FALSE_OFFSET_T, float), np.array(_NO_FALSE_OFFSET_V, float)
+    assert not physics.step_mask(t, v, np.ones(len(t), bool)).any()
+
+
+def test_the_trend_after_a_hole_step_starts_at_the_first_read_step_after_it():
+    t, v = np.array(_REAL_OFFSET_T, float), np.array(_REAL_OFFSET_V, float)
+    assert physics.step_mask(t, v, np.ones(len(t), bool)).sum() == 24
+
+
+def test_a_clockless_run_with_nothing_comparable_longer_than_3_strips_is_rejected():
+    for last, expected in ((152, "ok"), (153, "clockless_jump")):
+        df = _gf()
+        m = _hide(df, 150, last)
+        df.loc[m, "L1"] = "4.0"                     # a g reading in the speed slot: not comparable
+        r, info = _fit(df)
+        assert set(r.loc[m, "tb_reason"]) == {expected}
+
+
+def test_the_gate_applies_the_excluded_value_rule_to_an_extreme():
+    from flightreplay import gate
+    from test_round14 import _peak_track
+    v = np.r_[7000 + 10 * np.arange(50.0), 7490 - 5 * np.arange(50.0)]
+    v[80:81] = 7480.0
+    d = _peak_track(["read"] * 80 + ["offset"] * 1 + ["read"] * 19, v)
+    d["alt_km"] = 0.2                               # a low end of data: no unpowered fall to add speed
+    times, vals = gate.read_series(d, "speed_kmh")
+    ev = {"key": "peak_speed", "vehicle": "stage1", "t": 49, "value": 7490.0}
+    r = gate._extreme_reason(ev, d, set(), [], times, vals, float(vals.max()))
+    assert r and "7480" in r and "offset" in r
