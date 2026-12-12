@@ -16,6 +16,13 @@ SS_LAT, SS_INC, SS_ALT, SS_SPEED = 24.0, 26.5, 148.0, 26500.0
 HEADER = "#Launch_Tag\tLaunch_Date\tMission\tPerigee\tApogee\tApoflag\tInc\n"
 
 
+def reach_kw(d_speed=0.2, d_alt=0.2, gamma=0.2):
+    """Published pair (whole km, as GCAT lists) of a state inside the display box."""
+    sp = circular_speed_kmh() + d_speed
+    per, apo = orbit.derive(sp, ALT + d_alt, gamma, LAT, INC)
+    return {"perigee": "%d" % round(per), "apogee": "%d" % round(apo)}
+
+
 def circular_speed_kmh():
     r = orbit.r_local(LAT) + ALT
     vc = math.sqrt(398600.4418 / r)
@@ -143,7 +150,11 @@ def test_constants_pinned():
     assert orbit.NOT_ASSESSED == "not assessed: "
     assert orbit.WITHHELD == "withheld: "
     assert orbit.VERDICT_OK == "not contradicted"
-    assert orbit.VERDICT_BAD == "inconsistent"
+    assert not hasattr(orbit, "VERDICT_BAD") and not hasattr(orbit, "range_verdict")
+    assert orbit.PLATEAU_START_S == 2.0 and orbit.PLATEAU_END_S == 6.0
+    assert orbit.PLATEAU_MIN_SAMPLES == 3 and orbit.PLATEAU_MAX_SPREAD_KMH == 6.0
+    assert (orbit.JOINT_GAMMA_N, orbit.JOINT_ALT_N, orbit.JOINT_SPEED_N) == (201, 9, 9)
+    assert orbit.JOINT_REFINE_LEVELS == 3
     assert orbit.VERDICT_UNDET == "not determinable"
     assert orbit.REASON_GAMMA_UNBOUNDED == "gamma range not bounded"
     assert orbit.REASON_GRID_UNBOUND == ("some states inside the display uncertainty "
@@ -152,7 +163,7 @@ def test_constants_pinned():
     assert orbit.NOTE_LATITUDE == ("latitude comes from the approximate ground track "
                                    "and is not propagated into the range")
     assert orbit.ITEMS == ("published", "state", "derived", "difference",
-                           "implied_speed", "uncertainty")
+                           "implied_speed", "uncertainty", "joint")
     assert orbit.REQUIRED_COLUMNS == ("Launch_Tag", "Launch_Date", "Mission",
                                       "Perigee", "Apogee", "Inc")
     assert "CelesTrak unreachable" in orbit.TRUTH_SOURCE
@@ -210,14 +221,11 @@ def test_physics_r_local_and_round_trip():
     assert orbit.implied_speed_kmh(300.0, 300.0, 200.0, 25.0, 53.0) is None
 
 
-def test_range_verdict_boundary_no_tolerance():
-    assert orbit.range_verdict(75.0, 50.0, 100.0) == "not contradicted"
-    assert orbit.range_verdict(100.5, 50.0, 100.0) == "not contradicted"
-    assert orbit.range_verdict(100.501, 50.0, 100.0) == "inconsistent"
-    assert orbit.range_verdict(49.5, 50.0, 100.0) == "not contradicted"
-    assert orbit.range_verdict(49.499, 50.0, 100.0) == "inconsistent"
-    assert orbit.range_verdict(125.0, 50.0, 100.0) == "inconsistent"
-    assert orbit.range_verdict(26.0, 50.0, 100.0) == "inconsistent"
+def test_apogee_in_range_boundary_no_tolerance():
+    f = orbit.apogee_in_range
+    assert f(75.0, 50.0, 100.0) and f(100.5, 50.0, 100.0) and f(49.5, 50.0, 100.0)
+    assert not f(100.501, 50.0, 100.0) and not f(49.499, 50.0, 100.0)
+    assert not f(125.0, 50.0, 100.0) and not f(26.0, 50.0, 100.0)
 
 
 def test_slope_halfwidth_and_gamma_range():
@@ -248,7 +256,9 @@ def test_gamma_grid_contains_ends_and_fitted():
 
 
 def test_synthetic_assessed_not_contradicted(tmp_path):
-    out = run(tmp_path)
+    kw = reach_kw()
+    out = run(tmp_path, **kw)
+    pub_a, pub_p = float(kw["apogee"]), float(kw["perigee"])
     expect = orbit.r_local(LAT) + ALT - 6378.137
     assert out["status"] == "assessed"
     assert out["launch_tag"] == "2026-246" and out["vehicle"] == "stage2"
@@ -256,12 +266,12 @@ def test_synthetic_assessed_not_contradicted(tmp_path):
     assert out["state"]["gamma_deg"] == 0.0 and out["state"]["n_alt_samples"] == 11
     assert out["derived"]["apogee_km"] == pytest.approx(expect, abs=0.5)
     assert out["derived"]["perigee_km"] == pytest.approx(expect, abs=0.5)
-    assert out["difference"]["apogee_km"] == pytest.approx(expect - 250.0, abs=0.5)
+    assert out["difference"]["apogee_km"] == pytest.approx(expect - pub_a, abs=0.5)
     assert out["verdict"] == "not contradicted"
     assert out["verdict_basis"] == orbit.VERDICT_BASIS
     assert out["published"] == {
-        "status": "assessed", "source": orbit.TRUTH_SOURCE, "perigee_km": 240.0,
-        "apogee_km": 250.0, "inc_deg": 53.0, "mission": "Starlink Group 15-18",
+        "status": "assessed", "source": orbit.TRUTH_SOURCE, "perigee_km": pub_p,
+        "apogee_km": pub_a, "inc_deg": 53.0, "mission": "Starlink Group 15-18",
         "launch_date": "2026 Oct 31 0404:34"}
     imp = out["implied_speed"]
     assert imp["status"] == "assessed"
@@ -278,14 +288,17 @@ def test_synthetic_assessed_not_contradicted(tmp_path):
     assert unc["apogee_km"][0] <= out["derived"]["apogee_km"] <= unc["apogee_km"][1]
     assert unc["perigee_km"][0] <= out["derived"]["perigee_km"] <= unc["perigee_km"][1]
     assert unc["apogee_diff_km"] == pytest.approx(
-        [unc["apogee_km"][0] - 250.0, unc["apogee_km"][1] - 250.0], abs=0.002)
+        [unc["apogee_km"][0] - pub_a, unc["apogee_km"][1] - pub_a], abs=0.002)
     assert out["apogee_range_km"] == pytest.approx(
         unc["apogee_km"][1] - unc["apogee_km"][0], abs=0.002)
     assert sorted(unc["contributions"]) == ["apogee_km_alt_only", "apogee_km_gamma_only",
                                             "apogee_km_speed_only"]
     for pair in unc["contributions"].values():
         assert unc["apogee_km"][0] <= pair[0] <= pair[1] <= unc["apogee_km"][1]
-    assert out["notes"] == [orbit.NOTE_NO_CLAIM, orbit.NOTE_LATITUDE, orbit.NOTE_LATER_BURN]
+    assert out["notes"] == [orbit.NOTE_NO_CLAIM, orbit.NOTE_LATITUDE,
+                             orbit.NOTE_SPEED_ASSUMPTION, orbit.NOTE_LATER_BURN]
+    assert out["joint"]["reachable"] is True and out["joint"]["best_miss_km"] == 0.0
+    assert out["verdict_reason"] is None
     assert out["flags"] == []
     for k in orbit.ITEMS:
         assert out[k]["status"] == "assessed" and out[k]["source"]
@@ -294,7 +307,9 @@ def test_synthetic_assessed_not_contradicted(tmp_path):
 def test_synthetic_inconsistent_and_implied_withheld(tmp_path):
     out = run(tmp_path, perigee="300", apogee="500", flag="?")
     assert out["status"] == "assessed"
-    assert out["verdict"] == "inconsistent"
+    assert out["verdict"] == "not determinable"      # R17-1: a miss is never "inconsistent"
+    assert out["joint"]["reachable"] is False and out["joint"]["best_miss_km"] > 100.0
+    assert "joint miss" in out["verdict_reason"] and "inconsistent" not in out["verdict_reason"]
     assert out["uncertainty"]["status"] == "assessed"
     assert out["uncertainty"]["apogee_diff_km"][1] < -0.5
     assert out["implied_speed"]["status"].startswith("withheld: ")
@@ -308,7 +323,8 @@ def test_transatmospheric_still_compared(tmp_path):
     out = run(tmp_path, perigee="    -40")
     assert out["status"] == "assessed"
     assert out["flags"] == ["transatmospheric insertion"]
-    assert out["verdict"] in ("not contradicted", "inconsistent")
+    assert out["verdict"] in ("not contradicted", "not determinable")
+    assert "inconsistent" not in json.dumps(out)
     assert out["difference"]["perigee_km"] > 200.0
 
 
@@ -338,7 +354,9 @@ def test_ss13_like_not_contradicted(tmp_path):
     assert unc["speed_kmh"] == [26499.5, 26500.5]
     assert unc["apogee_km"][0] < 146.0 and unc["apogee_km"][1] > 195.0
     assert unc["apogee_diff_km"][0] < 0.0 < unc["apogee_diff_km"][1]
-    assert out["verdict"] == "not contradicted"
+    # R17-1: the apogee alone is in range, the published pair (30, 195) is not reachable
+    assert out["verdict"] in ("not contradicted", "not determinable")
+    assert (out["verdict"] == "not contradicted") == out["joint"]["reachable"]
 
 
 def test_ss13_like_old_single_gamma_verdict_is_gone(tmp_path):
@@ -346,19 +364,23 @@ def test_ss13_like_old_single_gamma_verdict_is_gone(tmp_path):
     # the old rule (|apogee difference| <= 25 km at gamma 0) would have said inconsistent
     assert abs(out["difference"]["apogee_km"]) > 25.0
     assert out["verdict"] != "inconsistent"
+    assert "inconsistent" not in json.dumps(out)
     assert "apogee_tol_km" not in out and "sensitivity" not in out
 
 
-# (b) far outside the range
-def test_ss13_like_far_outside_is_inconsistent(tmp_path):
+# (b) far outside the range: not determinable with the reason, never "inconsistent"
+def test_ss13_like_far_outside_is_not_determinable(tmp_path):
     out = run_ss13(tmp_path, perigee="300", apogee="400")
     assert out["status"] == "assessed"
     assert out["uncertainty"]["status"] == "assessed"
     assert out["uncertainty"]["apogee_km"][1] < 399.5
-    assert out["verdict"] == "inconsistent"
+    assert out["verdict"] == "not determinable"
+    assert out["joint"]["reachable"] is False and out["joint"]["best_miss_km"] > 100.0
+    assert "best joint miss" in out["verdict_reason"] and "assumption" in out["verdict_reason"]
+    assert out["joint"]["residual_speed_gap_kmh"] is None      # cutoff radius outside 300 to 400 km
     out = run_ss13(tmp_path, perigee="30", apogee="100")
     assert out["uncertainty"]["apogee_km"][0] > 100.5
-    assert out["verdict"] == "inconsistent"
+    assert out["verdict"] == "not determinable"
 
 
 # (c) range extremes equal brute force derive()
@@ -510,14 +532,15 @@ def test_fail_seco_missing_or_ambiguous(tmp_path):
 
 
 def test_read_window_speed(tmp_path):
+    """The speed sample nearest SECO (for latitude) must be read and within 2 s; the
+    plateau samples after the event stay read."""
     for off, ok in ((2, True), (-2, True), (3, False)):
         doc = make_doc()
         v = doc["vehicles"]["stage2"]
-        v["speed_status"] = ["read" if t == TS + off else "filled" for t in v["t"]]
+        v["speed_status"] = ["read" if (t == TS + off or t > TS + 3) else "filled" for t in v["t"]]
         out = run(tmp_path, doc)
         if ok:
             assert out["status"] == "assessed"
-            assert out["state"]["speed_sample_t"] == float(TS + off)
         else:
             assert_not_assessed(out, "no read speed sample within 2 s")
 
@@ -682,7 +705,9 @@ def check_committed(sec):
         assert unc["apogee_km"] is None and sec["apogee_range_km"] is None
         return
     if unc["status"] == "assessed":
-        assert sec["verdict"] in (orbit.VERDICT_OK, orbit.VERDICT_BAD)
+        assert sec["verdict"] in (orbit.VERDICT_OK, orbit.VERDICT_UNDET)
+        assert (sec["verdict"] == orbit.VERDICT_OK) == (sec["joint"]["reachable"] is True)
+        assert "inconsistent" not in json.dumps(sec)
         lo, hi = unc["apogee_diff_km"]
         assert lo - 0.002 <= sec["difference"]["apogee_km"] <= hi + 0.002
         a_lo, a_hi = unc["apogee_km"]
@@ -736,3 +761,202 @@ def test_committed_starship_runs_range_contains_base_and_deterministic():
         check_committed(one)
     if not found:
         pytest.skip("no committed starship runs present")
+
+
+# ---- round 17 -------------------------------------------------------------------------
+
+RAMP = {0: 26502.0, 1: 26508.0, 2: 26510.0, 3: 26510.0, 4: 26510.0, 5: 26510.0,
+        6: 26509.0, 7: 26509.0}
+
+
+def ss13_ramp(plateau=RAMP, status=None):
+    """ss13-like with the speed at the event 8 km/h under the plateau (R17-2 repro)."""
+    doc = make_ss13()
+    t = list(range(TS - 5, TS + 9))
+    v = doc["vehicles"]["ship"]
+    v["t"] = [float(x) for x in t]
+    v["speed_kmh"] = [plateau.get(x - TS, 26482.0) for x in t]
+    v["alt_km"] = [SS_ALT] * len(t)
+    v["lat"] = [SS_LAT] * len(t)
+    v["lon"] = [0.0] * len(t)
+    v["speed_status"] = [(status or {}).get(x - TS, "read") for x in t]
+    v["alt_status"] = ["read"] * len(t)
+    return doc
+
+
+def test_plateau_constants_documented_up_front():
+    # window and spread limit come from the cutoff physics, not from any flight
+    assert orbit.PLATEAU_START_S < orbit.PLATEAU_END_S
+    assert "tail-off" in Path(orbit.__file__).read_text(encoding="utf-8")
+
+
+def test_r17_2_speed_is_plateau_median_not_event_sample(tmp_path):
+    out = run_ss13(tmp_path, ss13_ramp())
+    st = out["state"]
+    assert st["speed_event_kmh"] == 26502.0
+    assert st["speed_kmh"] == 26510.0 == statistics_median([26510.0, 26510.0, 26510.0, 26510.0, 26509.0])
+    assert st["plateau_window_s"] == [2.0, 6.0] and st["n_plateau_samples"] == 5
+    assert st["plateau_spread_kmh"] == 1.0
+    imp = out["implied_speed"]
+    assert imp["overlay_kmh"] == 26510.0
+    assert imp["overlay_range_kmh"] == [26508.5, 26510.5]       # min - 0.5, max + 0.5
+    assert imp["delta_range_kmh"] == pytest.approx(
+        [26508.5 - imp["published_kmh"], 26510.5 - imp["published_kmh"]], abs=0.002)
+    # the event time sample would give a delta 8 km/h lower: it must not be the value used
+    assert imp["delta_kmh"] == pytest.approx(26510.0 - imp["published_kmh"], abs=0.002)
+    assert out["uncertainty"]["speed_kmh"] == [26508.5, 26510.5]
+
+
+def statistics_median(xs):
+    xs = sorted(xs)
+    return xs[len(xs) // 2] if len(xs) % 2 else 0.5 * (xs[len(xs) // 2 - 1] + xs[len(xs) // 2])
+
+
+def test_r17_2_spread_widens_the_ranges(tmp_path):
+    narrow = run_ss13(tmp_path, ss13_ramp())
+    wide_out = run_ss13(tmp_path, ss13_ramp({**RAMP, 6: 26506.0}))
+    assert wide_out["state"]["plateau_spread_kmh"] == 4.0
+    assert wide_out["uncertainty"]["speed_kmh"] == [26505.5, 26510.5]
+    # at this cutoff the speed is under circular, so only the perigee end moves with the speed
+    a, b = narrow["uncertainty"]["perigee_km"], wide_out["uncertainty"]["perigee_km"]
+    assert b[0] < a[0] and b[1] == a[1]
+
+
+def test_r17_2_plateau_window_edges(tmp_path):
+    plateau = {k: 26400.0 for k in range(-5, 9)}
+    plateau.update({0: 26502.0, 2: 26510.0, 3: 26510.0, 4: 26510.0, 5: 26510.0, 6: 26510.0})
+    doc = ss13_ramp(plateau)
+    v = doc["vehicles"]["ship"]
+    # samples at +1.99 and +6.01 s lie outside the window, +2.0 and +6.0 inside
+    v["t"] += [TS + 1.99, TS + 6.01]
+    v["speed_kmh"] += [26400.0, 26400.0]
+    v["alt_km"] += [SS_ALT, SS_ALT]
+    v["lat"] += [SS_LAT, SS_LAT]
+    v["lon"] += [0.0, 0.0]
+    v["speed_status"] += ["read", "read"]
+    v["alt_status"] += ["read", "read"]
+    out = run_ss13(tmp_path, doc)
+    assert out["status"] == "assessed"
+    assert out["state"]["n_plateau_samples"] == 5 and out["state"]["plateau_spread_kmh"] == 0.0
+    assert out["state"]["speed_kmh"] == 26510.0
+
+
+def test_r17_2_fail_closed_without_a_plateau(tmp_path):
+    few = ss13_ramp(status={k: "filled" for k in (2, 3, 4, 5, 6, 7)})
+    out = run_ss13(tmp_path, few)
+    assert_not_assessed(out, "no post cutoff speed plateau")
+    assert "fewer than 3 read speed samples" in out["status"]
+    # data end right after the event
+    doc = ss13_ramp()
+    v = doc["vehicles"]["ship"]
+    keep = [i for i, t in enumerate(v["t"]) if t <= TS + 1]
+    for key in ("t", "speed_kmh", "alt_km", "lat", "lon", "speed_status", "alt_status"):
+        v[key] = [v[key][i] for i in keep]
+    assert_not_assessed(run_ss13(tmp_path, doc), "no post cutoff speed plateau")
+    # still accelerating: spread above the limit
+    rising = ss13_ramp({0: 26400.0, 2: 26450.0, 3: 26480.0, 4: 26510.0, 5: 26540.0, 6: 26570.0})
+    out = run_ss13(tmp_path, rising)
+    assert_not_assessed(out, "no post cutoff speed plateau")
+    assert "exceeds 6 km/h" in out["status"]
+    # exactly at the limit is accepted
+    ok = ss13_ramp({0: 26502.0, 2: 26510.0, 3: 26510.0, 4: 26504.0, 5: 26507.0, 6: 26507.0})
+    assert run_ss13(tmp_path, ok)["state"]["plateau_spread_kmh"] == 6.0
+    assert run_ss13(tmp_path, ok)["status"] == "assessed"
+
+
+def test_r17_1_ss13_like_joint_miss_is_not_contradicted_but_not_determinable(tmp_path):
+    out = run_ss13(tmp_path, ss13_ramp(), perigee="8", apogee="195")
+    j = out["joint"]
+    assert out["status"] == "assessed"
+    # the apogee alone is inside the range ...
+    unc = out["uncertainty"]
+    assert unc["apogee_km"][0] - 0.5 <= 195.0 <= unc["apogee_km"][1] + 0.5
+    # ... but the pair is not reachable within the display rounding
+    assert j["status"] == "assessed" and j["reachable"] is False
+    assert 0.5 < j["best_miss_km"] < 10.0
+    assert j["residual_speed_gap_kmh"] > 5.0
+    assert out["verdict"] == "not determinable"
+    r = out["verdict_reason"]
+    assert "best joint miss %.1f km" % j["best_miss_km"] in r
+    assert "residual speed gap %.1f km/h" % j["residual_speed_gap_kmh"] in r
+    assert "Earth-relative with the co-rotation removed" in r and "assumption" in r
+    assert "wrong" not in r and "inconsistent" not in json.dumps(out)
+    assert orbit.NOTE_SPEED_ASSUMPTION in out["notes"]
+    # the reported best state really gives that miss
+    d = orbit.derive(j["best_speed_kmh"], j["best_alt_km"], j["best_gamma_deg"], SS_LAT, 26.5)
+    assert max(abs(d[0] - 8.0), abs(d[1] - 195.0)) - 0.5 == pytest.approx(j["best_miss_km"], abs=0.1)
+
+
+def test_r17_1_reachable_pair_is_not_contradicted(tmp_path):
+    base = run_ss13(tmp_path, ss13_ramp(), perigee="8", apogee="195")
+    j = base["joint"]
+    per, apo = j["best_perigee_km"], j["best_apogee_km"]
+    out = run_ss13(tmp_path, ss13_ramp(), perigee="%d" % round(per), apogee="%d" % round(apo))
+    assert out["joint"]["reachable"] is True and out["joint"]["best_miss_km"] == 0.0
+    assert out["verdict"] == "not contradicted" and out["verdict_reason"] is None
+
+
+def test_r17_1_joint_boundary_half_km_rounding(tmp_path):
+    base = run_ss13(tmp_path, ss13_ramp(), perigee="8", apogee="195")
+    # shift the published pair by whole km: the miss moves by about the same and stays reported
+    out = run_ss13(tmp_path, ss13_ramp(), perigee="8", apogee="190")
+    assert out["verdict"] in ("not contradicted", "not determinable")
+    assert (out["verdict"] == "not contradicted") == out["joint"]["reachable"]
+
+
+def test_joint_miss_agrees_with_dense_brute_force():
+    lat, inc = SS_LAT, 26.5
+    box = ((-0.9, 0.9), (147.5, 148.5), (26508.5, 26510.5))
+    for hp, ha in ((8.0, 195.0), (60.0, 200.0), (-40.0, 278.0)):
+        m, state, d = orbit.joint_miss(hp, ha, box, lat, inc)
+        best = min(
+            max(abs(r[0] - hp), abs(r[1] - ha))
+            for g in [box[0][0] + (box[0][1] - box[0][0]) * k / 360 for k in range(361)]
+            for a in (147.5, 148.0, 148.5) for v in (26508.5, 26509.5, 26510.5)
+            for r in [orbit.derive(v, a, g, lat, inc)] if r is not None)
+        assert m <= best + 1e-9           # the refined search is never worse than the plain grid
+        assert m == pytest.approx(max(abs(d[0] - hp), abs(d[1] - ha)), abs=1e-9)
+        assert box[0][0] <= state[0] <= box[0][1] and box[1][0] <= state[1] <= box[1][1]
+
+
+def test_joint_miss_none_when_no_bound_orbit():
+    assert orbit.joint_miss(0.0, 100.0, ((0.0, 0.0), (148.0, 148.0), (60000.0, 60000.0)), 24.0, 26.5) is None
+
+
+def test_committed_starship_speed_is_the_plateau_not_the_event_sample():
+    found = 0
+    for name in ("ss13", "ss14", "ss15"):
+        path = REPO / "runs" / name / "telemetry.json"
+        if not path.is_file():
+            continue
+        found += 1
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        ts = [e["t"] for e in doc["events"] if e.get("key") == "seco"][0]
+        v = doc["vehicles"]["ship"]
+        plat = sorted(x for t, x, s in zip(v["t"], v["speed_kmh"], v["speed_status"])
+                      if s == "read" and ts + 2 <= t <= ts + 6)
+        sec = orbit.section(doc, {"run_dir": path.parent, "root": REPO, "name": name,
+                                  "own_names": [name], "family": "starship"})
+        assert sec["state"]["speed_kmh"] == statistics_median(plat)
+        assert sec["state"]["speed_event_kmh"] != sec["state"]["speed_kmh"]   # R17-2 repro
+        assert sec["uncertainty"]["speed_kmh"] == [plat[0] - 0.5, plat[-1] + 0.5]
+        if sec["implied_speed"]["status"] == "assessed":
+            lo, hi = sec["implied_speed"]["delta_range_kmh"]
+            assert lo == pytest.approx(plat[0] - 0.5 - sec["implied_speed"]["published_kmh"], abs=0.002)
+            assert hi == pytest.approx(plat[-1] + 0.5 - sec["implied_speed"]["published_kmh"], abs=0.002)
+    if not found:
+        pytest.skip("no committed starship runs present")
+
+
+def test_committed_starship_joint_repro_is_not_called_not_contradicted():
+    """R17-1 repro: ss13, ss14 and ss15 must not read 'not contradicted' unless the pair is reachable."""
+    for name in ("ss13", "ss14", "ss15"):
+        path = REPO / "runs" / name / "insights.json"
+        if not path.is_file():
+            continue
+        sec = json.loads(path.read_text(encoding="utf-8"))["orbit_truth"]
+        assert sec["joint"]["status"] == "assessed"
+        assert (sec["verdict"] == "not contradicted") == (sec["joint"]["reachable"] is True)
+        if sec["joint"]["reachable"] is False:
+            assert sec["verdict"] == "not determinable"
+            assert "best joint miss" in sec["verdict_reason"] and "assumption" in sec["verdict_reason"]

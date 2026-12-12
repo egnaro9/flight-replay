@@ -29,6 +29,7 @@ Fail closed: any missing or uncertain input gives "not assessed: <reason>" and
 no derived number. telemetry.json is never written.
 """
 import math
+import statistics
 from pathlib import Path
 
 import numpy as np
@@ -53,6 +54,19 @@ ALT_STEP_SWITCH_KM = 100.0
 SPEED_STEP_KMH = 1.0
 GAMMA_GRID_N = 21
 PUBLISHED_ROUND_KM = 0.5    # GCAT lists whole km
+# Post cutoff speed plateau, frozen before any flight was scored with it. The SECO event
+# is an instant; the engine thrust tail-off takes about 2 s, so the plateau is the exact
+# (read) speed samples from PLATEAU_START_S to PLATEAU_END_S after the event. The speed
+# then falls slowly (gravity on a near horizontal path: about g * sin(gamma) per second,
+# up to about 1 km/h per s at 2 deg), so PLATEAU_MAX_SPREAD_KMH = 6 allows 4 s of that.
+PLATEAU_START_S = 2.0
+PLATEAU_END_S = 6.0
+PLATEAU_MIN_SAMPLES = 3
+PLATEAU_MAX_SPREAD_KMH = 6.0
+JOINT_GAMMA_N = 201          # joint search grid, then JOINT_REFINE_LEVELS finer passes
+JOINT_ALT_N = 9
+JOINT_SPEED_N = 9
+JOINT_REFINE_LEVELS = 3
 ROUND_DIGITS = 3
 STATUS_READ = "read"
 SECO_KEY = "seco"
@@ -61,42 +75,61 @@ ASSESSED = "assessed"
 NOT_ASSESSED = "not assessed: "
 WITHHELD = "withheld: "
 VERDICT_OK = "not contradicted"
-VERDICT_BAD = "inconsistent"
 VERDICT_UNDET = "not determinable"
 REASON_GAMMA_UNBOUNDED = "gamma range not bounded"
 REASON_GRID_UNBOUND = "some states inside the display uncertainty have no bound orbit"
+REASON_NO_PLATEAU = "no post cutoff speed plateau"
 REASON_SLOPE = "slope uncertainty of the altitude fit not computable"
 FLAG_TRANSATMOSPHERIC = "transatmospheric insertion"
 FLAG_UNCERTAIN = "published orbit flagged uncertain in GCAT (Apoflag ?)"
 NOTE_LATER_BURN = ("the published orbit may include a later second stage burn "
                    "(Falcon Starlink): compare apogee primarily")
 NOTE_NO_CLAIM = ("no pass or fail claim beyond the numbers; the verdict only says "
-                 "whether the published apogee (+-0.5 km) lies inside the derived "
-                 "apogee range from display quantization, no tolerance is applied")
+                 "whether the published perigee and apogee (+-0.5 km each) can both be "
+                 "reached from one state inside the display rounding range, no "
+                 "tolerance is applied, and a miss is never read as a wrong published orbit")
+NOTE_SPEED_ASSUMPTION = ("the overlay speed is assumed to be Earth-relative with the "
+                         "co-rotation removed; that definition is an assumption, not "
+                         "something the overlay states")
 NOTE_LATITUDE = ("latitude comes from the approximate ground track and is not "
                  "propagated into the range")
-VERDICT_BASIS = ("the verdict compares the published apogee (+-0.5 km, GCAT lists "
-                 "whole km) with the derived apogee range propagated from the display "
-                 "uncertainty (quantization of altitude and speed); no tolerance is "
-                 "applied; 'not contradicted' is weaker than agreement; "
-                 "apogee_range_km is the width of that range and is reported only")
+VERDICT_BASIS = ("the verdict asks whether one state inside the display rounding range "
+                 "(flight path angle from the worst case altitude slope, altitude and "
+                 "speed each +- half a display step, speed range widened by the spread of "
+                 "the post cutoff plateau) gives both the published perigee and the "
+                 "published apogee (+-0.5 km, GCAT lists whole km); no tolerance is "
+                 "applied; 'not contradicted' is weaker than agreement; when the pair "
+                 "cannot be reached the verdict is 'not determinable' with the miss in "
+                 "km and the residual speed gap, never a claim that the published orbit "
+                 "is wrong; apogee_range_km is the width of the apogee range and is "
+                 "reported only")
+JOINT_SOURCE = ("search over the display rounding box (gamma range x altitude +- half a "
+                "step x speed range) for the state whose derived perigee and apogee are "
+                "closest to the published pair; best_miss_km is the larger of the two "
+                "differences minus 0.5 km (GCAT whole km rounding), 0 when reachable; "
+                "the search is an upper bound of the true miss; residual_speed_gap_kmh "
+                "is the distance from zero of the implied speed delta range, 0 if it "
+                "contains zero")
 TRUTH_SOURCE = (TRUTH_REL + " (GCAT launch catalog, planet4589.org/space/gcat); "
                 "CelesTrak unreachable from the build machine, not used; "
                 "Space-Track needs an account, not used")
 STATE_SOURCE = ("telemetry.json: exact SECO event and samples with status read only "
-                "(speed: nearest read sample within 2 s; altitude and gamma: line fit "
-                "of read altitudes within 5 s; lat: approximate ground track)")
+                "(speed: median of the read samples from 2 s to 6 s after the SECO "
+                "event, the post cutoff plateau, speed_event_kmh is the sample at the "
+                "event; altitude and gamma: line fit of read altitudes within 5 s of "
+                "the event; lat: approximate ground track at the event)")
 DERIVED_SOURCE = ("derived: overlay speed as Earth-relative, co-rotation removed, "
                   "vis-viva, heights above 6378.137 km")
 UNC_SOURCE = ("display quantization: altitude step 1 km at 100 km or more and 0.1 km "
               "below, speed step 1 km/h, half a step is the possible rounding error; "
               "worst case slope error of the altitude line fit gives the gamma range; "
+              "the speed range is the plateau minimum and maximum +- half a step; "
               "ranges are the min and max of the derived orbit over a grid of 21 or "
               "more gamma values (range ends and fitted gamma included) times altitude "
-              "minus, zero, plus half a step times speed minus, zero, plus half a step; "
+              "minus, zero, plus half a step times speed range ends and median; "
               "apogee_diff_km is the apogee range minus the published apogee; "
               "contributions are apogee extremes when only one input is varied")
-ITEMS = ("published", "state", "derived", "difference", "implied_speed", "uncertainty")
+ITEMS = ("published", "state", "derived", "difference", "implied_speed", "uncertainty", "joint")
 REQUIRED_COLUMNS = ("Launch_Tag", "Launch_Date", "Mission", "Perigee", "Apogee", "Inc")
 
 
@@ -248,14 +281,16 @@ def _extremes(states, lat, inc):
     return min(pers), max(pers), min(apos), max(apos)
 
 
-def propagate(speed, alt, gamma, g_lo, g_hi, lat, inc):
+def propagate(speed, alt, gamma, g_lo, g_hi, lat, inc, speed_lo=None, speed_hi=None):
     """Ranges of the derived orbit over the display uncertainty grid, or None
     when any grid state has no bound orbit."""
     h = 0.5 * alt_step(alt)
     s = 0.5 * SPEED_STEP_KMH
+    speed_lo = speed - s if speed_lo is None else speed_lo
+    speed_hi = speed + s if speed_hi is None else speed_hi
     gs = gamma_grid(g_lo, g_hi, gamma)
     alts = (alt - h, alt, alt + h)
-    speeds = (speed - s, speed, speed + s)
+    speeds = (speed_lo, speed, speed_hi)
     full = _extremes([(v, a, g) for g in gs for a in alts for v in speeds], lat, inc)
     only_g = _extremes([(speed, alt, g) for g in gs], lat, inc)
     only_a = _extremes([(speed, a, gamma) for a in alts], lat, inc)
@@ -269,12 +304,46 @@ def propagate(speed, alt, gamma, g_lo, g_hi, lat, inc):
     }
 
 
-def range_verdict(published_apogee_km, apogee_lo_km, apogee_hi_km):
-    """VERDICT_BAD only when the published apogee +- PUBLISHED_ROUND_KM lies
-    entirely outside the derived range. No tolerance."""
-    lo = apogee_lo_km - PUBLISHED_ROUND_KM
-    hi = apogee_hi_km + PUBLISHED_ROUND_KM
-    return VERDICT_OK if lo <= published_apogee_km <= hi else VERDICT_BAD
+def apogee_in_range(published_apogee_km, apogee_lo_km, apogee_hi_km):
+    """True when the published apogee +- PUBLISHED_ROUND_KM touches the derived range."""
+    return (apogee_lo_km - PUBLISHED_ROUND_KM <= published_apogee_km
+            <= apogee_hi_km + PUBLISHED_ROUND_KM)
+
+
+def _lin(lo, hi, n):
+    return [lo + (hi - lo) * k / (n - 1) for k in range(n)]
+
+
+def joint_miss(hp, ha, box, lat, inc):
+    """Closest approach of the derived (perigee, apogee) to the published pair over the
+    box ((gamma lo, hi), (alt lo, hi), (speed lo, hi)). Returns (miss_km, state) where
+    miss_km is the larger of the two absolute differences at the best state, or None
+    when no state has a bound orbit. The search is a grid followed by JOINT_REFINE_LEVELS
+    passes that shrink the box around the best state, so the miss is an upper bound of
+    the true minimum."""
+    (g0, g1), (a0, a1), (v0, v1) = box
+    best = None
+    ns = (JOINT_GAMMA_N, JOINT_ALT_N, JOINT_SPEED_N)
+    for level in range(JOINT_REFINE_LEVELS + 1):
+        for g in _lin(g0, g1, ns[0]):
+            for a in _lin(a0, a1, ns[1]):
+                for v in _lin(v0, v1, ns[2]):
+                    d = derive(v, a, g, lat, inc)
+                    if d is None or not (math.isfinite(d[0]) and math.isfinite(d[1])):
+                        continue
+                    m = max(abs(d[0] - hp), abs(d[1] - ha))
+                    if best is None or m < best[0]:
+                        best = (m, (g, a, v), d)
+        if best is None:
+            return None
+        (bg, ba, bv) = best[1]
+        gw, aw, vw = (g1 - g0) / (ns[0] - 1), (a1 - a0) / (ns[1] - 1), (v1 - v0) / (ns[2] - 1)
+        g0, g1 = max(box[0][0], bg - gw), min(box[0][1], bg + gw)
+        a0, a1 = max(box[1][0], ba - aw), min(box[1][1], ba + aw)
+        v0, v1 = max(box[2][0], bv - vw), min(box[2][1], bv + vw)
+        if level == 0:
+            ns = (21, 9, 9)
+    return best[0], best[1], best[2]
 
 
 def load_truth(root):
@@ -351,13 +420,15 @@ def _blank():
         "status": None, "source": TRUTH_SOURCE + "; " + STATE_SOURCE,
         "launch_tag": None, "vehicle": None, "verdict": None,
         "verdict_basis": VERDICT_BASIS, "apogee_range_km": None,
-        "flags": [], "notes": [NOTE_NO_CLAIM, NOTE_LATITUDE],
+        "flags": [], "notes": [NOTE_NO_CLAIM, NOTE_LATITUDE, NOTE_SPEED_ASSUMPTION],
         "published": {"status": None, "source": TRUTH_SOURCE, "perigee_km": None,
                       "apogee_km": None, "inc_deg": None, "mission": None,
                       "launch_date": None},
         "state": {"status": None, "source": STATE_SOURCE, "seco_t": None,
                   "speed_sample_t": None, "speed_kmh": None, "alt_km": None,
-                  "gamma_deg": None, "lat_deg": None, "n_alt_samples": None},
+                  "gamma_deg": None, "lat_deg": None, "n_alt_samples": None,
+                  "speed_event_kmh": None, "plateau_window_s": None,
+                  "n_plateau_samples": None, "plateau_spread_kmh": None},
         "derived": {"status": None, "source": DERIVED_SOURCE,
                     "perigee_km": None, "apogee_km": None},
         "difference": {"status": None, "source": "derived minus published (km)",
@@ -366,7 +437,8 @@ def _blank():
                           "source": ("vis-viva with a = Re + (hp + ha) / 2 on the published orbit "
                                      "at the cutoff radius, converted to Earth-relative; "
                                      "delta is overlay minus implied; the ranges are the "
-                                     "overlay speed +- half of the 1 km/h display step"),
+                                     "overlay speed range (plateau minimum and maximum +- half of the 1 km/h "
+                                     "display step)"),
                           "published_kmh": None, "overlay_kmh": None, "delta_kmh": None,
                           "overlay_range_kmh": None, "delta_range_kmh": None},
         "uncertainty": {"status": None, "source": UNC_SOURCE,
@@ -375,6 +447,11 @@ def _blank():
                         "contributions": {"apogee_km_gamma_only": None,
                                           "apogee_km_alt_only": None,
                                           "apogee_km_speed_only": None}},
+        "joint": {"status": None, "source": JOINT_SOURCE, "reachable": None,
+                  "best_miss_km": None, "best_gamma_deg": None, "best_alt_km": None,
+                  "best_speed_kmh": None, "best_perigee_km": None,
+                  "best_apogee_km": None, "residual_speed_gap_kmh": None},
+        "verdict_reason": None,
     }
 
 
@@ -387,22 +464,21 @@ def _stop(out, reason):
     return out
 
 
-def _uncertainty(unc, fit, ts, slope, speed, alt, gamma, lat, inc, ha):
-    """Fill the uncertainty item. Return (apogee lo, apogee hi) or None when withheld."""
+def _uncertainty(unc, fit, ts, slope, speed, alt, gamma, lat, inc, ha, spd_lo, spd_hi):
+    """Fill the uncertainty item. Return (apogee lo, apogee hi, box) or None when withheld."""
     dslope = slope_halfwidth([p[0] - ts for p in fit], [p[1] for p in fit])
     if dslope is None:
         unc["status"] = WITHHELD + REASON_SLOPE
         return None
     g_lo, g_hi, bounded = gamma_range(slope, dslope, speed)
     h = 0.5 * alt_step(alt)
-    s = 0.5 * SPEED_STEP_KMH
     unc["gamma_deg"] = _pair(g_lo, g_hi)
     unc["alt_km"] = _pair(alt - h, alt + h)
-    unc["speed_kmh"] = _pair(speed - s, speed + s)
+    unc["speed_kmh"] = _pair(spd_lo, spd_hi)
     if not bounded:
         unc["status"] = WITHHELD + REASON_GAMMA_UNBOUNDED
         return None
-    res = propagate(speed, alt, gamma, g_lo, g_hi, lat, inc)
+    res = propagate(speed, alt, gamma, g_lo, g_hi, lat, inc, spd_lo, spd_hi)
     if res is None:
         unc["status"] = WITHHELD + REASON_GRID_UNBOUND
         return None
@@ -416,7 +492,7 @@ def _uncertainty(unc, fit, ts, slope, speed, alt, gamma, lat, inc, ha):
         "apogee_km_alt_only": _pair(*res["alt_only"]),
         "apogee_km_speed_only": _pair(*res["speed_only"]),
     }
-    return a_lo, a_hi
+    return a_lo, a_hi, ((g_lo, g_hi), (alt - h, alt + h), (spd_lo, spd_hi))
 
 
 def section(doc, ctx):
@@ -474,9 +550,20 @@ def section(doc, ctx):
         return _stop(out, "no read speed sample within 2 s of SECO")
     if not [p for p in alts if abs(p[0] - ts) <= READ_WINDOW_S]:
         return _stop(out, "no read altitude sample within 2 s of SECO")
-    st, speed, i = min(near_v, key=lambda p: (abs(p[0] - ts), -p[0]))
-    if speed <= 0.0:
+    st, speed_event, i = min(near_v, key=lambda p: (abs(p[0] - ts), -p[0]))
+    if speed_event <= 0.0:
         return _stop(out, "read speed at SECO is not positive")
+    plateau = [p[1] for p in speeds if ts + PLATEAU_START_S <= p[0] <= ts + PLATEAU_END_S]
+    if len(plateau) < PLATEAU_MIN_SAMPLES:
+        return _stop(out, "%s: fewer than %d read speed samples from %g s to %g s after SECO"
+                     % (REASON_NO_PLATEAU, PLATEAU_MIN_SAMPLES, PLATEAU_START_S, PLATEAU_END_S))
+    spread = max(plateau) - min(plateau)
+    if not (spread <= PLATEAU_MAX_SPREAD_KMH) or min(plateau) <= 0.0:
+        return _stop(out, "%s: speed spread %.1f km/h after SECO exceeds %g km/h"
+                     % (REASON_NO_PLATEAU, spread, PLATEAU_MAX_SPREAD_KMH))
+    speed = float(statistics.median(plateau))
+    spd_lo = min(plateau) - 0.5 * SPEED_STEP_KMH
+    spd_hi = max(plateau) + 0.5 * SPEED_STEP_KMH
     lats = v.get("lat")
     lat = lats[i] if isinstance(lats, list) and i < len(lats) else None
     if not _num(lat):
@@ -496,6 +583,9 @@ def section(doc, ctx):
         "status": ASSESSED, "seco_t": _r(ts), "speed_sample_t": _r(st),
         "speed_kmh": _r(speed), "alt_km": _r(alt), "gamma_deg": _r(gamma),
         "lat_deg": _r(lat), "n_alt_samples": len(fit),
+        "speed_event_kmh": _r(speed_event),
+        "plateau_window_s": _pair(PLATEAU_START_S, PLATEAU_END_S),
+        "n_plateau_samples": len(plateau), "plateau_spread_kmh": _r(spread),
     })
 
     base = derive(speed, alt, gamma, lat, inc)
@@ -506,26 +596,50 @@ def section(doc, ctx):
     out["difference"].update({"status": ASSESSED, "perigee_km": _r(base[0] - hp),
                               "apogee_km": _r(base[1] - ha)})
 
-    rng = _uncertainty(out["uncertainty"], fit, ts, slope, speed, alt, gamma, lat, inc, ha)
+    rng = _uncertainty(out["uncertainty"], fit, ts, slope, speed, alt, gamma, lat, inc, ha,
+                       spd_lo, spd_hi)
 
     imp = implied_speed_kmh(hp, ha, alt, lat, inc)
+    gap = None
     if imp is None:
         out["implied_speed"]["status"] = (WITHHELD + "cutoff radius outside the published "
                                           "perigee to apogee range")
     else:
-        s = 0.5 * SPEED_STEP_KMH
         out["implied_speed"].update({
             "status": ASSESSED, "published_kmh": _r(imp),
             "overlay_kmh": _r(speed), "delta_kmh": _r(speed - imp),
-            "overlay_range_kmh": _pair(speed - s, speed + s),
-            "delta_range_kmh": _pair(speed - s - imp, speed + s - imp),
+            "overlay_range_kmh": _pair(spd_lo, spd_hi),
+            "delta_range_kmh": _pair(spd_lo - imp, spd_hi - imp),
         })
+        gap = max(0.0, spd_lo - imp, imp - spd_hi)
 
+    out["verdict"] = VERDICT_UNDET
     if rng is None:
-        out["verdict"] = VERDICT_UNDET
+        out["joint"]["status"] = WITHHELD + "display uncertainty range not available"
+        out["verdict_reason"] = out["uncertainty"]["status"]
     else:
-        out["verdict"] = range_verdict(ha, rng[0], rng[1])
         out["apogee_range_km"] = _r(rng[1] - rng[0])
+        jm = joint_miss(hp, ha, rng[2], lat, inc)
+        if jm is None:
+            out["joint"]["status"] = WITHHELD + "no bound orbit in the display rounding box"
+            out["verdict_reason"] = out["joint"]["status"]
+        else:
+            miss = max(0.0, jm[0] - PUBLISHED_ROUND_KM)
+            (bg, ba, bv), (bp, bapo) = jm[1], jm[2]
+            out["joint"].update({
+                "status": ASSESSED, "reachable": miss == 0.0, "best_miss_km": _r(miss),
+                "best_gamma_deg": _r(bg), "best_alt_km": _r(ba), "best_speed_kmh": _r(bv),
+                "best_perigee_km": _r(bp), "best_apogee_km": _r(bapo),
+                "residual_speed_gap_kmh": None if gap is None else _r(gap)})
+            if miss == 0.0:
+                out["verdict"] = VERDICT_OK
+            else:
+                out["verdict_reason"] = (
+                    "the published orbit (perigee %.1f km, apogee %.1f km) lies outside the "
+                    "display rounding range: best joint miss %.1f km%s; %s"
+                    % (hp, ha, miss,
+                       "" if gap is None else ", residual speed gap %.1f km/h" % gap,
+                       NOTE_SPEED_ASSUMPTION))
     out["status"] = ASSESSED
     if veh == "stage2":
         out["notes"].append(NOTE_LATER_BURN)
