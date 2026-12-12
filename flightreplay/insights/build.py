@@ -11,8 +11,11 @@ from pathlib import Path
 
 import numpy as np
 
+from . import density
+from . import orbit
 from . import overlay_checks
 from . import plan
+from . import trends
 
 SCHEMA = "flightreplay-insights/1"
 ROUND_DIGITS = 3
@@ -189,6 +192,9 @@ SECTIONS = [
     ("events", _events),
     (overlay_checks.SECTION_NAME, overlay_checks.section),
     (plan.SECTION_NAME, plan.section),
+    (orbit.SECTION_NAME, orbit.section),
+    (density.SECTION_NAME, density.section),
+    (trends.SECTION_NAME, trends.section),
 ]
 
 
