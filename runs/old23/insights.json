@@ -1,0 +1,1253 @@
+{
+ "density": {
+  "density_source": "sounding 72210 TBW Tampa Bay FL 2023-09-01 00:00 (-2.36 h from launch)",
+  "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
+  "profile": {
+   "above_top": "USSA76 scaled above 34.581 km",
+   "below_bottom": "USSA76 scaled below 0.013 km",
+   "bottom_km": 0.013,
+   "levels_dewpoint_capped": 0,
+   "levels_dry": 0,
+   "levels_skipped": 0,
+   "levels_used": 139,
+   "scale_bottom": 0.934,
+   "scale_top": 1.01,
+   "source": "data/soundings/old23.json",
+   "status": "assessed",
+   "top_km": 34.581
+  },
+  "ratios": [
+   {
+    "alt_km": 5.0,
+    "density_part": "sounding",
+    "ratio": 0.968,
+    "rho_sounding": 0.713,
+    "rho_ussa76": 0.736,
+    "source": "data/soundings/old23.json vs flightreplay.physics.rho_ussa76",
+    "status": "assessed"
+   },
+   {
+    "alt_km": 10.0,
+    "density_part": "sounding",
+    "ratio": 1.003,
+    "rho_sounding": 0.415,
+    "rho_ussa76": 0.414,
+    "source": "data/soundings/old23.json vs flightreplay.physics.rho_ussa76",
+    "status": "assessed"
+   },
+   {
+    "alt_km": 12.0,
+    "density_part": "sounding",
+    "ratio": 1.065,
+    "rho_sounding": 0.332,
+    "rho_ussa76": 0.312,
+    "source": "data/soundings/old23.json vs flightreplay.physics.rho_ussa76",
+    "status": "assessed"
+   }
+  ],
+  "source": "data/soundings/old23.json",
+  "status": "assessed",
+  "vehicles": [
+   {
+    "comparison": {
+     "q_delta_kpa": 1.678,
+     "q_ratio_sounding_over_telemetry": 1.053,
+     "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
+     "status": "assessed",
+     "t_delta_s": 9.0
+    },
+    "max_q_sounding": {
+     "alt_km": 14.1,
+     "alt_status": "read",
+     "density_part": "sounding",
+     "evidence": "read",
+     "q_kpa": 33.328,
+     "samples_filled": 0,
+     "samples_used": 247,
+     "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings/old23.json",
+     "speed_kmh": 1831.0,
+     "speed_status": "read",
+     "status": "assessed",
+     "t": 75.0
+    },
+    "max_q_telemetry": {
+     "q_kpa": 31.65,
+     "source": "telemetry.json events (USSA76 density, value taken as kPa)",
+     "status": "assessed",
+     "t": 66.0
+    },
+    "ratio_at_max_q": {
+     "alt_km": 14.1,
+     "density_part": "sounding",
+     "ratio": 1.149,
+     "rho_sounding": 0.258,
+     "rho_ussa76": 0.224,
+     "source": "data/soundings/old23.json vs flightreplay.physics.rho_ussa76",
+     "status": "assessed"
+    },
+    "source": "telemetry.json vehicles.stage1 with data/soundings/old23.json",
+    "status": "assessed",
+    "vehicle": "stage1"
+   },
+   {
+    "comparison": {
+     "q_delta_kpa": null,
+     "q_ratio_sounding_over_telemetry": null,
+     "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
+     "status": "not assessed: telemetry Max Q not assessed: no Max Q event for this vehicle in telemetry.json",
+     "t_delta_s": null
+    },
+    "max_q_sounding": {
+     "alt_km": 14.1,
+     "alt_status": "read",
+     "density_part": "sounding",
+     "evidence": "read",
+     "q_kpa": 33.328,
+     "samples_filled": 0,
+     "samples_used": 355,
+     "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings/old23.json",
+     "speed_kmh": 1831.0,
+     "speed_status": "read",
+     "status": "assessed",
+     "t": 75.0
+    },
+    "max_q_telemetry": {
+     "q_kpa": null,
+     "source": "telemetry.json events (USSA76 density, value taken as kPa)",
+     "status": "not assessed: no Max Q event for this vehicle in telemetry.json",
+     "t": null
+    },
+    "ratio_at_max_q": {
+     "alt_km": 14.1,
+     "density_part": "sounding",
+     "ratio": 1.149,
+     "rho_sounding": 0.258,
+     "rho_ussa76": 0.224,
+     "source": "data/soundings/old23.json vs flightreplay.physics.rho_ussa76",
+     "status": "assessed"
+    },
+    "source": "telemetry.json vehicles.stage2 with data/soundings/old23.json",
+    "status": "assessed",
+    "vehicle": "stage2"
+   }
+  ]
+ },
+ "engine_inferred": {
+  "certainty": "inferred",
+  "engine_out_candidates": [
+   {
+    "assessed_spans": [],
+    "basis": "5 s median of proper_g under thrust: step drop within 3 s that persists 10 s with thrust still on, away from meco/seco/stage_sep events and the throttle bucket. Range is +- max(0.05, 2 * residual std).",
+    "candidates": [],
+    "certainty": "inferred",
+    "label": "possible engine-out or throttle change",
+    "source": "telemetry.json vehicles[stage1].proper_g (speed_status read only)",
+    "status": "not assessed: data gap or excluded samples in window",
+    "vehicle": "stage1",
+    "warnings": [
+     "withheld event with no time, cannot be guarded: seco",
+     "withheld event with no time, cannot be guarded: stage_sep"
+    ]
+   },
+   {
+    "assessed_spans": [],
+    "basis": "5 s median of proper_g under thrust: step drop within 3 s that persists 10 s with thrust still on, away from meco/seco/stage_sep events and the throttle bucket. Range is +- max(0.05, 2 * residual std).",
+    "candidates": [],
+    "certainty": "inferred",
+    "label": "possible engine-out or throttle change",
+    "source": "telemetry.json vehicles[stage2].proper_g (speed_status read only)",
+    "status": "not assessed: data gap or excluded samples in window",
+    "vehicle": "stage2",
+    "warnings": [
+     "withheld event with no time, cannot be guarded: seco",
+     "withheld event with no time, cannot be guarded: stage_sep"
+    ]
+   }
+  ],
+  "hot_staging": {
+   "basis": "first upward crossing of HOT_G by ship proper_g within HOT_WINDOW_S of the booster MECO event time; range +- 1 s",
+   "booster_meco_t": null,
+   "certainty": "inferred",
+   "difference_s": null,
+   "label": "hot staging ignition",
+   "range_s": null,
+   "ship_ignition_t": null,
+   "source": "telemetry.json vehicles[ship].proper_g (speed_status read only); telemetry.json events meco|booster",
+   "status": "not assessed: not a starship run (needs booster and ship vehicles)",
+   "vehicle": "ship"
+  },
+  "source": "telemetry.json vehicles proper_g, events, events_withheld",
+  "status": "assessed",
+  "summary": "inferred from overlay speed; not engine telemetry",
+  "throttle_bucket": {
+   "basis": "5 s median of proper_g, T+30 to T+100: dip below the max of the prior 15 s that recovers within 25 s. Mass loss makes proper_g rise, so a dip is consistent with throttling down. Range is +- max(0.05, 2 * residual std).",
+   "certainty": "inferred",
+   "depth_g": null,
+   "detected": null,
+   "label": "throttle bucket",
+   "range_g": null,
+   "range_t_s": null,
+   "source": "telemetry.json vehicles[stage1].proper_g (speed_status read only)",
+   "status": "not assessed: data gap or excluded samples in window",
+   "t_end": null,
+   "t_min": null,
+   "t_start": null,
+   "vehicle": "stage1"
+  }
+ },
+ "events": [
+  {
+   "key": "liftoff",
+   "label": "Liftoff",
+   "past": {
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "no past-flight statistics for this event",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[liftoff|stage1]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 0.0,
+   "tag": "exact",
+   "value": null,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "max_q",
+   "label": "Max Q (window midpoint)",
+   "past": {
+    "median_t": 71.0,
+    "n": 5,
+    "names": [
+     "f9a",
+     "f9b",
+     "ng25",
+     "nrol",
+     "u432"
+    ],
+    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "offset_s": -5.0,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[max_q|stage1]",
+    "status": "compared",
+    "threshold": 13.5,
+    "times": [
+     71.0,
+     71.0,
+     71.0,
+     68.0,
+     70.0
+    ]
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 66.0,
+   "tag": "exact",
+   "value": 31.65,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "meco",
+   "label": "MECO",
+   "past": {
+    "median_t": 149.0,
+    "n": 5,
+    "names": [
+     "f9a",
+     "f9b",
+     "ng25",
+     "nrol",
+     "u432"
+    ],
+    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "offset_s": -1.0,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[meco|stage1]",
+    "status": "compared",
+    "threshold": 43.5,
+    "times": [
+     150.0,
+     150.0,
+     137.0,
+     134.0,
+     149.0
+    ]
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 148.0,
+   "tag": "exact",
+   "value": 7989.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "peak_speed",
+   "label": "Peak speed (stage1), at least",
+   "past": {
+    "median_t": 151.0,
+    "n": 5,
+    "names": [
+     "f9a",
+     "f9b",
+     "ng25",
+     "nrol",
+     "u432"
+    ],
+    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event is a lower bound, offset is indicative only",
+    "offset_s": -2.0,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[peak_speed|stage1]",
+    "status": "compared",
+    "threshold": 657.0,
+    "times": [
+     151.0,
+     151.0,
+     137.0,
+     135.0,
+     369.0
+    ]
+   },
+   "reason": "gap of 25 s without read speed (T+391..416) could hide a higher value",
+   "source": "telemetry.json events",
+   "t": 149.0,
+   "tag": "lower bound",
+   "value": 7996.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "apogee",
+   "label": "Apogee (stage1)",
+   "past": {
+    "median_t": 261.0,
+    "n": 5,
+    "names": [
+     "f9a",
+     "f9b",
+     "ng25",
+     "nrol",
+     "u432"
+    ],
+    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "offset_s": -1.0,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[apogee|stage1]",
+    "status": "compared",
+    "threshold": 67.5,
+    "times": [
+     261.0,
+     261.0,
+     238.0,
+     242.0,
+     261.0
+    ]
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 260.0,
+   "tag": "exact",
+   "value": 116.0,
+   "vehicle": "stage1"
+  },
+  {
+   "key": "apogee",
+   "label": "Apogee (stage2), at least",
+   "past": {
+    "median_t": null,
+    "n": 1,
+    "names": [
+     "f9b"
+    ],
+    "note": "fewer than 2 other flights have this event, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[apogee|stage2]",
+    "status": "no baseline",
+    "threshold": 27.0,
+    "times": [
+     374.0
+    ]
+   },
+   "reason": "stage still under thrust at the last sample whose smoothing windows are covered by genuine read data (T+510, 3.35 g); the end of data cannot show it unpowered",
+   "source": "telemetry.json events",
+   "t": 392.0,
+   "tag": "lower bound",
+   "value": 161.0,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "peak_speed",
+   "label": "Peak speed (stage2), at least",
+   "past": {
+    "median_t": 525.0,
+    "n": 2,
+    "names": [
+     "f9b",
+     "ng25"
+    ],
+    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event is a lower bound, offset is indicative only; only 2 past flights, treat as weak evidence",
+    "offset_s": -2.0,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[peak_speed|stage2]",
+    "status": "thin baseline (n=2)",
+    "threshold": 18.0,
+    "times": [
+     529.0,
+     521.0
+    ]
+   },
+   "reason": "data ends 0 s after the event",
+   "source": "telemetry.json events",
+   "t": 523.0,
+   "tag": "lower bound",
+   "value": 27045.0,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "stage_sep",
+   "label": "Stage separation (overlay switch)",
+   "past": {
+    "median_t": 158.5,
+    "n": 2,
+    "names": [
+     "f9b",
+     "ng25"
+    ],
+    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event time withheld, no offset; only 2 past flights, treat as weak evidence",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[stage_sep|stage2]",
+    "status": "thin baseline (n=2)",
+    "threshold": 39.0,
+    "times": [
+     165.0,
+     152.0
+    ]
+   },
+   "reason": "gap of 14 s without read speed (T+151..165) within 10 s of the event",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "ses1",
+   "label": "SES-1",
+   "past": {
+    "median_t": 158.5,
+    "n": 2,
+    "names": [
+     "f9b",
+     "ng25"
+    ],
+    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event time withheld, no offset; only 2 past flights, treat as weak evidence",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[ses1|stage2]",
+    "status": "thin baseline (n=2)",
+    "threshold": 39.0,
+    "times": [
+     165.0,
+     152.0
+    ]
+   },
+   "reason": "no usable data from T+151 to T+165 s",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "seco",
+   "label": "SECO",
+   "past": {
+    "median_t": 521.5,
+    "n": 2,
+    "names": [
+     "f9b",
+     "ng25"
+    ],
+    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event time withheld, no offset; only 2 past flights, treat as weak evidence",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[seco|stage2]",
+    "status": "thin baseline (n=2)",
+    "threshold": 10.5,
+    "times": [
+     525.0,
+     518.0
+    ]
+   },
+   "reason": "no SECO candidate found",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "stage2"
+  }
+ ],
+ "family": "falcon",
+ "family_source": "meta.family",
+ "name": "old23",
+ "orbit_truth": {
+  "apogee_tol_km": 25.0,
+  "derived": {
+   "apogee_km": null,
+   "perigee_km": null,
+   "source": "derived: overlay speed as Earth-relative, co-rotation removed, vis-viva, heights above 6378.137 km",
+   "status": "not assessed: published perigee or apogee unknown"
+  },
+  "difference": {
+   "apogee_km": null,
+   "perigee_km": null,
+   "source": "derived minus published (km)",
+   "status": "not assessed: published perigee or apogee unknown"
+  },
+  "flags": [],
+  "implied_speed": {
+   "delta_kmh": null,
+   "overlay_kmh": null,
+   "published_kmh": null,
+   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied",
+   "status": "not assessed: published perigee or apogee unknown"
+  },
+  "launch_tag": "2023-131",
+  "notes": [
+   "no pass or fail claim beyond the numbers; verdict is only |apogee difference| <= APOGEE_TOL_KM"
+  ],
+  "published": {
+   "apogee_km": null,
+   "inc_deg": null,
+   "launch_date": "2023 Sep 1 0221:50",
+   "mission": "Starlink Group 6-13",
+   "perigee_km": null,
+   "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used",
+   "status": "withheld: published perigee or apogee unknown ('-')"
+  },
+  "sensitivity": {
+   "apogee_km": {
+    "per_0p1_deg_gamma": null,
+    "per_10_kmh": null,
+    "per_1_km_alt": null
+   },
+   "perigee_km": {
+    "per_0p1_deg_gamma": null,
+    "per_10_kmh": null,
+    "per_1_km_alt": null
+   },
+   "source": "derived orbit recomputed with overlay speed +10 km/h, altitude +1 km, gamma +0.1 deg",
+   "status": "not assessed: published perigee or apogee unknown"
+  },
+  "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: nearest read sample within 2 s; altitude and gamma: line fit of read altitudes within 5 s; lat: approximate ground track)",
+  "state": {
+   "alt_km": null,
+   "gamma_deg": null,
+   "lat_deg": null,
+   "n_alt_samples": null,
+   "seco_t": null,
+   "source": "telemetry.json: exact SECO event and samples with status read only (speed: nearest read sample within 2 s; altitude and gamma: line fit of read altitudes within 5 s; lat: approximate ground track)",
+   "speed_kmh": null,
+   "speed_sample_t": null,
+   "status": "not assessed: published perigee or apogee unknown"
+  },
+  "status": "not assessed: published perigee or apogee unknown",
+  "vehicle": null,
+  "verdict": null
+ },
+ "overlay_checks": {
+  "source": "telemetry.json vehicles",
+  "status": "assessed",
+  "summary": {
+   "by_kind": {
+    "frozen_or_glitch_span": 2,
+    "implied_accel": 3,
+    "overlay_g_mismatch": 0,
+    "spike": 0,
+    "vertical_rate_exceeds_speed": 0
+   },
+   "n_flags": 5,
+   "note": "flags only; values are unchanged",
+   "source": "telemetry.json vehicles",
+   "status": "assessed"
+  },
+  "vehicles": {
+   "stage1": {
+    "checks": {
+     "frozen_or_glitch_span": {
+      "n_evaluated": 1010,
+      "n_flags": 2,
+      "source": "telemetry.json vehicles.stage1: speed_status, alt_status",
+      "status": "assessed"
+     },
+     "implied_accel": {
+      "n_evaluated": 457,
+      "n_flags": 3,
+      "source": "telemetry.json vehicles.stage1: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "overlay_g_mismatch": {
+      "n_evaluated": 0,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage1: g_overlay, proper_g, g_status",
+      "status": "not assessed: no usable read samples"
+     },
+     "spike": {
+      "n_evaluated": 448,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage1: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "vertical_rate_exceeds_speed": {
+      "n_evaluated": 456,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage1: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed"
+     }
+    },
+    "flags": [
+     {
+      "detail": "speed_status: frozen x24 (24 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage1: speed_status",
+      "status": "assessed",
+      "t0": 392.0,
+      "t1": 415.0
+     },
+     {
+      "detail": "read speed 4616.0 to 4325.0 km/h in 1.00 s implies 8.24 g, limit 6.0 g plus rounding",
+      "kind": "implied_accel",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.stage1: speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 426.0,
+      "t1": 427.0
+     },
+     {
+      "detail": "read speed 4135.0 to 3904.0 km/h in 1.00 s implies 6.54 g, limit 6.0 g plus rounding",
+      "kind": "implied_accel",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.stage1: speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 428.0,
+      "t1": 429.0
+     },
+     {
+      "detail": "read speed 3501.0 to 2971.0 km/h in 2.00 s implies 7.51 g, limit 6.0 g plus rounding",
+      "kind": "implied_accel",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.stage1: speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 432.0,
+      "t1": 434.0
+     },
+     {
+      "detail": "speed_status: frozen x6, recovering x14 (20 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage1: speed_status",
+      "status": "assessed",
+      "t0": 477.0,
+      "t1": 496.0
+     }
+    ],
+    "source": "telemetry.json vehicles.stage1: t",
+    "status": "assessed"
+   },
+   "stage2": {
+    "checks": {
+     "frozen_or_glitch_span": {
+      "n_evaluated": 1048,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: speed_status, alt_status",
+      "status": "assessed"
+     },
+     "implied_accel": {
+      "n_evaluated": 509,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "overlay_g_mismatch": {
+      "n_evaluated": 0,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: g_overlay, proper_g, g_status",
+      "status": "not assessed: no usable read samples"
+     },
+     "spike": {
+      "n_evaluated": 503,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "vertical_rate_exceeds_speed": {
+      "n_evaluated": 509,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed"
+     }
+    },
+    "flags": [],
+    "source": "telemetry.json vehicles.stage2: t",
+    "status": "assessed"
+   }
+  }
+ },
+ "plan_vs_actual": {
+  "note": "offset_s is actual minus planned, for exact events only; the published timeline is a plan, not a measurement",
+  "rows": [],
+  "source": "crosscheck/spacex/old23.json (retrieved 2026-12-04; disclaimer not recorded)",
+  "status": "not assessed: no mapped events in published timeline"
+ },
+ "schema": "flightreplay-insights/1",
+ "trends": {
+  "family": "falcon",
+  "flights": [
+   {
+    "flight": "f9b",
+    "launch_date": "2026-10-30",
+    "source": "runs/f9b/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "u432",
+    "launch_date": "2026-11-06",
+    "source": "runs/u432/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "f9a",
+    "launch_date": "2026-11-11",
+    "source": "runs/f9a/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "nrol",
+    "launch_date": "2026-11-22",
+    "source": "runs/nrol/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "ng25",
+    "launch_date": "2026-11-29",
+    "source": "runs/ng25/telemetry.json",
+    "status": "assessed"
+   }
+  ],
+  "items": [
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [
+     {
+      "flight": "f9b",
+      "t": 150.0,
+      "tag": "exact",
+      "value": 7986.0
+     },
+     {
+      "flight": "u432",
+      "t": 149.0,
+      "tag": "exact",
+      "value": 7940.0
+     },
+     {
+      "flight": "f9a",
+      "t": 150.0,
+      "tag": "exact",
+      "value": 7998.0
+     },
+     {
+      "flight": "ng25",
+      "t": 137.0,
+      "tag": "exact",
+      "value": 6092.0
+     }
+    ],
+    "key": "meco",
+    "source": "runs/*/telemetry.json events",
+    "status": "assessed",
+    "t": {
+     "delta_to_median": -1.5,
+     "max": 150.0,
+     "median": 149.5,
+     "min": 137.0,
+     "n": 4,
+     "rank": 2,
+     "rank_of": 5,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "assessed",
+     "t": 148.0,
+     "tag": "exact",
+     "value": 7989.0
+    },
+    "value": {
+     "delta_to_median": 26.0,
+     "max": 7998.0,
+     "median": 7963.0,
+     "min": 6092.0,
+     "n": 4,
+     "rank": 4,
+     "rank_of": 5,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "vehicle": "stage1"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "stage_sep",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: gap of 14 s without read speed (T+151..165) within 10 s of the event"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: gap of 14 s without read speed (T+151..165) within 10 s of the event",
+     "t": null,
+     "tag": "withheld",
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: gap of 14 s without read speed (T+151..165) within 10 s of the event"
+    },
+    "vehicle": "stage2"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [
+     {
+      "flight": "f9b",
+      "t": 71.0,
+      "tag": "exact",
+      "value": 35.09
+     },
+     {
+      "flight": "u432",
+      "t": 70.0,
+      "tag": "exact",
+      "value": 36.0
+     },
+     {
+      "flight": "f9a",
+      "t": 71.0,
+      "tag": "exact",
+      "value": 34.74
+     },
+     {
+      "flight": "nrol",
+      "t": 68.0,
+      "tag": "exact",
+      "value": 34.47
+     },
+     {
+      "flight": "ng25",
+      "t": 71.0,
+      "tag": "exact",
+      "value": 34.41
+     }
+    ],
+    "key": "max_q",
+    "source": "runs/*/telemetry.json events",
+    "status": "assessed",
+    "t": {
+     "delta_to_median": -5.0,
+     "max": 71.0,
+     "median": 71.0,
+     "min": 68.0,
+     "n": 5,
+     "rank": 1,
+     "rank_of": 6,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "assessed",
+     "t": 66.0,
+     "tag": "exact",
+     "value": 31.65
+    },
+    "value": {
+     "delta_to_median": -3.09,
+     "max": 36.0,
+     "median": 34.74,
+     "min": 34.41,
+     "n": 5,
+     "rank": 1,
+     "rank_of": 6,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "vehicle": "stage1"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "seco",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: no SECO candidate found"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: no SECO candidate found",
+     "t": null,
+     "tag": "withheld",
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: no SECO candidate found"
+    },
+    "vehicle": "stage2"
+   },
+   {
+    "bounds": [
+     {
+      "flight": "f9b",
+      "t": 151.0,
+      "tag": "lower bound",
+      "value": 8012.0
+     },
+     {
+      "flight": "u432",
+      "t": 369.0,
+      "tag": "lower bound",
+      "value": 7960.0
+     },
+     {
+      "flight": "f9a",
+      "t": 151.0,
+      "tag": "lower bound",
+      "value": 8000.0
+     },
+     {
+      "flight": "nrol",
+      "t": 135.0,
+      "tag": "lower bound",
+      "value": 6111.0
+     },
+     {
+      "flight": "ng25",
+      "t": 137.0,
+      "tag": "lower bound",
+      "value": 6092.0
+     }
+    ],
+    "excluded": [],
+    "flights": [],
+    "key": "peak_speed",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 149.0,
+     "tag": "lower bound",
+     "value": 7996.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "stage1"
+   },
+   {
+    "bounds": [
+     {
+      "flight": "f9b",
+      "t": 523.0,
+      "tag": "lower bound",
+      "value": 27682.0
+     },
+     {
+      "flight": "ng25",
+      "t": 516.0,
+      "tag": "lower bound",
+      "value": 26795.0
+     }
+    ],
+    "excluded": [],
+    "flights": [],
+    "key": "peak_speed",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 523.0,
+     "tag": "lower bound",
+     "value": 27045.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "stage2"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [
+     {
+      "flight": "f9b",
+      "t": 261.0,
+      "tag": "exact",
+      "value": 114.0
+     },
+     {
+      "flight": "u432",
+      "t": 261.0,
+      "tag": "exact",
+      "value": 116.0
+     },
+     {
+      "flight": "f9a",
+      "t": 261.0,
+      "tag": "exact",
+      "value": 115.0
+     },
+     {
+      "flight": "nrol",
+      "t": 242.0,
+      "tag": "exact",
+      "value": 116.0
+     },
+     {
+      "flight": "ng25",
+      "t": 238.0,
+      "tag": "exact",
+      "value": 118.0
+     }
+    ],
+    "key": "apogee",
+    "source": "runs/*/telemetry.json events",
+    "status": "assessed",
+    "t": {
+     "delta_to_median": -1.0,
+     "max": 261.0,
+     "median": 261.0,
+     "min": 238.0,
+     "n": 5,
+     "rank": 3,
+     "rank_of": 6,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "assessed",
+     "t": 260.0,
+     "tag": "exact",
+     "value": 116.0
+    },
+    "value": {
+     "delta_to_median": 0.0,
+     "max": 118.0,
+     "median": 116.0,
+     "min": 114.0,
+     "n": 5,
+     "rank": 3,
+     "rank_of": 6,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "vehicle": "stage1"
+   },
+   {
+    "bounds": [
+     {
+      "flight": "f9b",
+      "t": 374.0,
+      "tag": "lower bound",
+      "value": 151.0
+     },
+     {
+      "flight": "ng25",
+      "t": 486.0,
+      "tag": "lower bound",
+      "value": 252.0
+     }
+    ],
+    "excluded": [],
+    "flights": [],
+    "key": "apogee",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 392.0,
+     "tag": "lower bound",
+     "value": 161.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "stage2"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [
+     {
+      "flight": "ng25",
+      "t": 203.0,
+      "tag": "exact",
+      "value": 1949.0
+     }
+    ],
+    "key": "boostback_end",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 1,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "not assessed: event absent in this flight"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "not assessed: event absent in this flight",
+     "t": null,
+     "tag": null,
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 1,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "not assessed: event absent in this flight"
+    },
+    "vehicle": "stage1"
+   }
+  ],
+  "order": "launch date",
+  "order_note": "launch dates parsed from data/launches.json",
+  "source": "runs/*/telemetry.json events",
+  "status": "assessed",
+  "warnings": []
+ }
+}
