@@ -18,6 +18,7 @@
    "status": "assessed",
    "top_km": 32.15
   },
+  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example, 4.4 percent at 12 km between two Vandenberg soundings 12 h apart, and no bound is given",
   "ratios": [
    {
     "alt_km": 5.0,
@@ -330,13 +331,26 @@
    "overlay_kmh": null,
    "overlay_range_kmh": null,
    "published_kmh": null,
-   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied; the ranges are the overlay speed +- half of the 1 km/h display step",
+   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied; the ranges are the overlay speed range (plateau minimum and maximum +- half of the 1 km/h display step)",
+   "status": "not assessed: no SECO event for stage2 or ship in telemetry.json"
+  },
+  "joint": {
+   "best_alt_km": null,
+   "best_apogee_km": null,
+   "best_gamma_deg": null,
+   "best_miss_km": null,
+   "best_perigee_km": null,
+   "best_speed_kmh": null,
+   "reachable": null,
+   "residual_speed_gap_kmh": null,
+   "source": "search over the display rounding box (gamma range x altitude +- half a step x speed range) for the state whose derived perigee and apogee are closest to the published pair; best_miss_km is the larger of the two differences minus 0.5 km (GCAT whole km rounding), 0 when reachable; the search is an upper bound of the true miss; residual_speed_gap_kmh is the distance from zero of the implied speed delta range, 0 if it contains zero",
    "status": "not assessed: no SECO event for stage2 or ship in telemetry.json"
   },
   "launch_tag": "2026-251",
   "notes": [
-   "no pass or fail claim beyond the numbers; the verdict only says whether the published apogee (+-0.5 km) lies inside the derived apogee range from display quantization, no tolerance is applied",
-   "latitude comes from the approximate ground track and is not propagated into the range"
+   "no pass or fail claim beyond the numbers; the verdict only says whether the published perigee and apogee (+-0.5 km each) can both be reached from one state inside the display rounding range, no tolerance is applied, and a miss is never read as a wrong published orbit",
+   "latitude comes from the approximate ground track and is not propagated into the range",
+   "the overlay speed is assumed to be Earth-relative with the co-rotation removed; that definition is an assumption, not something the overlay states"
   ],
   "published": {
    "apogee_km": 300.0,
@@ -347,14 +361,18 @@
    "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used",
    "status": "assessed"
   },
-  "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: nearest read sample within 2 s; altitude and gamma: line fit of read altitudes within 5 s; lat: approximate ground track)",
+  "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: median of the read samples from 2 s to 6 s after the SECO event, the post cutoff plateau, speed_event_kmh is the sample at the event; altitude and gamma: line fit of read altitudes within 5 s of the event; lat: approximate ground track at the event)",
   "state": {
    "alt_km": null,
    "gamma_deg": null,
    "lat_deg": null,
    "n_alt_samples": null,
+   "n_plateau_samples": null,
+   "plateau_spread_kmh": null,
+   "plateau_window_s": null,
    "seco_t": null,
-   "source": "telemetry.json: exact SECO event and samples with status read only (speed: nearest read sample within 2 s; altitude and gamma: line fit of read altitudes within 5 s; lat: approximate ground track)",
+   "source": "telemetry.json: exact SECO event and samples with status read only (speed: median of the read samples from 2 s to 6 s after the SECO event, the post cutoff plateau, speed_event_kmh is the sample at the event; altitude and gamma: line fit of read altitudes within 5 s of the event; lat: approximate ground track at the event)",
+   "speed_event_kmh": null,
    "speed_kmh": null,
    "speed_sample_t": null,
    "status": "not assessed: no SECO event for stage2 or ship in telemetry.json"
@@ -371,13 +389,14 @@
    },
    "gamma_deg": null,
    "perigee_km": null,
-   "source": "display quantization: altitude step 1 km at 100 km or more and 0.1 km below, speed step 1 km/h, half a step is the possible rounding error; worst case slope error of the altitude line fit gives the gamma range; ranges are the min and max of the derived orbit over a grid of 21 or more gamma values (range ends and fitted gamma included) times altitude minus, zero, plus half a step times speed minus, zero, plus half a step; apogee_diff_km is the apogee range minus the published apogee; contributions are apogee extremes when only one input is varied",
+   "source": "display quantization: altitude step 1 km at 100 km or more and 0.1 km below, speed step 1 km/h, half a step is the possible rounding error; worst case slope error of the altitude line fit gives the gamma range; the speed range is the plateau minimum and maximum +- half a step; ranges are the min and max of the derived orbit over a grid of 21 or more gamma values (range ends and fitted gamma included) times altitude minus, zero, plus half a step times speed range ends and median; apogee_diff_km is the apogee range minus the published apogee; contributions are apogee extremes when only one input is varied",
    "speed_kmh": null,
    "status": "not assessed: no SECO event for stage2 or ship in telemetry.json"
   },
   "vehicle": null,
   "verdict": null,
-  "verdict_basis": "the verdict compares the published apogee (+-0.5 km, GCAT lists whole km) with the derived apogee range propagated from the display uncertainty (quantization of altitude and speed); no tolerance is applied; 'not contradicted' is weaker than agreement; apogee_range_km is the width of that range and is reported only"
+  "verdict_basis": "the verdict asks whether one state inside the display rounding range (flight path angle from the worst case altitude slope, altitude and speed each +- half a display step, speed range widened by the spread of the post cutoff plateau) gives both the published perigee and the published apogee (+-0.5 km, GCAT lists whole km); no tolerance is applied; 'not contradicted' is weaker than agreement; when the pair cannot be reached the verdict is 'not determinable' with the miss in km and the residual speed gap, never a claim that the published orbit is wrong; apogee_range_km is the width of the apogee range and is reported only",
+  "verdict_reason": null
  },
  "overlay_checks": {
   "source": "telemetry.json vehicles",
