@@ -102,6 +102,10 @@ def test_viewer_data_json_schema_and_finite():
                 assert target.is_file(), entry["file"]
                 assert _strict(target)["schema"] == "flightreplay/1"
             continue
+        if p.name.endswith(".insights.json"):     # optional sidecar copied by 'bundle' (v1 F1)
+            assert doc.get("schema") == "flightreplay-insights/1", p.name
+            assert (vdir / (p.name[:-len(".insights.json")] + ".json")).is_file(), p.name
+            continue
         assert doc.get("schema") == "flightreplay/1", p.name
         assert set(doc) >= {"meta", "events", "vehicles"}, p.name
         n_flights += 1

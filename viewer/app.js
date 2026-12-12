@@ -2,6 +2,7 @@
 import { Globe } from './globe.js';
 import { Charts } from './charts.js';
 import { Hud, isNum, clamp, fmtInt, niceCeil } from './hud.js';
+import { eventInfo } from './readout.js';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -17,6 +18,7 @@ const SHORT = {
   liftoff: 'LIFTOFF', max_q: 'MAX Q', meco: 'MECO', stage_sep: 'STAGING', ses1: 'SES-1',
   boostback_start: 'BB START', boostback_end: 'BB END', apogee: 'APOGEE', seco: 'SECO', peak_speed: 'V MAX',
 };
+const INSIGHTS_SCHEMA = 'flightreplay-insights/1';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -32,9 +34,11 @@ const S = {
   loadToken: 0, resumeAfterScrub: false,
   wall: 0,        // seconds accumulated from requestAnimationFrame timestamps only
   intro: -1,      // seconds since the intro started, -1 when no intro is running
+  evSel: -1,      // selected row in the event panel, -1 for none
 };
 
 let globe = null, hud = null, charts = null, lastNow = null;
+let evPanel = null;
 
 // ---------------------------------------------------------------- data model
 
@@ -128,6 +132,8 @@ function buildFlight(raw, entry) {
     .map((e) => {
       const veh = byId[e.vehicle] || null;
       const ev = { key: String(e.key || ''), label: String(e.label || e.key || 'Event'), t: e.t, value: e.value, veh };
+      ev.vid = e.vehicle == null ? null : e.vehicle;      // raw vehicle id, for the insights lookup
+      ev.bound = e.bound == null ? null : e.bound;
       ev.title = ev.label.toUpperCase();
       ev.short = SHORT[ev.key] || ev.title.slice(0, 10);
       // director edit (red team L3): on Falcon this event is the overlay switch to the stage 2 view
@@ -170,6 +176,7 @@ function buildFlight(raw, entry) {
     schema: raw.schema || '',
     anomalies: raw.anomalies || {status: 'unavailable', flags: [], incomplete: [], ok: false},
     raw,
+    insights: null,
     vehicles, byId, first, upper, events, stagingT, tStart, tEnd,
     speedMax: niceCeil(Math.max(1000, peakSpV.maxSpeed) * 1.02),
     altMax: niceCeil(Math.max(50, peakAltV.maxAlt) * 1.02),
@@ -186,6 +193,100 @@ function buildFlight(raw, entry) {
 function firstNum(a, def) {
   if (Array.isArray(a)) for (const x of a) if (isNum(x)) return x;
   return def;
+}
+
+// ---------------------------------------------------------------- event panel
+
+function evItems() {
+  const F = S.flight;
+  if (!F) return [];
+  const list = F.insights && Array.isArray(F.insights.events) ? F.insights.events : [];
+  const same = (a, b) => (a == null ? null : a) === (b == null ? null : b);
+  const items = F.events.map((ev) => ({
+    ev: { key: ev.key, label: ev.label, t: ev.t, value: ev.value, vehicle: ev.vid, bound: ev.bound },
+    ins: list.find((x) => x && x.key === ev.key && same(x.vehicle, ev.vid)),
+    color: ev.color,
+  }));
+  for (const x of list) {
+    if (x && x.tag === 'withheld') {
+      items.push({ ev: { key: x.key, label: x.label, t: null, value: null, vehicle: x.vehicle }, ins: x, color: '#8696b0' });
+    }
+  }
+  return items;
+}
+
+function ensureEvPanel() {
+  if (evPanel) return;
+  const btn = document.createElement('button');
+  btn.id = 'btn-events';
+  btn.className = 'btn';
+  btn.type = 'button';
+  btn.title = 'Event details';
+  btn.textContent = 'EVENTS';
+  const bar = $('topbar');
+  if (bar) bar.insertBefore(btn, $('btn-info'));
+  evPanel = document.createElement('div');
+  evPanel.className = 'ev-panel';
+  evPanel.hidden = true;
+  const head = document.createElement('div');
+  head.className = 'ev-head';
+  const list = document.createElement('div');
+  list.className = 'ev-list';
+  const info = document.createElement('div');
+  info.className = 'ev-info';
+  evPanel.appendChild(head);
+  evPanel.appendChild(list);
+  evPanel.appendChild(info);
+  $('app').appendChild(evPanel);
+  btn.addEventListener('click', () => { evPanel.hidden = !evPanel.hidden; });
+}
+
+function renderEvPanel() {
+  if (!evPanel) return;
+  const F = S.flight;
+  const [head, list, info] = evPanel.children;
+  head.textContent = 'EVENTS' + (F && !F.insights ? ' (no insights file)' : '');
+  list.textContent = '';
+  info.textContent = '';
+  const items = evItems();
+  items.forEach((it, i) => {
+    const d = eventInfo(it.ev, it.ins);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ev-item' + (i === S.evSel ? ' sel' : '');
+    const a = document.createElement('span');
+    a.style.color = it.color;
+    a.textContent = d.title + (it.ev.vehicle ? ' (' + (DISPLAY[it.ev.vehicle] || it.ev.vehicle) + ')' : '');
+    const c = document.createElement('span');
+    c.textContent = d.lines[0];
+    b.appendChild(a);
+    b.appendChild(c);
+    b.addEventListener('click', () => { S.evSel = S.evSel === i ? -1 : i; renderEvPanel(); });
+    list.appendChild(b);
+    if (i === S.evSel) {
+      const t = document.createElement('div');
+      t.className = 'ev-title';
+      t.textContent = a.textContent;
+      info.appendChild(t);
+      for (const line of d.lines) {
+        const l = document.createElement('div');
+        l.textContent = line;
+        info.appendChild(l);
+      }
+    }
+  });
+}
+
+async function loadInsights(entry, F, token) {
+  let ins = null;
+  try {
+    const stem = String(entry.file).replace(/\.json$/, '');
+    const doc = await fetchJSON('data/' + stem + '.insights.json');
+    if (doc && doc.schema === INSIGHTS_SCHEMA && Array.isArray(doc.events)) ins = doc;
+  } catch (e) { ins = null; }      // optional sidecar: keep going without it
+  if (token !== S.loadToken || S.flight !== F) return;
+  F.insights = ins;
+  renderEvPanel();
 }
 
 // ---------------------------------------------------------------- playback
@@ -329,6 +430,9 @@ async function loadFlight(entry, initial) {
   if (token !== S.loadToken) return;
   S.flight = F;
   S.follow = null; S.ended = false;
+  S.evSel = -1;
+  renderEvPanel();
+  loadInsights(entry, F, token);
   S.t = initial ? clamp(qNum('t', F.tStart), F.tStart, F.tEnd) : F.tStart;
   globe.setFlight(F);
   hud.setFlight(F);
@@ -374,7 +478,7 @@ function bindKeys() {
     else if (k === 'x' || k === 'X') cycleExag();
     else if (k === 'ArrowLeft') seek(S.t - 10);
     else if (k === 'ArrowRight') seek(S.t + 10);
-    else if (k === 'Escape') hud.showInfo(false);
+    else if (k === 'Escape') { hud.showInfo(false); if (evPanel) evPanel.hidden = true; }
     else if (k === '?' && !S.clean) hud.showInfo();
   });
   document.addEventListener('click', (e) => {
@@ -426,6 +530,7 @@ async function boot() {
   hud.setMode(globe.mode);
   charts = new Charts($('charts-body'));
   setCharts(S.chartsOpen);
+  ensureEvPanel();
   bindKeys();
 
   let index;

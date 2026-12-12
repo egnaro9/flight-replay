@@ -1,5 +1,6 @@
 // flightreplay viewer - 2D canvas sparkline charts (static layer cached, playhead layer per frame).
 import { isNum, clamp, fmtInt, niceCeil } from './hud.js';
+import { readout, fmtT } from './readout.js';
 
 const DEFS = [
   { key: 'speed_kmh', title: 'SPEED', unit: 'km/h', fmt: (v) => fmtInt(v) },
@@ -40,10 +41,58 @@ export class Charts {
       for (const c of this.charts) this.ro.observe(c.plot);
     }
     window.addEventListener('resize', mark);
+
+    // hover readout tooltip (shared by all charts)
+    this.tip = document.createElement('div');
+    this.tip.className = 'ro-tip';
+    this.tip.hidden = true;
+    document.body.appendChild(this.tip);
+    for (const c of this.charts) {
+      c.plot.addEventListener('pointermove', (e) => this._hover(c, e));
+      c.plot.addEventListener('pointerleave', () => this._hideTip());
+      c.plot.addEventListener('pointercancel', () => this._hideTip());
+    }
+  }
+
+  _hideTip() { this.tip.hidden = true; }
+
+  _hover(c, e) {
+    const F = this.F;
+    if (!F || c.w <= 0) { this._hideTip(); return; }
+    const r = c.plot.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const frac = clamp((x - ML) / Math.max(1, c.w - ML - MR), 0, 1);
+    const t = F.tStart + frac * (F.tEnd - F.tStart);
+    const tip = this.tip;
+    tip.textContent = '';
+    const add = (cls, txt, color) => {
+      const d = document.createElement('div');
+      if (cls) d.className = cls;
+      if (color) d.style.color = color;
+      d.textContent = txt;
+      tip.appendChild(d);
+    };
+    add('ro-t', fmtT(t));
+    for (const v of F.vehicles) {
+      if (v.role === 'upper' && F.first && t < v.showFrom - 1e-6) continue;
+      add('ro-veh', v.label, v.color);
+      for (const f of readout(v, t).fields) {
+        if (f.value == null) add('ro-wh', f.label + ': ' + f.text);
+        else add('', f.label + ': ' + f.text + ' [' + f.status + ']');
+      }
+    }
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = e.clientX + 14, top = e.clientY + 14;
+    if (left + tw > window.innerWidth - 8) left = e.clientX - 14 - tw;
+    if (top + th > window.innerHeight - 8) top = window.innerHeight - 8 - th;
+    tip.style.left = Math.max(4, left) + 'px';
+    tip.style.top = Math.max(4, top) + 'px';
   }
 
   setFlight(F) {
     this.F = F;
+    this._hideTip();
     for (const c of this.charts) {
       const k = c.def.key;
       if (k === 'speed_kmh') c.max = F.speedMax;

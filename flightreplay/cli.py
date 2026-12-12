@@ -207,6 +207,9 @@ def _bundle(outs, dest):
                   file=sys.stderr)
             index = [e for e in index if e["file"] != fname]
         shutil.copyfile(src, dest / fname)
+        ins = Path(src).parent / "insights.json"        # v1: optional sidecar, copied as is
+        if ins.exists():
+            shutil.copyfile(ins, dest / (_safe_name(meta["name"]) + ".insights.json"))
         index.append({"name": meta["name"], "title": meta["title"], "family": meta["family"],
                       "file": fname})
     with open(dest / "index.json", "w", encoding="ascii") as f:
@@ -280,6 +283,8 @@ def main(argv=None):
                        epilog=EPILOG)
     p.add_argument("glyphs_csv")
     _add_common(p)
+    p = sub.add_parser("insights", help="write insights.json (derived checks, never edits telemetry)")
+    p.add_argument("outs", nargs="+")
     p = sub.add_parser("bundle", help="collect telemetry.json files for the viewer")
     p.add_argument("outs", nargs="+", help="output directories (or telemetry.json paths)")
     p.add_argument("-o", "--out", required=True, help="viewer data directory")
@@ -290,6 +295,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "view":
         return _view(a.outs, a.port, not a.no_open)
+    if a.cmd == "insights":
+        from flightreplay.insights import build as _ib
+        for o in a.outs:
+            print("wrote", _ib.write(o))
+        return 0
     if a.cmd == "bundle":
         return _bundle(a.outs, a.out)
     try:
