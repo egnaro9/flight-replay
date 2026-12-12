@@ -1,0 +1,576 @@
+{
+ "rows": [
+  {
+   "launch": "f9a",
+   "event": "max_q",
+   "derived_t": 71,
+   "spacex_t": 67,
+   "spacex_text": "Max Q (moment of peak mechanical stress on the rocket)",
+   "callout_t": 68.4,
+   "derived_minus_spacex_s": 4,
+   "derived_minus_callout_s": 2.6,
+   "q_95pct_window": [
+    65,
+    75
+   ],
+   "q_at_spacex_t_pct_of_peak": 97.2,
+   "note": ""
+  },
+  {
+   "launch": "f9a",
+   "event": "meco",
+   "derived_t": 150,
+   "spacex_t": 145,
+   "spacex_text": "1st stage main engine cutoff (MECO)",
+   "callout_t": 149.7,
+   "derived_minus_spacex_s": 5,
+   "derived_minus_callout_s": 0.3,
+   "overlay_g_below_1_t": 149,
+   "overlay_g_note": "first second the overlay's own G-FORCE readout is below 1.0 g after MECO (independent of the speed-derived event)",
+   "note": ""
+  },
+  {
+   "launch": "f9a",
+   "event": "stage_sep",
+   "derived_t": null,
+   "spacex_t": 149,
+   "spacex_text": "1st and 2nd stages separate",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "no stage 2 telemetry in this webcast"
+  },
+  {
+   "launch": "f9a",
+   "event": "ses1",
+   "derived_t": null,
+   "spacex_t": 156,
+   "spacex_text": "2nd stage engine starts (SES-1)",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "no stage 2 telemetry in this webcast"
+  },
+  {
+   "launch": "f9b",
+   "event": "max_q",
+   "derived_t": 71,
+   "spacex_t": 68,
+   "spacex_text": "Max Q (moment of peak mechanical stress on the rocket)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 3,
+   "derived_minus_callout_s": null,
+   "q_95pct_window": [
+    67,
+    77
+   ],
+   "q_at_spacex_t_pct_of_peak": 97.8,
+   "note": ""
+  },
+  {
+   "launch": "f9b",
+   "event": "meco",
+   "derived_t": 150,
+   "spacex_t": 146,
+   "spacex_text": "1st stage main engine cutoff (MECO)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 4,
+   "derived_minus_callout_s": null,
+   "overlay_g_below_1_t": 150,
+   "overlay_g_note": "first second the overlay's own G-FORCE readout is below 1.0 g after MECO (independent of the speed-derived event)",
+   "note": ""
+  },
+  {
+   "launch": "f9b",
+   "event": "stage_sep",
+   "derived_t": null,
+   "spacex_t": 149,
+   "spacex_text": "1st and 2nd stages separate",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "f9b",
+   "event": "ses1",
+   "derived_t": null,
+   "spacex_t": 156,
+   "spacex_text": "2nd stage engine starts (SES-1)",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "f9b",
+   "event": "seco",
+   "derived_t": null,
+   "spacex_t": 519,
+   "spacex_text": "2nd stage engine cutoff (SECO-1)",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "nrol",
+   "event": "max_q",
+   "derived_t": 68,
+   "spacex_t": 62,
+   "spacex_text": "Max Q (moment of peak mechanical stress on the rocket)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 6,
+   "derived_minus_callout_s": null,
+   "q_95pct_window": [
+    60,
+    70
+   ],
+   "q_at_spacex_t_pct_of_peak": 98.1,
+   "note": ""
+  },
+  {
+   "launch": "nrol",
+   "event": "meco",
+   "derived_t": null,
+   "spacex_t": 130,
+   "spacex_text": "1st stage main engine cutoff (MECO)",
+   "callout_t": 134.5,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "overlay_g_below_1_t": 134,
+   "overlay_g_note": "first second the overlay's own G-FORCE readout is below 1.0 g after MECO (independent of the speed-derived event)",
+   "note": ""
+  },
+  {
+   "launch": "nrol",
+   "event": "stage_sep",
+   "derived_t": null,
+   "spacex_t": 134,
+   "spacex_text": "1st and 2nd stages separate",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "no stage 2 telemetry in this webcast"
+  },
+  {
+   "launch": "nrol",
+   "event": "ses1",
+   "derived_t": null,
+   "spacex_t": 142,
+   "spacex_text": "2nd stage engine starts (SES-1)",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "no stage 2 telemetry in this webcast"
+  },
+  {
+   "launch": "nrol",
+   "event": "boostback_start",
+   "derived_t": null,
+   "spacex_t": 147,
+   "spacex_text": "Boostback burn begins",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "nrol",
+   "event": "boostback_end",
+   "derived_t": null,
+   "spacex_t": 202,
+   "spacex_text": "Boostback burn ends",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "old23",
+   "event": "max_q",
+   "derived_t": 66,
+   "spacex_t": null,
+   "spacex_text": null,
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "q_95pct_window": [
+    53,
+    71
+   ],
+   "note": ""
+  },
+  {
+   "launch": "old23",
+   "event": "meco",
+   "derived_t": 148,
+   "spacex_t": null,
+   "spacex_text": null,
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ss14",
+   "event": "max_q",
+   "derived_t": 69,
+   "spacex_t": 58,
+   "spacex_text": "Max Q (moment of peak aerodynamic stress on the rocket)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 11,
+   "derived_minus_callout_s": null,
+   "q_95pct_window": [
+    57,
+    71
+   ],
+   "q_at_spacex_t_pct_of_peak": 96.9,
+   "note": ""
+  },
+  {
+   "launch": "ss14",
+   "event": "meco",
+   "derived_t": 141,
+   "spacex_t": 140,
+   "spacex_text": "Super Heavy MECO (most engines cut off)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 1,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ss14",
+   "event": "stage_sep",
+   "derived_t": 149,
+   "spacex_t": 142,
+   "spacex_text": "Hot-staging (Starship Raptor ignition and stage separation)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 7,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ss14",
+   "event": "boostback_start",
+   "derived_t": null,
+   "spacex_t": 147,
+   "spacex_text": "Super Heavy boostback burn start",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "booster readout hidden during boostback (overlay shows only the ship)"
+  },
+  {
+   "launch": "ss14",
+   "event": "boostback_end",
+   "derived_t": null,
+   "spacex_t": 187,
+   "spacex_text": "Super Heavy boostback burn shutdown",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "booster readout hidden during boostback (overlay shows only the ship)"
+  },
+  {
+   "launch": "ss14",
+   "event": "seco",
+   "derived_t": 506,
+   "spacex_t": 491,
+   "spacex_text": "Starship engine cutoff",
+   "callout_t": null,
+   "derived_minus_spacex_s": 15,
+   "derived_minus_callout_s": null,
+   "note": "Flight 14: measured cutoff is about 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo"
+  },
+  {
+   "launch": "ss15",
+   "event": "max_q",
+   "derived_t": 64,
+   "spacex_t": 58,
+   "spacex_text": "Max Q (moment of peak aerodynamic stress on the rocket)",
+   "callout_t": 63.2,
+   "derived_minus_spacex_s": 6,
+   "derived_minus_callout_s": 0.8,
+   "q_95pct_window": [
+    57,
+    71
+   ],
+   "q_at_spacex_t_pct_of_peak": 96.9,
+   "note": ""
+  },
+  {
+   "launch": "ss15",
+   "event": "meco",
+   "derived_t": 139,
+   "spacex_t": 139,
+   "spacex_text": "Super Heavy MECO (most engines cut off)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 0,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ss15",
+   "event": "stage_sep",
+   "derived_t": 145,
+   "spacex_t": 141,
+   "spacex_text": "Hot-staging (Starship Raptor ignition and stage separation)",
+   "callout_t": 151.2,
+   "derived_minus_spacex_s": 4,
+   "derived_minus_callout_s": -6.2,
+   "note": ""
+  },
+  {
+   "launch": "ss15",
+   "event": "boostback_start",
+   "derived_t": null,
+   "spacex_t": 146,
+   "spacex_text": "Super Heavy boostback burn start",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "booster readout hidden during boostback (overlay shows only the ship)"
+  },
+  {
+   "launch": "ss15",
+   "event": "boostback_end",
+   "derived_t": null,
+   "spacex_t": 182,
+   "spacex_text": "Super Heavy boostback burn shutdown",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "booster readout hidden during boostback (overlay shows only the ship)"
+  },
+  {
+   "launch": "ss15",
+   "event": "seco",
+   "derived_t": 491,
+   "spacex_t": 489,
+   "spacex_text": "Starship engine cutoff",
+   "callout_t": null,
+   "derived_minus_spacex_s": 2,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ss13",
+   "event": "max_q",
+   "derived_t": 62,
+   "spacex_t": 58,
+   "spacex_text": "Max Q (moment of peak aerodynamic stress on the rocket)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 4,
+   "derived_minus_callout_s": null,
+   "q_95pct_window": [
+    57,
+    69
+   ],
+   "q_at_spacex_t_pct_of_peak": 97.9,
+   "note": ""
+  },
+  {
+   "launch": "ss13",
+   "event": "meco",
+   "derived_t": 139,
+   "spacex_t": 138,
+   "spacex_text": "Super Heavy MECO (most engines cut off)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 1,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ss13",
+   "event": "stage_sep",
+   "derived_t": 146,
+   "spacex_t": 141,
+   "spacex_text": "Hot-staging (Starship Raptor ignition and stage separation)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 5,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ss13",
+   "event": "boostback_start",
+   "derived_t": null,
+   "spacex_t": 145,
+   "spacex_text": "Super Heavy boostback burn start",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "booster readout hidden during boostback (overlay shows only the ship)"
+  },
+  {
+   "launch": "ss13",
+   "event": "boostback_end",
+   "derived_t": null,
+   "spacex_t": 183,
+   "spacex_text": "Super Heavy boostback burn shutdown",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": "booster readout hidden during boostback (overlay shows only the ship)"
+  },
+  {
+   "launch": "ss13",
+   "event": "seco",
+   "derived_t": 488,
+   "spacex_t": 485,
+   "spacex_text": "Starship engine cutoff",
+   "callout_t": null,
+   "derived_minus_spacex_s": 3,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ng25",
+   "event": "max_q",
+   "derived_t": 71,
+   "spacex_t": 69,
+   "spacex_text": "Max Q (moment of peak mechanical stress on the rocket)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 2,
+   "derived_minus_callout_s": null,
+   "q_95pct_window": [
+    65,
+    75
+   ],
+   "q_at_spacex_t_pct_of_peak": 98.5,
+   "note": ""
+  },
+  {
+   "launch": "ng25",
+   "event": "meco",
+   "derived_t": 137,
+   "spacex_t": 133,
+   "spacex_text": "1st stage main engine cutoff (MECO)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 4,
+   "derived_minus_callout_s": null,
+   "overlay_g_below_1_t": 136,
+   "overlay_g_note": "first second the overlay's own G-FORCE readout is below 1.0 g after MECO (independent of the speed-derived event)",
+   "note": ""
+  },
+  {
+   "launch": "ng25",
+   "event": "stage_sep",
+   "derived_t": null,
+   "spacex_t": 137,
+   "spacex_text": "1st and 2nd stages separate",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ng25",
+   "event": "ses1",
+   "derived_t": null,
+   "spacex_t": 145,
+   "spacex_text": "2nd stage engine starts (SES-1)",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ng25",
+   "event": "boostback_start",
+   "derived_t": 157,
+   "spacex_t": 150,
+   "spacex_text": "Boostback burn starts",
+   "callout_t": null,
+   "derived_minus_spacex_s": 7,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ng25",
+   "event": "boostback_end",
+   "derived_t": 203,
+   "spacex_t": 201,
+   "spacex_text": "Boostback burn ends",
+   "callout_t": null,
+   "derived_minus_spacex_s": 2,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "ng25",
+   "event": "seco",
+   "derived_t": null,
+   "spacex_t": 513,
+   "spacex_text": "2nd stage engine cutoff (SECO-1)",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "u432",
+   "event": "max_q",
+   "derived_t": 70,
+   "spacex_t": 67,
+   "spacex_text": "Max Q (moment of peak mechanical stress on the rocket)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 3,
+   "derived_minus_callout_s": null,
+   "q_95pct_window": [
+    65,
+    75
+   ],
+   "q_at_spacex_t_pct_of_peak": 98.7,
+   "note": ""
+  },
+  {
+   "launch": "u432",
+   "event": "meco",
+   "derived_t": 149,
+   "spacex_t": 145,
+   "spacex_text": "1st stage main engine cutoff (MECO)",
+   "callout_t": null,
+   "derived_minus_spacex_s": 4,
+   "derived_minus_callout_s": null,
+   "overlay_g_below_1_t": 149,
+   "overlay_g_note": "first second the overlay's own G-FORCE readout is below 1.0 g after MECO (independent of the speed-derived event)",
+   "note": ""
+  },
+  {
+   "launch": "u432",
+   "event": "stage_sep",
+   "derived_t": null,
+   "spacex_t": 148,
+   "spacex_text": "1st and 2nd stages separate",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  },
+  {
+   "launch": "u432",
+   "event": "ses1",
+   "derived_t": null,
+   "spacex_t": 155,
+   "spacex_text": "2nd stage engine starts (SES-1)",
+   "callout_t": null,
+   "derived_minus_spacex_s": null,
+   "derived_minus_callout_s": null,
+   "note": ""
+  }
+ ],
+ "sources": {
+  "f9a": "https://www.spacex.com/launches/ussf627",
+  "f9b": "https://www.spacex.com/launches/sl-15-18",
+  "nrol": "https://www.spacex.com/launches/nrol136",
+  "old23": "https://www.spacex.com/launches/sl-6-13",
+  "ss14": "https://www.spacex.com/launches/starship-flight-14",
+  "ss15": "https://www.spacex.com/launches/starship-flight-15",
+  "ss13": "https://www.spacex.com/launches/starship-flight-13",
+  "ng25": "https://www.spacex.com/launches/ng25",
+  "u432": "https://www.spacex.com/launches/ussf432"
+ },
+ "skipped_no_run": []
+}

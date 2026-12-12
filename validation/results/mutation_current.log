@@ -1,0 +1,15 @@
+{"validator": "current", "cases": 240, "baseline_failures": 0, "applied": 2101, "errors": 0, "material_applied": 1589, "material_caught": 1531, "material_kill_rate": 0.9635, "immaterial_applied": 512, "immaterial_caught": 59, "evalmut_blind_spots": 58, "evalmut_coverage_gaps": 453}
+  clock_repeat     material caught    40/55   immaterial caught    7/148
+  clock_skip       material caught    42/53   immaterial caught   11/147
+  decimal_shift    material caught  120/120   immaterial caught      0/0
+  drop_last_digit  material caught  232/232   immaterial caught      7/8
+  extra_digit      material caught  231/231   immaterial caught      0/0
+  junk_run         material caught  212/230   immaterial caught      0/0
+  stuck_value      material caught  167/167   immaterial caught    19/57
+  swap_0_8         material caught    41/43   immaterial caught     3/20
+  swap_1_7         material caught  101/101   immaterial caught     6/14
+  swap_3_8         material caught    37/40   immaterial caught     2/16
+  swap_5_6         material caught    24/25   immaterial caught     2/36
+  swap_6_8         material caught    34/37   immaterial caught     0/26
+  swap_8_6         material caught    28/32   immaterial caught     2/40
+  swapped_fields   material caught  222/223   immaterial caught      0/0

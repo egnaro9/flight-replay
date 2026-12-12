@@ -1,0 +1,419 @@
+```python
+"""gate.py - the single support gate for flightreplay events (replaces support.py).
+
+Every detected event passes through gate() before it is reported.
+
+Transitions (max_q, meco, stage_sep, ses1, boostback_start, boostback_end,
+seco) are kept only if:
+  - READ speed samples of the basis track cover a window around the event,
+  - no second of uncertain stage identity (taint) lies in that window,
+  - the events they depend on are kept,
+  - the kept events are in physical order.
+
+Extremes (peak_speed, apogee) are kept as exact only if the data proves no
+larger value can hide in missing data or after the end of data. Otherwise
+they are reported as a lower bound, and the reason is listed in withheld.
+
+Expected events that were never detected are listed in withheld with the
+detector's reason.
+
+Choices made where the rule is silent:
+  - Event keys not named in the rule are gated like a transition with the
+    default W/W window.
+  - Withholding for order re-runs the dependency rule, so dependents of a
+    withheld event are withheld too.
+  - An extreme with no finite proper_g on its track is not exact (the thrust
+    state at end of data is unknown).
+  - Reported extreme values are compared to the data with VALUE_TOL.
+"""
+
+import math
+
+import numpy as np
+import pandas as pd
+
+# s: covers the 5 s sustain and confirmation spans of the detectors twice.
+W = 10
+# s: SECO is confirmed by 5 s of quiet after it; data often ends soon after.
+W_AFTER_SECO = 5
+# s: longest step between consecutive read samples counted as continuous
+# (one missing second between two reads is tolerated, two are not).
+GAP_S = 2
+# km/h per s: 6 g = 6 * 9.80665 m/s2 * 3.6 = 211.8, rounded up; above any
+# Falcon or Starship stage acceleration.
+A_MAX_KMH_S = 212.0
+# m/s2: above surface gravity everywhere on Earth (max about 9.83 at the poles).
+G_MAX = 9.85
+# proper g above which a stage is under thrust (same threshold as the detectors).
+POWERED_G = 0.6
+# km: the last read altitude must be this far below the apogee to show descent.
+APOGEE_DROP_KM = 1.0
+# Reported values are rounded to 2 decimals; allow that rounding when comparing.
+VALUE_TOL = 0.01
+
+# (W_BEFORE, W_AFTER) per transition key; W/W except SECO.
+WINDOWS = {
+    "max_q": (W, W),
+    "meco": (W, W),
+    "stage_sep": (W, W),
+    "ses1": (W, W),
+    "boostback_start": (W, W),
+    "boostback_end": (W, W),
+    "seco": (W, W_AFTER_SECO),
+}
+
+# Evaluation order of transitions (rule 3).
+ORDER = ["max_q", "meco", "stage_sep", "ses1", "boostback_start",
+         "boostback_end", "seco"]
+
+# key -> key of the event that must be kept first (seco -> ses1 added for falcon).
+DEPS = {
+    "ses1": "meco",
+    "stage_sep": "meco",
+    "boostback_start": "meco",
+    "boostback_end": "boostback_start",
+}
+
+# (earlier, later) pairs that must satisfy earlier.t < later.t (rule 4).
+ORDER_PAIRS = [
+    ("max_q", "meco"),
+    ("meco", "stage_sep"),
+    ("meco", "ses1"),
+    ("ses1", "seco"),
+    ("meco", "boostback_start"),
+    ("boostback_start", "boostback_end"),
+]
+
+EXTREME_COL = {"peak_speed": "speed_kmh", "apogee": "alt_km"}
+STATUS_COL = {"speed_kmh": "speed_status", "alt_km": "alt_status"}
+COL_WORD = {"speed_kmh": "speed", "alt_km": "altitude"}
+
+NAMES = {
+    "liftoff": "liftoff",
+    "max_q": "Max-Q",
+    "meco": "MECO",
+    "stage_sep": "stage separation",
+    "ses1": "SES-1",
+    "seco": "SECO",
+    "boostback_start": "boostback start",
+    "boostback_end": "boostback end",
+}
+
+
+def _tp(x):
+    """Format a mission time as T+x or T-x."""
+    return "T+%g" % x if x >= 0 else "T-%g" % -x
+
+
+def _empty():
+    """Return an empty (times, values) pair."""
+    return np.array([], dtype=float), np.array([], dtype=float)
+
+
+def read_series(d, col, taint=()):
+    """Return (times, values) of READ samples of col, sorted, unique, untainted."""
+    status = STATUS_COL.get(col)
+    if d is None or len(d) == 0:
+        return _empty()
+    if col not in d or status not in d or "mt" not in d:
+        return _empty()
+    mt = pd.to_numeric(d["mt"], errors="coerce")
+    v = pd.to_numeric(d[col], errors="coerce")
+    ok = (d[status] == "read") & mt.notna() & np.isfinite(v)
+    ok &= ~mt.isin(list(taint))
+    s = pd.DataFrame({"t": mt[ok], "v": v[ok]})
+    s = s.drop_duplicates("t").sort_values("t")
+    return s["t"].to_numpy(dtype=float), s["v"].to_numpy(dtype=float)
+
+
+def _gaps(times):
+    """Yield index i of every step times[i] -> times[i+1] longer than GAP_S."""
+    for i in np.nonzero(np.diff(times) > GAP_S)[0]:
+        yield int(i)
+
+
+def window_reason(times, t, before, after, what="speed"):
+    """Return None if read times cover [t - before, t + after], else a reason."""
+    times = np.asarray(times, dtype=float)
+    if times.size == 0:
+        return "no read %s samples" % what
+    lo, hi, w = t - before, t + after, max(before, after)
+    if times[0] > t:
+        return "no read %s before the event (first at %s)" % (what, _tp(times[0]))
+    if times[0] > lo:
+        return "data starts only %g s before the event" % (t - times[0])
+    if times[-1] < t:
+        return "data ends %g s before the event" % (t - times[-1])
+    if times[-1] < hi:
+        return "data ends %g s after the event" % (times[-1] - t)
+    for i in _gaps(times):
+        a, b = times[i], times[i + 1]
+        if a < hi and b > lo:
+            return ("gap of %g s without read %s (%s..%g) within %g s of the event"
+                    % (b - a, what, _tp(a), b, w))
+    return None
+
+
+def _taint_reason(taint, lo, hi, w, of="the event"):
+    """Return a reason if any tainted second lies in [lo, hi], else None."""
+    hits = sorted(s for s in taint if lo <= s <= hi)
+    if not hits:
+        return None
+    where = _tp(hits[0])
+    if len(hits) > 1:
+        where += "..%g (%d s)" % (hits[-1], len(hits))
+    return ("readings of uncertain stage identity at %s within %g s of %s"
+            % (where, w, of))
+
+
+def _entry(ev, reason):
+    """Build a withheld entry for an event."""
+    return {"key": ev["key"], "label": ev.get("label", ev["key"]),
+            "t": ev.get("t"), "vehicle": ev.get("vehicle"), "reason": reason}
+
+
+def _basis(ev, tracks, family):
+    """Return the name of the track whose read samples support the event (rule 5)."""
+    if ev["key"] == "meco" and family == "starship":
+        return "ship"
+    if ev["key"] == "stage_sep" and family == "falcon" and "stage2" in tracks:
+        return "stage2"
+    return ev.get("vehicle")
+
+
+def _dep_reason(ev, kept, family):
+    """Return a reason if the event's dependency is not kept, else None (rule 3)."""
+    need = DEPS.get(ev["key"])
+    if ev["key"] == "seco" and family == "falcon":
+        need = "ses1"
+    if need is None or any(k["key"] == need for k in kept):
+        return None
+    return "needs %s, which is not reported" % NAMES.get(need, need)
+
+
+def _max_q_reason(ev, taint):
+    """Return the taint reason for max_q over its window widened by W (rule 2)."""
+    a, b = ev.get("window") or (ev["t"], ev["t"])
+    return _taint_reason(taint, a - W, b + W, W, "the Max-Q window")
+
+
+def _transition_reason(ev, tracks, family, taint):
+    """Return a reason to withhold a transition by rules 1 and 2, else None."""
+    if ev["key"] == "max_q":
+        return _max_q_reason(ev, taint)
+    before, after = WINDOWS.get(ev["key"], (W, W))
+    name = _basis(ev, tracks, family)
+    if tracks.get(name) is None:
+        return "no %s track to support the event" % name
+    t = ev["t"]
+    times, _ = read_series(tracks[name], "speed_kmh", taint)
+    return (_taint_reason(taint, t - before, t + after, max(before, after))
+            or window_reason(times, t, before, after))
+
+
+def _order_reasons(kept):
+    """Return {id(event): reason} for kept events in violated order pairs (rule 4)."""
+    out = {}
+    for ka, kb in ORDER_PAIRS:
+        for a in (e for e in kept if e["key"] == ka):
+            for b in (e for e in kept if e["key"] == kb):
+                if a["t"] < b["t"]:
+                    continue
+                r = ("event order not physical (%s at %s after %s at %s)"
+                     % (NAMES[ka], _tp(a["t"]), NAMES[kb], _tp(b["t"])))
+                out.setdefault(id(a), r)
+                out.setdefault(id(b), r)
+    return out
+
+
+def _dep_reasons(kept, family):
+    """Return {id(event): reason} for kept events whose dependency is gone."""
+    out = {}
+    for e in kept:
+        r = _dep_reason(e, kept, family)
+        if r:
+            out[id(e)] = r
+    return out
+
+
+def _settle(kept, withheld, family):
+    """Withhold order violations and orphaned dependents until nothing changes."""
+    while True:
+        drop = _order_reasons(kept) or _dep_reasons(kept, family)
+        if not drop:
+            return kept
+        withheld.extend(_entry(e, drop[id(e)]) for e in kept if id(e) in drop)
+        kept = [e for e in kept if id(e) not in drop]
+
+
+def _gate_transitions(events, tracks, family, taint, withheld):
+    """Apply rules 1 to 4 and 8 to liftoff and transitions; return kept list."""
+    rank = {k: i for i, k in enumerate(ORDER)}
+    kept = [e for e in events if e["key"] == "liftoff"]
+    trans = [e for e in events
+             if e["key"] != "liftoff" and e["key"] not in EXTREME_COL]
+    for ev in sorted(trans, key=lambda e: rank.get(e["key"], len(ORDER))):
+        reason = (_dep_reason(ev, kept, family)
+                  or _transition_reason(ev, tracks, family, taint))
+        if reason:
+            withheld.append(_entry(ev, reason))
+        else:
+            kept.append(ev)
+    return _settle(kept, withheld, family)
+
+
+def _value_reason(ev, times, vals, m):
+    """Rule 7a: the reported value is the read maximum and is read at t."""
+    v = ev.get("value")
+    at = vals[times == ev["t"]]
+    if v is not None and abs(float(v) - m) <= VALUE_TOL and at.size and at.max() >= m:
+        return None
+    return ("reported value at %s is not the largest read value (%g at %s)"
+            % (_tp(ev["t"]), round(m, 2), _tp(times[int(np.argmax(vals))])))
+
+
+def _hole_reason(times, vals, m, rate, what):
+    """Rule 7d: no gap in the read samples is long enough to hide a value above m."""
+    for i in _gaps(times):
+        a, b = times[i], times[i + 1]
+        reach = (vals[i] + vals[i + 1] + rate * (b - a)) / 2.0
+        if not reach <= m:
+            return ("gap of %g s without read %s (%s..%g) could hide a higher value"
+                    % (b - a, what, _tp(a), b))
+    return None
+
+
+def _last_proper_g(d):
+    """Return the last finite proper_g of the track by mission time, or None."""
+    if d is None or "proper_g" not in d or "mt" not in d:
+        return None
+    pg = pd.to_numeric(d.sort_values("mt")["proper_g"], errors="coerce")
+    pg = pg.to_numpy(dtype=float)
+    pg = pg[np.isfinite(pg)]
+    return float(pg[-1]) if pg.size else None
+
+
+def _fall_reason(m, speeds, alts):
+    """Rule 7e for peak_speed: an unpowered fall from the last state stays <= m."""
+    if alts.size == 0:
+        return "no read altitude at end of data to bound the speed of the fall"
+    v_e, h_e = speeds[-1], max(alts[-1], 0.0)
+    v_max = 3.6 * math.sqrt((v_e / 3.6) ** 2 + 2.0 * G_MAX * 1000.0 * h_e)
+    if v_max > m:
+        return ("data ends at %.1f km; an unpowered fall from there could reach "
+                "%.0f km/h" % (h_e, v_max))
+    return None
+
+
+def _end_reason(key, d, m, speeds, alts):
+    """Rule 7e: the end of data cannot hide a larger value."""
+    pg = _last_proper_g(d)
+    if pg is None:
+        return "no proper acceleration to show the stage is unpowered at end of data"
+    if pg > POWERED_G:
+        return "stage still under thrust at end of data (%.2f g)" % pg
+    if key == "peak_speed":
+        return _fall_reason(m, speeds, alts)
+    if alts[-1] > m - APOGEE_DROP_KM:
+        return ("data ends %.2f km below the largest read altitude, less than "
+                "%g km" % (m - alts[-1], APOGEE_DROP_KM))
+    return None
+
+
+def _seco_before(ev, kept):
+    """True if a kept SECO of the same vehicle is at or before a peak_speed event."""
+    if ev["key"] != "peak_speed":
+        return False
+    return any(k["key"] == "seco" and k.get("vehicle") == ev.get("vehicle")
+               and k["t"] <= ev["t"] for k in kept)
+
+
+def _extreme_reason(ev, d, taint, kept, times, vals, m):
+    """Return the first failing check of rule 7a to 7e, or None if exact."""
+    key, t = ev["key"], ev["t"]
+    what = COL_WORD[EXTREME_COL[key]]
+    speeds = read_series(d, "speed_kmh", taint)[1]
+    alts = read_series(d, "alt_km", taint)[1]
+    rate = A_MAX_KMH_S
+    if key == "apogee":
+        rate = speeds.max() / 3600.0 if speeds.size else float("inf")
+    after = 0 if _seco_before(ev, kept) else W
+    return (_value_reason(ev, times, vals, m)
+            or window_reason(times, t, W, after, what)
+            or _taint_reason(taint, t - W, t + W, W)
+            or _hole_reason(times, vals, m, rate, what)
+            or _end_reason(key, d, m, speeds, alts))
+
+
+def _bound(ev, m, t_m, reason):
+    """Return a lower-bound copy of an extreme event (rule 7)."""
+    b = dict(ev)
+    b["value"] = round(float(m), 2)
+    b["t"] = int(t_m) if float(t_m).is_integer() else float(t_m)
+    b["bound"] = "lower"
+    b["label"] = str(ev.get("label", ev["key"])) + ", at least"
+    b["bound_reason"] = reason
+    b["method"] = (str(ev.get("method", "")) + "; LOWER BOUND: largest READ value "
+                   "in the data; the true maximum and its time may lie in missing "
+                   "data (" + reason + ")")
+    return b
+
+
+def _gate_extreme(ev, tracks, taint, kept):
+    """Gate one extreme; return (event to keep or None, withheld entry or None)."""
+    d = tracks.get(ev.get("vehicle"))
+    times, vals = read_series(d, EXTREME_COL[ev["key"]], taint)
+    if times.size == 0:
+        return None, _entry(ev, "no read samples")
+    i = int(np.argmax(vals))
+    m = float(vals[i])
+    reason = _extreme_reason(ev, d, taint, kept, times, vals, m)
+    if reason is None:
+        return ev, None
+    b = _bound(ev, m, times[i], reason)
+    entry = _entry(ev, reason)
+    entry["t"] = b["t"]
+    entry["bound"] = "lower"
+    return b, entry
+
+
+def _expected(tracks, family):
+    """Return (key, label, vehicle) of the events expected for the family (rule 6)."""
+    if family == "starship":
+        return [("meco", "MECO", "booster"),
+                ("stage_sep", "Hot staging", "booster"),
+                ("seco", "SECO", "ship")]
+    out = [("meco", "MECO", "stage1"), ("max_q", "Max-Q", "stage1")]
+    if "stage2" in tracks:
+        out += [("stage_sep", "Stage separation", "stage2"),
+                ("ses1", "SES-1", "stage2"),
+                ("seco", "SECO", "stage2")]
+    return out
+
+
+def _missing(events, tracks, family, undecided, skip_missing):
+    """Return withheld entries for expected events that were never detected."""
+    have = {e["key"] for e in events} | set(skip_missing)
+    return [{"key": k, "label": label, "t": None, "vehicle": veh,
+             "reason": undecided.get(k, "not detected")}
+            for k, label, veh in _expected(tracks, family) if k not in have]
+
+
+def gate(events, tracks, family, taint=(), undecided=None, skip_missing=()):
+    """-> (kept, withheld): kept sorted by t; withheld entries {key, label, t,
+    vehicle, reason} (t None for not-detected events) plus "bound": "lower"
+    for bounds."""
+    taint = {int(s) for s in taint}
+    undecided = undecided or {}
+    withheld = []
+    kept = _gate_transitions(events, tracks, family, taint, withheld)
+    extremes = []
+    for ev in (e for e in events if e["key"] in EXTREME_COL):
+        keep, entry = _gate_extreme(ev, tracks, taint, kept)
+        if keep is not None:
+            extremes.append(keep)
+        if entry is not None:
+            withheld.append(entry)
+    withheld += _missing(events, tracks, family, undecided, skip_missing)
+    return sorted(kept + extremes, key=lambda e: e["t"]), withheld
+```

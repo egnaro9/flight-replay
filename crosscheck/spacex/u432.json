@@ -1,0 +1,45 @@
+{
+ "source": "https://content.spacex.com/api/spacex-website/missions/ussf432",
+ "page": "https://www.spacex.com/launches/ussf432",
+ "mission_id": "ussf432",
+ "retrieved": "2026-12-04",
+ "disclaimer": "All Times Approximate",
+ "timeline": [
+  {
+   "time": "00:01:07",
+   "description": "Max Q (moment of peak mechanical stress on the rocket)"
+  },
+  {
+   "time": "00:02:25",
+   "description": "1st stage main engine cutoff (MECO)"
+  },
+  {
+   "time": "00:02:28",
+   "description": "1st and 2nd stages separate"
+  },
+  {
+   "time": "00:02:35",
+   "description": "2nd stage engine starts (SES-1)"
+  },
+  {
+   "time": "00:02:54",
+   "description": "Fairing separation"
+  },
+  {
+   "time": "00:06:06",
+   "description": "1st stage entry burn begins"
+  },
+  {
+   "time": "00:06:30",
+   "description": "1st stage entry burn ends"
+  },
+  {
+   "time": "00:08:01",
+   "description": "1st stage landing burn begins"
+  },
+  {
+   "time": "00:08:23",
+   "description": "1st stage landing"
+  }
+ ]
+}

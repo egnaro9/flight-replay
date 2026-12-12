@@ -1,0 +1,728 @@
+{
+ "frozen_sha_ok": true,
+ "sha_problems": [],
+ "launches": [
+  "ss13",
+  "ng25",
+  "u432"
+ ],
+ "frozen": {
+  "runs_dir": "runs_frozen",
+  "by_launch": {
+   "ss13/true holdout": {
+    "raw_slots": 226,
+    "raw_correct": 225,
+    "raw_wrong": 0,
+    "raw_unread": 1,
+    "raw_wrong_accepted_080": 0,
+    "values": 226,
+    "read_correct": 225,
+    "read_wrong": 0,
+    "filled_correct": 0,
+    "filled_wrong": 0,
+    "removed": 1,
+    "timebase_excluded": 0,
+    "g": {
+     "values": 0,
+     "read_correct": 0,
+     "read_wrong": 0,
+     "removed": 0
+    },
+    "time_check": {
+     "n": 100,
+     "median_s": 0.0,
+     "n_off": 1,
+     "max_abs_s": 1,
+     "ok": true
+    }
+   },
+   "ng25/true holdout": {
+    "raw_slots": 335,
+    "raw_correct": 327,
+    "raw_wrong": 1,
+    "raw_unread": 7,
+    "raw_wrong_accepted_080": 1,
+    "values": 284,
+    "read_correct": 268,
+    "read_wrong": 4,
+    "filled_correct": 6,
+    "filled_wrong": 0,
+    "removed": 6,
+    "timebase_excluded": 0,
+    "g": {
+     "values": 29,
+     "read_correct": 29,
+     "read_wrong": 0,
+     "removed": 0
+    },
+    "time_check": {
+     "n": 99,
+     "median_s": 0.0,
+     "n_off": 0,
+     "max_abs_s": 0,
+     "ok": true
+    }
+   },
+   "u432/true holdout": {
+    "raw_slots": 291,
+    "raw_correct": 291,
+    "raw_wrong": 0,
+    "raw_unread": 0,
+    "raw_wrong_accepted_080": 0,
+    "values": 194,
+    "read_correct": 194,
+    "read_wrong": 0,
+    "filled_correct": 0,
+    "filled_wrong": 0,
+    "removed": 0,
+    "timebase_excluded": 0,
+    "g": {
+     "values": 97,
+     "read_correct": 97,
+     "read_wrong": 0,
+     "removed": 0
+    },
+    "time_check": {
+     "n": 97,
+     "median_s": 0.0,
+     "n_off": 2,
+     "max_abs_s": 1,
+     "ok": true
+    }
+   }
+  },
+  "by_set": {
+   "true holdout": {
+    "raw_slots": 852,
+    "raw_correct": 843,
+    "raw_wrong": 1,
+    "raw_unread": 8,
+    "raw_wrong_accepted_080": 1,
+    "values": 704,
+    "read_correct": 687,
+    "read_wrong": 4,
+    "filled_correct": 6,
+    "filled_wrong": 0,
+    "removed": 7,
+    "timebase_excluded": 0,
+    "g": {
+     "values": 126,
+     "read_correct": 126,
+     "read_wrong": 0,
+     "removed": 0
+    }
+   }
+  },
+  "total": {
+   "raw_slots": 852,
+   "raw_correct": 843,
+   "raw_wrong": 1,
+   "raw_unread": 8,
+   "raw_wrong_accepted_080": 1,
+   "values": 704,
+   "read_correct": 687,
+   "read_wrong": 4,
+   "filled_correct": 6,
+   "filled_wrong": 0,
+   "removed": 7,
+   "timebase_excluded": 0,
+   "g": {
+    "values": 126,
+    "read_correct": 126,
+    "read_wrong": 0,
+    "removed": 0
+   },
+   "time_check_failed": [],
+   "time_check_ok": true
+  },
+  "raw_wrong_rows": [
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 554,
+    "slot": "R1",
+    "truth": "252",
+    "read": "52",
+    "score": 0.927
+   }
+  ],
+  "wrong_rows": [
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 582,
+    "t": 508,
+    "vehicle": "stage2",
+    "field": "speed",
+    "truth": 25663.0,
+    "raw": 4.0,
+    "final": 4.0,
+    "status": "read",
+    "raw_ok": false,
+    "result": "wrong",
+    "cls": "read_wrong",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 585,
+    "t": 511,
+    "vehicle": "stage2",
+    "field": "speed",
+    "truth": 26099.0,
+    "raw": 4.2,
+    "final": 4.2,
+    "status": "read",
+    "raw_ok": false,
+    "result": "wrong",
+    "cls": "read_wrong",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 586,
+    "t": 512,
+    "vehicle": "stage2",
+    "field": "speed",
+    "truth": 26244.0,
+    "raw": 4.2,
+    "final": 4.2,
+    "status": "read",
+    "raw_ok": false,
+    "result": "wrong",
+    "cls": "read_wrong",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 598,
+    "t": 524,
+    "vehicle": "stage2",
+    "field": "speed",
+    "truth": 26866.0,
+    "raw": 0.0,
+    "final": 0.0,
+    "status": "read",
+    "raw_ok": false,
+    "result": "wrong",
+    "cls": "read_wrong",
+    "timebase_excluded": false
+   }
+  ],
+  "removed_rows": [
+   {
+    "launch": "ss13",
+    "set": "true holdout",
+    "video_t": 425,
+    "t": 411,
+    "vehicle": "booster",
+    "field": "speed",
+    "truth": 0.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 569,
+    "t": 495,
+    "vehicle": "stage2",
+    "field": "speed",
+    "truth": 23700.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 569,
+    "t": 495,
+    "vehicle": "stage2",
+    "field": "alt",
+    "truth": 252.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 582,
+    "t": 508,
+    "vehicle": "stage2",
+    "field": "alt",
+    "truth": 252.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 585,
+    "t": 511,
+    "vehicle": "stage2",
+    "field": "alt",
+    "truth": 252.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 586,
+    "t": 512,
+    "vehicle": "stage2",
+    "field": "alt",
+    "truth": 252.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 598,
+    "t": 524,
+    "vehicle": "stage2",
+    "field": "alt",
+    "truth": 252.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   }
+  ],
+  "g_wrong_rows": [],
+  "fill_tolerance": "a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that",
+  "accept_score": 0.8,
+  "skipped_launches": []
+ },
+ "current": {
+  "runs_dir": "runs",
+  "by_launch": {
+   "ss13/true holdout": {
+    "raw_slots": 226,
+    "raw_correct": 225,
+    "raw_wrong": 0,
+    "raw_unread": 1,
+    "raw_wrong_accepted_080": 0,
+    "values": 226,
+    "read_correct": 225,
+    "read_wrong": 0,
+    "filled_correct": 0,
+    "filled_wrong": 0,
+    "removed": 1,
+    "timebase_excluded": 0,
+    "g": {
+     "values": 0,
+     "read_correct": 0,
+     "read_wrong": 0,
+     "removed": 0
+    },
+    "time_check": {
+     "n": 100,
+     "median_s": 0.0,
+     "n_off": 1,
+     "max_abs_s": 1,
+     "ok": true
+    }
+   },
+   "ng25/true holdout": {
+    "raw_slots": 335,
+    "raw_correct": 327,
+    "raw_wrong": 1,
+    "raw_unread": 7,
+    "raw_wrong_accepted_080": 1,
+    "values": 284,
+    "read_correct": 274,
+    "read_wrong": 0,
+    "filled_correct": 6,
+    "filled_wrong": 0,
+    "removed": 4,
+    "timebase_excluded": 0,
+    "g": {
+     "values": 29,
+     "read_correct": 29,
+     "read_wrong": 0,
+     "removed": 0
+    },
+    "time_check": {
+     "n": 99,
+     "median_s": 0.0,
+     "n_off": 0,
+     "max_abs_s": 0,
+     "ok": true
+    }
+   },
+   "u432/true holdout": {
+    "raw_slots": 291,
+    "raw_correct": 291,
+    "raw_wrong": 0,
+    "raw_unread": 0,
+    "raw_wrong_accepted_080": 0,
+    "values": 194,
+    "read_correct": 189,
+    "read_wrong": 0,
+    "filled_correct": 0,
+    "filled_wrong": 0,
+    "removed": 5,
+    "timebase_excluded": 0,
+    "g": {
+     "values": 97,
+     "read_correct": 97,
+     "read_wrong": 0,
+     "removed": 0
+    },
+    "time_check": {
+     "n": 97,
+     "median_s": 0.0,
+     "n_off": 2,
+     "max_abs_s": 1,
+     "ok": true
+    }
+   }
+  },
+  "by_set": {
+   "true holdout": {
+    "raw_slots": 852,
+    "raw_correct": 843,
+    "raw_wrong": 1,
+    "raw_unread": 8,
+    "raw_wrong_accepted_080": 1,
+    "values": 704,
+    "read_correct": 688,
+    "read_wrong": 0,
+    "filled_correct": 6,
+    "filled_wrong": 0,
+    "removed": 10,
+    "timebase_excluded": 0,
+    "g": {
+     "values": 126,
+     "read_correct": 126,
+     "read_wrong": 0,
+     "removed": 0
+    }
+   }
+  },
+  "total": {
+   "raw_slots": 852,
+   "raw_correct": 843,
+   "raw_wrong": 1,
+   "raw_unread": 8,
+   "raw_wrong_accepted_080": 1,
+   "values": 704,
+   "read_correct": 688,
+   "read_wrong": 0,
+   "filled_correct": 6,
+   "filled_wrong": 0,
+   "removed": 10,
+   "timebase_excluded": 0,
+   "g": {
+    "values": 126,
+    "read_correct": 126,
+    "read_wrong": 0,
+    "removed": 0
+   },
+   "time_check_failed": [],
+   "time_check_ok": true
+  },
+  "raw_wrong_rows": [
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 554,
+    "slot": "R1",
+    "truth": "252",
+    "read": "52",
+    "score": 0.927
+   }
+  ],
+  "wrong_rows": [],
+  "removed_rows": [
+   {
+    "launch": "ss13",
+    "set": "true holdout",
+    "video_t": 425,
+    "t": 411,
+    "vehicle": "booster",
+    "field": "speed",
+    "truth": 0.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 569,
+    "t": 495,
+    "vehicle": "stage2",
+    "field": "speed",
+    "truth": 23700.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 569,
+    "t": 495,
+    "vehicle": "stage2",
+    "field": "alt",
+    "truth": 252.0,
+    "raw": null,
+    "final": null,
+    "status": "missing",
+    "raw_ok": false,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 598,
+    "t": 524,
+    "vehicle": "stage2",
+    "field": "speed",
+    "truth": 26866.0,
+    "raw": 26866.0,
+    "final": 26866.0,
+    "status": "frozen",
+    "raw_ok": true,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "ng25",
+    "set": "true holdout",
+    "video_t": 598,
+    "t": 524,
+    "vehicle": "stage2",
+    "field": "alt",
+    "truth": 252.0,
+    "raw": 252.0,
+    "final": 252.0,
+    "status": "frozen",
+    "raw_ok": true,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "u432",
+    "set": "true holdout",
+    "video_t": 452,
+    "t": 403,
+    "vehicle": "stage1",
+    "field": "speed",
+    "truth": 5106.0,
+    "raw": 5106.0,
+    "final": 5106.0,
+    "status": "frozen",
+    "raw_ok": true,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "u432",
+    "set": "true holdout",
+    "video_t": 455,
+    "t": 406,
+    "vehicle": "stage1",
+    "field": "speed",
+    "truth": 5117.0,
+    "raw": 5117.0,
+    "final": 5117.0,
+    "status": "frozen",
+    "raw_ok": true,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "u432",
+    "set": "true holdout",
+    "video_t": 458,
+    "t": 409,
+    "vehicle": "stage1",
+    "field": "speed",
+    "truth": 5112.0,
+    "raw": 5112.0,
+    "final": 5112.0,
+    "status": "frozen",
+    "raw_ok": true,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "u432",
+    "set": "true holdout",
+    "video_t": 461,
+    "t": 412,
+    "vehicle": "stage1",
+    "field": "speed",
+    "truth": 5082.0,
+    "raw": 5082.0,
+    "final": 5082.0,
+    "status": "frozen",
+    "raw_ok": true,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   },
+   {
+    "launch": "u432",
+    "set": "true holdout",
+    "video_t": 465,
+    "t": 416,
+    "vehicle": "stage1",
+    "field": "speed",
+    "truth": 4982.0,
+    "raw": 4982.0,
+    "final": 4982.0,
+    "status": "frozen",
+    "raw_ok": true,
+    "result": "removed",
+    "cls": "removed",
+    "timebase_excluded": false
+   }
+  ],
+  "g_wrong_rows": [],
+  "fill_tolerance": "a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that",
+  "accept_score": 0.8,
+  "skipped_launches": []
+ },
+ "runs": {
+  "ss13": {
+   "exit_code": 0,
+   "ok": true,
+   "tail": [
+    "wrote runs_frozen/ss13/telemetry.json, telemetry.csv, chart.png",
+    "dev/freeze_r1/flightreplay/physics.py:520: UserWarning: altitude gap T+138..193 s not filled: speed missing",
+    "  warnings.warn(f\"altitude gap T+{int(c[a])}..{int(c[b])} s not filled: speed missing\")"
+   ]
+  },
+  "ng25": {
+   "exit_code": 0,
+   "ok": true,
+   "tail": [
+    "  warnings.warn(f\"altitude gap T+{int(c[a])}..{int(c[b])} s not filled: speed missing\")",
+    "dev/freeze_r1/flightreplay/physics.py:520: UserWarning: altitude gap T+140..152 s not filled: speed missing",
+    "  warnings.warn(f\"altitude gap T+{int(c[a])}..{int(c[b])} s not filled: speed missing\")"
+   ]
+  },
+  "u432": {
+   "exit_code": 0,
+   "ok": true,
+   "tail": [
+    "       T+4:21  Apogee (stage1)               116.0  stage1",
+    "       T+6:09  Peak speed (stage1)          7960.0  stage1",
+    "wrote runs_frozen/u432/telemetry.json, telemetry.csv, chart.png"
+   ]
+  }
+ },
+ "frozen_package": "dev/freeze_r1/flightreplay/__init__.py",
+ "time_check": {
+  "frozen": {
+   "ok": true,
+   "failed": [],
+   "by_launch": {
+    "ss13/true holdout": {
+     "n": 100,
+     "median_s": 0.0,
+     "n_off": 1,
+     "max_abs_s": 1,
+     "ok": true
+    },
+    "ng25/true holdout": {
+     "n": 99,
+     "median_s": 0.0,
+     "n_off": 0,
+     "max_abs_s": 0,
+     "ok": true
+    },
+    "u432/true holdout": {
+     "n": 97,
+     "median_s": 0.0,
+     "n_off": 2,
+     "max_abs_s": 1,
+     "ok": true
+    }
+   }
+  },
+  "current": {
+   "ok": true,
+   "failed": [],
+   "by_launch": {
+    "ss13/true holdout": {
+     "n": 100,
+     "median_s": 0.0,
+     "n_off": 1,
+     "max_abs_s": 1,
+     "ok": true
+    },
+    "ng25/true holdout": {
+     "n": 99,
+     "median_s": 0.0,
+     "n_off": 0,
+     "max_abs_s": 0,
+     "ok": true
+    },
+    "u432/true holdout": {
+     "n": 97,
+     "median_s": 0.0,
+     "n_off": 2,
+     "max_abs_s": 1,
+     "ok": true
+    }
+   }
+  }
+ }
+}

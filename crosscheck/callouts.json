@@ -1,0 +1,42 @@
+{
+ "_snapshot": {
+  "source": "webcast auto-captions (YouTube), cue times converted to mission time",
+  "generated": "2026-12-04",
+  "note": "frozen snapshot; captions are not redistributed"
+ },
+ "f9a": {
+  "max_q": {
+   "mission_t": 68.4,
+   "quote": "max q."
+  },
+  "meco": {
+   "mission_t": 149.7,
+   "quote": "main engine cut off."
+  },
+  "stage_sep": {
+   "mission_t": 151.5,
+   "quote": "main engine cut off. stage separation confirmed."
+  }
+ },
+ "nrol": {
+  "meco": {
+   "mission_t": 134.5,
+   "quote": "meco."
+  },
+  "stage_sep": {
+   "mission_t": 141.0,
+   "quote": "stage separation confirmed."
+  }
+ },
+ "ss14": {},
+ "ss15": {
+  "max_q": {
+   "mission_t": 63.2,
+   "quote": "max q. and we are through the area"
+  },
+  "stage_sep": {
+   "mission_t": 151.2,
+   "quote": "stage separation. [applause]"
+  }
+ }
+}

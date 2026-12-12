@@ -1,0 +1,54 @@
+{
+ "cases": {
+  "f9b": {
+   "mission": "Starlink 15-18",
+   "seco_t": null,
+   "state_t": 517,
+   "state_source": "SECO withheld; figure from the last 6 read stage 2 samples (T+518 to 523), which precede the cutoff; pre-cutoff, not a validation",
+   "alt_km": 137.86,
+   "gamma_deg": -0.577,
+   "lat_deg_approx": 22.25,
+   "co_rotation_speed_m_s": 439.6,
+   "inertial_azimuth_deg": 158.31,
+   "published": {
+    "perigee_km": 245,
+    "apogee_km": 256,
+    "inc_deg": 70.0,
+    "epoch": "2026 Nov 1 (GCAT orbit date ODate)",
+    "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)"
+   },
+   "celestrak_current_reference": {
+    "perigee_km": 362,
+    "apogee_km": 366,
+    "inc_deg": 70.0,
+    "source": "https://celestrak.org/pub/satcat.csv (STARLINK-38432, 2026-246A, current, after orbit raising)"
+   },
+   "hypothesis_earth_relative": {
+    "v_inertial_km_s": 7.7544,
+    "perigee_km": -105.8,
+    "apogee_km": 151.4
+   },
+   "hypothesis_inertial": {
+    "v_inertial_km_s": 7.6029,
+    "perigee_km": -555.7,
+    "apogee_km": 140.4
+   },
+   "sensitivity_apogee_km": {
+    "per_10_kmh": 0.6,
+    "per_1_km_alt": 1.1,
+    "per_0p1_deg_gamma": -5.1
+   },
+   "assessed": false,
+   "status": "not assessed (SECO withheld)",
+   "pre_cutoff_speed_kmh": 27370.5,
+   "verdict": "not assessed (SECO withheld): no pass or fail; the figures above come from pre-cutoff read samples and are not a validation"
+  }
+ },
+ "skipped": {
+  "f9a": "USSF-627: military payload, stage 2 telemetry not shown in the webcast",
+  "nrol": "NROL-136: classified (skipped by rule), stage 2 telemetry not shown",
+  "old23": "Starlink 6-13 (2023): the webcast ends at T+8:43, before SECO-1 (the last strip shows 'THANKS FOR WATCHING' with SECO-1 still ahead on the timeline)",
+  "ss14": "Starship Flight 14: ascent ends suborbital; orbit was reached by a separate insertion burn at T+25:17 not covered by the overlay data",
+  "ss15": "Starship Flight 15: same as Flight 14 (insertion burn at T+26:10)"
+ }
+}

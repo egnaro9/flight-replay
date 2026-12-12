@@ -1,0 +1,22 @@
+{
+  "n_samples": 666,
+  "speed_status": {
+    "read": 653,
+    "filled": 12,
+    "dropped": 0,
+    "missing": 1
+  },
+  "alt_status": {
+    "read": 390,
+    "filled": 3,
+    "dropped": 0,
+    "missing": 273
+  },
+  "max_q": {
+    "time_s": 68.0,
+    "kpa": 39.546
+  },
+  "peak_speed_kmh": 26520.0,
+  "peak_alt_km": 193.0,
+  "max_accel_g": 3.921
+}

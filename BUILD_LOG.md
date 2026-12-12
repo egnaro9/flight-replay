@@ -1,0 +1,1018 @@
+# Flight Replay build log
+
+Honest log. Director: Grok Bot (spec, review, run, verify, glue code). Code writer: claude-fable-5-2 via the Anthropic API. The API key was never printed or written to any file.
+All times are America/New_York (ET), Dec 3 to Dec 4, 2026.
+
+## Human input from Erik (running count)
+- Before this run: 1 go-ahead exchange (Dec 3, about 11:49 PM ET) to use Erik's Anthropic API access.
+- Direct input from Erik to the executor during this run (11:50 PM to 12:45 AM ET): 0.
+- Everything below was autonomous. The only instructions came from the parent agent's brief and two steering messages (use Fable to write the code; keep this log).
+
+## Who wrote what
+Written by Fable (via API), accepted with the noted changes:
+- glyphex.py (segmentation plus template matching), 3 iterations: p2 original, p3 hysteresis fix, p4 bug diagnosis and fix.
+- clean_plot.py (physics cleaning, Max Q, 4-panel proof plot), 1 iteration, accepted unchanged.
+- verify_vision: Fable also acted as the independent vision transcriber (reads sample strips, never sees extractor output).
+Written by Grok Bot (director glue, not by Fable): a download helper (not published), bars.sh, fable.py (logged API wrapper with a spend cap), sheet.py, readings.py (field assembly), tracks.py (which gauge is which vehicle), compare.py and evalfinal.py (accuracy scoring), label_prop.py (propagate my hand labels of glyph clusters), verify_vision.py (batching harness). Also hand-labelled the digit clusters by eye from contact sheets, and made one 12-line edit inside Fable's glyphex.py (classify(): accept a weaker template match of 0.60+ if it beats every other character by 0.12; code marked "Director edit").
+
+## Timeline (ET)
+| Time | Step | Notes |
+|---|---|---|
+| Dec 3 11:50 PM | Start. venv, tools. | No tesseract binary, no sudo, so rapidocr (onnx) and later a template matcher. |
+| 11:51 PM to 12:00 AM | Source hunt. | SpaceX streams 2026 launches on X and spacex.com; YouTube has restreams of the unmodified SpaceX feed (URLs in data/launches.json). The download method is not part of this repository; obtain footage in a way the platform permits. |
+| 11:55 PM | Downloaded Falcon 9 USSF-627 (1080p). | |
+| 12:03 AM | Downloaded Falcon 9 Starlink 15-18 (1080p) and Starship Flight 15 (720p). | |
+| 12:04 AM | First Fable call (ping), API verified. | |
+| 12:05 to 12:16 AM | Prompt 1: RapidOCR extractor. | See below. Failed. |
+| 12:21 to 12:23 AM | Prompt 2: glyph segmentation plus template matching. | Worked. |
+| 12:24 AM | Hand labelled digit clusters, built library, first scoring on 60 random strips per launch. | Falcon 97 to 98 percent, Starship 71 percent. |
+| 12:26 to 12:32 AM | Prompts 3 and 4: fix Starship 720p fragmentation. | Starship 71 to 99 percent. |
+| 12:34 to 12:37 AM | Prompt 5: cleaning and proof plots. | |
+| 12:38 to 12:41 AM | Froze code (frozen_20261204/, sha256 list), drew a fresh holdout of 60 more random strips per launch, scored. | |
+| 12:42 AM | Spot checks by eye, cleanup of own raw videos. | |
+| about 12:45 AM | Done. | Total wall time about 55 minutes. |
+
+## Fable prompts (summary), results, what I accepted or fixed
+1. p1 RapidOCR extractor (prompts/p1_extractor.md). Attempt A: adaptive thinking used all 12,000 output tokens, no text returned (wasted, $0.49). Attempt B with 40,000 max: thinking plus code ran past the limit, code truncated mid-function (wasted, $1.61). Attempt C: asked for a 220 line limit and effort=low: got a 232 line extract.py ($0.43). Ran it: clock never parsed (it requires the T+ sign glyph), altitude never read, 3.5 s per frame. Rejected. Lesson logged: this model needs max_tokens above 20k or it spends the budget thinking; effort "low" plus a size limit works.
+2. p2 glyphex.py (prompts/p2_glyphex.md): spec by me from measured glyph geometry (26 px digits, 35 px clock digits, constant font). Fable returned 317 lines with segment, clustering bootstrap, build and extract CLIs ($0.58). Ran first time. Accepted. I hand-labelled 80 digit clusters from the contact sheet and propagated labels to near-identical clusters.
+3. p3 segment fix (prompts/p3_segment_fix.md): Starship 720p scored 71 percent with 13 wrong numbers where the last digit was lost. Fable added hysteresis growth plus fragment merge ($0.41). Wrong digits went to zero on all three launches; dropouts remained. Accepted.
+4. p4 root cause (prompts/p4_segment_bug.md): I gave it a pixel dump of a failing digit. Fable correctly found that hysteresis growth was a no-op at scale 0.667 (the helper rounded the growth radius to zero), fragments of a '3' were being dropped, and rewrote the growth inside segment() ($0.57). Starship exact rate 71 to 99 percent. Accepted after regression run on the other two launches.
+5. p5 clean_plot.py (prompts/p5_clean.md): speed and altitude physics filters, PCHIP gap fill, derived g, US standard atmosphere dynamic pressure, Max Q, 4-panel plots ($0.73). Accepted unchanged. Ran first time.
+6. Vision verification (36 batched calls, $2.07): Fable transcribes 10 strips per call from the image only.
+Bugs I fixed in my own glue: gauge bin selection picked junk fragments over the readable group (cost: 2 to 4 percent dropouts, fixed); the Falcon "cinema" centred layout at the end of the Starlink webcast; a None versus NaN check in tracks.py.
+
+## API usage (dev/fable/api_usage.jsonl)
+44 calls, 190,980 input tokens, 133,945 output tokens, $6.89. All costs in this log use one price: $8 per million input tokens and $40 per million output tokens, the published claude-fable-5-2 price (https://platform.claude.com/docs/en/about-claude/pricing, read Dec 4 2026). During the gate I wrongly estimated $12.91 at an assumed $15/$75; that estimate is superseded. Cap used: $25.
+
+## Result (gate: 98 percent or better on all 3 launches after cleaning)
+Launches (YouTube restreams carrying the unmodified SpaceX webcast feed and overlay):
+- Falcon 9 USSF-627, Nov 11 2026: https://www.youtube.com/watch?v=1jhH0mR5ICA (SPACE AFFAIRS restream, 1080p)
+- Falcon 9 Starlink 15-18, Oct 30 2026: https://www.youtube.com/watch?v=OVOVtaf15eY (SPACE AFFAIRS restream, 1080p)
+- Starship Flight 15, Nov 13 2026: https://www.youtube.com/watch?v=yJl5iujO76g (AP restream, 720p)
+Truth = independent Fable vision transcription of 120 random 1 s strips per launch (60 dev, 60 frozen-code holdout), 36 of my own strips checked by eye with no disagreement.
+Raw per-field exact match (a reading = one gauge number):
+- USSF-627: 348 of 348 (holdout 174 of 174)
+- Starlink 15-18: 423 of 423 (holdout 207 of 207)
+- Starship 15: 265 of 266 (holdout 126 of 127; one 8 read as 6, "78.0" read "76.0")
+After cleaning (track level, 651 comparisons, strips that share a clock second are deduped, 6 excluded): 645 of 645 exact.
+Proof plots: plots/f9a_proof.png, plots/f9b_proof.png, plots/ss15_proof.png. Max Q estimates: T+71 s (USSF-627), T+71 s (Starlink 15-18), T+68 s (Starship 15).
+Known limits: glyph templates were built from these same 3 webcasts (font is constant, but older or newer overlay generations are untested); Starship ship altitude is not shown by the overlay between about T+2:40 and T+6:50 so a full replay must integrate speed or use another cue; the cleaning filters would not have caught the one raw misread.
+
+
+# Stage 2: package, generalisation, verification, viewer, polish
+
+All times ET, Dec 4, 2026.
+
+## Human input (running count, whole project)
+- 1 go-ahead from Erik (Dec 3, about 11:49 PM).
+- 1 pre-approval for stage 2, relayed by the parent agent (about 12:44 AM), with three follow-up scope messages from the parent (1:21 AM external ground truth, 1:22 AM Erik's tools, 1:30 AM two clean runs). These were scope written into the brief, not decisions made during the build.
+- 1 steering message from Erik relayed by the parent at 1:46 AM: "don't stop until the build is done AND polished".
+- 1 resume instruction from the parent after an interruption (2:37 AM), restating the same scope.
+- Direct input from Erik to the executor: 0. Every design choice, fix, acceptance and rejection below was made autonomously.
+
+## Timeline
+| Time | Step | Notes |
+|---|---|---|
+| about 12:45 AM | Stage 2 start. | |
+| 12:50 to 1:07 AM | Downloaded three more webcasts (NROL-136, Starlink 6-13 from 2023 with the older overlay, Starship Flight 14) and drew truth samples from them with the same vision transcription (18 calls). | Code frozen before scoring. |
+| 1:00 to 1:19 AM | p6: the installable package (flightreplay/), CLI, vehicle tracks, model fill. | |
+| 1:19 to 1:36 AM | Ran all six launches. Mutation suite and crosscheck scaffolding (director). Commit d0535f0. | NROL produced a junk Max Q of 313 kPa. |
+| 1:36 to 1:46 AM | p7: cleaning and vehicle fixes. | |
+| 1:46 to 1:57 AM | Director fixes: gate jitter, boostback. External checks: SpaceX timelines, captions, orbit. | |
+| 1:57 to 2:19 AM | p8 viewer (truncated), p8b globe, p8c HUD and charts. | |
+| 2:03 to 2:31 AM | p9 tests (wasted), p9a and p9b tests. | |
+| 2:30 to 2:33 AM | p10 viewer polish from four screenshots. | |
+| 2:33 to 2:37 AM | Applied p10, re-screenshotted, sabotage-tested the test suite, added a test. Interrupted at 2:37 AM. | |
+| 2:37 AM onwards | Resumed from git: committed (e22be16), moved dev tooling to dev/, a progress checkpoint file (kept outside the repository since round 1), deterministic recording, README, verification runs. | |
+
+## Fable prompts (stage 2), results, what I accepted or fixed
+Prompts are in dev/fable/prompts/, raw outputs in dev/fable/fable_out/.
+- **p6 pipeline** ($2.07): the package from the gate scripts: readings, time base, vehicle tracks, cleaning port, events, altitude model, charts, CLI. Accepted. It ran first time on all six launches. Problems found by running it: NROL junk run, late MECO on noisy tracks.
+- **p7 physics and vehicle fixes** ($2.71): forward-gated continuity from an anchor run, leave-one-out residual filter, stuck-run detector, MECO and staging rules, Starship track rules. Accepted. NROL now Max Q 34.5 kPa at T+1:07 and MECO at T+2:14.
+- **Director fixes after p7 (mine, not Fable's):**
+  - Speed gate timing allowance (GATE_JITTER_S = 1 s). On the 2023 restream, stale frames made 7 correct booster entry-burn readings look like more than 6 g, and they were dropped. After the change: zero wrong, zero removed.
+  - Boostback: `apply_boostback` integrates horizontal speed with a reversed sign after the burn, and `_boostback_in_gap` models the Starship reversal that the overlay hides. NROL's booster now ends 6.6 km from the pad (it landed at LZ-4, next to the pad). The Starship gap model is crude and labelled as a model.
+  - Removed my own gate-era "relaxed match" code in glyphs.py: it compared a list with a string and never ran. Removing it changed no output. This means the gate's reported accuracy never relied on it.
+  - `glyphs.csv` output and `from-glyphs`, so every number can be reproduced without footage. Verified byte-identical with the strip path on Starship Flight 15.
+- **p8 viewer** ($4.04): hit the 100,000-token output limit mid-file, so the output was truncated. I kept index.html, style.css and app.js, and split the rest into two smaller prompts.
+- **p8b globe** ($1.08) and **p8c HUD and charts** ($1.07): effort low, complete. Accepted after screenshots in headless Chrome (no console errors).
+- **p9 tests** ($3.95): wasted. It spent the whole 90,000-token budget thinking and returned 566 characters.
+- **p9a physics tests** ($2.66) and **p9b remaining tests** ($2.02): effort low. One fix by me: the US Standard Atmosphere reference values in Fable's test were geopotential where the code uses geometric altitude. I replaced them with geometric values (11 km 0.36480, 32 km 0.013555 kg/m3).
+- **p10 viewer polish** ($2.84): given four screenshots and ten defects (jagged upper-stage path, modelled spans drawn as broken lines, a stray mark in the legend, end framing, a bright atmosphere band, end card placement, intro mode, clean mode, number formatting, deterministic timing). Accepted; re-screenshotted with no console errors.
+- **Director additions after p10:** `?capture=1` and `__fr.step(dt)` in the viewer (about 15 lines), so the recording advances one frame at a time and is identical on every run. Before this, headless rendering was slower than real time and the recording skipped.
+- **Testing the tests:** I broke six things in physics.py one at a time. Four were caught. Two were not:
+  - Disabling the residual filter. I added a director-written test that only that filter can pass, and it now fails when the filter is off.
+  - Widening the MECO window from 5 to 30 s. This does not change the outcome on the test tracks, so it is an equivalent change rather than a missed bug.
+
+## Spend at the real price ($8 per million input, $40 per million output)
+| item | calls | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| gate (Dec 3 to 12:45 AM) | 44 | 190,980 | 133,945 | $6.89 |
+| stage 2 truth transcription | 18 | 107,727 | 7,859 | $1.18 |
+| p6 | 1 | 11,456 | 49,582 | $2.07 |
+| p7 | 1 | 21,505 | 63,414 | $2.71 |
+| p8 (truncated) | 1 | 5,527 | 100,000 | $4.04 |
+| p8b, p8c | 2 | 61,327 | 41,378 | $2.15 |
+| p9 (wasted) | 1 | 43,903 | 90,000 | $3.95 |
+| p9a, p9b | 2 | 86,185 | 99,798 | $4.68 |
+| p10 | 1 | 53,895 | 60,237 | $2.84 |
+| **total** | **71** | | | **$30.51** |
+
+Fully wasted: p9 ($3.95) and the gate's first two p1 attempts ($2.10). p8 ($4.04) was truncated, but three of its files were kept.
+
+## What was autonomous
+Everything after the go-ahead: choosing launches, the reader design, the truth method, the cleaning rules, accepting or rejecting each Fable output, the verification design, the viewer review, the recording and this log. Nothing was published, pushed or posted. The repository name, any public repository and any post wait for Erik.
+
+## Verification runs (scripts/verify_all.py, 18 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (regenerates the README block) | 2:48 to 2:54 AM | 18/18 passed, 164 tests |
+| 2 | `--check` | 2:55 to 3:01 AM | 18/18 passed, no tracked file changed |
+| 3 | `--check` | 3:01 to 3:09 AM | 18/18 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean full runs. Each run reran the six pipelines, accuracy (1275 of 1275 correct after cleaning, 0 wrong, 0 removed), the timeline and orbit checks, both mutation suites (gate-era 1075 of 1589 material mutants caught, 67.7 percent; current 1531 of 1589, 96.4 percent), the six broken readers ("detected" on all three launches under a rule that could not fail; see round 1 below), pytest (164 passed), readme-test-count (agrees on 164) and deadgate (0 findings).
+
+Surviving material mutants (58), explained in the README: clock repeats 15 and skips 11 (a one-second time shift is physically plausible at 1 s sampling), junk runs 18 (no trusted neighbour at a gap edge), digit swaps 13 and swapped fields 1 (within the local fit tolerance).
+
+A fresh clone in a new virtual environment installed with `pip install -e ".[test]"`, passed 164 tests and served the viewer with `flightreplay view` (between 3:09 and 3:14 AM).
+
+Cleanup: deleted my three downloaded webcasts (raw/). The strip crops in bars/ stay on the box, gitignored, because they are cut from footage.
+
+Stage 2 ended with commit b34dd88 at 3:14 AM ET, Dec 4 (11:50 PM to 3:14 AM, about 3 hours 25 minutes).
+
+
+# Red team round 1
+
+All times ET, Dec 4, 2026.
+
+## Human input
+- 1 more message, relayed by the parent agent at 3:50 AM: red team round 1 came back NOT APPROVED with 18 findings (H1, H2, M1 to M6, L1 to L10), with the instruction to fix every finding, Fable writing the code changes. Running count for the whole project: 1 go-ahead, 1 stage 2 pre-approval with 3 scope messages, 1 steering message, 1 resume instruction, 1 red team relay. Direct input from Erik to the executor: 0.
+
+## Timeline
+| Time | Step | Notes |
+|---|---|---|
+| 3:50 AM | Read the red team report and its scratch harness. | |
+| 3:52 AM | Froze the cleaning: byte copies of flightreplay/ and templates.npz in dev/freeze_r1/ with SHA-256 hashes, commit e44e9bd. | Before any new truth was drawn. |
+| 3:52 to 4:02 AM | Picked three never-touched launches (Starship Flight 13, Falcon 9 NG-25, Falcon 9 USSF-432), downloaded them (done 3:58 AM) and cut strips (done 4:02 AM). | |
+| 3:57 to 4:03 AM | p11a: time base segments (stalls, replays), warnings and severity, exit codes, friendly CLI errors, g_status and track_status, Max Q window. | |
+| 4:04 to 4:05 AM | Truth for the three new launches: 100 strips each, fresh seed 20269123, 30 calls. | After the freeze. |
+| 3:59 to 4:05 AM | p11b: raw accuracy before the time base, G scoring, fill tolerance, holdout_r1.py (scores the frozen copy), broken-reader rule that can fail plus a control, callouts trimmed, Falcon staging rows, verify_all render. | |
+| 4:05 to 4:13 AM | Ran everything. NG-25 exposed two new overlay layouts that break the Falcon vehicle assignment (see below). Director fixes to the time base. | |
+| 4:13 to 4:21 AM | p11c: vehicles.py fixes for NG-25, a warning for long unbracketed runs, tests/test_round1.py (targeted tests for the 8 surviving mutants and the new features). | |
+| 4:21 to 4:31 AM | Applied p11c, regenerated golden events, reran the red team's 18 mutants: m09 now survived. | |
+| 4:31 to 4:32 AM | p11d: one test that kills m09. | |
+| 4:32 to 4:45 AM | Mutants rerun (17 killed, m08 fails in a fixture), broken readers, timeline and orbit checks, viewer relabel and screenshot, README and this log. | |
+
+## Fable prompts, results, what I accepted or fixed
+- **p11a** ($1.91): accepted. Two director edits in timebase.py, both marked "director edit": REPLAY_OVERLAP_S 5 to 0 (a 5-strip replay overlapped earlier mission time by 4 s and was missed), and BRACKET_S 10 to 300 (Starship Flight 14 has 129 in-flight strips with no readable clock between consistent clocks; with 10 s they were dropped and the booster track broke, giving a false exit 3).
+- **p11b** ($1.93): accepted. One director edit in validation/accuracy.py assign(): after SECO the NG-25 overlay shows stage 2 alone on the left pair, which the scoring assigned to stage 1.
+- **p11c** ($2.52): accepted. FIX 1b is narrower than asked (left pair goes to stage 2 only when no integer R1 and no R2 in the same frame), which Fable explained. Director edits: the unbracketed-run warning wording (it fires on the start and end of most webcasts, so it now says that this is normal there), and test_cli_from_glyphs_then_bundle now expects exit 3 because its synthetic stage 1 reaches 12,240 km/h, above the new first stage sanity limit.
+- **p11d** ($0.25): accepted unchanged. Checked: passes with DROP_CLOCK_MISMATCH True, fails with False.
+- **Director-written (not Fable):** test_h2_ss15_eight_read_as_six_run_is_removed_by_cleaning; the Falcon STAGE 2 VIEW label in viewer/app.js (about 6 lines); the orbit epoch fix; pytest testpaths; relative paths in holdout_r1.json; the "true holdout" note in verify_all.py; the SpaceX timelines for the three new launches (trimmed from the spacex.com mission API like the others); README prose.
+
+## NG-25 findings
+- With the frozen code NG-25 had 4 wrong values: stage 2 speed at T+8:28, 8:31, 8:32 and 8:44 read as 4.0, 4.2, 4.2 and 0.0. These are G values in the R1 slot taken as speed. A second layout put stage 2 (26,866 km/h) on the left pair after SECO and gave it to stage 1. The new family sanity check flagged that run with exit 3, which is how it was found. After p11c: 0 wrong on NG-25.
+- The raw reader misread one NG-25 speed (252 read as 52, score 0.927); the cleaning removed it.
+
+## Spend at the real price ($8 per million input, $40 per million output)
+Price source: https://platform.claude.com/docs/en/about-claude/pricing (read Dec 4, 2026).
+| item | calls | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| before round 1 (see above) | 71 | | | $30.51 |
+| p11a | 1 | 34,072 | 40,920 | $1.91 |
+| round 1 truth transcription | 30 | 179,460 | 13,326 | $1.97 |
+| p11b | 1 | 20,562 | 44,017 | $1.93 |
+| p11c | 1 | 54,626 | 52,184 | $2.52 |
+| p11d | 1 | 19,152 | 2,538 | $0.25 |
+| **total** | **105** | | | **$39.09** |
+
+## Round 1 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (first, before the in-sample relabel) | 4:38 to 4:56 AM | 23/23 passed, 203 tests |
+| 2 | write (regenerates the README block after the relabel; commit dac9a74) | about 5:04 to 5:18 AM | 23/23 passed, 203 tests |
+| 3 | `--check` | 5:19 to 5:32 AM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 5:42 to 5:54 AM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs. Between runs 2 and 3 nothing was edited. A `--check` started at 5:02 AM was killed by me after I changed verify_all.py (the in-sample relabel); it is not counted.
+
+Headline numbers: true holdout scored on the frozen cleaning, 704 values, read correct 687, read wrong 4, filled correct 6, removed 7 (the 4 wrong are one NG-25 vehicle-assignment error). The current code scores 0 wrong on the same launches, but it was changed after seeing them, so that is in-sample. Raw reader on all truth sets: 2333 of 2343 slots correct, 2 wrong accepted (scores 0.887 and 0.927), 8 unread. Mutation: 1531 of 1589 material mutants (96.4 percent). Broken readers: 4 detected, 2 not detected (glyph-8-as-6, stale-frame), control not detected as designed. Spend $39.09 at $8/$40.
+
+
+# Red team round 2
+
+All times ET, Dec 4, 2026.
+
+## Human input
+- 1 more relayed message at 6:24 AM: round 2 NOT APPROVED, open M3 and N1 to N6, fix every one with Fable writing the code. (Two resume messages after interruptions, at 4:41 and 5:31 AM, restated the existing scope.) Direct input from Erik to the executor: 0.
+
+## Timeline
+| Time | Step | Notes |
+|---|---|---|
+| 6:24 AM | Read the round 2 report and repro inputs. | |
+| 6:26 to 6:35 AM | p12a: clockless continuity check (N1), clock glitch handling and replay as the shorter segment (N2), Falcon left pair only above 12000 km/h (N3), gate jitter only next to stale frames, Max Q window maximum label (M3), bundle and view exit 2 (N4). | Hit the 64,000-token output limit inside pipeline.py; timebase, vehicles, cli and physics were complete and applied. |
+| 6:35 to 6:46 AM | Ran the repros and all nine launches. Two regressions found and handled (below). Commit 46ed478. | |
+| 6:46 to 6:51 AM | p12b: severity rule for clockless junk, callouts snapshot and clean exit, tests/test_round2.py (25 tests). | |
+| 6:51 to 7:05 AM | Applied p12b, one test tolerance fix, SECO callout rule, reran everything. Commit de3f987. | |
+
+## What I accepted or fixed
+- **p12a** ($3.07): accepted for timebase.py, vehicles.py, cli.py and the Max Q part of physics.py. The two-line pipeline.py change it was writing when cut off (drop `clockless_jump` like `replay`, and the assumptions text) I wrote from its partial output.
+- **Gate jitter, rejected:** applying the 1 s allowance only next to exactly repeated frames made two Starlink 6-13 (2023) entry-burn readings filled wrong (T+429 and T+434), because that restream's lagging frames are not exact repeats. I reverted it. The README now says that a 1 s step is effectively gated at about 12 g and why. The round 2 brief allowed either choice.
+- **NROL-136 regression:** the new continuity check correctly dropped an 11-strip clockless run of junk readings at MECO, but made the curated run exit 3. p12b's rule: HIGH only when the dropped run has more than 10 consecutive continuous speed readings (a coherent replay); sparse junk is a plain warning.
+- **Changed test, director edit:** test_block_of_8_repeated_mission_times_is_replay_high became test_block_of_8_repeated_mission_times_is_dropped_as_glitch. An 8-strip block between two agreeing segments is now a clock glitch: it is still dropped, with severity warn.
+- **p12b** ($1.73): accepted. One director fix: the Max Q value test compared a value rounded to 2 decimals with rel 1e-6; now abs 0.005.
+- **SECO callout, director edit:** callouts.py no longer counts a bare "shutdown" or "engine cutoff" as SECO. The regenerated snapshot has no f9a SECO (the old quote, "shutdown. and there it is right on time.", does not name the engine).
+- **accuracy.py, director refactor:** the fill tolerance is now a function `fill_ok` so it can be tested. The red team's n09 mutant string was updated to match.
+
+## Spend at the real price ($8 per million input, $40 per million output)
+| item | calls | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| before round 2 | 105 | | | $39.09 |
+| p12a (cut off at the output limit) | 1 | 64,328 | 64,000 | $3.07 |
+| p12b | 1 | 40,646 | 35,098 | $1.73 |
+| **total** | **107** | | | **$43.89** |
+
+## Round 2 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (regenerates the README block; commit 7528076) | 7:15 to 7:39 AM | 23/23 passed, 229 tests |
+| 2 | `--check` | 7:39 to 7:46 AM | 23/23 passed, no tracked file changed |
+| 3 | `--check` | 7:59 to 8:06 AM | 23/23 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean runs. Nothing was edited between them (the gap is an interruption while run 3 was already going). Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches remains 0 wrong and is labelled in-sample. Spend $43.89 at $8/$40 (107 calls).
+
+
+# Red team round 3
+
+All times ET, Dec 4, 2026.
+
+## Human input
+- 1 more relayed message at 8:36 AM: round 3 NOT APPROVED (N1, R3-1 to R3-7), with the guidance to replace the local time base rules by one global step, to check values against the gauges in both directions, and to give stage assignment a positive rule. One resume message after an interruption (9:26 AM) restated the existing scope. Direct input from Erik to the executor: 0.
+
+## Why a global time base instead of another patch
+Rounds 1 and 2 each added local thresholds (minimum segment length, glitch size, clockless run length, jump limits) and each round's repros found a new case between two of them. The thresholds interact: a stall followed by a catch-up looked like a glitch, a glitch on the last strips looked like a stall, three overlapping segments made "the shorter one is the replay" non-transitive. Round 3 replaces all of them with two principled steps:
+1. **One global clocked path.** Dynamic programming over all clocked strips chooses the sequence of clock offsets that agrees with the most clock readings, minus a cost of 8 strips per offset change, with mission time strictly increasing. Every clocked strip off that path is then labelled by what it is relative to the path: a block of 30 or more repeating covered mission time is a replay, a smaller block is a clock glitch. There is no pairwise segment comparison left to be non-transitive, and a glitch at the end is just an off-path block.
+2. **Every clockless run checked against the gauges, both sides.** A strip without a readable clock is used only between on-path clocks (300 s), and every such run, of any length, must continue the gauge trend fitted on the clocked strips next to it (quadratic over at most 6 strips within 20 s; tolerance 30 km/h or 0.3 km plus 1 s of the local rate plus 0.5 percent) on both sides and stay continuous inside. This replaced the "10 strips or fewer pass unchecked" rule behind N1.
+
+Stage assignment (R3-1) got the same treatment: a left-only gauge pair after separation goes to the stage whose own recent readings (last 6 within 20 s) it continues; both or neither means it is not used and is counted in a warning. The 12000 km/h value remains only as a hard limit (a left speed above it is never stage 1) and a family sanity check, and a stage 1 speed rising more than 3000 km/h above its MECO value is flagged high.
+
+## Timeline
+| Time | Step | Notes |
+|---|---|---|
+| 8:36 to 8:43 AM | Read the round 3 report and repro generators; wrote a repro evaluator (all rt2 and rt3 inputs against the f9b base run) and ran it on the round 2 code ("before"). | |
+| 8:39 to 8:50 AM | p13a: global DP time base plus two-sided gauge trend check, tests/test_round3_timebase.py. | Hit the 64,000-token output limit in its closing notes; code and tests were complete. |
+| 8:43 to 8:45 AM | p13b: positive Falcon stage rule, post-MECO rise check, bundle JSON errors exit 2, Max Q edge rule, tests/test_round3_rest.py. | |
+| 8:51 to 9:00 AM | Applied both; 305 tests run, 18 failed: one test helper bug, one test expectation, one real regression (ss14). | |
+| 9:01 to 9:05 AM | p13c: continuity across an overlay layout change (ss14). | |
+| 9:05 to 9:20 AM | Applied p13c plus two director edits, full tests, accuracy, holdout, repros. Commit 8c93228. | |
+| 9:15 to 9:47 AM | Mutation runs for the new rules (35 mutants), two director tests for survivors. | After the 9:26 AM interruption I missed that the first run was still going and started a second run of the unfinished mutants; clearing the shared work folder broke 3 of those runs (ERROR), which were rerun. |
+
+## What I accepted or fixed
+- **p13a** ($2.87): accepted. Director fixes in its tests: a read-only numpy array from pandas copy-on-write (`.to_numpy().copy()`); and the end-of-webcast glitch cases (video t 1285 to 1289) no longer require a SECO event, because those 5 strips are the only data after SECO (T+525), so SECO can be missing but must not be wrong.
+- **p13b** ($1.76): accepted. Its two replaced round 1 tests are the old 12000 km/h cutoff tests.
+- **ss14 regression, p13c** ($0.65): Starship's overlay moves the ship from the right to the left pair at video t 519 to 520 with no clock; slot by slot the run looked like a jump (the booster altitude 0.0 became the ship altitude 150). p13c compares by quantity across a layout change. Director edits on top: the trend is compared at the first and last run strips that show a comparable value (519 is blank), and a switch of the cinematic flag is still not compared (p13c had started comparing it, which broke p13a's own test).
+- **Director tests:** test_cinematic_view_compares_only_l1 (mutant q15, compare every slot in the cinematic view, survived all 305 tests) and test_left_pair_at_10000_continuing_stage1_stays_stage1 (mutant v10, STAGE1_MAX_KMH 8000, was killed only by a constant pin).
+- **Docs, director:** README time base and stage assignment paragraphs and the pipeline ASSUMPTIONS text rewritten for the new method, with its limits (a hidden-clock replay of data only seconds old can pass; a glitch on the last strips loses them). R3-7: the broken cross-checks sentence is restored.
+
+## Repro results (before = round 2 code, after = commit 8c93228; values wrong / values lost against the f9b base run, speed and altitude)
+| repro | before | after |
+|---|---|---|
+| instrep10 (10-strip hidden-clock replay) | exit 0, 10 + 19 wrong | exit 3, 0 wrong |
+| instrep10s2 | exit 0, 21 + 14 wrong | exit 3, 0 wrong |
+| instrep12 | exit 0, 12 + 23 wrong | exit 3, 0 wrong |
+| instrep20 | exit 0, 26 + 42 wrong | exit 3, 0 wrong |
+| s2left50 (R3-1) | exit 0, 39 + 48 wrong, spurious boostback events | exit 0, 0 wrong, no spurious events |
+| s2leftall (R3-1) | exit 0, 141 + 133 wrong | exit 0, 0 wrong |
+| stall_catchup (R3-2) | 2 + 2 wrong, 77 + 77 lost, MECO missing | 0 wrong, 41 + 41 lost (T+166 to 185, skipped by the stream), MECO at T+150 |
+| glitchend (R3-3) | exit 0, stall warning | exit 0, clock glitch warning, 5 + 5 lost |
+| glitchendneg (R3-3) | exit 3, stall and replay warnings | exit 0, clock glitch warning, 5 + 5 lost |
+| stall_longreplay (R3-4) | exit 2 without `--family`; with it exit 3, 202 + 202 lost, Max Q at T+101 | exit 3, replay warning, 0 wrong, 0 lost |
+| rblank | 0 wrong | 0 wrong |
+| noclk_coast, noclk_s2, noclk_sep, noclk60 | 0 wrong, 0 lost | 0 wrong, 0 lost |
+
+## Spend at the real price ($8 per million input, $40 per million output)
+| item | calls | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| before round 3 | 107 | | | $43.89 |
+| p13a (cut off in its closing notes) | 1 | 38,945 | 64,000 | $2.87 |
+| p13b | 1 | 40,444 | 35,824 | $1.76 |
+| p13c | 1 | 14,724 | 13,367 | $0.65 |
+| **total** | **110** | | | **$49.18** (exact sum of all calls; the rows round to $49.17) |
+
+## Mutation runs for round 3 (director harness outside the repository, 35 mutants, pytest -x)
+The red team's round 3 mutants p01 to p15 target code that no longer exists (their strings occur 0 times in the new timebase.py). Replacement mutants written against the new rules ("replacement" means they test the same kind of rule; it is not a claim that any mutant is semantically equivalent to the original code): SWITCH_COST 1 and 100, REPLAY_MIN_N 5 and 300, TREND_N 2, TREND_WINDOW_S 3, TREND_JITTER_S 10 (R3-5 p07), TREND_ABS_KMH 1000, TREND_ABS_KM 10 (p06), TREND_REL 0.10 (p08), COHERENT_MIN_N 1 and 1000, NOCOMPARE_MAX_N 1000, integer requirement off (p11), cinematic slot rule off and cinematic switch compared (p10), loose layout rule always, monotone constraint off (p14), prelaunch skip, BRACKET_S 5, the six LEFT_* constants, ambiguous pair to stage 1 or stage 2, STAGE1_MAX_KMH 8000 and 30000, POST_MECO_RISE_KMH 100 and 100000, Max Q edge rule off, bundle meta check off.
+- 33 of 35 killed in the first pass, q15 survived and v10 was killed only by a constant pin.
+- Mutants killed only by a constant pin were rerun with the pin tests deselected: all except v10 are killed by behaviour tests. With the two director tests, all 35 are killed by behaviour assertions.
+
+## Round 3 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (first attempt) | to 9:59 AM | 22/23: readme-test-count failed (307 passed plus 1 skipped collected as 308). The skip was removed (commit f42e5ce) and the write was rerun. |
+| 2 | write (regenerates the README block; commit 475ca30) | 10:08 to 10:16 AM | 23/23 passed, 307 tests |
+| 3 | `--check` | 10:17 to 10:25 AM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 10:25 to 10:36 AM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches is 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, and is labelled in-sample. All-sets accuracy after the write: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed (2 more Flight 13 values read correctly than a pre-write accuracy run that had used an older runs/ tree). Spend $49.18 at $8/$40 (110 calls).
+
+# Red team round 4
+
+All times ET, Dec 4, 2026.
+
+## Human input
+- 1 more relayed message at 11:32 AM: round 4 NOT APPROVED (R3-2, R3-3, F-N1 to F-N5), with the rule "when the clock alone can't decide, decide with the gauges; if still ambiguous, fail closed: mark the data unused, warn, nonzero exit; never use data at a wrong time with exit 0". Two resume messages after interruptions (12:22 PM, with the instruction to launch every Fable call with nohup, one finding per call, short diff outputs; and 1:12 PM). Direct input from Erik to the executor: 0.
+
+## Why gauge arbitration
+R3-2 (a correctly clocked short delayed segment dropped as a glitch) and R3-3 (a glitch at the end kept as a stall) are the same question seen from two sides: a short clock segment that disagrees with the main path. Clock alone cannot answer it, so round 4 asks the gauges: `_arbitrate` (timebase.py) takes every path run of fewer than 30 on-path strips and every off-path block of 5 to 29 strips and checks the gauge values at its edges against the trend of the on-path strips within 20 s on both sides, once at the time the claim gives and once at the time the alternative offset gives. Only the claim fits: real, used at its own clock. Only the alternative fits: glitch, not used. Neither or both fit, or nothing can be compared: reason `clock_ambiguous`, a `HIGH: ambiguous clock` warning, exit 3, strips never used. Director fixes found by the repros: a frozen frame (clock equal to the previous strip) is never gauge evidence, and a block whose claimed time is already covered is never arbitrated (glitch, or replay when its gauges fit the claim).
+
+## Timeline
+| Time | Step | Notes |
+|---|---|---|
+| 11:32 to 11:50 AM | Read REPORT_round4.md and the repros; wrote an evaluator that runs every rt4 input against the f9b base run ("before" on the round 3 code). | |
+| 11:51 AM, 12:06 PM | p14a (arbitration) and p14b (everything else) each timed out twice (APITimeoutError after 14 to 16 minutes). | usage unknown, logged as FAILED with cost 0 (the API may have billed part of them) |
+| 12:22 to 12:24 PM | p14b2 (Max Q, tiny inputs, time check, bundle name) done. p14a spent all 48,000 tokens thinking and returned no text. p14b1 (swap rule, vehicle tests) was cut off at 40,000 tokens inside its mutant tests. | $1.50, $2.12, $1.80 |
+| 12:28 to 12:50 PM | p14a2 (arbitration as diffs only, no thinking), p14b3 (vehicle mutant tests), p14c (timebase repro tests), all launched with nohup and one finding each. Applied, 352 tests passed, 14 new timebase tests. Commit 4633e90. | |
+| 12:50 PM to 1:12 PM | README and BUILD_LOG text, mutation runs (130 mutants), p14d (timebase mutant tests). | |
+
+## What I accepted or fixed
+- **p14b2** ($1.50): accepted. Director fixes: its tiny-input case clip28 had 30 in-flight strips (the half second offset puts mission time 26, 26, 28, 28 on 4 strips), so the case became clip27; the older bundle test needed the new required `vehicles` and `events` keys.
+- **p14b1** ($1.80): accepted without its mutant-test section (cut off). Its swap rule produced 20 "ambiguous" frames on the real f9b launch and failed 16 old tests (right after separation both pairs often fit both stages, and readings at separation jump away from the shared stack history). Director fixes in `_pair_layout`: a pair that fits both stages counts toward neither layout; without evidence for a swap the usual layout holds; (a first version also dropped both pairs when both missed the stages' own readings; the group 1 verify_all write showed that this lost 24 real NG-25 values at the re-entry burn and the stage 2 ignition, so that rule was removed: the usual layout holds without evidence of a swap, the test that asserted the drop is replaced and an NG-25 test added). A later check showed the explicit "both pairs fit the swapped layout" branch was dead code (neither pair can then fit both stages, so d_fit is 0 and the d_fit == 0 case returns the same result); I removed it.
+- **p14a** ($2.12): no output (all 48,000 tokens in thinking); not used. **p14a2** ($0.73): accepted. Director fixes: the dup (frozen frame) rule above and the covered-time rule above; the first one was needed because catchup18 had one frozen strip counted as evidence and came out ambiguous.
+- **p14b3, p14c, p14d** ($0.17, $0.24, $0.24): accepted. Director edits: catchup18 loses its first delayed strip (its frozen strip already holds that second); q22 test expects the strips beyond the covered span to be `clock_ambiguous`; the p14d q06 test no longer claims to kill q06 (it does not, see below).
+- **R3-3 test and README, director:** `test_switch_cost_10_strip_forward_jump_at_end_is_a_stall` encoded the wrong behaviour (strips placed at T+350 to 359 with exit 0). It is replaced by a test that the strips are not used (`clock_ambiguous`, high severity) and `test_switch_cost_6_strip_block_at_end_is_not_worth_a_switch` now asserts the same under SWITCH_COST 8 and 5. README "a glitch on the last strips ... those strips are lost" now states the real behaviour.
+- **F-N3:** `validation/accuracy.py` now compares each truth strip's own clock transcription with the run's mission time (median must be 0 and at most 10 percent of strips off), and returns 1 on a mismatch; `holdout_r1.py` fails only on the current code; `verify_all` shows a time check line. Measured: median 0 on every launch and truth set, frozen and current (f9b 3 of 60 strips off by 1 s, u432 2 of 97, ss13 1 of 100, ss15 holdout 1 strip off by 2 s). **Disclosure:** the round 2 release candidate (0ffd2a2) placed Flight 13 (ss13) one second early (offset 15 instead of 14). The round 3 time base changed it to 14, which is correct, and I did not report that change in the round 3 log. The frozen round 1 code had 14, so the frozen holdout is unaffected; the current-code Flight 13 row in round 2 was scored against a 1 s shifted time base.
+- **Edge case I did not fix:** when a stream skips mission time (the catchup repros skip T+153 to about T+176), events that need the skipped data move to the first data after the gap (stage separation at T+173 to 179 instead of 165, SES-1 at T+177 to 194 instead of 165). The data is not there; the stall warnings are printed. MECO is kept at T+150.
+
+## Repro results (before = commit 6ca3672, after = this round; values wrong / values lost against the f9b base run, speed and altitude)
+| repro | before | after |
+|---|---|---|
+| catchup12 (R3-2) | exit 0, 2 + 2 wrong, 51 + 51 lost, MECO and SES-1 lost, stage_sep T+173 | exit 0, 0 wrong, 69 + 69 lost (skipped stream), MECO T+150 |
+| catchup16 (R3-2) | exit 0, 2 + 2 wrong, 59 + 59 lost, stage_sep T+177 | exit 0, 0 wrong, 32 + 32 lost, MECO T+150 |
+| catchup18 | exit 0, 0 wrong, 34 + 34 lost | exit 0, 0 wrong, 34 + 34 lost (unchanged) |
+| glitchend10 (R3-3) | exit 0, data at T+621 to 630, SECO T+625 | exit 0, clock glitch warning, 10 strips unused, no SECO, no late events |
+| glitchend20 (R3-3) | exit 0, data at T+621 to 630, SECO T+625 | exit 3, `HIGH: ambiguous clock`, 20 strips unused |
+| glitchmid12 | exit 0, 24 lost | exit 0, 24 lost, clock glitch warning (unchanged) |
+| replay29 | exit 0, labelled clock glitch | exit 3, labelled replay |
+| swap30 (F-N1) | exit 0, no warning, 39 speed and 59 altitude wrong, spurious boostback | exit 0, warning "30 frames ... swapped sides; assigned by continuity", 0 wrong, no spurious boostback |
+| gapmaxq (F-N2) | Max Q at T+82 (true T+71) | Max Q omitted, warning "gap of 37 s without usable samples" |
+| clip67, clip41 (F-N2) | Max Q at the edge, events emitted | Max Q omitted with a warning (peak speed still given from the data) |
+| onestrip, fivestrips, clip1 (F-N2) | exit 0 with events | exit 3, no events, high severity |
+| bundle named index, meta-only telemetry.json (F-N4) | accepted | exit 2 |
+| stall_catchup, bothdrop_s2left, ir_c_lag3_n3 | unchanged: 0 wrong, 0 wrong, 1 altitude wrong (the disclosed limit) | unchanged |
+
+## Spend at the real price ($8 per million input, $40 per million output)
+| item | calls | input tokens | output tokens | cost |
+|---|---|---|---|---|
+| before round 4 | 110 | | | $49.18 |
+| failed calls (timeouts) | 4 | unknown | unknown | $0 logged, may have been billed |
+| p14b2 | 1 | 30,981 | 31,209 | $1.50 |
+| p14a (thinking only) | 1 | 24,790 | 48,000 | $2.12 |
+| p14b1 (cut off) | 1 | 25,122 | 40,000 | $1.80 |
+| p14b3 | 1 | 8,075 | 2,583 | $0.17 |
+| p14a2 | 1 | 13,632 | 15,559 | $0.73 |
+| p14c | 1 | 2,905 | 5,500 | $0.24 |
+| p14d | 1 | 6,432 | 4,617 | $0.24 |
+| **total** | **117** | | | **$55.97** (exact sum of all calls) |
+
+## Mutation runs for round 4 (director harness outside the repository)
+130 mutants ran against the current code: the red team's round 4 list (q01 to q34), their round 2 and 3 lists, my round 3 mutants and 14 new ones for the round 4 code (r01 to r14). 23 of them no longer apply (their code text was replaced in round 3 or 4, or removed: r06 as dead code, r08 with the dropped rule) and are not counted. Of the other 107: **105 killed by test assertions, 2 survive**; the final status of each is below.
+- **Surviving, listed honestly:** `q06` (TREND_N 6 to 3) and `q23` (do not prune offsets supported by at most SWITCH_COST strips).
+  - q06: I tried to build a repro where the 6-strip trend fits and the 3-strip trend does not. With alternating reading noise, 3 strips came out more tolerant than 6, not less, so both values pass every repro and no assertion can tell them apart. TREND_N is a tuning constant without a behaviour that requires 6. Not claimed equivalent.
+  - q23: the pruning is a search shortcut (an offset with at most 8 supporting strips cannot beat paying 8 to switch to it). Evidence, not proof: with the mutant, `readings.csv` and `telemetry.csv` were byte identical to the real code on 81 inputs (the 72 rt4 repros and 9 launches; 5 of those fail on both with the same exit code). Not claimed equivalent.
+- **Killed in this round by new behaviour tests** (they survived round 4's red team run or my first run): q07, q13, q17, q22 (p14d tests), q31, p17 (p14b3 tests), q34 (the pipeline ambiguous warning test), n08 and x02 and r12 (director tests: broken reader gate needs 90 percent, bundle meta keys, bundle data keys). r06 (swap branch removed) survived because the branch was dead code; the code was removed.
+- The earlier BUILD_LOG sentence "Equivalent mutants of the new rules" is replaced; no mutant is claimed equivalent without evidence.
+- **Pin tests deselected:** the 68 killed mutants that change a numeric constant were rerun with the four constant-pin tests (`test_left_fit_constants`, `test_min_event_strips_constant`, `test_maxq_coverage_function_and_constants`, `test_stage1_max_constant`) deselected: all 68 are still killed, so every constant is also covered by a behaviour assertion.
+
+## Round 4 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (first attempt) | 1:36 to 1:44 PM | 23/23, 377 tests, but the current-code NG-25 row had 27 values removed (24 more than before): the both-pairs-miss rule dropped real frames at the re-entry burn and stage 2 ignition. Outputs were not committed. The rule was removed (commit 62c811d) and the write was rerun. |
+| 2 | write (regenerates the README block; commit 48fa50d) | 2:00 to 2:08 PM | 23/23 passed, 377 tests |
+| 3 | `--check` | 2:12 to 2:20 PM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 2:22 to 2:30 PM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed; the independent clock time check passes. Current code on those launches is 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, time check ok, and is labelled in-sample. All-sets accuracy after the write: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed. Spend $55.97 at $8/$40 (117 successful calls; 4 timed-out calls logged at $0, and may have been billed).
+
+# Anomaly flags (after round 4)
+
+All times ET, Dec 4, 2026.
+
+## Threshold freeze (before any Flight 14 assessment)
+
+The method and the numeric thresholds were fixed from the eight normal flights only (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15). Flight 14 (ss14) was not loaded by the fitter, is not in the threshold file, and had not been assessed when this section was written and the file was committed.
+
+**Rule (pre-specified, not fitted to a target):**
+- Peers are other flights of the same family in the normal set.
+- Event times (max_q, meco, stage_sep, ses1, boostback_start, boostback_end, seco, apogee, peak_speed), identified by (key, vehicle). Need at least 2 baseline times; otherwise the comparison is incomplete (fail closed), never a silent pass.
+- median m, spread s = max |t_i - m|, threshold T = K * max(s, 1 s), with K = 3. Flag when |t - m| > T. Evidence is the event, the flight time, m, s, T, the deviation, and the baseline names and times.
+- Speed and altitude profiles: same rule at each integer mission second covered by at least 2 baselines, with floors 30 km/h and 0.3 km. A run of 5 s or more outside the band is a flag. A 10 s or longer hole where baselines have data is a coverage gap (fail closed).
+- After leave-one-out on the normals, Falcon profiles produced many flags (mixed missions: boostback vs none, different first-stage times, truncated webcasts). Profile comparison was therefore restricted to Starship before the freeze. Falcon event leave-one-out that *refits* T on the remaining flights also flags (holding out ng25 leaves two stage_sep times at 165 s and T collapses to 3 s). The operational rule uses the frozen T from all normals. Leave-one-out that keeps that frozen T and only recomputes the median on the other flights: no event flags on any normal. [Round 5 correction: that check is not leave-one-out, because the frozen T includes the flight under test. The true leave-one-out is in the round 5 section: 4 false flags.] Against the frozen file itself: no event or profile flags on any normal.
+- A family with only 2 normal flights (Starship) cannot leave one out and still have 2 peers: those comparisons fail closed under leave-one-out. That is a limit, not a pass.
+
+**Frozen file:** `data/anomaly_thresholds.json`
+**sha256:** `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`
+Written by `scripts/fit_anomaly_thresholds.py` (holds out ss14). Fable p15a wrote `flightreplay/anomaly.py`; director edited `_rows` to read the pipeline's columnar vehicle arrays, and set `PROFILE_FAMILIES = ("starship",)` after the normal-flight leave-one-out.
+
+Flight 14 had not been assessed at the time of this commit.
+
+## Flight 14 assessment (after the freeze; thresholds not changed)
+
+sha256 of `data/anomaly_thresholds.json` was still `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`.
+
+Flight 14 (ss14) against that file: 14 flags, 0 incomplete.
+- **seco (ship) at T+8:26 (506 s): +16.5 s from the baseline median 489.5 s** (ss13 488 s, ss15 491 s; T = 4.5 s). The ship burned longer than the two normal flights (SpaceX timeline cutoff T+8:11, which is ss15's SECO). [Round 5 correction: this line first gave an engine-failure cause; no source in the repository supports it, so it was removed.]
+- peak_speed (ship) at 508 s, also +16.5 s from 491.5 s (the peak follows SECO).
+- max_q (booster) at 69 s vs median 63 s (deviation 6 s, T = 3 s).
+- stage_sep (ship) at 149 s vs median 145.5 s (deviation 3.5 s, T = 3 s).
+- Profile flags on ship speed (including T+413 to 503 s, 1586 km/h from the band at T+481, during the longer burn) and ship altitude, plus a few shorter booster bands.
+
+No retune was made after this assessment. A regression test pins the SECO flag and the frozen hash.
+
+Four director mutants of the new code (K=30, holdout check removed, PROFILE_MIN_RUN_S=500, pipeline attach removed) were all killed by tests/test_anomaly.py.
+
+## Anomaly-flag verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (regenerates the README block; commit fd1d125) | 2:54 to 3:03 PM | 23/23 passed, 388 tests |
+| 2 | `--check` | 3:04 to 3:12 PM | 23/23 passed, no tracked file changed |
+| 3 | `--check` | 3:14 to 3:22 PM | 23/23 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean runs. Nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed; time check ok. Current code on those launches: 704 values, 695 read correct, 0 read wrong, 6 filled correct, 3 removed, time check ok, labelled in-sample. All-sets accuracy: 1979 values, 1967 read correct, 0 read wrong, 9 filled correct, 3 removed. The frozen anomaly file hash is unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Flight 14 still flags ship SECO at T+8:26 (+16.5 s). Spend after p15a: $0.26, running total about $56.23 at $8/$40 (118 successful calls).
+
+## Round 5 (red team 4:10 PM, NOT APPROVED: F5-1 to F5-7 and mutant survivors)
+
+Rule applied (Erik's): fix anything that gives silent wrong numbers; everything else fails closed and is listed in the README known limits. One Fable call per finding group (p16a to p16f, all nohup, small prompts); the director wrote the redesign of the event margins, the status-lookup fix, the b07/a07/a16 tests, the LOO script and the README text.
+
+| finding | before (d54c529) | after |
+|---|---|---|
+| R3-2 / F5-1 events next to holes | catchup12/16/18 and stall_catchup: stage_sep and SES-1 exact at T+2:53 to 3:06 (true 2:45), exit 0; clip67 peak speed 1438 km/h exact; glitchend10, cut, swap30 exact wrong peaks and apogee | stage_sep and SES-1 withheld with a warning (catchup, stall_catchup, cut); the peaks and apogees are lower bounds ("at least", bound: lower, not compared). Across the 68 rt5 repros compared with the base run: exact events at a wrong time 22 before, 0 after; speed and altitude values and exit codes identical (68 of 68). The nine real runs: every event time and value unchanged, six extremes now lower bounds (f9b, nrol S1 peak speed; old23 S2 peak speed; ss13, ss14, ss15 booster peak speed; ss13 ship apogee) |
+| F5-2 false "leave-one-out" | README claimed 0 flags | renamed the frozen-T median test; true LOO (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`, now tested): 30 event comparisons, 4 false flags on f9b, ng25, u432; Starship 0 comparisons, no out-of-sample validation (stated) |
+| F5-3 thin baselines | not disclosed | n per event and the floor in README; flags with n of 2 or at the floor carry confidence low (JSON, warnings, viewer); Falcon S1 peak speed (T 657 s) listed as uninformative; F14 Max Q and stage separation flags stated as indistinguishable from noise; 13 of 13 F14 flags are low confidence |
+| F5-4 fail open | missing file exit 0 silent; absent events never compared; gappy profile passes | warning plus status unavailable plus viewer badge; not_in_flight, bound_only, low_coverage (under 90 percent) recorded as incomplete and warned; viewer shows NOT FULLY ASSESSED |
+| F5-5 Raptor claim, blindness | unsupported cause in README, BUILD_LOG, timeline note | removed everywhere except the historical prompts; SECO described as about 15 s later than the planned T+8:11; README says the freeze was not blind (506 s in the repo since 1:47 AM ET, freeze 2:47 PM ET) |
+| F5-6 RC omissions | p15a prompts and p14 timeout logs left out | included with the working directory path replaced by [REDACTED-WORKDIR]; clean grep |
+| F5-7 corrupt or edited file | exit 2 and the run lost; edited file used silently | sha256 checked against the frozen hash; mismatch or corrupt file gives unavailable plus a warning and the other outputs are still written |
+
+Found while testing: the anomaly code looked up `speed_kmh_status` and `alt_km_status`, columns that do not exist, so modelled and dropped samples entered the Starship profiles. Fixed for assessment. The frozen file was fitted with the same defect and is kept unchanged (refitting after seeing Flight 14 would be a retune; the refit hash would be 4e5f00e83fa6...). Effect on Flight 14: 14 flags became 13 (the ship altitude T+212 to 400 s profile flag came from modelled altitude); the SECO flag is unchanged (+16.5 s).
+
+Mutants (director harness outside the repository, 29 mutants of the round 5 report and the new code): all 29 killed by assertion failures, including a05, a13, a17, a21 and b07. a07 and a16 first survived the full suite and were killed by two new tests. Not re-run: the round 4 survivors q06 and q23 (still listed above as unexplained survivors).
+
+Spend: p16a to p16f, 10,041 input and 18,720 output tokens, $0.83 at $8/$40 (6 calls); total about $57.06 (124 successful calls by my count of the usage log).
+
+## Round 5 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write (README block regenerated; commit 0fe0dc9) | 4:39 to 4:50 PM | 23/23 passed, 415 tests |
+| 2 | write (417 tests, README count updated; commit 1ff472d) | about 5:01 to 5:11 PM | 23/23 passed |
+| 3 | `--check` | 5:16 to 5:24 PM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 5:29 to 5:37 PM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 388 before, 417 after (29 new: 16 anomaly behaviour, 9 event coverage, 4 director-written).
+
+## Round 6 (red team 6:23 PM, NOT APPROVED: F6-1 to F6-6)
+
+Erik's rule: fix silent wrong numbers, fail closed on everything else and list it in the README known limits; use a principle, not a patch per repro. The principle (A): every reported event value must be supported by READ samples (not modelled, not copied, not dropped) of its own signal and stage on both sides within a fixed window; otherwise a transition is withheld and an extreme becomes an "at least" bound from read samples only. (B): across a hole at staging no sample moves between stages; uncertain stage identity means unassigned, with a warning. (C): the red team sweep became a regression harness, `validation/hole_sweep.py`, run in full locally (453 runs) with a committed 10-run subset in `tests/test_hole_sweep.py`. Three Fable calls (nohup, small prompts, one per module): p17a `flightreplay/support.py`, p17b Starship stage identity, p17c anomaly band handling. Director edits to Fable's code are listed below.
+
+| finding | before (162863a) | after |
+|---|---|---|
+| Hole sweep, all 453 runs | 92 exact events wrong, 30 lower bounds above the truth, 8 unscored, 100 runs with a wrong event, 76 of them at exit 0 | 0 wrong, 0 bounds above the truth, 0 unscored, 0 runs with a wrong event, 0 silent. 1387 exact events correct, 922 lower bounds correct (before: 1700 and 561) |
+| F6-1 separation, SES-1, MECO, stage 1 peak | stage 2 coverage never checked (f9b, ng25, old23 right-pair holes gave SES-1 6 to 15 s late (for example T+2:51 instead of 2:45)); MECO picked a distant point (nrol T+3:23 instead of 2:14); peaks inside a hole exact (old23, u432) | support is the stage's own read data plus its overlay slot presence; MECO and ignition holes withheld; a peak that a hole could hide is an at least bound |
+| F6-2 booster samples across a staging hole | ss13, ss14, ss15: ship readings copied into the booster track, booster peak 6883, 7049 and 6644 km/h exact (true 5966, 6111, 5883) | stack rows after the last hole go to the ship only; uncertain seconds are unassigned and warned; booster peak is an at least bound |
+| F6-3 modelled values in bounds | ss13 ship apogee bound was the model value 170.82 km | at least 164.0 km at T+7:05, the largest read altitude |
+| F6-4 claims | "six extremes" listed seven; transition rule wording; Limitations claim | README lists the eleven bounds and the changed events, describes the rule as implemented (own read data plus slot presence), states the hole sweep result and its limits |
+| F6-5 modelled band seconds | frozen ship altitude band T+139 to 424 compared against read data | those seconds are not compared and are recorded as `band_modelled` (not assessed); the frozen file is unchanged |
+| F6-6 surviving mutants | 11 of 41 survived | see below |
+
+Anomaly (D): bounds and withheld events are never compared (`bound_only`, not assessed); no exact wrong event can raise a flag because the sweep now has none.
+
+Real runs on the nine launches: every telemetry.csv value and status is identical to the committed runs. Events: old23 stage separation and SES-1 (T+2:45) are withheld (no stage 2 data from T+2:31 to 2:45; the same pattern in a right-pair hole is indistinguishable, so it fails closed); ng25 stage 1 peak speed and the ss13, ss14 and ss15 booster apogees are new at least bounds with unchanged values; ss13 ship apogee changed as above. All other event times and values unchanged. Frozen holdout numbers unchanged (table below). Found by the first verify_all write: the true leave-one-out went from 30 comparisons and 4 false flags to 23 and 2, because old23's separation and SES-1 are withheld (ng25's two false flags lose their peers) and four peaks are bounds; the test and README now say so, and that this is fewer comparisons, not a better false alarm rate.
+
+Director edits to Fable's code: stack rows count as support for the stage 2 transition check, plateau acceptance for flat altitude maxima, bound time kept when supported, holes computed on support times (otherwise the clean Falcon stack to own-data hole looked like an ignition), frames whose gauge pairs could not be given to a stage (`unused_t`) removed from slot support (found by the first sweep, six f9b, old23 and ng25 left-pair runs), `withheld_warnings` split out of the pipeline so it can be tested, removal of the dead `physics.event_coverage`. Two tests changed meaning: a Starship left reading of 9520 km/h is now unassigned instead of booster (a 5200 km/h reading still goes to the booster). The first sweep comparator skipped events the clean run reported as bounds and gave 30 wrong runs; it now compares against the clean value even then, which reproduces the red team's counts. The rules were written after seeing the sweep and the real runs, so the sweep is a regression harness for holes, not an independent test; it does not cover misreads inside the data.
+
+Mutants (director harness outside the repository, `mutants_r6.py`, 56 mutants: the red team's a, b and d mutants unchanged, its c mutants retargeted from the removed `physics.event_coverage` to `support.py` and `pipeline.py`, and new mutants for the hole rules, stage identity and band handling): first run 55 killed and 1 survived (c21, bound time taken from the event instead of the read maximum). A new test kills c21 (checked against the mutated copy). The old survivors c01, c04, c06, c07, c11, c12, c14, d03, d08, d09 and d11 are all killed in this run by the tests in `tests/test_round6.py`. Not re-run after the c21 test and the leave-one-out test update: the other 55 (only assertions were added or a count updated).
+
+Spend: p17a to p17c, 4,500 input and 8,889 output tokens, $0.39 at $8/$40 (3 calls); total about $57.45 (127 successful calls by my count of the usage log).
+
+Human input: 5 more messages, 4:10 PM (round 5), 5:01 PM (resume), 6:23 PM (round 6), 7:14 PM (resume), 8:07 PM (resume).
+
+## Round 6 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write | 7:23 to 7:31 PM | 21/23 failed: pytest (leave-one-out expected 30 comparisons, got 23) and readme-test-count |
+| 2 | write (458 tests, leave-one-out test and README updated; commit d6c6b33) | 7:40 to 7:53 PM | 23/23 passed |
+| 3 | `--check` | 7:53 to 8:02 PM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 8:07 to 8:16 PM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 417 before, 458 after (41 new: 33 event-support and anomaly behaviour in test_round6, 7 hole-sweep subset, 1 Starship unassigned case).
+
+## Round 7 (red team 9:30 PM, NOT APPROVED: 187 of 1961 runs of a new, unseen sweep exit 0 silently wrong)
+
+Erik's rule: stop patching per repro; implement the single rule R* as one gate that every reported event and every per-stage sample passes, and replace the hole-edge heuristics. Governance: only the 19 representative repros of the new sweep (`[REDACTED-WORKDIR]/fr-review/rt7/repros`, copied as diff fixtures into `tests/fixtures/rt7_repros/`) and unit tests written from the rule were used; the full sweep inputs and the red team's evaluation outputs were not read or run. Constants are physical limits, documented in `gate.py` and the README (6 g = 211.8 km/h per second rounded to 212; 10 s window = twice the detectors' 5 s spans; 2 s = one missing strip; 9.85 m/s2 above surface gravity; 0.6 g = the detectors' thrust threshold). No constant was changed to make a repro pass; after the first implementation all 19 repros were clean.
+
+Three Fable calls (nohup, one small prompt per module): p18a detector walkers without fallback (`physics.walk_meco`, `walk_recovery`, `walk_seco`, `boostback_decided`), p18b stage identity (`vehicles.plausible`, Falcon and Starship assignment rewritten), p18c `flightreplay/gate.py` (replaces `support.py`, which is deleted).
+
+| class (19 repros) | before (213fc68), all exit 0 | after |
+|---|---|---|
+| A Falcon L/R pair swap (3) | 3 bad: 6 wrong events, 36 wrong samples, 681 cross-stage samples | 0 bad: 0, 0, 0 |
+| B detector falls back across a hole (3) | 3 bad: 3 wrong events, 0 wrong samples, 0 cross-stage samples | 0 bad: 0, 0, 0 |
+| C separation, SES-1 bridged by slot presence or a misread (3) | 3 bad: 5 wrong events, 0 wrong samples, 0 cross-stage samples | 0 bad: 0, 0, 0 |
+| D Starship stage identity, late separation (4) | 4 bad: 3 wrong events, 32 wrong samples, 92 cross-stage samples | 0 bad: 0, 0, 0 |
+| E data ends early (1) | 1 bad: 1 wrong events, 0 wrong samples, 0 cross-stage samples | 0 bad: 0, 0, 0 |
+| G Falcon MECO not found, stage 1 copied into stage 2 (5) | 5 bad: 2 wrong events, 0 wrong samples, 104 cross-stage samples | 0 bad: 0, 0, 0 |
+| all 19 | 19 bad, all at exit 0: 20 wrong events, 68 wrong samples, 877 cross-stage | 0 bad: 0, 0, 0 |
+
+Director edits to Fable's code: walkers run on usable samples only (`physics.on_usable`), so one unusable sample with neighbours 2 s apart is a missing sample, not a gap (found on ss14: one unassigned frame 117 s after SECO withheld it); the booster does not inherit the ship's stack history (after hot staging the right readout is the ship; found on the real ss13 to ss15 runs, where every booster reading for about 26 s after its readout appeared was rejected); a stage without readings in the last 20 s does not fit instead of making every lone left pair unassigned (found on ss14: 200 s of ship data lost); a lone left pair continuing stage 2 is the normal one-vehicle layout, not a swap (ng25 lost SECO otherwise); one altitude reading gives no climb rate and is not used for the fit (the old rate 0 rejected a ship climbing 1 km/s); the gate reads samples without removing tainted seconds (taint is checked on the window; samples that reached a track already passed the identity rules); SECO needs no kept SES-1 (my prompt asked for that dependency; physically SECO is decided on stage 2's own data); a bound keeps the detector's time when the read sample there holds the maximum (plateaus); the SECO reason says when a cutoff is visible only in unusable samples. Pipeline glue (director): taint and unassigned frames from vehicles, MECO undecided handling without re-detection, stack trim to MECO + 3 s or to the last sample under thrust, boostback undecided, warnings written into telemetry.json, gate wiring; `_slot_times` removed.
+
+Real runs (all nine, against round 6): all nine launches rerun (rc 0 each); f9a and u432 unchanged in every event and sample.
+- f9b: stage 2 separation (T+2:45, 7827 km/h) and SES-1 (T+2:45) withheld (the stage 2 track has no read speed T+153..165, 12 s, inside the 10 s window. Round 8 correction: the right speed slot R1 does show integer speeds from T+154, 7992 to 7921 at T+160 and back to 7960 at T+164, but the right altitude slot R2 is empty until T+165, and the stage 2 track and the separation detector need R2; the old value T+165 was the overlay switch time and the red team reads the R1 speeds as showing the separation earlier, up to 11 s before T+165, which is not verified here); stage 2 peak speed (529 s, 27757 km/h) kept, now "at least" (data ends at 138 km).
+- ng25: separation and SES-1 (T+2:32) withheld (the stage 2 track has no read speed T+140..152. Round 8 correction: R1 shows integer speeds T+141..151, 6032 to 5896 at T+148 and then rising, but R2 is empty until T+152, and the detector needs R2); stage 2 peak (521 s, 26866 km/h) now "at least" (data ends at 252 km).
+- nrol: MECO (T+2:14, 6094 km/h), boostback start (T+2:35) and boostback end (T+3:24) withheld (no read speed T+121..131 before the cutoff. Round 8 correction: the earlier reason, that a cutoff earlier or later in the gap cannot be excluded, was physically wrong, because thrust is still visible at T+132 to T+135 (speed 5940 to 6111 km/h), which puts MECO at about T+134, after the gap. It is withheld because the read data do not cover 10 s before it and the walker never decides across a gap: a conservative withhold, not a physical impossibility).
+- old23: stage 2 apogee (392 s, 161 km) now "at least" (stage 2 still under thrust, 3.60 g, at the end of data).
+- ss13, ss14, ss15: ship peak speed (490, 508, 493 s; 26510, 26509, 26520 km/h) now "at least" (data end at 163, 190, 193 km altitude, from where an unpowered fall could be faster).
+- No event time or value changed; seven events are withheld and six peaks or apogees became bounds. SECO of f9b, ng25 and the other runs is unchanged.
+- Samples (runs/*/telemetry.csv): nrol: 314 rows differ only in derived columns (downrange 273, latitude 273 from T+196, track_status 50 from T+155): no boostback is applied any more, so the track is no longer signed for a reversal; speed, altitude, status and G columns are identical, and the longitude column is identical. ss15: booster T+275 and T+276 (speed 2459 and 2473 km/h, altitude 76.7 and 76.3 km after 79.2 km at T+274, a 2.5 km jump in 1 s at 2459 km/h, beyond the 1.5 km the speed allows) were `read` and are now given to no stage and `filled` (2452.5 and 2465.5 km/h); 3 speeds and 78 derived rows differ; T+277 filled value moves 2485.1 to 2480.0 km/h. ss14: one frame (T+10:23) is given to no stage with a warning, samples unchanged. All speed sample counts per run are unchanged.
+
+Holdout read accuracy (samples): counts unchanged. The frozen holdout (frozen code, frozen runs) is 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed, as before: it does not run the current code. The current code on the in-sample sets is 704, 695 read correct, 0 wrong, 6 filled correct, 3 removed; all sets 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 0 wrong filled, 3 removed, time check ok. The only scored value that moved is ss15 T+277 (filled, 2485.1 to 2480.0 km/h against truth 2478), still filled correct, because the two ss15 frames at T+275 and T+276 are not in the truth sets. nrol telemetry.csv differences touch no scored quantity (speed, altitude).
+
+Tests (round 7): 417 before round 6, 458 at round 6, now 474 (31 in test_round7, 10 in test_round7_mutants, LOO test updated, 22 support tests of round 6 removed). Review lists follow.
+
+### Review list 1: tests whose expectation changed, and why each is correct under R*
+
+The first full run after the rewrite had 43 failures (415 passed). Their disposition (r7/fail_status.txt, from a function-by-function diff of 213fc68 against the checkpoint):
+
+Expectation changed because the old expectation violates a rule (each new value is derived from the rule or physics, then checked against the output):
+- test_round1 `meco_falls_back_to_early_drop_when_no_later_one` is now `meco_has_no_fallback_to_an_early_drop`: a drop at T+70 is never taken for MECO (rule 3, MECO walks from T+90); result None.
+- test_round1 `starship_left_reading_off_ship_below_booster_max_goes_to_booster` is now `..._with_a_stale_booster_goes_to_no_stage`: the booster's last own reading is 21 s old, so 5200 km/h continues no stage within the tolerance and is not given to the booster by elimination (rule 4: uncertain samples are unassigned, never copied). Asserts no stage holds it and it is listed unassigned.
+- test_round1 `starship_left_reading_5_percent_off_stays_with_ship` is now `..._goes_to_no_stage`: the old 6 percent ship tolerance is replaced by the fixed fit tolerance (30 km/h + 1 s of the rate + 0.5 percent, about 190 km/h here); 11305 is 695 km/h off the predicted 12000, so it is unassigned; 11950 (50 off) still goes to the ship, asserted too.
+- test_round1 `falcon_left_only_pair_at_26000_goes_to_stage2` is now `..._continuing_stage2_goes_to_stage2`. Weakened, flagged for review: the old input jumped 16000 km/h in 1 s (beyond 6 g), so it is now unassigned by rule 4; the test now uses a pair that continues stage 2 (10200 km/h, 102 km). The old intent "a left pair above the stage 1 maximum goes to stage 2" is still covered by test_round4_vehicles `left_only_pair_above_stage1_max_goes_to_stage2_despite_stage1_continuity` (mutant p17 killed, checked).
+- test_round1 `falcon_g_on_r1...`, `_falcon_rows`: fixture only (see list 2).
+- test_round2 `n2_clock_glitch_is_dropped_and_events_hold` (2 params): five dropped strips (T+141..145) leave T+140..146 without read samples before the MECO candidate; rule 3 says the detector may not decide across it, so MECO is withheld with a gap reason (asserted: reason contains "gap" and "T+140..146"); SECO at 525 is still asserted. Before: MECO T+150 within 2 s.
+- test_round4_timebase `catchup_short_delayed_segment` (3 params): same cause (a delayed segment leaves a gap in read data before the cutoff); MECO withheld with a reason starting "gap"; the base run still has MECO at 150.
+- test_round5 `base_run_exact_events` (f9b): stage 2 has no read speed T+153..165 (R2 empty, see the round 8 correction above), so the overlay switch and SES-1 at T+165 have no read samples within 10 s before them (rule 1): withheld (asserted with the gap in the reason); stage 2 peak is "at least" because data ends at 138 km (rule 5 end rule); SECO at 525 stays exact. The independent evidence is the read data itself (the gap is in readings.csv, not a property of the code).
+- test_hole_sweep `starship_hole_at_staging...` (3 params). Weakened, flagged: the per-track warning "not assigned to the booster ... stage identity uncertain" no longer exists (STACK_HOLE_S is gone); it now requires withheld events or a "given to no stage" warning, plus severity at least warn. The no-sample-moves property is still asserted by the sweep cases and by the 19 repros (test_round7).
+- test_vehicles_timebase_readings `starship_discontinuous_left_reading_goes_to_booster` is now `..._goes_to_no_stage` (same rule as above; also asserts the second is tainted).
+- test_round3_rest `left_history_uses_last_6_readings` and test_round3_rest `left_pair_at_10000_continuing_stage1_stays_stage1`: the synthetic 4700 spike and 20000 km/h stage 2 were physically impossible (more than 6 g); replaced with 4400 (patch) and 12000, and the expected prediction recomputed by hand (last 6 readings predict 3867, tolerance 106, accept 3800; 5 readings predict 4000, tol 50; 7 predict 3943, tol 78; only 6 accept 3800).
+- test_round4_vehicles `both_pairs_missing_their_histories_keep_the_usual_layout`: both pairs leave the fit tolerance but must stay within 6 g of their stage; 4300/10300 km/h instead of 7000/3000, which were 3000 km/h jumps in 1 s. Still asserts the usual layout and zero ambiguous frames.
+- test_pipeline_cli `golden_events` (f9b, nrol): data/golden/*.events.json regenerated: f9b 10 to 8 events (stage 2 separation and SES-1 withheld), nrol 7 to 4 (MECO, boostback start and end withheld). Caution: regenerated from the new output, so this test alone proves nothing; the reasons are the read-data gaps listed under real-run changes, which the new walker and gate tests (test_round7) check on synthetic data.
+- test_anomaly `true_leave_one_out_counts_on_normals`: 23 to 20 comparisons; flags f9b stage 2 peak removed, ng25 MECO added (values recomputed from runs/ and checked by hand with and without bounds, see Leave-one-out).
+
+Failed before and pass unchanged (the cause was the code, fixed later by director edits, or a shared fixture): `meco_ignores_dip_after_short_thrust_spike`, `meco_ignores_throttle_bucket_at_t70`, `ng25_regression`, `ng25_exits_0_with_seco`, `left_fit_tolerances` (8), `left_history_window_is_20_s` (2), `left_pair_above_stage1_max_is_stage2_without_history`, `build_tracks_ignores_negative_mt_and_keeps_first_duplicate`, `falcon_single_integer_r1_is_not_a_separation`, `falcon_stage1_track`-type fixture tests (below).
+Removed with their code (replaced by test_round7 tests of the same rules): test_round6 support tests (11 transition, 11 extreme), `slot_times` test, two principle B Starship tests. Mapping: transition window and gap tests to `transition_needs_read_samples_ten_seconds_on_both_sides`, `filled_samples_and_slot_presence_never_support`; extremes to `peak_hole_reach_uses_six_g`, `apogee_hole_reach...`, `end_of_data_energy_rule`, `extreme_is_a_bound_if_still_powered`, `extreme_without_read_samples_is_withheld`, `peak_after_a_kept_seco...`; principle B to `booster_does_not_inherit_the_ship_history...`. The "reported value is not the read maximum" test stays in test_round6.
+New: tests/test_round7.py, 31 tests written from the rule (29 before the outputs were read, 2 added to kill mutants), tests/test_round7_mutants.py, 10 director-written tests that kill mutants (listed below), plus the 19 repros run through validation/repro7.py.
+
+### Review list 2: fixtures edited as unphysical
+
+All under rule 4 (plausibility: 212 km/h per second, altitude change at most speed times elapsed time plus 0.1 km). The old synthetic stacks climbed 0.5 km per second at 50 km/h (T+1) and jumped thousands of km/h in one second at separation; real vehicles cannot, and the new plausibility check correctly rejects such frames. Edits:
+- Falcon stack altitude 0.5 t km to t^2/200 km at 50 t km/h (test_vehicles_timebase_readings falcon_frame, test_round1 `_falcon_rows`, test_round3_rest `_stack_rows`, test_round4_vehicles `_stack`); expected altitudes in test_falcon_stage1_track (5.0 to 0.5 at T+10) and test_falcon_stage2_track (25.0 to 12.5 at T+50) recomputed from the formula.
+- Starship stack altitude 0.5 t km to t^2/100 km at 100 t km/h (starship_frame, test_round1 `_starship_rows`); test_starship_booster_track and ship_track altitudes at T+30 (15.0 to 9.0) recomputed.
+- Stack length cut to T+0..39 (T+0..29 in the p17 test) where the synthetic stage rows start at T+100, so the 60 s gap makes the jump within 6 g (test_round3_rest `_hist_rows`, test_round4_vehicles `_hist_rows`, p17 test).
+- Stage values: 20000 to 12000 and 15100 (stage 2 after a 6 g jump), 4700 to 4400 (spike), 7000/3000 to 4300/10300.
+- Not edited: every real-data test, the repro fixtures, and every threshold.
+
+
+Mutants: 43 mutants of the new code (gate 19, walkers 8, vehicles 10, pipeline wiring 6; director harness outside the repository, `pytest -x`, run on a snapshot of the final tree). First run: 28 killed, 15 survived (g16 apogee end rule, g18 data start rule, w02 MECO start gap, w07 and w08 usable samples, v05 Falcon post-separation plausibility, v06 swap taint, v07 Starship lone pair fitting both, v08 stack plausibility, v09 booster plausibility, p02 taint into the gate, p03 boostback undecided, p04 stack trim warning, p05 unassigned warning, p06 dependency reason). Each rule without a test got an assertion from the rule (2 tests in test_round7, 10 in test_round7_mutants: 7 synthetic, 3 end to end on red team repros). Final run on the final tree: 43 of 43 killed, 0 survivors, none justified as equivalent. The red team's s13 to s16, s23, v03 and v09 mutate code that was replaced; I wrote the counterparts for the same rules (g13 value rule, g14 coast, g15 read status, g16 apogee drop, g04 altitude hole reach, v03 separation left pair, v09 booster plausibility) and all are killed (the red team's own mutant files were not run). support.py itself is gone; the red team's other support mutants have no code left to mutate. One caveat: an earlier full run showed 6 ERRORs (not survivors) because the box was overloaded and the repro fixture timed out; they were rerun alone and killed.
+
+Leave-one-out: 20 comparisons, 2 false flags (ng25 MECO, 12.5 s early against a 4.5 s threshold; u432 stage 1 peak speed +220 s against 42 s), down from 23 and 2 (round 6; f9b stage 2 peak is now a bound). Lower-bound event times count as baseline peers (the frozen thresholds were fitted with them); excluding all bounds from baseline and assessed flights gives the same 20 comparisons and the same 2 flags (u432 threshold 3 s, deviation 219 s). The frozen thresholds file is unchanged (sha256 aaec8948...a192). The red team's 21 comparisons and 1 flag for the exclusion were on the round 6 runs.
+
+Spend: p18a to p18c, 12,163 input and 28,985 output tokens, $1.26 at $8/$40 (3 calls); total about $58.71.
+
+Human input: 1 more message, 9:30 PM (round 7).
+
+
+## Round 7 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write | 10:13 to 10:22 PM | 21/23 failed: pytest (leave-one-out expected 23 comparisons, got 20) and readme-test-count |
+| 2 | write (474 tests, leave-one-out test, README limits and LOO note, mutant tests) | 11:58 PM to 12:06 AM | 23/23 passed |
+| 3 | `--check` | 12:09 to 12:18 AM | 23/23 passed, no tracked file changed |
+| 4 | `--check` | 12:19 to 12:28 AM | 23/23 passed, no tracked file changed |
+
+Runs 3 and 4 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 458 before, 474 after.
+
+## Round 8 (red team 2:20 AM, NOT APPROVED but close: held-out sweep7 silent runs 187 to 8)
+
+Erik's rule: keep it a small, principled round. Do not loosen the gate for conservatism; lockout recovery, R1-only SES-1, nrol MECO and +/- 10 s taint stay fail closed for v1 and go in the README known limits as post-release work. Governance: only the two named repros in REPORT_round8.md (`old23__long__frozen_tail900`, `f9b__stage_sep_stage2__spdswap_a-4`), copied as fixtures into `tests/fixtures/rt8_repros/`. The full sweep7 and sweep8 inputs and the red team's evaluation outputs were not read or run.
+
+One Fable call (nohup, one small prompt): p19a `physics.stale_mask` (accepted as written).
+
+| finding | before | after |
+|---|---|---|
+| 1. Frozen tail invents an exact SECO (`old23__long__frozen_tail900`) | exit 0, SECO T+524 exact (not in the data) | exit 0, SECO withheld; stale warning; no invented event |
+| 2. Post-separation speed swap (`f9b__stage_sep_stage2__spdswap_a-4`) | exit 0, 2 stage 1 samples 93 and 120 km/h too high (1.2 and 1.5 percent), no warning | not general under the continuity rule (first jump 45 km/h, tolerance about 83; tightening it would lock out normal flights). Flagged: the same dual-speed warning, exit 0, no wrong event, still 2 samples within 1.5 percent. Limit listed in the README |
+| 3. f9b/ng25 withheld reason; nrol MECO reason | README and this log said "no stage 2 read speed T+2:33 to 2:45 / T+2:20 to 2:32"; nrol "a cutoff earlier or later in the gap cannot be excluded" | Runtime reason text unchanged (the gate still sees a gap of 12 s on the stage 2 track, and a gap or unusable sample at T+120..132). Docs corrected: R1 integer speeds exist (f9b T+154 to T+164, 7992 to 7921 at T+160 then 7960; ng25 T+141 to T+151, 6032 to 5896 at T+148) but R2 is empty until T+165 / T+152, and the stage 2 track and the separation detector need R2. nrol: thrust is still visible at T+132 to T+135, so MECO is about T+134; withheld because the window and the walker never decide across a gap (conservative, not a physical impossibility) |
+| 4. anomaly_loo.json stale (23/2, f9b + u432) | committed file out of date vs README 20/2 | regenerated: 20 comparisons, 2 false flags (ng25 MECO, u432 stage 1 peak). A test asserts the file matches the README |
+| 5. README known limits | lockout, 6 g size, 1 to 2 s timing, over-conservative cases, stale rule and dual-speed swap not listed | listed, with the lockout warning text, the 210 km/h per strip size, the 1 to 2 s timing cases, the over-conservative list, the stale rule (and its near-circular-coast limit) and the pre-confirmation speed-swap limit |
+| 6. Mutants g12, g13, g16, g17 unpinned | red team reported them unpinned | pinned in `tests/test_round8.py` (also g22 and g25). All four, and the two extras, are killed |
+
+Director edits to Fable's code: `stale_of` glue; `usable`, `read_series` and `_last_proper_g` ignore stale samples; pipeline warns per vehicle when a frozen run is found; Falcon pre-separation dual integer speeds are recorded on the tracks (`dual_speed_t`, `dual_speed_gap`) and the pipeline warns; `validation/repro7.py` gained `--set rt8`.
+
+Real runs (all nine, against the committed round 7 runs): every telemetry.csv value and status is identical; no event time, value, bound or withheld reason changed. New warnings only, both `warn` (severity stays `warn`): f9b "11 frames before separation (T+154 to T+164) show an integer speed on both sides (stack and stage 2), up to 120 km/h apart; ..."; ng25 the same at T+141 to T+151, up to 107 km/h. No stale warning on any real run. Frozen holdout unchanged (table below).
+
+Fixtures in `tests/test_round7.py`: 11 tests failed after the stale rule because their tracks held a speed and an altitude exactly constant for more than 10 s, which is a frozen overlay, not a measurement, and is now correctly treated as stale. The tests name other rules (windows, taint, hole reach, end-of-data energy, apogee drop, SECO after a peak) that do not depend on exact constancy. The shared `_track` helper now gives a 1e-6 km per s altitude drift (0.1 mm/s) when the speed is flat, which unblocked 7 of the 11. Four tests also passed a constant altitude (or a constant speed against a constant altitude) and were given a 1e-3 km/h per s speed drift or the same altitude drift. Those drifts are far below every threshold (VALUE_TOL 0.01, A_MAX 212 km/h per s, APOGEE_DROP 1 km), so the assertions still measure the named rule. This is not bent: a fixture that is literally a frozen overlay must not be used to claim that a different rule is what withheld or bounded the event.
+
+New: `tests/test_round8.py` (21 tests): stale_mask unit tests, usable and end-rule, the two named repros, the dual-speed warning, behaviour tests for g12 (Max Q taint), g13 (Falcon separation basis is stage 2), g16 (dependency cascade after an order withhold), g17 (equal-time order), g22 (a later SECO does not waive data after a peak), g25 (taint next to an extreme is a bound), the leave-one-out artifact, and five tests that kill walker and assignment mutants (recovery sustain gap, boostback opening gap, Falcon pre-separation plausibility, Starship left readings before separation, ship speed plausibility after separation).
+
+Mutants: 62 mutants of the new and gate-era code (the red team's round 8 list of 49, plus 13 of the stale rule; director harness outside the repository, snapshot of the tree, `pytest -x`). First run, 490 tests, before the five pinning tests: 57 killed, 5 survived (w05 recovery inner gap, w07 boostback opening gap, v06 Falcon pre-separation plausibility, v12 Starship left readings before separation, v13 ship speed plausibility after separation). Those five tests were added; the same five mutants then all killed. All 62 killed. g12, g13, g16 and g17 (and g22, g25) were already killed on the first run.
+
+Spend: p19a, 770 input and 1358 output tokens, $0.06048 at $8/$40 (1 call); total about $58.77.
+
+Human input: 2 more messages, 2:20 AM (round 8) and 3:10 AM (continue after a 3:05 AM interrupt).
+
+
+## Round 8 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write | 3:40 to 3:49 AM | 23/23 passed |
+| 2 | `--check` | 3:53 to 4:02 AM | 23/23 passed, no tracked file changed |
+| 3 | `--check` | 4:04 to 4:13 AM | 23/23 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 695 / 0 / 6 / 3. All-sets: 1979 values, 1967 read correct, 0 wrong, 9 filled correct, 3 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Tests: 474 before, 495 after.
+
+## Round 9 (red team Dec 10, NOT APPROVED: F1 high, F2 medium, F4 low-medium, F3 and F5 low)
+
+Erik's rule: fix only cases that give silent wrong numbers; everything else fails closed (warning, value withheld, bound, flag or nonzero exit) and is listed in the README known limits. The gate and the frozen anomaly thresholds are not loosened; root causes, not symptoms. Governance: only the red team's six representative repros (their in.csv files, turned into ops-diff fixtures in `tests/fixtures/rt9_repros/` by `validation/build_rt9.py`); the sweeps stay held out and were not read. For the cases they named without a repro (flicker, freezeV, freezeH, dual-window pair swap) eight synthetic fixtures were written from the report text by the same script (`repro7.py --set rt9`). Before the round, the box replacement of Dec 8 had wiped the 35 tracked files under `dev/gate/out`; they were restored with `git checkout` (status clean) and the venv was rebuilt with the same package versions (real runs byte-identical).
+
+One Fable call (nohup, one small prompt): p20a `physics.still_mask` (implausible stillness; accepted, then two director edits below).
+
+| finding | before (repros, round 8 code) | after |
+|---|---|---|
+| F1 short frozen tail (`old23__peak_speed_stage2__freeze_k25_a-8`) | exit 0, SECO T+515 exact at 25972 km/h (invented), stage 2 apogee 161 km exact (clean: a bound) | SECO withheld, apogee an at least bound (3.41 g at the last proper sample), frozen warning (T+515 to T+523). Root cause: the still window (5 s) is now no longer than the SECO quiet window, and a still run must be continued by the data after it |
+| F2 near freezes (given: `ng25__boostback_end_stage1__freeze_k9_a-7`, `ss13__seco_ship__freeze_k9_a2`, `ss14__seco_ship__freeze_k9_a-2`, `f9a__meco_stage1__freezeV_k15_a0`; synthetic: flicker f9a MECO and ss15 booster MECO, ss14 freezeV SECO, ng25 freezeH boostback end) | ng25 boostback end T+203 came out T+191 exact; f9a flicker MECO T+150 came out T+143; ss15 flicker booster MECO T+139 came out T+131 and hot staging T+145 came out T+151; ss14 freezeV SECO T+506 came out T+500; ng25 freezeH boostback end T+191; the other three were already fail closed | all withheld (or bound), each with the frozen warning or the proper g coverage reason; 0 wrong exact events or samples |
+| F3 1.5 percent drift (`ss15__peak_speed_booster__drift_R1`) | hot staging T+145 came out T+150, booster MECO 5845 came out 5924 km/h, peak bound 5883 came out 5971; anomaly flag "+4.5 s" | unchanged by design: listed in the README known limits with the measured size (not detectable by any plausibility rule; the anomaly check flags it) |
+| F4 pair swap at separation (synthetic f9b k3/k6 at T+154, ng25 k3/k6 at T+141) | separation and SES-1 exact (f9b 154 and 162/161, ng25 141 and 149), 12 or 15 cross-stage samples, no warning about it | frames at or after separation with an integer speed on both sides and an altitude on one go to no stage (tainted), separation and SES-1 withheld with a reason, the dual warning lists them; 0 cross-stage samples. The warning's "up to X km/h" is pinned (120 and 107) |
+| F5 stale samples still `read` | status `read`, downrange integrated over a 900 s frozen tail (1518 to 8114 km), Max Q filter not excluding them | status `frozen` in telemetry.csv; no acceleration, gamma, proper g, q or downrange derived from them (so Max Q, every detector, window, hole and end rule ignore them); warning text says exactly that |
+| README:539-551 and :556 | claimed the 10 s stale rule stops invented SECOs and 1 to 2 s timing | rewritten: the frozen rule, its cost, the pair swap, the drift limit and the 3 to 12 s pre-round-9 exposure |
+
+Rule (`physics.still_mask`, p20a plus director edits): read samples of one stage are frozen (all but the first of a run) when the speed stays within 2 km/h for 5 s or more and either the altitude changes more than a coast allows (speed frozen) or the data do not continue right after the run (next read speed within 2 s and 6 km/h, next altitude within two display steps; both channels frozen if the altitude was flat); or the altitude is exactly flat for 5 s or more while the rate before or after it exceeds one step per 5 s plus 6 g over 2.5 s. A stage at rest on the ground (at most 2 km/h, at most 0.1 km) is exempt.
+
+Director edits to Fable's code: docstring for `still_mask`; duplicate G0 and numpy import removed; `_resumes` (continuation test) added after the first integration flagged genuine coasts on real data (stage 1 apogees of f9a, f9b, old23, nrol and u432 became bounds, ng25 and ss13 SECO withheld); the continuation test then also applied to runs with a consistent altitude step (a stage near orbit under thrust gains about one step in 5 s); ground altitude 0.05 to 0.1 km (the landed nrol booster reads 0.1 km). Glue: `mark_frozen`, `frozen_of`, `derived` leaves frozen samples without derived values, the pipeline warning. Also new (director): `gate._pg_reason` (every transition except the Falcon overlay switch needs proper g, that is speed and altitude, around it without a gap; this is what freezeH evaded); Falcon `dual_after_sep_t` in `vehicles._falcon` and the separation and SES-1 withhold in the pipeline.
+
+Real runs (all nine, against the committed round 8 runs): one change. ng25 SECO (T+518, 26858 km/h) is withheld ("no SECO candidate found"): after the cutoff the speed reads 26864 to 26866 km/h at 252 km from T+519 to the end of the data at T+525, six flat samples that cannot be told from a frozen tail (the F1 pattern; fail closed, listed). Its stage 2 peak speed stays an at least bound but moves from 26866 at T+521 to 26864 at T+519 (the frozen samples are not read evidence), and ng25 stage 2 gets the frozen warning (T+520 to T+525). f9b and ng25: the dual warning now reads "frames around separation ... (stage 1 or stack, and stage 2) ..."; same frames and figures. In ng25 telemetry.csv the speed and altitude values are unchanged; stage 2 T+520 to T+525 are now `frozen`, and the derived columns of T+502 to T+519 were recomputed without them (accel and proper g at T+517 to 519 from 1.40, 0.70, 0.27 to 1.22, 0.21, -0.79 g, a one-sided smoothing fit at the new edge, listed in the README; the rest of T+502 to T+516 within 1e-12). Nothing else changed: the other eight telemetry.csv files are byte-identical. Leave-one-out regenerated: still 20 comparisons and 2 false flags (ng25 MECO, u432 stage 1 peak); only the per-flight `incomplete` counts fell by 1 on f9a, nrol, old23, ng25 and u432 (3, 5, 3, 6, 3 to 2, 4, 2, 5, 2; ng25 SECO is no longer reported). Two tests that pinned ng25's SECO (`test_round3_rest.test_ng25_regression`, `test_round4_vehicles.test_ng25_exits_0...`, renamed) now pin the withhold and the warning.
+
+Tests: `tests/test_round9.py` (new); `tests/test_round8.py`: the round 8 exact-repeat unit tests were retired with the rule they tested (6 tests), the frozen-tail and dual-warning pins updated to the new wording (the dual pin now includes the "up to 120 km/h" figure), the end-rule fixture gives the frozen tail no proper g, as `derived` does.
+
+Mutants: harness committed (`dev/mut/run_mutants.py`, list `dev/mut/mutants_r9.py`; a snapshot of the tree, the round 9 and round 8 test files first and the whole suite only if they pass). 36 mutants (34 of the new code, plus the red team's d03 `dual_gap` max to min and d05 cinematic frames counted as dual; their s05, s13 and s15 were of the retired stale rule). Run 1: 31/36 killed; survivors f09 (gap inside a run ignored), f17 (no gap check on resumption), f18 (no altitude check on resumption), f25 (rule B without the ground exemption), d05. A test was added or tightened for each. Run 2: 34/36; f19 and f20 (altitude inconsistency ignored or 100 times looser) survived because the test's continuation also failed the resumption check; the test now uses a continuation that passes it. Run 3 on the final tree: **36/36 killed**, base00 passes (519 tests). Reproduce: `python dev/mut/run_mutants.py`.
+
+Spend: p20a, 1546 input and 2701 output tokens, $0.120408 at $8/$40 (1 call); total about $58.89.
+
+Other regenerated results: in-sample accuracy on the holdout launches 704 / 693 / 0 / 6 / 5 (was 704 / 695 / 0 / 6 / 3): two ng25 values in the frozen tail are now not read evidence (removed, not wrong); all-sets 1979 / 1965 / 0 / 9 / 5. Frozen holdout unchanged at 704 / 687 / 4 / 6 / 7. The published-time table loses ng25 SECO (ours was T+8:38 against a published T+8:33). Broken readers: last-digit-dropper on f9b removes 6 truth values instead of 2 (removed, not wrong; status unchanged). Frozen anomaly file hash unchanged.
+
+Human input: 3 more messages, Dec 10 2:41 PM (round 9), a status question, and 3:32 PM (continue after a 3:30 PM interrupt).
+
+## Round 9 verification runs (scripts/verify_all.py, 23 steps each)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write | 3:28 to 3:37 PM | 23/23 passed |
+| 2 | `--check` | 3:40 to 3:49 PM | 23/23 passed, no tracked file changed |
+| 3 | `--check` | 3:50 to 4:00 PM | 23/23 passed, no tracked file changed |
+
+Runs 2 and 3 are the two consecutive clean runs; nothing was edited between them. Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 693 / 0 / 6 / 5 (round 8: 704 / 695 / 0 / 6 / 3; the two ng25 frozen-tail values are now removed, not wrong). All-sets: 1979 values, 1965 read correct, 0 wrong, 9 filled correct, 5 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Leave-one-out 20 comparisons, 2 false flags. Mutants 36/36 (`dev/mut/run_mutants.py`). Tests: 495 before, 519 after.
+
+## Round 10 (red team early findings on RC 0911b5d, Dec 10: N1 high, O1, O3, O4 low)
+
+Governance: only the three repros Erik handed over (`old23__tailfreeze_k2`, `k3`, `k4`, with their jobs.txt arguments) and one synthetic fixture written from the report text (`old23__trunc_t266`, O4: glyphs cut at mission T+266), all built by `validation/build_rt10.py` into `tests/fixtures/rt10_repros/` (`repro7.py --set rt10`). Fixtures added this round: exactly those four. The red team's sweeps were not read. Clarification on round 9: the round 9 log above says six given repros plus eight synthetic fixtures; the eight were generated from the report text by `build_rt9.py`, not copied from the sweeps, but they cover sweep case names, so the red team counts them as in-sample, and so should anyone reading the holdout figures.
+
+No Fable calls this round (all director edits).
+
+| finding | before (round 9 code) | after |
+|---|---|---|
+| N1 frozen tail of 2 to 4 s at the end of data (given k2, k3, k4) | stage 2 apogee 161 km at T+392 exact (clean: an at least bound); the end rule took the last finite proper g, a one-sided fit over the copied strips (-0.03 to -1.39 g) | apogee an at least bound: "stage still under thrust at the last sample whose smoothing windows are covered by genuine read data (T+507, T+506, T+505; 3.32, 3.30, 3.27 g)". 1 or 2 copied strips per repro stay read samples (repeats under 5 s are not detectable; listed) |
+| N1 general rule (5:07 PM brief: edge-local) | detectors decided from one-sided fits at gaps, frozen runs and the data end | `physics.supported` (speed window +-3 s, altitude window +-14 s, covered by genuine samples; frozen samples and a still run that ends the data excluded) decides the end rule. The detectors (MECO, hot staging, SES-1, SECO) check it only at their deciding samples (`physics._deciding`: the event sample and the confirming ones) through `on_usable(..., sup=_detector_support(d))`, speed window only; away from edges nothing changes. A global version in `usable()` (first attempt) withheld every Starship booster MECO and broke 18 tests, so it was dropped. With the altitude window too, ss13/14/15 booster MECO were withheld because the overlay drops the booster altitude from T+139 while the read speeds change every second (ss14 T+141 to 144: 6039, 6074, 6100, 6111 km/h); so the detectors use the speed window |
+| O1 frozen warning wording | "...not a measurement" style | "cannot be told apart from a frozen or flickering overlay"; cost listed in the README |
+| O3 ng25 stage 2 peak bound reason named T+521 (frozen) | T+521 | peaks and apogees are found on non-frozen samples only (T+519) |
+| O4 old23 cut at T+266 (synthetic) | stage 2 apogee in neither events nor withheld | listed as an at least apogee (T+265) from the end rule |
+| README:588 | claimed the window rules keep events away from edges | rewritten (N1 text) |
+
+Real runs: f9b SECO (T+525, 27748 km/h, published T+519) is withheld: the stage 2 read speeds T+524 to 530 are 27731, 27748, 27754, 27756, 27756, 27757, 27757 km/h; the cutoff is real and T+525 was probably right, but its confirming sample (T+527) starts the 4 nearly equal speeds that end the data, which cannot be told from copied strips (fail closed, listed). f9b stage 2 apogee (151 km, T+374) exact becomes an at least bound (last supported sample T+508 at 3.49 g); f9b stage 2 peak bound reason now "data ends 1 s after the event". New listed at least apogees (O4): ng25 stage 2 252 km (T+486), ss14 ship 190 km (T+649), ss15 ship 193 km (T+663). old23 withheld reason text changed. ng25 stage 2 peak bound reason now names T+519. Every other event of the nine runs is unchanged.
+
+Changed expectations (each checked against raw read samples): `data/golden/f9b.events.json` loses SECO; `test_round2.test_n2_clock_glitch...`, `test_round3_timebase.test_short_clock_glitch...` (6 cases) and `test_round5_events.test_base_run_exact_events` now expect f9b SECO withheld (same raw evidence as above); `test_round4_timebase.test_catchup_short_delayed_segment[12]` still expects MECO withheld and now also accepts the edge reason naming T+152; `test_physics.test_events_seco_when_data_ends_4_s_after_cutoff` now expects SECO withheld (the synthetic speed is exactly 26705.66 km/h from T+500 to the end at T+504, a still run ending the data) and a new test keeps the exact SECO when the coast speed changes; `test_physics.test_events_full_two_stage_sequence` gives stage 2 a changing coast for the same reason (its standard ascent is exactly flat for 20 s to the end, which the pipeline's frozen rule already withholds). `data/golden/ss15.events.json` gains the O4 ship apogee bound. The round 1 MECO unit tests (proper-g-only frames, no speed columns) are unchanged: no read-speed information, no support test (`_detector_support` returns None).
+
+V1 (red team, `verify_all --check --quick` rewrote `validation/results/broken_readers.json`, f9b last-digit-dropper removed 6 to 2): cause found. `validation/broken_readers.py` (and `validation/mutation_suite.py`'s current-code validator) imported `flightreplay` from wherever the environment had it installed (an editable install), not from the checkout being verified; round 8 code gives 2, round 9 gives 6 (round 9 log above). A fresh clone of RC 0911b5d run with this box's environment reproduces the committed 6 byte for byte. Not a quick/full difference and not nondeterminism. Fix: both scripts put their own root first on sys.path, and every verify_all step runs with PYTHONPATH set to the checkout. Tests: a decoy `flightreplay` placed first on PYTHONPATH must not be imported by broken_readers, mutation_suite or anomaly_loo; verify_all's step environment is pinned.
+
+Orbit check (crosscheck, not an event claim): it took the state after the f9b SECO event; with SECO withheld it uses the last 6 stage 2 samples (T+525 to 530; round 10: read; round 11: read or frozen display values), labelled in `crosscheck/orbit_check.json` (`state_source`) and in the README. Earth-relative apogee 273.4 km (+17.4 km vs published; was 272.6, +16.6), still within the 25 km check.
+
+Red team survivors: `_resumes` altitude tolerance 2 to 1 steps, `SLOPE_WIN_S` 6 to 3, `derived()` not blanking a frozen altitude: a test for each in `tests/test_round10.py`.
+
+Tests: `tests/test_round10.py` (new); `tests/test_round7.py` two apogee fixtures now climb at 5 km/h per s (a nearly constant speed to the end is now a still run with no supported sample).
+
+Mutants (`dev/mut/mutants_r9.py`, 55 plus base00): n09 to n14 (edge-local detector support), r01 to r03 (red team survivors), v01 to v03 (V1) added. Harness run on the tree before the orbit-check edit: 54/55 killed, base00 passes (547 tests); survivor n05 (`_covered` ignoring steps longer than GAP_S) got `test_covered_rejects_a_step_longer_than_the_gap_limit`, which fails with n05 applied (checked on a copy of the package; the full harness was not rerun for time).
+
+Spend: no calls; total about $58.89.
+
+Human input: 4 more messages in round 10 (Dec 10 4:25 PM, 5:07 PM, 6:03 PM, 6:48 PM), plus a 7:38 PM resume after an interrupt.
+
+### Round 10, final red team report (Dec 10, 6:00 PM steer and 6:03 PM message)
+
+Fixtures added: the six repros handed over with the final report (`ss13__peak_speed_booster__jit_alt3_k12_a-2`, `ss14__peak_speed_booster__jit_creep2_k12_a-4`, `ss14__meco_booster__jit_alt3_k12_a0`, `ss14__stage_sep_ship__drift1.5_T40_R1`, `old23__meco_stage1__drift-1.5_T20_L1`, `f9b__apogee_stage1__freeze_k11_a-7`), built by `validation/build_rt10.py --given` into `tests/fixtures/rt10_repros/` (10 fixtures now: 9 given, 1 synthetic). No sweep data read.
+
+| finding | before (round 10 code at 5b8af26) | after |
+|---|---|---|
+| N3 flicker +-3 or creep +2 km/h per s for 12 s on the booster (3 repros) | ss13 MECO T+139 came out T+137, hot staging T+146 came out T+149; ss14 creep MECO T+141 came out T+137; ss14 alt3 MECO T+141 came out T+138, hot staging T+149 came out T+150; all exact. Raw stack speeds (ss14 alt3): 6002, 6002, 6005, 6002, 6005 ... to T+152, then 6178, 6195, 6213 (clean: 6039, 6074, 6100, 6111, 6111, 6108 ...) | `still_mask` rule C (`_slow_runs`, `_catch_up`): a run whose steps stay within 6 km/h (RESUME_V_KMH) for 5 s or more is frozen when the step out of it is a catch-up jump that overshoots the following rate (173 km/h then 17 to 19 per s). Booster MECO and hot staging withheld with the frozen warning. A first version without the overshoot test marked the genuine entry burn onset on f9a, old23 and u432 (stage 1 speeds 5336, 5339, 5340, 5339, 5335, 5329, 5320, 5307, 5289 ...) frozen; with it the nine real runs are byte-identical. Booster MECOs on real data unchanged |
+| N4 drift (old23 drift-1.5) | stage 1 peak speed T+149 (7996) came out T+371 (7959) exact | gate rule 7f (`_rival_reason`, RIVAL_REL 2 percent, above the 1.5 percent drift): a peak or apogee with a read value within 2 percent of it outside its contiguous window is an at least bound naming that value |
+| N4 drift (ss14 drift1.5) | hot staging +8 s, MECO value +1.8 percent, anomaly flagged | unchanged; README drift limit now states the measured bounds (up to 8 s and 1.8 percent) |
+| N2 11 s plateau freeze (f9b stage 1 apogee) | apogee time 261 came out 267, value 114 | unchanged, listed: the real f9b speed also stays within 1 km/h for 10 s on that plateau (7194, 7193 x6, 7194 at T+255 to 264), so a smoothly resuming two-gauge freeze cannot be told from it; README says apogee times on a whole-km plateau are uncertain by up to half the plateau |
+| O4 general | an extreme the detector could not place vanished from both lists | `pipeline.unlisted_extremes`: every track with read speeds (altitudes) has a peak speed (apogee) in events or withheld |
+| O1, O3 | | fixed earlier this round (wording; extremes off frozen samples) |
+| O2 one-sided edge derived values carry status `read` | | listed (README), not changed |
+
+Real runs (against 5b8af26): stage 1 peak speed becomes an at least bound on f9a (8000 km/h at T+151; 7985 at T+367), old23 (7996 at T+149; 7959 at T+371) and u432 (7960 at T+369; 7956 at T+150): in each the falling first stage reads within 0.5 percent of its MECO speed again before the entry burn, so which is the maximum is not determined at 1.5 percent drift. Value and time unchanged; the bound reason names the rival value. The frozen warning text gains the rule C clause (ng25 stage 2 warning reworded). Nothing else changed; telemetry.csv of all nine runs byte-identical to the runs of 5b8af26 (the first round 10 commit). Correction (round 11, R11-3): this is not "identical to round 9"; ng25 telemetry.csv differs from round 9 by the round 10 frozen marks, as the red team found.
+
+Mutant re-run (all 65 entries, on the tree before the LOO fix): 62/64 killed, base00 passes (561 tests). Survivors g03 (rival window ignoring the level) and o01 (pipeline not calling `unlisted_extremes`) got `test_n4_rival_window_stops_where_the_level_falls` (fails with g03 applied, checked on a copy of the package) and `test_o4_pipeline_lists_unlisted_extremes_after_the_gate` (a source check: no real run or fixture has an extreme the detector cannot place); the full harness was not rerun after them.
+
+Leave-one-out change 20/2 to 17/1 (for the red team's audit): it comes from rule 7f (N4, 2 percent) bounding three stage 1 peak speeds (f9a, old23, u432), which are then not compared (lower bounds are not in the comparison), and u432's peak false flag goes with its comparison. It is not a threshold change: `data/anomaly_thresholds.json` is untouched, sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`. The comparison count fell, the false alarm rate did not improve. `test_round8.test_anomaly_loo_artifact_matches_the_readme` and `test_anomaly.test_true_leave_one_out_counts_on_normals` changed accordingly. Detail: 17 comparisons and 1 false flag (was 20 and 2): the f9a, old23 and u432 stage 1 peak speeds are now bounds and not compared, and u432's peak false flag goes with them; `test_anomaly.test_true_leave_one_out_counts_on_normals` updated with that reason; `validation/results/anomaly_loo.json` regenerated (it is not a verify_all step).
+
+Mutants added: c01 to c05 (rule C), g01 to g03 (rule 7f), o01 (O4 general).
+
+Changed expectation: `test_round7.test_apogee_at_the_end_of_data_needs_the_last_altitude_one_km_below_it` moved its synthetic apogee from 100 km (base 90) to 40 km (base 30): at 100 km the last reading 98.9 km lies within 2 percent of the apogee 100 s away, which rule 7f now bounds on its own; at 40 km 1 km is more than 2 percent, so the test still checks the 1 km end rule alone (same four cases, same expected results).
+
+## Round 10 verification runs (scripts/verify_all.py, 23 steps each; final tree)
+| run | mode | time (ET) | result |
+|---|---|---|---|
+| 1 | write | 7:14 to 7:32 PM | 23/23 passed (563 tests) |
+| 2 | `--check` | 7:39 to 7:52 PM | 23/23 passed, tracked and untracked tree byte-identical to run 1 (sha256 of `git diff` and of all untracked files unchanged) |
+| 3 | `--check` | 7:52 to 8:05 PM | 23/23 passed, tree byte-identical to run 2 |
+
+(An earlier write at 5:40 to 5:54 PM, before the 6:03 PM findings, passed 23/23 with 548 tests; two intermediate writes failed on the leave-one-out test and the README test count, fixed above. The box was under load from other jobs, so runs took 13 to 18 minutes.) Mutants on the final tree: **64/64 killed**, base00 passes (563 tests) (`dev/mut/run_mutants.py`, 65 entries; the two survivors of the previous run, g03 and o01, got tests; g03's test was confirmed to fail with the mutant applied, o01's is a source-order check). Frozen holdout unchanged: 704 values, 687 read correct, 4 read wrong, 6 filled correct, 7 removed. Current code on those launches (in-sample): 704 / 693 / 0 / 6 / 5. All sets: 1979 values, 1965 read correct, 0 wrong, 9 filled correct, 5 removed; time check ok. Frozen anomaly file hash unchanged (`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`). Leave-one-out 17 comparisons, 1 false flag (was 20 and 2; N4 rule 7f, not a threshold change, see above). Tests: 519 at the start of round 10, 563 after.
+
+
+
+## Round 11 (Dec 10, from 8:42 PM ET)
+
+Human input: 1 more message (Dec 10 8:42 PM). No Fable calls; spend unchanged, total about $58.89.
+
+Red team report REPORT_round11.md (RC 55378e0): NOT APPROVED. Given repros (the only ones used): f9b__meco_stage1__jit_alt3_k12_a-6, f9b__peak_speed_stage1__flick7_k12_a-8, old23__peak_speed_stage2__flick15_k12_a-8, ss15__peak_speed_ship__creepB7_k12_a-6, now tests/fixtures/rt11_repros (validation/build_rt11.py). Synthetic cases written from the report text are unit tests in tests/test_round11.py (flicker of 3, 7, 15 and 40 km/h ending the data or running into a gap, +7 km/h per s creep into missing data, an overlay switch, a catch-up, a resumption with too few samples, a confirmed coast, a landing). No other fixture was added.
+
+R11-1, R11-1b, R11-5 (one rule): the round 10 catch-up step rule (rule C, `_slow_runs`, `_catch_up`) is replaced by unresolved flat runs. A flat run is 5 s or more of read speeds whose least squares line has a slope within 0.25 g (SECO_LO, about 8.8 km/h per s) and residuals of at most 50 km/h (a design choice), on one overlay slot with steps of at most 2 s. It is resolved only if three more read samples follow at steps of at most 2 s on the same slot and the step out of it is no catch-up jump; otherwise all but its first speed are frozen, and every event inside it or at its start is withheld with the frozen warning, unless its own read altitude changes by two display steps and fits a coast (proper acceleration within 0.25 g). Landing tails (all read altitudes at most 0.1 km) are exempt. The thresholds file is untouched (sha256 aaec8948... unchanged).
+
+| repro | before (RC 55378e0) | after |
+|---|---|---|
+| f9b jit_alt3 (7197/7200 T+143 to 155, then the overlay switch gap) | MECO T+144 7197 km/h exact, rc 0, no warning | MECO withheld (gap or unusable sample T+143..162), frozen warning T+144 to 155 |
+| f9b flick7 (7078/7085 T+142 to 154) | MECO T+143 7078 exact | MECO withheld (T+142..161), frozen warning T+143 to 154 |
+| old23 flick15 stage 2 (25972/25987 T+514 to the data end) | SECO T+515 25972 exact | no SECO; frozen warning T+515 to 523; peak speed an at least bound 25972 at T+514 |
+| ss15 creepB7 ship (+7 km/h per s T+486 to 498, then no ship data) | SECO T+487 26156 exact (true 491, 26508) | SECO withheld (no SECO candidate found), frozen warning T+487 to 498 |
+
+Real runs (all nine, against the committed round 10 runs): f9a, nrol, old23, ss13, ss14, ss15, u432 telemetry.csv and events identical; every MECO and hot staging unchanged. f9b: the stage 2 speeds T+526 to 530 (27754, 27756, 27756, 27757, 27757 km/h after 27731, 27748 at T+524, 525) are a flat run ending the data, now frozen; SECO was already withheld (its reason is now "no SECO candidate found"); the stage 2 peak speed at least bound moves from 27757 at T+529 to 27748 at T+525 (both lower bounds). ng25: the stage 2 frozen tail now starts at T+519 instead of T+520 (raw 26858, 26864, 26865, 26866 x5 from T+518 to the data end at T+525); SECO was already withheld; the stage 2 peak speed bound moves from 26864 at T+519 to 26858 at T+518.
+
+R11-2 (drift, project lead decision): no new detection, the 2 percent rule not tuned. README drift limit rewritten as proportional (9:36 PM steer): the tool passes a smooth drift through, event values move about 1 to 1.1 times the drift (up to 1.9 times for boostback start values), Max Q about 2 times, hot staging times up to 8 s and MECO and SECO 0 to 2 s, with the red team worst-case table (0.5 to 4.0 percent drift) and the measured examples; the "up to 1.8 percent" claim is removed and the 2 percent rival rule is documented as a design choice.
+
+R11-3: the round 10 wording above is corrected. R11-4: crosscheck/orbit_check.json `seco_t` is null when SECO is withheld; the state time is `state_t`.
+
+Mutants: c01 to c05 (round 10 catch-up rule) replaced by c01 to c10 for the new rule; tests/test_round11.py added to the harness focus.
+
+Changed test expectations and golden (each audited from raw samples):
+- tests/test_round9.py, three: a 3 km/h flicker that ends the data, a +1 km/h per s speed while the altitude climbs 0.5 km/s at the data end, and a slow coast with a one-step altitude change at the data end are now flat runs that end the data (unresolved), so their speeds are frozen (they were genuine in round 9 and 10).
+- tests/test_round2.py (two) and tests/test_round5_events.py: f9b SECO withheld reason is "no SECO candidate found" (raw T+526 to 530 now frozen); test_round5 stage 2 peak bound T+525 (was 529).
+- tests/test_round3_rest.py: ng25 frozen warning covers 7 samples T+519 to 525 (raw 26864, 26865, 26866 x5 after the last varying read 26858 at T+518).
+- tests/test_round10.py: f9a genuine rate change test extended with the raw T+413 to 420 speeds (the run is followed by data); ss14 drift1.5 hot staging and MECO are withheld (75 km/h snap-back 6288 at T+154 to 6213 at T+155); ng25 stage 2 peak bound T+518 (was 519).
+- data/golden/f9b.events.json: stage 2 peak speed bound 529/27757 to 525/27748.
+- Removed with their functions: the `_slow_runs` and `_catch_up` unit tests.
+
+FLAG (orbit check, not an event claim): after this round the last 6 read stage 2 samples of f9b are T+520 to 525, still under thrust (27629 km/h), so the check read 192.0 km apogee (-64.0 km vs published) and failed its 25 km gate. crosscheck/orbit_check.py now takes the withheld-SECO state from the last 6 stage 2 samples as read or frozen display values (T+525 to 530), labelled "read or frozen" in `state_source` and in the README; the result is the round 10 one (27756 km/h, +17.4 km). This is a change to the crosscheck script, not to pipeline logic; the frozen values are not used as evidence for any event.
+
+Mutants: the first full run was 64/69 killed plus base00 passes; survivors f16, f17, f19, f20 (rule A branches that rule C had made redundant on the old tests) and c04 (a flat-run test that rule A already froze) each got a test in tests/test_round11.py (jump out of a still run that the fit forgives, a gap after a coast-fitting run, a climb no coast allows, 2 km in 15 s, an overlay switch with a small step); each confirmed killed with `run_mutants.py --only` (5/5).
+
+Round 11 verification (Dec 10, ET; box load average 33 to 40 from other jobs):
+
+| run | step | time | result |
+|---|---|---|---|
+| 1 | `verify_all.py` (write) | 10:30 to 10:38 PM | 23/23 passed, 590 tests; an earlier write (9:30 to 9:50 PM) failed the orbit check and the test count, which led to the orbit_check change and the test fixes above |
+| 2 | `--check` | 10:38 to 10:49 PM | 23/23 passed, tracked and untracked tree byte-identical to run 1 (sha256 of `git diff` and of all untracked files) |
+| 3 | `--check` | 10:49 to 10:59 PM | 23/23 passed, tree byte-identical to run 2 |
+
+Holdout (validation/holdout_r1.py, inside verify): frozen 704 values, 687 read ok, 4 wrong, 6 filled ok, 7 removed; current 704, 693 ok, 0 wrong, 6 filled ok, 5 removed; frozen thresholds sha256 aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192 unchanged. Leave-one-out (scripts/anomaly_loo.py): 17 comparisons, 1 false flag (ng25 MECO), anomaly_loo.json byte-identical. Tests: 590 (586 at the first checkpoint, plus 3 survivor tests and 1 orbit label test).
+
+Final full mutant run on the committed tree (dev/mut/run_mutants.py --jobs 3, 69 mutants plus base00): 69/69 killed, base00 passes (590 tests).
+
+## Round 12 (red team on RC 0786dc6, NOT APPROVED; Dec 10 11:54 PM ET and Dec 11 12:02 AM ET)
+
+Human inputs this round: 2 (11:54 PM ET decisions R12-1 to R12-7; 12:02 AM ET decisions A to D). No Fable calls (spend unchanged, total about $58.89 at $8/M in and $40/M out). Inputs used: only the three red team repros (tests/fixtures/rt12_repros/, built by validation/build_rt12.py) and synthetic fixtures written from the report text.
+
+R12-1 (exact flat window search): `physics._flat_runs` now tests every window: for each start the farthest end whose least squares slope is within 0.25 g and whose residuals are at most 50 km/h, then windows that share a sample are merged. The round 11 search grew runs from their first sample only, so a run whose first samples did not fit was missed (f9a flat60 two-value flicker). The 2-sample special case is gone. tests/test_round12.py: alternating and random flicker at 10, 30, 45 and 50 km/h, at the middle, at the data end and into a gap, on stage 1, stage 2 and ship rates, all frozen.
+
+R12-2 (ss15 rival1.005 root cause): SECO detection asks whether the stage is still burning ("sustained" proper g above a level). That test used the SG_WIN=7 smoothed proper g. A single +131 km/h read step (a misread within the 6 g gate) is spread by the smoothing into about 0.8 g over 4 samples, which looked like a burn and moved SECO. General fix: `step_proper_g` computes the median of the raw read step rates (steps at most 2 s) within 3 s of each sample (at least 3 steps), and `_sustained` also requires that median above the level where it is known. One step cannot move a median of three or more. Plumbed through walk_meco, walk_seco, _seco_candidate and on_usable. Result: ss15 rival1.005 SECO T+491 26508 (true value) again. No real run changed from R12-2.
+
+R12-3: the round 11 read-or-frozen orbit_check change is reverted. With SECO withheld crosscheck/orbit_check.json has `assessed` false and `status` "not assessed (SECO withheld)", no pass or fail; the figure from the last 6 read stage 2 samples is shown labelled pre-cutoff, not a validation. verify_all treats not assessed as fail closed (no orbit claim) but not a gate failure.
+
+R12-4 (replaced by decision A, 12:02 AM ET): the first version (freeze any flat run whose neighbour slopes are both powered in the same direction) lost the real Starship booster MECOs and hot stagings of Flights 13, 14 and 15 and was rejected. Replacement: trajectory continuity. For a flat run in powered flight (least squares rates over the 6 s before and after both beyond 0.25 g in the same direction, `_powered_through`), `_continuous` fits a line to the read samples 2 to 8 s after the run (CONT_SKIP_S = 2 s skipped so a catch-up ramp of about 2 s does not set the line; at least 3 samples, same slot), extrapolates it back to the run's last time and compares it with the run's own line over its last 5 s. Tolerance: FLAT_RES_KMH = 50 km/h, the existing residual tolerance (design choice, not tuned). Genuine hot staging coasts land within 2 km/h (ss13 -1, ss14 -2, ss15 -2); the ss14 flat3_rnd repro lands 85 km/h off. Runs with opposite slopes on their two sides are extrema (booster peak, boostback minimum) and are not tested: continuity alone froze them (ss13 and ss14 booster maxima +138 and +158 km/h, ng25 and nrol boostback minima +126 and +117), so it is gated by `_powered_through`. No start-side test: a freeze starts at the last true value, so the pre-run data carry no information about it; flicker at the very start of a stage's data followed by a smooth powered resume is a README known limit (decision C). Landing: a run that ends at rest on the ground is not frozen (merged runs had broken the old ground exemption).
+
+Acceptance (decision A), measured before the gate: ss13, ss14 and ss15 telemetry.csv and events identical to round 11 (booster MECO and hot staging unchanged); ss14 flat3_rnd: booster MECO and hot staging withheld (gap or unusable sample T+140..159); f9a flat60: MECO withheld (T+140..163); ss15 rival1.005: SECO 491/26508. Smooth-resume grid (frozen 4 to 14 s, ramp 0 to 5 s, stage 1 7000 km/h at 120 km/h per s, stage 2 26000 at 110, ship 26000 at 90; 198 cases): all 162 with a run of 5 s or more frozen, the 36 with a 4 s run not (below the 5 s minimum, R12-5).
+
+R12-5: documented, not detected: flat runs shorter than 5 s can move events up to 3 s either way and values up to about 2 percent. R12-6, R12-7: README drift text says up to 3x at small drift and MECO and SECO times up to 3 s.
+
+Real runs against round 11 (decision B, accepted costs; raw values from runs/):
+- f9a stage 1: frozen warning T+360 to 413 (36 samples; raw 7870 to 7985 to 7718 at T+360 to 370, 5338, 5265, 5242 to 5340 to 5209 at T+389 to 413). No event changed.
+- old23 stage 1: frozen T+392 to 415 (24 samples). No event changed.
+- u432 stage 1: frozen T+393 to 416 (24 samples). No event changed.
+- f9b stage 2: frozen T+524 to 530 (raw 27731 at T+524, 27748 at T+525); peak speed bound 525/27748 became 523/27682 (golden updated).
+- ng25 stage 2: frozen T+517 to 525 (raw 26842, 26858 at T+517, 518); peak speed bound 518/26858 became 516/26795.
+- nrol, ss13, ss14, ss15: identical.
+
+Found while updating the tests (round 12, general fixes, no special cases):
+- Merged exact windows can start inside genuine powered data: the last samples of a ramp fit the 0.25 g slope tolerance together with a flat tail, so up to 3 to 8 genuine samples before a freeze are now frozen too (fail closed). tests/test_round9.py (frozen tail spans T+57, T+58 and T+53 instead of T+61) and tests/test_round10.py n3 (from index 7 instead of 10) updated to the measured spans.
+- The same widening let the round 11 coast exception see the climbing altitude of the genuine data at the window's start and accept a flat 6199/6202 km/h tail with an unchanged altitude at the data end as a coast (tests/test_round9.py flicker test failed). Fix: the coast exception is judged on the later half of the run, the half that holds the unresolved edge. A first attempt with only the last 5 s withheld every real Starship SECO (the post-SECO coast altitude changes by fewer than two display steps in 5 s) and was reverted. With the half rule all nine real runs are as listed above. Mutant d14.
+- FLAG for the project lead: red team round 10 drift repro `ss14__stage_sep_ship__drift1.5_T40_R1` is no longer withheld (round 11 withheld it after the 75 km/h snap-back). It now gives MECO T+142 6149 and hot staging T+157 6247 (clean 141/6039 and 149/6118), the values of the listed README slow drift limit (hot staging up to 8 s, MECO +1.8 percent at 1.5 percent drift). tests/test_round10.py updated to these values.
+
+Changed test expectations and golden (each from raw values in runs/):
+- data/golden/f9b.events.json and tests/test_pipeline_cli.py golden: f9b stage 2 peak bound 525/27748 to 523/27682 (raw T+520 to 530: 27302, 27439, 27576, 27682, 27731, 27748, 27754, 27756, 27756, 27757, 27757; T+524 onward joins the flat run that ends the data).
+- tests/test_round5_events.py: the same bound, T+523.
+- tests/test_round3_rest.py: ng25 frozen warning "9 samples (T+517 to T+525)" (raw 26842, 26858, 26864, 26865, 26866 x5 at T+517 to 525; was 7 samples T+519 to 525).
+- tests/test_round10.py: old23 drift-1.5 stage 1 peak bound reason may be the 25 s gap without read speed (T+391..416), since T+392 to 415 is frozen; n3 spans; ss14 drift1.5 values (FLAG above).
+- tests/test_round11.py: the read-or-frozen orbit test is replaced by a read-only test (R12-3).
+- tests/test_round9.py: three span updates (above).
+- dev/mut/mutants_r9.py: c07 (2-sample flat case, code removed) dropped; n14 snippet updated for the new pr argument; d01 to d14 added; tests/test_round12.py added to the harness focus.
+- tests/test_round10.py o1/o3: ng25 stage 2 peak bound time 518 to 516 (raw 26795 at T+516 is now the last read sample; T+517 to 525 frozen).
+- Holdout (frozen-code numbers unchanged: 704 values, read wrong 4, filled wrong 0, removed 7). Current code: read wrong 0, filled wrong 0, removed 10 (round 11: 5).
+- Holdout, the five extra current-code removals (all u432, true holdout, stage 1, speed, status frozen; raw value equals the truth value in every row, so each is a correct value that is withheld, not a wrong value and not a misread; read wrong stays 0, filled wrong 0): video T+452 (mission T+403) truth 5106 raw 5106; T+455 (T+406) 5117 raw 5117; T+458 (T+409) 5112 raw 5112; T+461 (T+412) 5082 raw 5082; T+465 (T+416) 4982 raw 4982. Why: they lie in the u432 stage 1 T+393 to 416 span, a speed hump with same-direction slopes before and after that the continuity rule cannot tell from a freeze (accepted cost B, fail closed; the span also lowers read correct 693 to 688). The earlier five removals (ss13 booster speed T+425 truth 0; ng25 stage 2 T+569 and T+598) are unchanged. The one raw wrong (ng25 T+554 read 52 for 252) is a reader miss caught by cleaning, unchanged.
+- ss14 drift1.5 (`ss14__stage_sep_ship__drift1.5_T40_R1`): round 11 withheld MECO and hot staging after a 75 km/h snap-back at the end of the ramp. Round 12 no longer does: the exact flat window and the continuity test (R12-1, R12-4) do not freeze that ramp, so the snap-back is no longer a withheld jump after a flat run (not analysed further; the values are checked against the clean run below). Result: MECO T+142 6149 (clean T+141 6039, +1.8 percent) and hot staging T+157 6247 (clean T+149 6118, 8 s late, +2.1 percent), both inside the README slow-drift limit (times up to 8 s for hot staging, values up to 3x the drift at small drift). Accepted by the project lead at 12:50 AM ET.
+
+Further round 12 work (project lead 12:50 AM ET: continuity rule, later-half coast check, flicker-grid middle case, wider fail-closed spans and ss14 drift1.5 values accepted):
+- README known limits: new entry "Wider frozen spans" (3 to 8 genuine samples before a flat run frozen with it; the Falcon humps; the 5 u432 holdout removals) and the start-of-data flicker limit.
+- Survivor tests in tests/test_round12.py (found by random search or built for the rule): farthest flat end (d01), catch-up jump after a held run in powered flight (c08), slow vehicle held flat at the ground (c10), the three rt12 repros through the pipeline (d11), orbit_check.check with SECO withheld (d12), verify_all not-assessed step text (d13), rival rule through gate.gate (g01). Full mutant run: 82/82 killed, base00 passes (683 tests).
+- Human inputs this round: 3 (11:54 PM, 12:02 AM, 12:50 AM ET).
+
+Round 12 verification (Dec 11, ET; box load average 23 to 30 from other jobs):
+
+| run | step | time | result |
+|---|---|---|---|
+| 1 | `verify_all.py` (write) | 2:21 to 3:02 AM (w3 and w4; w3 2:21 to 2:33 AM) | 23/23 passed, 683 tests; mutants 82/82 killed (base00 passes) before it; LOO 17 comparisons, 1 false flag (ng25 MECO); thresholds sha256 aaec8948bee1... unchanged; holdout frozen 704/687/4/6/7 unchanged, current 704/688/0/6/10 |
+| 2 | `--check` | 3:02 to 3:14 AM | 23/23 passed, 683 tests, tree hash 6cae7bc113ab7307, byte-identical to the write |
+| 3 | `--check` | 3:14 to 3:29 AM | 23/23 passed, 683 tests, tree hash 6cae7bc113ab7307, byte-identical to run 2 |
+
+UNRESOLVED (logged honestly): one earlier `--check` pass (2:33 to 2:43 AM, before the tree was last verified) reported 21/23 with "pytest 643 passed" and no named failure, and a README results block that differed only in the test count (643 for 683). The log was overwritten by the next run and the failure did not recur in the two passes above, in two verify writes, or in three standalone pytest runs (683 passed each time). 683 minus 643 is 40, the size of tests/test_round1.py, and verify_all fails the pytest step when the word "error" follows "passed", so a transient collection error in that file is the likeliest cause, but this is an inference, not a measurement. Logs of every verify run are now kept under flight-replay-notes/r12/final/.
+
+Real-run changes against round 11 (all nine real runs through the pipeline): f9a, old23 and u432 stage 1 gain a frozen span (T+360 to 413, T+392 to 415, T+393 to 416) with no event changed; f9b stage 2 peak bound 525/27748 to 523/27682; ng25 stage 2 peak bound 518/26858 to 516/26795; nrol, ss13, ss14, ss15 identical (booster MECO and hot staging at round 11 values).
+
+Mutants: 82 (c07 dropped, d01 to d14 added), 82/82 killed, base00 passes (683 tests). Survivors on the first run (c08, c10, d01, d11, d12, d13, g01) got tests in tests/test_round12.py.
+
+## Round 13 (red team on RC 1416506, NOT APPROVED; Dec 11 4:07 AM ET; one more human input, no Fable calls)
+
+Findings and fixes (one principle per class; frozen thresholds unchanged, sha256 aaec8948...a192):
+
+- R13-2 (high): a freeze followed by a smooth catch-up longer than about 6 to 8 s was judged continuous. Principle: the reference trajectory after a flat run must be one the later data continue physically. `_continuous` now scans 6 s windows from T_end+2 s to T_end+24 s (CONT_MAX_S) and takes the first window whose slope is not steeper, in the pre-run direction, than every later window by more than the 0.25 g flat rate; if no window qualifies (a catch-up running into the end of data) the run is not continuous (fail closed). min_r13_2 grid: catch-ups 0, 2, 4, 6, 8, 10, 12, 16 and 20 s all frozen; smooth-resume grid extended to 20 s ramps: 630/630 frozen. ss13, ss14 and ss15 real csv byte-identical to round 12. f9a and ss13 repros withheld.
+- R13-3 (medium): multi-frame speed offsets of 70 to 400 km/h passed. Principle: a step between consecutive read speeds on one overlay slot that the median acceleration trend of up to 3 read steps on each side cannot explain (allowance 2 s of the faster trend, for a lag at either end, plus 6 km/h) marks the following samples 'offset' until an opposite step undoes it; if it is never undone, every later read sample on that slot is offset too. Offset samples are not evidence for any event, detector, Max Q, derived value or extreme, and a warning names them. step250 repro: MECO withheld. Real cost: none (all nine real runs, no event changed; the first allowance of one jitter flagged the old23 lagged frame at T+432 and ss15 ship steps, which is why both ends of a step get the jitter).
+- R13-4 (medium): a freeze at Starship staging empties the booster track. Failing closed (the booster needs its own read coverage of 10 s each side) withheld every real Starship booster MECO and hot staging (real booster reads end at T+142, 144 and 142 for MECO T+139, 141 and 139 on ss13, ss14 and ss15), so it was reverted and the true bound is documented in the README from a 195-run grid in the repro family: booster MECO 175 withheld, 20 wrong (worst -4 s, -2.4 percent); hot staging 189 withheld, 6 wrong (worst 1 s, 0.95 percent); the repro itself (ss14 flat3) gives booster MECO T+137 5902 (listed). README bound: 4 s and 2.5 percent.
+- R13-5 (low): display lag added to the README known limits.
+- R13-1 (low): README ss14 drift1.5 sentence corrected (see changed expectations: hot staging is now withheld by R13-3; MECO T+142 6149 remains, flagged by the anomaly check).
+- R13-6 (info): when the orbit check is not assessed, speed_after_seco_kmh becomes pre_cutoff_speed_kmh and equivalent_errors and apogee_minus_published_km are dropped; verify_all renders only the labelled pre-cutoff line.
+- R13-7 (process): verify_all takes an exclusive non-blocking lock (.git/verify_all.lock) and exits 2 with a message if another run holds it; checks are run strictly one at a time. Likely cause of the unresolved round 12 2:43 AM check (643 tests, 21/23): two verify runs overlapping in the same tree.
+
+Real-run changes against round 12 (no event changed on any real run): f9a stage 1 frozen T+360 to 478 (was 360 to 413); old23 T+392 to 482 (was 392 to 415); nrol T+375 to 395 new; f9b, ng25, ss13, ss14, ss15 and u432 csv identical.
+
+Changed expectations (raw values):
+
+| test | before | after | cause |
+|---|---|---|---|
+| test_round10::test_n4_drift_far_peak_is_a_bound (old23 drift-1.5) | bound reason: gap T+391..416 or rival | bound reason "data ends 4 s after the event" (peak 7876 at T+149, lower) | R13-3: snap-back at T+154 marks stage 1 T+154..504 offset |
+| test_round10::test_n4_listed_drift_limits_are_measured (ss14 drift1.5) | hot staging T+157 6247 | withheld; ship T+155..196 offset (75 km/h snap-back 6288 to 6213) | R13-3 |
+| same test (old23 drift-1.5) | MECO T+148 7869 | withheld (data ends 5 s after the event) | R13-3 |
+| test_round9::test_f3_drift_... (ss15 drift_R1) | hot staging T+150, MECO 5924 | both withheld; ship T+148..189 offset | R13-3 |
+
+Mutants: 97 plus base00, 98 entries in the list (e01 to e15 added for R13-2, R13-3, R13-6 and R13-7; f26, f28 and n06 snippets follow the new code). Gate status: see the round 13 verification section (pending at the time of this entry).
+
+Raw-sample justification for the new real-run frozen spans (telemetry.csv speed_kmh_raw, stage 1; the old frozen spans T+360 to 370, T+389 to 413 on f9a and T+392 to 415 on old23 are unchanged; the new ones are f9a T+471 to 478, old23 T+477 to 482 and nrol T+375 to 395, all on the landing descent):
+
+- f9a T+471 to 478: speed 952, 944, 936, 928, 919 km/h at T+474 to 478 (a flat run: fitted slope -8.8 km/h per s against the 0.25 g limit of 8.83), then 901, 865, 824, 784 at T+479 to 482 (steps -18, -36, -41, -40 km/h per s). Windows 2 s after the run give slopes -40.4, -41.6, -43.7, -46.1, -48.5, -49.9, -50.0, -49.1 ... -29.7 km/h per s, back-extrapolated levels 946, 952, 964, 983, 1003, 1018 against the run's end level 919: the later data are not a trajectory that continues the flat run, and the slope keeps steepening by more than the flat rate across windows, so no reference window qualifies and the run is not continuous.
+- old23 T+477 to 482: 925, 916, 909, 901, 894 at T+478 to 482 (-8.5 km/h per s), then 860, 815, 765, 710, 658 at T+483 to 487 (-34, -45, -50, -55, -52 km/h per s). The run is resolved and powered through, but the continuity check is False in the pipeline's run (ending T+482).
+- nrol T+375 to 395: 2766, 2756, 2769, 2789 at T+375 to 378 rising to 2892, 2870, 2842, 2808 at T+392 to 395 (a 21 s run, fitted slope +5.3 km/h per s, flicker +-34), then 2767, 2719, 2664 at T+396 to 398. Windows after the run have slopes -68.1 to -87.4 km/h per s and back-extrapolate to 2868, 2892, 2919, 2946 against the run's end level 2818 (50 to 179 km/h off).
+
+Why fail closed: in each case a run whose rate stays at or below the flat-rate limit is followed by data that fall far faster than the run, and extrapolated back they do not meet the run's end level. A real hover or a held display both look like this from the samples alone, so the samples are marked frozen and not used; no event changed on any real run. A hidden wrong value would be an event taken from a frozen sample; none of the nine real runs has an event inside these spans (the stage 1 events of f9a, old23 and nrol are all before T+262).
+
+### Round 13 verification (final tree; every run one at a time, never overlapping; verify_all now holds .git/verify_all.lock)
+
+| step | result |
+|---|---|
+| `verify_all.py` (write), 5:10 to 5:21 AM ET | 23/23 passed, 708 tests (the lock test no longer skips under verify: its lock file is FLIGHTREPLAY_VERIFY_LOCK; the first write at 4:47 AM counted 707 passed because the test skipped while the real run held the lock, and failed readme-test-count 707 vs 708; fixed, not retuned) |
+| `--check` pass 1, 5:21 to 5:32 AM | 23/23, 708 tests, tree hash 6cae7bc113ab7307 (clean tree) |
+| `--check` pass 2, 5:32 to 5:45 AM | 23/23, 708 tests, tree hash 6cae7bc113ab7307; log identical to pass 1 apart from the elapsed seconds |
+| leave-one-out (scripts/anomaly_loo.py) | unchanged: 17 event comparisons, 1 false flag (ng25 MECO -12.5, limit 4.5); thresholds sha256 aaec8948...a192 unchanged. No change because no anomaly input moved: all nine real runs have no changed event |
+| holdout frozen | unchanged: 704 values, read correct 687, read wrong 4, filled correct 6, removed 7 |
+| holdout current | unchanged from round 12: 704 values, read correct 688, read wrong 0, filled correct 6, filled wrong 0, removed 10. The 10 removals are the 5 old ones (ss13 booster speed T+411 truth 0; ng25 stage 2 speed T+495 truth 23700 and alt T+495 truth 252; ng25 stage 2 speed T+524 raw 26866 equals truth and alt T+524 raw 252 equals truth) and the 5 u432 stage 1 speeds (T+403, 406, 409, 412, 416; raw equals truth 5106, 5117, 5112, 5082, 4982). Round 13 added no holdout removal: the new frozen spans (f9a, old23, nrol) are not in the holdout truth |
+| mutants, first full run on the tree of 5:45 AM (after both checks) | 96/97 killed, base00 passes; d11_seco_pr_off survived. The run counted 97 mutants because the list has 98 entries including base00: round 12 had 83 entries (82 mutants plus base00) and round 13 added 15 (e01 to e15), so 82 + 15 = 97. No mutant is missing |
+| d11 cause and fix | d11 removes pr from the SECO walk. Round 12 killed it through the pipeline test on the ss15 rival1.005 repro. Since round 13 (R13-3) that repro's +131 km/h step at T+524 is marked offset (ship speeds from T+524 on), so the step never reaches the SECO walk and the pipeline test no longer sees the difference (with and without pr the repro gives SECO T+491 26508). A new test, test_round13::test_seco_ignores_a_single_speed_step_by_the_step_robust_proper_g, feeds the real ss15 ship track with one persistent +131 km/h step at T+524 through derived() and events() without mark_frozen, so the step stays read and only pr keeps SECO at T+491 26508 (without pr it is T+525). Test-only change, no code changed |
+| d11 rerun (--only d11_seco_pr_off, after the test-only change) | killed by the new test. Only tests changed, so the other 96 mutants were not rerun; with d11 killed that is 97/97 killed, base00 passes |
+| `verify_all.py` (write), 6:41 to 6:56 AM | 23/23 passed, 709 tests (one test added); committed f2ac2ac |
+| `--check` pass 1, 6:56 to 7:08 AM | 23/23, 709 tests, tree hash 6cae7bc113ab7307, runs-content hash 45e9dd3094407379 |
+| `--check` pass 2, 7:08 to 7:19 AM | 23/23, 709 tests, tree hash 6cae7bc113ab7307, runs-content hash 45e9dd3094407379; log identical to pass 1 apart from the elapsed seconds. The runs-content hash equals the one recorded before the d11 test, so the outputs did not change |
+
+Human inputs in round 13: one more (4:07 AM) plus the 4:45 AM and 5:10 AM instructions. Fable calls: none (total spend unchanged, about $58.89).
+
+What the `--check` "hash" covers (asked at 5:56 AM): the tree hash 6cae7bc113ab7307 is the hash of (git diff, untracked files). After the regenerated outputs are committed both are empty, so it is the same constant in every round (it equals the hash of an empty change set, also in round 12). It proves that `verify_all --check` regenerated nothing that differs from the committed tree (runs/, results, README block), not that the outputs equal round 12. It is not a content hash, and the round 12 and round 13 values are equal by construction. The outputs did change against round 12 (RC 1416506), and the committed files are the ones `--check` regenerated byte-identically twice. Content hashes (first 16 hex of sha256 over telemetry.csv then telemetry.json) of the three changed runs, f9a, old23 and nrol in that order: round 12 (1416506) 87ad509ce22af386, round 13 (final tree) 043707b7c0b40242. Per file, round 12 to round 13: f9a csv 328c9a839aeaef3b to 0cec84ad94d1ed22, json fa67b426653a1ce3 to 05b40ae7123cd363; old23 csv d4911772a9cbee12 to ea416f08f6de560b, json 32eb9ddb147844fa to 145a7b0c491220be; nrol csv 7fbb6df4242831ea to 883fbd1ef3cfe98e, json 0fa4f7072df21209 to 5d876e30e11858bb. `git diff --stat 1416506 HEAD -- runs` touches only f9a, old23 and nrol (telemetry.csv, telemetry.json, chart.png; 90, 64 and 196 csv lines); f9b, ng25, ss13, ss14, ss15 and u432 are byte-identical. Content hash of all runs/*/telemetry.csv and telemetry.json on the final tree: 45e9dd3094407379. The round 13 chk.sh now prints this runs-content hash after each pass (from the next check on).
+
+Why the holdout current count did not move: the holdout truth covers only ng25, ss13 and u432 (validation/results/holdout_r1.json by_launch). f9a, old23 and nrol are not in it, and u432, ng25 and ss13 outputs are byte-identical to round 12, so the 704/688/0/6/10 figures cannot change.
+
+## Round 14 (red team on RC 217f85b, NOT APPROVED; Dec 11 8:06 AM ET; one more human input, no Fable calls) - IN PROGRESS, gate not run
+
+Findings and what is done so far (frozen thresholds unchanged):
+
+- R14-4 (high), done for the repro: samples between the end of a frozen run and the reference window that the data rejoin (the R13-2 scan, now `_reference`) are speed_status 'recovering' (`recovery_mask`), excluded like frozen and offset samples (EXCLUDED_STATUS), with a warning. No qualifying window: every read sample of that contiguous data after the run is recovering (fail closed); the first window already qualifies: nothing is marked. Repro `ss13__seco_ship__longramp_m22_k8_a-6`: SECO withheld (was exact T+510 26452 against T+488 26502). Real-run cost (no event changed): f9a stage 1 T+479 to 499 (21 samples), old23 stage 1 T+483 to 496 (14), nrol stage 1 T+396 to 415 (20) recovering, all after the round 13 descent frozen spans.
+- R14-1 (medium), done: rule 7g, an extreme is exact only if no excluded sample could exceed it (displayed value within 2 percent of the maximum, or excluded samples beyond the first or last read sample whose edge read value plus the reach rate over that time passes the maximum). Repro `u432__meco_stage1__delay4_long_a-40`: stage 1 peak now a lower bound naming the offset 7960 at T+369 (was exact T+154 7956). No real-run event changed.
+- R14-3 (low), done: README states that a step never undone removes the rest of that stage (old23 drift-1.5: 320 samples T+154 to 504).
+- Item 5, done: verify_all prints "runs-content sha256 (runs/*/telemetry.csv then runs/*/telemetry.json)" (the same bytes as the chk.sh runs-content hash).
+- R14-2 (low) and the R14-4 grid: NOT resolved. Grid (notes r14/grid14.py, 600 runs: ss13, ss14, ss15, f9a, f9b; MECO and SECO; hold k = 4, 8, 12 s with +8 flicker at offsets -10, -6, -2, 0, +4 s; smooth catch-up m = 0, 12, 22, 40 s): 120 not assessable (clean event not exact, Falcon SECO), 238 withheld, 144 exact and correct, 98 exact and WRONG. The wrong class: a hold starting before or at a cutoff with a slow catch-up merges into one flat run at the speed extremum (rising before, falling or coasting after), which is not powered through, so the continuity test does not judge it and nothing is frozen; the cutoff is then detected at the hold start (MECO up to -11 s and -15.8 percent; Starship SECO up to +40 s). Trying the continuity test on every resolved flat run did not fix the R14-2 repro and cost real events (ng25 stage 1 boostback start and end withheld, new frozen spans on f9b, nrol, old23, ss13, ss14, ss15, u432), so it was reverted.
+- Grid baseline (same 600 runs on RC 217f85b code, a separate worktree): 124 exact and WRONG, 212 withheld, 144 correct, 120 not assessable. Round 14 code: 98 WRONG, 238 withheld, 144 correct. Every change is WRONG to withheld (26 runs); no correct run was lost and no run became wrong.
+- Tests: 722 passed (709 plus 13 in tests/test_round14.py) on the round 14 code with the committed round 13 runs/ (verify not yet re-run).
+- Mutants: h01 to h07 added for the recovery mask and rule 7g; the snippets of f26, n06, g01, e03, e10 and e11 follow the refactor (`_reference`, EXCLUDED_STATUS). 104 mutants plus base00. h01 to h07 run alone: 7/7 killed. The full run of all 104 has not been made.
+
+
+### Round 14 rule 9 grid result (gridC, same 600 runs, before any retune)
+
+Rule 9 constants were fixed before the grid and are NOT retuned. Result: withheld 291, bound 0, ok 117, WRONG 72, NOCLEAN 120 (gridB before rule 9: WRONG 98; RC baseline gridRC: WRONG 124). Acceptance 1 is NOT met. Remaining WRONG classes, with measured worst case:
+- Starship booster MECO (53 runs, ss13/ss14/ss15, m 12 to 40): up to -11 s and -7.73 percent. The catch-up ramp rises 30 to 35 km/h per s, the booster's own late-burn rate, so the powered side shows thrust; the booster data end 3 to 4 s after MECO, so no coast window exists to contradict it.
+- Starship ship SECO (16 runs): up to +40 s (-0.25 percent) when a catch-up ramp at about 27 km/h per s (the ship's burn rate) runs past the true cutoff; up to -10 s and -3.70 percent when a 12 s hold with +8 flicker is not marked frozen and sits on the SECO coast side, which rule 9 does not judge by design.
+- Falcon stage1 MECO (3 runs): f9a/f9b o-10 k4 m12 +6 s (-0.91, -0.45 percent), a 4 s hold below STILL_S followed by an 85 km/h per s ramp; f9b o-2 k4 m12 -2 s -3.83 percent, where the coast side RISES 12.5 km/h per s after MECO and passes because the coast check uses |change|. An unpowered first stage must lose speed (about g sin(gamma) plus drag), so the absolute value in the implementation is weaker than the derivation; this is reported, not changed.
+The full gate was not run because the code is not final.
+
+### Round 14 principles A and B (approved by Erik 8:50 AM ET) and gridD
+
+A (no speed gain after a cutoff, POST_RISE_KMH = 1 + 2 = 3 km/h, from 2 s after the cutoff to the displayed apogee or the boostback start; not the Starship booster, whose centre engines burn through hot staging) and B (stall = 2 s window during a burn, pre-stall 6 s slope at least 30 km/h per s, rise below 29 km/h; recovering until within 50 km/h of the extrapolated pre-stall trend) are in gate.py with their derivations, and in README. Rule 9 and its constants are unchanged.
+Real runs (all nine, fresh from data/glyphs): every event and every withheld reason identical to the committed runs/. No real event lost.
+gridD (same 600 runs): withheld 396, bound 0, ok 31, WRONG 53, NOCLEAN 120 (gridC: 291 / 0 / 117 / 72 / 120). All 16 ship SECO and 3 Falcon MECO WRONG are now withheld. 86 grid runs that were exact-ok in gridC are now withheld (83 Starship ship SECO with a hold on the coast side whose +8 km/h flicker exceeds the 3 km/h tolerance, 3 f9a MECO offset 0 k4): fail closed.
+Residual, NOT caught: all 53 Starship booster MECO WRONG are unchanged (up to -11 s, -7.73 percent). The candidate is at or before the hold start, so the stall lies after it (B judges only stalls before the candidate), the booster track ends STACK_KEEP_S = 3 s after the candidate by construction, and A does not judge the booster. Per instruction no third rule was invented; the gate was not run. Raw samples: flight-replay-notes/r14/residual_booster_ss14_o-10_k8_m40.txt.
+
+### Round 14 principle C (approved by Erik 9:07 AM ET) and gridE
+
+C: plateau = candidate booster MECO to the identified ship ignition (stage_sep, ship). Real Starship runs (ss13, ss14, ss15 are the only ones in the set): ss13 7 s (T+139..146: 5909 5940 5961 5966 5964 5962 5963 5969), ss14 8 s (T+141..149: 6039 6074 6100 6111 6111 6108 6108 6111 6118), ss15 6 s (T+139..145: 5845 5872 5883 5883 5877 5873 5874). Limit 8 + 1 + 1 = 10 s (PLATEAU_MAX_S), fixed before the grid. Longer: MECO withheld with bound_interval [candidate, ignition]; no ignition: withheld.
+Real runs: every event and every withheld reason identical to runs/.
+gridE (same 600): withheld 436, bound 0, ok 15, WRONG 29, NOCLEAN 120 (gridD: 396 / 0 / 31 / 53 / 120). 37 bound intervals, all 37 contain the clean MECO time. 16 grid runs exact-ok in gridD now withheld (booster holds starting 4 s after MECO, plateau above 10 s): fail closed. Booster 4 s holds: 60 runs, 10 ok, 50 withheld, 0 WRONG.
+Residual, NOT caught: 29 Starship booster MECO WRONG (28 with an 8 s hold, ss15 offset -10 k12 m40), worst -11 s and -7.73 percent. Their plateaus are 6 to 10 s, inside the real range plus 2 s: the identified ship ignition moves to the end of the hold, so an 8 s hold looks exactly as long as a real hot-staging plateau. Stopped and reported per instruction; gate not run.
+
+### Round 14 principle D (approved by Erik 9:18 AM ET) and gridF
+
+D: the ship's steady ramp (physics._reference on read stack/ship samples from the ignition) back-extrapolated to the identified ignition must not exceed the booster MECO speed by more than CONTINUITY_MAX_KMH = 79 (largest real plateau rise, ss14) + 14 (largest real back residual, ss15) + 1 + 2 = 96 km/h. Real fits: ss13 window T+148..154 slope 17.93 back 5957.5 resid -11.5 excess 48.5; ss14 T+151..157 slope 17.11 back 6110.0 resid -8.0 excess 71.0; ss15 T+147..153 slope 14.39 back 5860.0 resid -14.0 excess 15.0. Fixed before the grid.
+Real runs: every event and withheld reason identical to runs/.
+gridF: withheld 436, ok 15, WRONG 29, NOCLEAN 120, identical to gridE; D fires on no grid run; 37/37 bound intervals contain the clean time. The same 29 booster MECO residuals remain. Why: the catch-up ramp after the hold rises 24 to 27 km/h per s, within FLAT_RATE_KMHS (8.8) of the true ship ramp (about 19 to 20 later), so the R14-4 catch-up test accepts it as the steady ramp; it back-extrapolates to the held level (excess -26 to +42 km/h). Example ss14 o0 k8 m12: candidate T+138 5935, ignition T+147, ramp 24.5 km/h per s, back 5977, excess 42.
+Fallback measured, not adopted (withhold booster MECO when the plateau holds 2+ consecutive samples within 2 km/h): loses all three real booster MECOs: ss13 (T+143..145 5964 5962 5963), ss14 (T+144..145 6111 6111; T+146..147 6108 6108), ss15 (T+141..142 5883 5883; T+144..145 5873 5874). Stopped and reported; gate not run.
+
+### Round 14 hot staging interval bound (Erik 9:28 AM ET), gridG
+
+Starship booster MECO that passes every other rule is kept as bound "interval": t = candidate, t_hi = identified ship ignition, value a lower bound, reason "hot staging: booster cutoff not separable from overlay hold by speed alone"; no ignition: withheld. Principles C and D removed (code, tests, README); no C or D mutants had been added. Mutants h15 to h28 added (A, B, bound); h08 snippet updated.
+Real runs: only ss13/14/15 booster MECO change, exact to interval: ss13 5909 at T+139 to [T+139, T+146] at least 5909; ss14 6039 at T+141 to [T+141, T+149] at least 6039; ss15 5845 at T+139 to [T+139, T+145] at least 5845; each contains the old exact value. Plus one bound warning and one "anomaly check not assessed: event bound_only meco" warning per run. The recovering spans of f9a, nrol and old23 (R14-4, no event change) also differ from the committed round 13 runs/.
+gridG (600): withheld 399, bound 81, ok 0, WRONG 0, NOCLEAN 120. Interval bounds over all grid outputs: 261, of which 254 contain the clean time and speed and 7 do NOT: ss13 o-10 k8 m40 [128, 135] (clean T+139), ss14 o-10 k8 m40 [130, 137] (T+141), ss15 o-10 k8 m40 [128, 134], o-10 k12 m40 [128, 138], o-6 k8 m12/m22/m40 [131, 138] (T+139). The identified ship ignition is itself moved to the end of the hold, which can come before the true cutoff. Acceptance 2 fails; stopped, gate not run.
+
+### Round 14 verification (final tree; steps strictly one at a time)
+
+Real runs against round 13 (RC 217f85b): only the ss13, ss14 and ss15 booster MECO change, from exact to a one-sided lower bound at the old exact time and speed: ss13 T+139 5909 km/h (at or after T+139, at least 5909), ss14 T+141 6039, ss15 T+139 5845. The f9a, nrol and old23 recovering spans (R14-4, no event change) are kept as accepted. counts.py per vehicle (exact / bound / withheld, round 13 to round 14): stage1 25/6/1 unchanged, stage2 0/6/9 unchanged, booster 9/6/0 to 6/9/0, ship 6/6/0 unchanged.
+
+| step | result |
+|---|---|
+| grid (600 runs, gridH) | 0 silent wrong exact events; 399 withheld, 81 bound, 120 not assessable; 261 booster MECO lower bounds, all 261 at or below the clean time and speed |
+| tests, 10:03 to 10:10 AM ET | 742 passed |
+| mutants, full run 10:10 to 10:55 AM ET | 123/125 killed, base00 passes; survivors h12_coast_on_seco and h20_stall_off |
+| `verify_all.py` (write), 1:47 to 2:00 PM ET | 23/23 passed; committed b0e8870 |
+| `--check` pass 1, 2:00 to 2:10 PM ET | 23/23, tree hash 6cae7bc113ab7307, runs-content hash 5ed031854213c1e4 |
+| `--check` pass 2, 2:10 to 2:21 PM ET | 23/23, tree hash 6cae7bc113ab7307, runs-content hash 5ed031854213c1e4 |
+| leave-one-out | unchanged: 17 event comparisons, 1 false flag (ng25); thresholds sha256 aaec8948...a192 unchanged |
+| holdout frozen | unchanged from round 13: 704 values, read correct 687, read wrong 4, filled correct 6, removed 7; the removed rows are identical to round 13 |
+| holdout current | unchanged from round 13: 704 values, read correct 688, read wrong 0, filled correct 6, filled wrong 0, removed 10; the 10 removed rows are identical to round 13 (ss13 booster speed T+411; ng25 stage 2 speed and alt T+495, speed and alt T+524; u432 stage 1 speed T+403, 406, 409, 412, 416) |
+| tests for the survivors (test-only, tests/test_round14_mut.py) | h12: the coast check is guarded by key == "meco", so it never reaches a SECO; h12 (first_stage always true) instead coast-checks a MECO on a stage that is not a first stage, and the new test pins that. h20: principle B switched off in the gate; the new test runs a ship SECO after a stall through _transition_reason and requires "principle B" |
+| mutants h12, h20, base00 rerun (after the test-only change) | 2/2 killed, base00 passes (744 passed). Only tests changed, so the other 123 mutants were not rerun; with h12 and h20 killed that is 125/125 killed |
+| full pytest after the new tests | 744 passed |
+
+Human inputs in round 14: 8:06, 8:34, 8:50, 9:07, 9:18, 9:28 and 9:42 AM ET. Fable calls: none (total spend unchanged, about $58.89).
+
+## Round 15 (cold critic 1 on RC 2044018, NOT APPROVED; Dec 11 11:00 PM ET; one human input; no Claude API calls)
+
+Prompts: the user pointed to the cold critic 1 verdict file and the final folder (internal review notes, not shipped) (six findings). Claude API calls this round: none (0 tokens, $0.00), so the cap of about $20 was not approached; Fable calls none, total Fable spend unchanged at about $58.89.
+
+Fixes (one principle per finding):
+1. C0-F3: a step across a hole of up to STEP_GAP_MAX_S = 10 s is judged like any other step, with the trends taken from the read steps on both sides of the hole. The junction across the hole was never judged before. Samples after an unexplained step are offset, as before.
+2. C1-TB-2: a clockless run that shows comparable gauge values but cannot be compared with a trend on either side is not placed, whatever its length (before, up to 3 strips passed). Only a run with nothing comparable passes, up to 3 strips.
+3. Console summary: peak speed and altitude use read samples only (frozen, offset, recovering, filled and modelled values are not evidence).
+4. C0-F2: Max Q coverage counts interpolated samples as usable (README wording corrected to say so). A read-only rule would have withheld the ss14 and ss15 booster Max Q (3 s gaps of filled samples beside the peak), so the code stays and the run now warns "Max Q uses N interpolated ... samples" with the possible 2 percent shift; the limit is listed in README Limitations.
+5. Anomaly warnings end with "[low confidence: baseline of N flights, threshold at the floor]" for low confidence flags, as the README said.
+6. README corrected: a run with any flag has status flagged even if other items were not assessed; those items stay in the incomplete list and the warnings. Listed as a limit.
+
+Known limit: an offset that starts after a hole longer than 10 s is still not judged at the junction (pinned by a test).
+
+Real runs against round 14 (RC 2044018): every event, withheld entry and sample status of the nine runs is unchanged. Only ss14 changes in warnings: one Max Q fill note, and its 13 anomaly flags now carry the low confidence label.
+
+Tests: tests/test_round15.py (16 tests), each failing on the round 14 code; one round 3 timebase test and one round 14 repro test updated to the new behaviour (the round 14 u432 repro now marks the lagged samples offset from T+112, so the peak is a lower bound at T+108 of 3789 km/h). Full suite: 760 passed. Mutants: 15 new (i01 to i15); the first full run killed 136/140 with h05, i03, i05 and i07 surviving; four tests were added and those four rerun, all killed, so 140/140.
+
+### Round 15 verification
+
+```
+gate15 armed 23:23
+2 mutants start 23:23
+2 mutants end 00:01 killed 136/140; base00 passes
+STOP: mutants
+2b mutant rerun end 00:12 killed 4/4; base00 passes
+2c: 136 killed in full run + 4 killed in rerun = 140/140 (tests only changed in between)
+3 write start 00:12
+3 write end 00:22  23/23 steps passed 
+committed f6fedc6
+4 checks start 00:22
+write 6cae7bc113ab7307 runs-content 16247d1e213a771b
+c1 start 00:22
+c1 end 00:32 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps passed 
+c2 start 00:32
+c2 end 00:42 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps passed 
+5 loo start 00:42
+5 loo end 00:42 rc 0 ss13 starship compared 0 flags [] ss15 starship compared 0 flags [] true leave-one-out: 17 event comparisons, 1 false flags on ng25 
+gate15b steps done 00:42
+write 6cae7bc113ab7307 runs-content 16247d1e213a771b
+c1 start 00:22
+c1 end 00:32 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps passed 
+c2 start 00:32
+c2 end 00:42 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps passed 
+```
+
+The RC rebuild, tests, fresh-clone test, two more --check passes, full mutants, holdout and the six repros are recorded in the final summary written by the final script.

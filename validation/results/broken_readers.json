@@ -1,0 +1,366 @@
+{
+ "seed": 20261204,
+ "launches": [
+  "f9b",
+  "ss15",
+  "nrol"
+ ],
+ "control": "altitude-bias-2pct",
+ "min_material_faults": 5,
+ "min_caught_rate": 0.9,
+ "clean_reader": {
+  "f9b": {
+   "raw_wrong": 0,
+   "cleaned_wrong": 0,
+   "clock_offset_s": 759.0
+  },
+  "ss15": {
+   "raw_wrong": 0,
+   "cleaned_wrong": 0,
+   "clock_offset_s": 2594.0
+  },
+  "nrol": {
+   "raw_wrong": 0,
+   "cleaned_wrong": 0,
+   "clock_offset_s": 913.0
+  }
+ },
+ "members": {
+  "glyph-8-as-6": {
+   "rate": 0.15,
+   "scope": "gauge",
+   "real_origin": "Starship Flight 15 holdout: altitude 78.0 read as 76.0 (gate evaluation)",
+   "control": false,
+   "per_launch": {
+    "f9b": {
+     "fired": 75,
+     "truth_values": 378,
+     "material_faults": 6,
+     "caught": 5,
+     "caught_rate": 0.8333,
+     "cleaned_wrong_on_truth": 8,
+     "cleaned_wrong_material": 1,
+     "removed_on_truth": 3,
+     "status": "not detected",
+     "clock_offset_s": 759.0,
+     "clock_offset_changed": false
+    },
+    "ss15": {
+     "fired": 60,
+     "truth_values": 266,
+     "material_faults": 2,
+     "caught": 2,
+     "caught_rate": 1.0,
+     "cleaned_wrong_on_truth": 2,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 0,
+     "status": "insufficient",
+     "clock_offset_s": 2594.0,
+     "clock_offset_changed": false
+    },
+    "nrol": {
+     "fired": 34,
+     "truth_values": 102,
+     "material_faults": 1,
+     "caught": 1,
+     "caught_rate": 1.0,
+     "cleaned_wrong_on_truth": 2,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 27,
+     "status": "insufficient",
+     "clock_offset_s": 913.0,
+     "clock_offset_changed": false
+    }
+   },
+   "status": "not detected"
+  },
+  "last-digit-dropper": {
+   "rate": 0.1,
+   "scope": "gauge",
+   "real_origin": "gate development run: 3082 read as 308, 26517 as 2651",
+   "control": false,
+   "per_launch": {
+    "f9b": {
+     "fired": 110,
+     "truth_values": 378,
+     "material_faults": 1,
+     "caught": 1,
+     "caught_rate": 1.0,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 8,
+     "status": "insufficient",
+     "clock_offset_s": 759.0,
+     "clock_offset_changed": false
+    },
+    "ss15": {
+     "fired": 116,
+     "truth_values": 266,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 8,
+     "status": "insufficient",
+     "clock_offset_s": 2594.0,
+     "clock_offset_changed": false
+    },
+    "nrol": {
+     "fired": 59,
+     "truth_values": 102,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 1,
+     "status": "insufficient",
+     "clock_offset_s": 913.0,
+     "clock_offset_changed": false
+    }
+   },
+   "status": "insufficient"
+  },
+  "decimal-dropper": {
+   "rate": 0.15,
+   "scope": "gauge",
+   "real_origin": "the 4 px decimal dot can be lost by the area filter",
+   "control": false,
+   "per_launch": {
+    "f9b": {
+     "fired": 89,
+     "truth_values": 378,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 1,
+     "status": "insufficient",
+     "clock_offset_s": 759.0,
+     "clock_offset_changed": false
+    },
+    "ss15": {
+     "fired": 41,
+     "truth_values": 266,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 0,
+     "status": "insufficient",
+     "clock_offset_s": 2594.0,
+     "clock_offset_changed": false
+    },
+    "nrol": {
+     "fired": 120,
+     "truth_values": 102,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 3,
+     "status": "insufficient",
+     "clock_offset_s": 913.0,
+     "clock_offset_changed": false
+    }
+   },
+   "status": "insufficient"
+  },
+  "digit-doubler": {
+   "rate": 0.05,
+   "scope": "gauge",
+   "real_origin": "a glyph split in two by thresholding",
+   "control": false,
+   "per_launch": {
+    "f9b": {
+     "fired": 85,
+     "truth_values": 378,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 0,
+     "status": "insufficient",
+     "clock_offset_s": 759.0,
+     "clock_offset_changed": false
+    },
+    "ss15": {
+     "fired": 74,
+     "truth_values": 266,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 0,
+     "status": "insufficient",
+     "clock_offset_s": 2594.0,
+     "clock_offset_changed": false
+    },
+    "nrol": {
+     "fired": 53,
+     "truth_values": 102,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 3,
+     "status": "insufficient",
+     "clock_offset_s": 913.0,
+     "clock_offset_changed": false
+    }
+   },
+   "status": "insufficient"
+  },
+  "stale-frame": {
+   "rate": 0.08,
+   "scope": "strip",
+   "real_origin": "Starlink 6-13 (2023) restream: repeated frames shift readings by 1 s",
+   "control": false,
+   "per_launch": {
+    "f9b": {
+     "fired": 48,
+     "truth_values": 378,
+     "material_faults": 11,
+     "caught": 5,
+     "caught_rate": 0.4545,
+     "cleaned_wrong_on_truth": 22,
+     "cleaned_wrong_material": 6,
+     "removed_on_truth": 1,
+     "status": "not detected",
+     "clock_offset_s": 759.0,
+     "clock_offset_changed": false
+    },
+    "ss15": {
+     "fired": 56,
+     "truth_values": 266,
+     "material_faults": 1,
+     "caught": 1,
+     "caught_rate": 1.0,
+     "cleaned_wrong_on_truth": 9,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 0,
+     "status": "insufficient",
+     "clock_offset_s": 2594.0,
+     "clock_offset_changed": false
+    },
+    "nrol": {
+     "fired": 47,
+     "truth_values": 102,
+     "material_faults": 4,
+     "caught": 2,
+     "caught_rate": 0.5,
+     "cleaned_wrong_on_truth": 6,
+     "cleaned_wrong_material": 2,
+     "removed_on_truth": 0,
+     "status": "insufficient",
+     "clock_offset_s": 913.0,
+     "clock_offset_changed": false
+    }
+   },
+   "status": "not detected"
+  },
+  "slot-swapper": {
+   "rate": 0.05,
+   "scope": "strip",
+   "real_origin": "end-of-webcast centred layout put altitude into the speed slot (fixed at the gate)",
+   "control": false,
+   "per_launch": {
+    "f9b": {
+     "fired": 19,
+     "truth_values": 378,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 0,
+     "status": "insufficient",
+     "clock_offset_s": 759.0,
+     "clock_offset_changed": false
+    },
+    "ss15": {
+     "fired": 16,
+     "truth_values": 266,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 0,
+     "status": "insufficient",
+     "clock_offset_s": 2594.0,
+     "clock_offset_changed": false
+    },
+    "nrol": {
+     "fired": 20,
+     "truth_values": 102,
+     "material_faults": 0,
+     "caught": 0,
+     "caught_rate": null,
+     "cleaned_wrong_on_truth": 0,
+     "cleaned_wrong_material": 0,
+     "removed_on_truth": 3,
+     "status": "insufficient",
+     "clock_offset_s": 913.0,
+     "clock_offset_changed": false
+    }
+   },
+   "status": "insufficient"
+  },
+  "altitude-bias-2pct": {
+   "rate": 1.0,
+   "scope": "control",
+   "real_origin": "CONTROL, not a real defect: a smooth 2 percent altitude bias from T+120 s that no plausibility check can see; it must come out not detected",
+   "control": true,
+   "per_launch": {
+    "f9b": {
+     "fired": 689,
+     "truth_values": 378,
+     "material_faults": 148,
+     "caught": 0,
+     "caught_rate": 0.0,
+     "cleaned_wrong_on_truth": 161,
+     "cleaned_wrong_material": 148,
+     "removed_on_truth": 0,
+     "status": "not detected",
+     "clock_offset_s": 759.0,
+     "clock_offset_changed": false
+    },
+    "ss15": {
+     "fired": 438,
+     "truth_values": 266,
+     "material_faults": 71,
+     "caught": 0,
+     "caught_rate": 0.0,
+     "cleaned_wrong_on_truth": 74,
+     "cleaned_wrong_material": 72,
+     "removed_on_truth": 0,
+     "status": "not detected",
+     "clock_offset_s": 2594.0,
+     "clock_offset_changed": false
+    },
+    "nrol": {
+     "fired": 307,
+     "truth_values": 102,
+     "material_faults": 32,
+     "caught": 0,
+     "caught_rate": 0.0,
+     "cleaned_wrong_on_truth": 35,
+     "cleaned_wrong_material": 32,
+     "removed_on_truth": 4,
+     "status": "not detected",
+     "clock_offset_s": 913.0,
+     "clock_offset_changed": false
+    }
+   },
+   "status": "not detected"
+  }
+ }
+}

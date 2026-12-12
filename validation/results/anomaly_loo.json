@@ -1,0 +1,80 @@
+{
+ "method": "refit thresholds on the other normals, assess the held-out normal",
+ "flights": {
+  "f9a": {
+   "family": "falcon",
+   "n_event_compared": 3,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 3
+  },
+  "f9b": {
+   "family": "falcon",
+   "n_event_compared": 3,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 3
+  },
+  "nrol": {
+   "family": "falcon",
+   "n_event_compared": 2,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 4
+  },
+  "old23": {
+   "family": "falcon",
+   "n_event_compared": 3,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 3
+  },
+  "ng25": {
+   "family": "falcon",
+   "n_event_compared": 3,
+   "event_flags": [
+    {
+     "key": "meco",
+     "vehicle": "stage1",
+     "t": 137.0,
+     "deviation": -12.5,
+     "threshold": 4.5,
+     "baseline_names": [
+      "f9a",
+      "f9b",
+      "old23",
+      "u432"
+     ]
+    }
+   ],
+   "profile_flags": 0,
+   "incomplete": 5
+  },
+  "u432": {
+   "family": "falcon",
+   "n_event_compared": 3,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 3
+  },
+  "ss13": {
+   "family": "starship",
+   "n_event_compared": 0,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 9
+  },
+  "ss15": {
+   "family": "starship",
+   "n_event_compared": 0,
+   "event_flags": [],
+   "profile_flags": 0,
+   "incomplete": 9
+  }
+ },
+ "event_compared": 17,
+ "event_false_flags": 1,
+ "flights_with_false_flags": [
+  "ng25"
+ ]
+}

@@ -1,0 +1,41 @@
+You are the code writer for flightreplay (reads the telemetry overlay of SpaceX launch webcasts from 1 fps strip images). You wrote the attached flightreplay/timebase.py in round 3 (global DP clocked path plus a two-sided gauge-trend check of clockless runs). A red team found remaining cases where the clock alone cannot decide and the code guesses silently. Fix them with one principled rule, plus tests.
+
+HARD RULES
+- Never use the em dash or en dash characters anywhere. Use a plain hyphen or rephrase.
+- Python 3.10+, numpy, pandas only in the package; pytest in tests. Tests need no footage.
+- Output, in this order: the complete new flightreplay/timebase.py as
+=== FILE: flightreplay/timebase.py ===
+then the complete new tests/test_round4_timebase.py as
+=== FILE: tests/test_round4_timebase.py ===
+then for each existing test that must change
+=== REPLACE TEST: <file>::<test name> ===
+<complete new function>
+(one line before the code saying why), then any one-line pipeline.py edit as
+=== EDIT: flightreplay/pipeline.py ===
+<<<<<<< OLD
+<exact existing lines>
+=======
+<new lines>
+>>>>>>> NEW
+then at most 8 short notes. No code fences are needed. Keep the reply within about 40,000 output tokens (you were cut off at 64,000 last time).
+
+PRINCIPLE (from the project owner): when the clock alone cannot decide (a short late segment versus a glitch, an end blip versus a stall), decide with the gauges: does the block's speed and altitude fit the physics trend at the time it claims, compared with the alternative time? If it is still ambiguous, fail closed: mark the strips unused, emit a warning, and make the severity high (exit 3). Never use data at a wrong time with exit 0.
+
+FINDINGS (repros are built from data/glyphs/f9b.glyphs.csv, columns t,kind,cx,cy,text,value,min_score,n_glyphs,x,y,w,h; kind "clock" or "gauge"; clock text "HHMMSS" unsigned; f9b video t = mission t + 759, last strip video 1289 = T+530, MECO T+150, SES-1 / stage_sep T+165, SECO T+525, Max Q T+71):
+R3-2. catchup(nb): rows with t <= 899; then the rows of t == 899 copied to every video t 900..919 (a frozen frame, clock shows T+140); then the rows of t 900..899+nb shifted by +20 (a delayed but correctly clocked segment showing T+141..T+140+nb at video 920..919+nb); then the original rows with t >= 920+nb (the catch-up, offset back to 759). For nb = 12 and 16 the DP drops the delayed segment as a "clock glitch" (support below 2 x SWITCH_COST), MECO and SES-1 are lost and stage_sep moves, exit 0. nb = 18 is kept. Wanted: for nb in 12, 16, 18 the delayed segment is kept at its own clock (its gauges continue T+140 at the claimed time and do not fit the alternative time), MECO within 1 s of 150, stage_sep within 1 s of 165, 0 wrong values against the base run, exit 0.
+R3-3. clockedit(lo, hi, +100): the clock text of rows lo..hi gets +100 s. For (1280, 1289) and (1270, 1289) (last 10 or 20 strips) the DP keeps them as a final segment after a "stall", so data is placed at T+621..630 and SECO is reported at T+625, exit 0. Wanted: these strips are not used at the claimed time. Their gauges continue the path at the previous offset (T+511..530) and cannot be checked at the claimed time (nothing on the path near T+611..630), so they are a clock glitch: the clocks are not used (clock_mismatch, glitch warning). No telemetry value may be placed after T+530; SECO, if reported, within 1 s of 525. Also (1000, 1011, +100) in mid flight: 0 wrong, exit 0.
+Informational. replay29: rows t 980..1008 inserted again at video 1000..1028 (clocks kept, later rows shifted +29): a 29 strip clocked replay is labelled "clock glitch" (dropped, no wrong data). Wanted: label it replay (high), because its gauges fit its claimed time and that mission time is already covered by the path.
+
+RULE TO IMPLEMENT (gauge arbitration):
+- Candidates: (a) every path run with fewer than REPLAY_MIN_N on-path strips when the path has more than one run (a short segment entered or left through an offset change); (b) every off-path clocked block of at least GLITCH_WARN_MIN_N strips (internally consistent offset) with fewer than REPLAY_MIN_N strips. Off-path blocks of REPLAY_MIN_N or more that repeat covered mission time stay replays as now; smaller off-path blocks stay single misreads.
+- For a candidate with its claimed offset oc and the alternative offset oa (for an off-path block: the path offset at those strips; for a short path run: the offset of the neighbouring path run(s); if both neighbours exist test both and treat a fit to either as fitting the alternative), compute whether the block's gauge values fit the trend at the claimed mission times (t - oc) and at the alternative times (t - oa). The trend comes from on-path clocked strips that are NOT in the candidate, within TREND_WINDOW_S of the block's first and last mission time on each side, same machinery as _check_clockless (_trend, _tol, _comparable, layout rules). A side with nothing comparable gives no evidence. A time "fits" when at least one side was compared and no compared side failed.
+- Decision: fits claimed only: the block is real data at its own clock (a short path run stays; an off-path block becomes a path run, with the stall or gap warnings). If its claimed mission time is already covered by the path it is a replay (high) instead. Fits alternative only: a clock glitch (clocks not used, clock_mismatch, glitch warning, severity unchanged); a short path run decided this way must be removed from the path so its strips get the neighbouring offset and are then treated like other glitch strips (clockless candidates checked by _check_clockless). Fits both, fits neither, or no evidence at all (for example no gauge columns): ambiguous. Ambiguous strips get the new reason "clock_ambiguous" (add it to REASONS; the pipeline must drop it like "replay": give the one-line edit of ALWAYS_DROPPED in pipeline.py), a warning that starts "HIGH: ambiguous clock:" naming the video t range, both offsets and why, and severity high.
+- apply_segments recomputes labels from the segment dicts: persist every decision in the segment dicts (for example a segment flag or an extra entry) so fit_segments and apply_segments agree, as today.
+- Performance: keep it linear in the number of candidates; inputs of 4000 strips must still run in a few seconds.
+- Keep every existing constant and its meaning. Add new constants only if needed, each with a comment.
+
+MUTANT TESTS (each must fail on the mutant and pass on your code; use small synthetic frames like _gf, _hide, _fit in tests/test_round3_timebase.py, copied into the new test file):
+- q06 TREND_N 6 -> 3; q07 TREND_WINDOW_S 20 -> 5; q13 ALT_INT_STEP_KM 1 -> 10; q17 the layout-switch rule `if ncmp and (nhit == 0 or (spd_cmp and not spd_hit)):` reduced to `if ncmp and nhit == 0:` (a speed that fails while an altitude matches must still fail); q22 the replay overlap check `if min(m1, s["mt1"]) >= max(m0, s["mt0"]):` made `> max(...) + 30` (an overlap of 10 s must be a replay); q23 candidate pruning `keep = [k for k in range(len(offs)) if sup[k] > SWITCH_COST]` replaced by keeping all offsets. If q23 cannot change any output, say so in a note with the argument (do not write a fake test), or remove the pruning if it has no effect on results (then say whether runtime changes).
+- New constants of your rule: a test per constant that fails if it is changed materially.
+PIPELINE TESTS in tests/test_round4_timebase.py (build each input from data/glyphs/f9b.glyphs.csv in tmp_path; run with flightreplay.cli.main(["from-glyphs", csv, "-o", out, "--site", "slc4e", "--azimuth", "155.4", "--name", "f9b"]); one module-scoped base run; "wrong" = a telemetry.csv value with status read or filled differing from the base run by more than max(1 percent, 1 km/h or 0.1 km)): catchup 12, 16, 18; glitchend 10 and 20; glitchmid12; replay29 (exit 3, replay warning, 0 wrong); a clock-only synthetic short end segment (no gauge columns) is clock_ambiguous with severity high.
+EXISTING TESTS: tests/test_round3_timebase.py is attached. test_switch_cost_10_strip_forward_jump_at_end_is_a_stall codifies the wrong R3-3 behaviour and must be replaced (with clock-only frames there is no gauge evidence, so the block is ambiguous). Replace every other test whose expectation your rule changes and say why.

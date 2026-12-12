@@ -1,0 +1,86 @@
+{
+"note": "events of the committed 162863a run (unholed ground truth for tests/test_hole_sweep.py)",
+"events": [
+{
+"key": "liftoff",
+"label": "Liftoff",
+"t": 0,
+"value": null,
+"vehicle": "booster",
+"method": "mission clock zero from timebase fit"
+},
+{
+"key": "max_q",
+"label": "Max Q (window midpoint)",
+"t": 62,
+"value": 37.8,
+"vehicle": "booster",
+"method": "midpoint of the contiguous window around the q_kpa peak where q is at least 99 percent of the peak, in T+0..150 s where speed and altitude are both read or filled (USSA76, no wind); q is flat near its peak so the argmax time is ill-defined; value is the peak in kPa (the maximum inside the window, not the value at the midpoint); not reported when the window touches the first q sample of the track, because the peak may then lie before the data; also not reported unless usable q samples reach at least 10 s before the window start and after the window end with no gap longer than 2 s between consecutive usable samples in that span, because the true peak may then lie in the missing data",
+"value_is": "window maximum",
+"window": [
+60,
+64
+]
+},
+{
+"key": "meco",
+"label": "MECO",
+"t": 139,
+"value": 5909.0,
+"vehicle": "booster",
+"method": "first sustained proper_g > 1.2 followed within 5 s by < 0.6 at or after T+90 s (last sample above 1.2); value km/h"
+},
+{
+"key": "peak_speed",
+"label": "Peak speed (booster), at least",
+"t": 142,
+"value": 5966.0,
+"vehicle": "booster",
+"method": "maximum cleaned speed; value km/h; LOWER BOUND: largest value in the data, the true maximum and its time may lie in missing data (own track: gap of 51 s without data (T+142..193) within 10 s of the event)",
+"bound": "lower",
+"bound_reason": "own track: gap of 51 s without data (T+142..193) within 10 s of the event"
+},
+{
+"key": "stage_sep",
+"label": "Hot staging",
+"t": 146,
+"value": 5969.0,
+"vehicle": "ship",
+"method": "ship acceleration recovery after booster MECO"
+},
+{
+"key": "apogee",
+"label": "Apogee (booster)",
+"t": 236,
+"value": 95.6,
+"vehicle": "booster",
+"method": "altitude maximum inside data (alt_status read); value km"
+},
+{
+"key": "apogee",
+"label": "Apogee (ship), at least",
+"t": 383,
+"value": 170.82,
+"vehicle": "ship",
+"method": "altitude maximum inside data (alt_status model); value km; LOWER BOUND: largest value in the data, the true maximum and its time may lie in missing data (own track: gap of 287 s without data (T+138..425) within 10 s of the event)",
+"bound": "lower",
+"bound_reason": "own track: gap of 287 s without data (T+138..425) within 10 s of the event"
+},
+{
+"key": "seco",
+"label": "SECO",
+"t": 488,
+"value": 26502.0,
+"vehicle": "ship",
+"method": "last sustained proper_g > 0.6 after T+300 s followed by at least 5 s < 0.25 (or at least 3 s to end of data); value km/h"
+},
+{
+"key": "peak_speed",
+"label": "Peak speed (ship)",
+"t": 490,
+"value": 26510.0,
+"vehicle": "ship",
+"method": "maximum cleaned speed; value km/h"
+}
+]
+}

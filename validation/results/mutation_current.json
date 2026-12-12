@@ -1,0 +1,72 @@
+{
+ "validator": "current",
+ "cases": 240,
+ "baseline_failures": 0,
+ "applied": 2106,
+ "errors": 0,
+ "material_applied": 1597,
+ "material_caught": 1538,
+ "material_kill_rate": 0.9631,
+ "immaterial_applied": 509,
+ "immaterial_caught": 58,
+ "evalmut_blind_spots": 59,
+ "evalmut_coverage_gaps": 451,
+ "by_operator": {
+  "clock_repeat": {
+   "material": "39/55",
+   "immaterial": "8/150"
+  },
+  "clock_skip": {
+   "material": "41/53",
+   "immaterial": "11/146"
+  },
+  "decimal_shift": {
+   "material": "120/120",
+   "immaterial": "0/0"
+  },
+  "drop_last_digit": {
+   "material": "233/233",
+   "immaterial": "6/7"
+  },
+  "extra_digit": {
+   "material": "233/233",
+   "immaterial": "0/0"
+  },
+  "junk_run": {
+   "material": "213/230",
+   "immaterial": "0/0"
+  },
+  "stuck_value": {
+   "material": "169/169",
+   "immaterial": "18/56"
+  },
+  "swap_0_8": {
+   "material": "39/40",
+   "immaterial": "3/17"
+  },
+  "swap_1_7": {
+   "material": "103/103",
+   "immaterial": "7/18"
+  },
+  "swap_3_8": {
+   "material": "38/42",
+   "immaterial": "1/13"
+  },
+  "swap_5_6": {
+   "material": "27/29",
+   "immaterial": "2/35"
+  },
+  "swap_6_8": {
+   "material": "34/36",
+   "immaterial": "0/27"
+  },
+  "swap_8_6": {
+   "material": "26/30",
+   "immaterial": "2/40"
+  },
+  "swapped_fields": {
+   "material": "223/224",
+   "immaterial": "0/0"
+  }
+ }
+}

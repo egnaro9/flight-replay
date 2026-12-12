@@ -1,0 +1,330 @@
+"""Command line interface: flightreplay extract | from-strips | from-glyphs | bundle | view."""
+import argparse
+import json
+import math
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+from .charts import fmt_t
+from .pipeline import SITES, resolve_site, run
+
+GLYPH_COLS = ("t", "kind", "cx", "cy", "text", "value", "min_score", "n_glyphs")
+EPILOG = ("exit codes: 0 = success (warnings, if any, are printed to stderr); "
+          "2 = usage or input error, nothing useful written; "
+          "3 = outputs written but a high-severity warning applies (unreliable time base, "
+          "replay, or vehicle family mismatch).")
+
+
+class _UserError(Exception):
+    """Input problem that is reported without a traceback."""
+
+
+RESERVED_MSG = "the run name 'index' is reserved; rerun with another --name"
+
+
+def _safe_name(name):
+    """File stem used by bundle for a run name."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", str(name))
+
+
+def _reserved(name):
+    """True if bundle would write this run to index.json (any letter case)."""
+    return _safe_name(name).strip().lower() == "index"
+
+
+def _effective_name(a):
+    """The run name the pipeline will use: --name, or the default from the input path."""
+    if a.name:
+        return a.name
+    if a.cmd == "from-strips":
+        return Path(a.strips_dir).name
+    return Path(a.video if a.cmd == "extract" else a.glyphs_csv).stem
+
+
+def _add_common(p):
+    p.add_argument("-o", "--out", required=True, help="output directory")
+    p.add_argument("--t0", type=int, default=None, help="first video second to use")
+    p.add_argument("--t1", type=int, default=None, help="last video second to use")
+    p.add_argument("--family", choices=("auto", "falcon", "starship"), default="auto")
+    p.add_argument("--name", default=None, help="short identifier (default: input name)")
+    p.add_argument("--title", default=None, help="chart and viewer title")
+    p.add_argument("--site", default=None,
+                   help=f"launch site: one of {', '.join(sorted(SITES))} or lat,lon")
+    p.add_argument("--azimuth", type=float, default=None, help="launch azimuth in degrees")
+    p.add_argument("--keep-strips", action="store_true", help="keep the temporary strip images")
+
+
+def _check_glyphs(path):
+    p = Path(path)
+    if not p.is_file():
+        raise _UserError(f"glyphs CSV not found: {p}")
+    if p.stat().st_size == 0:
+        raise _UserError(f"glyphs CSV is empty: {p}")
+    try:
+        head = pd.read_csv(p, nrows=1)
+    except Exception as e:      # unreadable or not a CSV at all
+        raise _UserError(f"cannot read {p} as a CSV file ({e})") from None
+    missing = [c for c in GLYPH_COLS if c not in head.columns]
+    if missing:
+        raise _UserError(f"{p} is not a glyphs.csv: missing column(s) {', '.join(missing)} "
+                         f"(needs {','.join(GLYPH_COLS)})")
+    if len(head) == 0:
+        raise _UserError(f"glyphs CSV has a header but no rows: {p}")
+
+
+def _check_strips(path):
+    p = Path(path)
+    if not p.is_dir():
+        raise _UserError(f"strips directory not found: {p}")
+    if not any(p.glob("*.png")):
+        raise _UserError(f"no png files in strips directory: {p}")
+
+
+def _check_video(path):
+    p = Path(path)
+    if not p.is_file():
+        raise _UserError(f"video file not found: {p}")
+    for tool in ("ffmpeg", "ffprobe"):
+        if shutil.which(tool) is None:
+            raise _UserError(f"{tool} not found on PATH; install FFmpeg to use 'extract'")
+    try:
+        q = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                            "-of", "default=noprint_wrappers=1:nokey=1", str(p)],
+                           capture_output=True, text=True)
+        dur = float(q.stdout.strip().splitlines()[0]) if q.returncode == 0 else math.nan
+    except (OSError, ValueError, IndexError):
+        dur = math.nan
+    if not (math.isfinite(dur) and dur > 0):
+        raise _UserError(f"ffprobe could not read a duration from {p}; is it a video file?")
+
+
+def _check_inputs(a):
+    resolve_site(a.site)                      # ValueError with a clear message on bad input
+    if a.azimuth is not None and not (math.isfinite(a.azimuth) and 0.0 <= a.azimuth < 360.0):
+        raise _UserError(f"--azimuth must be a finite number in [0, 360), got {a.azimuth}")
+    if a.cmd == "from-glyphs":
+        _check_glyphs(a.glyphs_csv)
+    elif a.cmd == "from-strips":
+        _check_strips(a.strips_dir)
+    else:
+        _check_video(a.video)
+
+
+def _summary(doc):
+    m = doc["meta"]
+    print(f"{m['title']} [{m['family']}]  clock offset {m['clock_offset_s']} s, "
+          f"{m['n_strips']} strips")
+    for name, v in doc["vehicles"].items():
+        # round 15 (cold critic C3): only READ samples; frozen, offset, recovering, filled and
+        # modelled values are not evidence, so they are not the peak
+        sst = v.get("speed_status") or ["read"] * len(v["t"])
+        ast = v.get("alt_status") or ["read"] * len(v["t"])
+        sp = [(x, t) for x, t, st in zip(v["speed_kmh"], v["t"], sst) if x is not None and st == "read"]
+        al = [x for x, st in zip(v["alt_km"], ast) if x is not None and st == "read"]
+        n_model = sum(1 for s in v["alt_status"] if s == "model")
+        line = f"  {name}: {len(v['t'])} s"
+        if sp:
+            x, t = max(sp)
+            line += f", peak speed {x:.0f} km/h at {fmt_t(t)}"
+        if al:
+            line += f", peak altitude {max(al):.1f} km"
+        if n_model:
+            line += f", {n_model} s of modelled altitude"
+        print(line)
+    mq = next((e for e in doc["events"] if e["key"] == "max_q"), None)
+    if mq and mq["value"] is not None:
+        print(f"  Max Q: {mq['value']:.1f} kPa at {fmt_t(mq['t'])}")
+    print("  Events:")
+    for e in doc["events"]:
+        val = "" if e["value"] is None else f"{e['value']:.1f}"
+        print(f"    {fmt_t(e['t']):>9}  {e['label']:<24} {val:>10}  {e['vehicle']}")
+
+
+def _telemetry_path(o):
+    """Path of the telemetry.json for a run directory or file argument, or None."""
+    src = Path(o)
+    src = src / "telemetry.json" if src.is_dir() else src
+    return src if src.is_file() else None
+
+
+def _first_missing(outs):
+    return next((o for o in outs if _telemetry_path(o) is None), None)
+
+
+def _read_meta(src):
+    """(meta, None) from a telemetry.json, or (None, short reason) if it is not one."""
+    try:
+        with open(src, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (ValueError, OSError) as e:
+        return None, f"not valid JSON: {str(e)[:80]}"
+    if not isinstance(doc, dict):
+        return None, "top level is not an object"
+    meta = doc.get("meta")
+    if not isinstance(meta, dict):
+        return None, "no meta object"
+    for key in ("name", "title", "family"):
+        if key not in meta:
+            return None, f"meta has no {key}"
+    if not isinstance(doc.get("vehicles"), dict):
+        return None, "no vehicles object"
+    if not isinstance(doc.get("events"), list):
+        return None, "no events list"
+    return meta, None
+
+
+def _bundle(outs, dest):
+    """Copy the telemetry.json of each run into dest and write index.json.
+    Returns 0, or 2 (nothing written) when a run directory does not exist or a
+    telemetry.json is malformed."""
+    bad = _first_missing(outs)
+    if bad is not None:
+        print(f"error: run directory not found: {bad}", file=sys.stderr)
+        return 2
+    metas = []
+    for o in outs:
+        src = _telemetry_path(o)
+        meta, reason = _read_meta(src)
+        if meta is None:
+            print(f"error: {src}: not a flightreplay telemetry.json ({reason})", file=sys.stderr)
+            return 2
+        if _reserved(meta["name"]):
+            print(f"error: {src}: {RESERVED_MSG}", file=sys.stderr)
+            return 2
+        metas.append((src, meta))
+    dest = Path(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    index = []
+    for src, meta in metas:
+        fname = _safe_name(meta["name"]) + ".json"
+        if any(e["file"] == fname for e in index):
+            print(f"warning: duplicate name {meta['name']!r}; {src} overwrites the earlier one",
+                  file=sys.stderr)
+            index = [e for e in index if e["file"] != fname]
+        shutil.copyfile(src, dest / fname)
+        ins = Path(src).parent / "insights.json"        # v1: optional sidecar, copied as is
+        if ins.exists():
+            shutil.copyfile(ins, dest / (_safe_name(meta["name"]) + ".insights.json"))
+        index.append({"name": meta["name"], "title": meta["title"], "family": meta["family"],
+                      "file": fname})
+    with open(dest / "index.json", "w", encoding="ascii") as f:
+        json.dump(index, f, indent=2)
+    print(f"bundled {len(index)} flight(s) into {dest}")
+    return 0
+
+
+VIEWER_DIR = Path(__file__).resolve().parent.parent / "viewer"
+
+
+def _view(outs, port, open_browser):
+    """Serve the static viewer; with run directories, show those flights instead of the demo data."""
+    import functools
+    import http.server
+    import tempfile
+    import threading
+    import webbrowser
+    bad = _first_missing(outs or [])
+    if bad is not None:
+        print(f"error: run directory not found: {bad}", file=sys.stderr)
+        return 2
+    if not (VIEWER_DIR / "index.html").exists():
+        print(f"viewer not found at {VIEWER_DIR}; run from a clone of the repository", file=sys.stderr)
+        return 2
+    data_dir = VIEWER_DIR / "data"
+    if outs:
+        data_dir = Path(tempfile.mkdtemp(prefix="flightreplay_view_"))
+        rc = _bundle(outs, data_dir)
+        if rc:
+            return rc
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def translate_path(self, path):
+            clean = path.split("?", 1)[0].split("#", 1)[0]
+            if clean.startswith("/data/"):
+                return str(data_dir / Path(clean[len("/data/"):]).name)
+            return super().translate_path(path)
+
+        def log_message(self, *args):
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port),
+                                            functools.partial(Handler, directory=str(VIEWER_DIR)))
+    url = f"http://127.0.0.1:{httpd.server_address[1]}/"
+    print(f"Flight Replay viewer at {url}  (Ctrl+C to stop)")
+    if open_browser:
+        threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0
+
+
+def main(argv=None):
+    """Entry point for the flightreplay command."""
+    ap = argparse.ArgumentParser(prog="flightreplay",
+                                 description="Telemetry from SpaceX webcast overlays.",
+                                 epilog=EPILOG)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("extract", help="video file to telemetry", epilog=EPILOG)
+    p.add_argument("video")
+    _add_common(p)
+    p = sub.add_parser("from-strips", help="directory of strip images to telemetry", epilog=EPILOG)
+    p.add_argument("strips_dir")
+    _add_common(p)
+    p = sub.add_parser("from-glyphs", help="glyphs.csv from an earlier run to telemetry (no footage needed)",
+                       epilog=EPILOG)
+    p.add_argument("glyphs_csv")
+    _add_common(p)
+    p = sub.add_parser("insights", help="write insights.json (derived checks, never edits telemetry)")
+    p.add_argument("outs", nargs="+")
+    p = sub.add_parser("bundle", help="collect telemetry.json files for the viewer")
+    p.add_argument("outs", nargs="+", help="output directories (or telemetry.json paths)")
+    p.add_argument("-o", "--out", required=True, help="viewer data directory")
+    p = sub.add_parser("view", help="open the 3D viewer (demo flights, or the given output directories)")
+    p.add_argument("outs", nargs="*", help="output directories (or telemetry.json paths) to show")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--no-open", action="store_true", help="do not open a browser")
+    a = ap.parse_args(argv)
+    if a.cmd == "view":
+        return _view(a.outs, a.port, not a.no_open)
+    if a.cmd == "insights":
+        from flightreplay.insights import build as _ib
+        for o in a.outs:
+            print("wrote", _ib.write(o))
+        return 0
+    if a.cmd == "bundle":
+        return _bundle(a.outs, a.out)
+    try:
+        if _reserved(_effective_name(a)):      # before any work: bundle could not hold this run
+            raise _UserError(RESERVED_MSG)
+        _check_inputs(a)
+        doc = run(video=a.video if a.cmd == "extract" else None,
+                  glyphs_csv=a.glyphs_csv if a.cmd == "from-glyphs" else None,
+                  strips_dir=a.strips_dir if a.cmd == "from-strips" else None,
+                  out_dir=a.out, t0=a.t0, t1=a.t1, family=a.family, name=a.name, title=a.title,
+                  site=a.site, azimuth=a.azimuth, keep_strips=a.keep_strips)
+    except (_UserError, ValueError, RuntimeError) as e:
+        print(f"flightreplay: error: {e}", file=sys.stderr)
+        return 2
+    _summary(doc)
+    print(f"wrote {Path(a.out) / 'telemetry.json'}, telemetry.csv, chart.png")
+    for w in doc.get("warnings") or []:
+        print(f"warning: {w}", file=sys.stderr)
+    severity = (doc.get("meta", {}).get("timebase") or {}).get("severity", "ok")
+    if severity == "high":
+        print("warning: high severity; outputs were written but should not be trusted "
+              "without review (exit code 3)", file=sys.stderr)
+        return 3
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

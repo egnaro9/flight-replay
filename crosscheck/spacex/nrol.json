@@ -1,0 +1,53 @@
+{
+ "source": "https://content.spacex.com/api/spacex-website/missions/nrol136",
+ "page": "https://www.spacex.com/launches/nrol136",
+ "mission_id": "nrol136",
+ "retrieved": "2026-12-04",
+ "disclaimer": "All Times Approximate",
+ "timeline": [
+  {
+   "time": "00:01:02",
+   "description": "Max Q (moment of peak mechanical stress on the rocket)"
+  },
+  {
+   "time": "00:02:10",
+   "description": "1st stage main engine cutoff (MECO)"
+  },
+  {
+   "time": "00:02:14",
+   "description": "1st and 2nd stages separate"
+  },
+  {
+   "time": "00:02:22",
+   "description": "2nd stage engine starts (SES-1)"
+  },
+  {
+   "time": "00:02:27",
+   "description": "Boostback burn begins"
+  },
+  {
+   "time": "00:02:58",
+   "description": "Fairing separation"
+  },
+  {
+   "time": "00:03:22",
+   "description": "Boostback burn ends"
+  },
+  {
+   "time": "00:05:54",
+   "description": "1st stage entry burn begins"
+  },
+  {
+   "time": "00:06:11",
+   "description": "1st stage entry burn ends"
+  },
+  {
+   "time": "00:07:11",
+   "description": "1st stage landing burn begins"
+  },
+  {
+   "time": "00:07:37",
+   "description": "1st stage lands on Landing Zone 4"
+  }
+ ]
+}

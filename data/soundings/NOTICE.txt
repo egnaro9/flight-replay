@@ -1,0 +1,5 @@
+Each data/soundings/<run>.json is a small excerpt (about 250 m level spacing; pressure, height,
+temperature, dewpoint) of a radiosonde sounding from the NOAA National Weather Service upper air
+network, retrieved through the University of Wyoming upper air archive
+(https://weather.uwyo.edu/upperair/sounding.shtml). NWS observations are US government data. The
+archive page states no separate reuse terms; the source and the retrieval URL are in each file.

@@ -1,0 +1,6 @@
+data/orbit/gcat_launch_rows.tsv holds 10 rows copied unchanged from the GCAT launch catalog
+(launch.tsv, https://planet4589.org/space/gcat/tsv/launch/launch.tsv, release dated 2026 Dec 11).
+Data from GCAT (J. McDowell, planet4589.org/space/gcat).
+McDowell, Jonathan C., 2020. General Catalog of Artificial Space Objects, https://planet4589.org/space/gcat
+GCAT is released under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0), copyright 2020 to 2026
+Jonathan McDowell; reuse is allowed with this citation (terms read on the GCAT home page).
