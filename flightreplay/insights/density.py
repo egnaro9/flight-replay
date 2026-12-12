@@ -48,6 +48,8 @@ CAUTION_NEAR = ("the ratios are point values for the sounding time; air density 
 CAUTION_FAR = ("the sounding is more than %s h from launch; the ratios are point values and the "
                "density can differ by several percent (4.4 percent at 12 km between two soundings "
                "12 h apart at Vandenberg, 2026-11-22 12Z and 2026-11-23 00Z)" % NEAR_OFFSET_H)
+RATIO_UNCERTAINTY = ("not quantified: the ratios are point values; the only known size is an example, "
+                     "4.4 percent at 12 km between two Vandenberg soundings 12 h apart, and no bound is given")
 WIND_NOTE = ("wind is ignored: q uses the Earth-relative overlay speed, so it is "
              "relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged")
 
@@ -64,7 +66,7 @@ def _r(x):
 
 
 def _fmt(x):
-    s = ("%.3f" % float(x)).rstrip("0").rstrip(".")
+    s = ("%.6f" % float(x)).rstrip("0").rstrip(".")
     return s if s not in ("", "-0") else "0"
 
 
@@ -352,6 +354,7 @@ def section(doc, ctx):
         "density_source": tag,
         "sounding_offset_h": None if off is None else _r(off),
         "offset_class": None if off is None else ("near" if near else "far"),
+        "ratio_uncertainty": RATIO_UNCERTAINTY,
         "offset_caution": None if off is None else (CAUTION_NEAR if near else CAUTION_FAR),
         "source": rel,
         "note": WIND_NOTE,

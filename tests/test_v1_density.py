@@ -381,3 +381,62 @@ def test_offset_is_carried_and_classed(tmp_path):
     assert "several percent" in far["offset_caution"] and "few percent" in near["offset_caution"]
     fb = run(tmp_path, sounding=make_sounding(offset=7.0))
     assert fb["sounding_offset_h"] is None and fb["offset_class"] is None and fb["offset_caution"] is None
+
+
+# ---- round 17 -------------------------------------------------------------------------
+
+def test_offset_message_shows_enough_decimals(tmp_path):
+    out = run(tmp_path, sounding=make_sounding(offset=6.0001))
+    assert out["status"].startswith("not assessed: USSA76 fallback: sounding is 6.0001 h from launch")
+    assert "more than 6 h" in out["status"]
+    assert d._fmt(6.0001) == "6.0001" and d._fmt(6.0) == "6" and d._fmt(-0.0) == "0"
+    assert d._fmt(11.18) == "11.18" and d._fmt(1 / 3) == "0.333333"
+    assert run(tmp_path, sounding=make_sounding(offset=6.0))["status"] == "assessed"
+
+
+def test_ratio_uncertainty_is_stated_as_not_quantified(tmp_path):
+    for off in (1.0, 5.0):
+        out = run(tmp_path, sounding=make_sounding(offset=off))
+        assert out["ratio_uncertainty"] == d.RATIO_UNCERTAINTY
+        assert out["ratio_uncertainty"].startswith("not quantified")
+        assert "4.4 percent" in out["ratio_uncertainty"] and "no bound is given" in out["ratio_uncertainty"]
+    assert "ratio_uncertainty" in run(tmp_path, sounding=make_sounding(offset=9.0))
+
+
+def test_committed_sounding_files_follow_the_stated_selection_rule():
+    """Checkable from the data files alone: offset = sounding minus launch, 00Z or 12Z, and the
+    closest synoptic time when within the frozen limit; beyond it the section falls back."""
+    import datetime as dt
+    from flightreplay.insights import orbit
+    files = sorted((REPO / "data" / "soundings").glob("*.json"))
+    if not files:
+        pytest.skip("no soundings committed")
+    rows, err = orbit.load_truth(REPO)
+    assert err == ""
+    fmt = "%Y-%m-%d %H:%M:%S"
+    for f in files:
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        launch = dt.datetime.strptime(doc["launch_utc"], fmt)
+        snd = dt.datetime.strptime(doc["sounding_utc"], "%Y-%m-%d %H:%M")
+        assert doc["run"] == f.stem
+        assert snd.hour in (0, 12) and snd.minute == 0
+        assert doc["offset_h"] == pytest.approx((snd - launch).total_seconds() / 3600.0, abs=0.006)
+        day = launch.replace(hour=0, minute=0, second=0)
+        nearest = min((day + dt.timedelta(hours=h) for h in (-12, 0, 12, 24)),
+                      key=lambda c: abs((c - launch).total_seconds()))
+        if abs(doc["offset_h"]) <= d.MAX_OFFSET_H:
+            assert snd == nearest, f.name           # closest synoptic time, never a farther one
+        else:
+            assert abs(doc["offset_h"]) <= 13.0
+        tag = orbit.RUN_TAG.get(f.stem)
+        if tag in rows:
+            g = dt.datetime.strptime(" ".join(rows[tag][0]["Launch_Date"].split()), "%Y %b %d %H%M:%S")
+            assert g == launch, f.name              # launch_utc is the GCAT Launch_Date
+        assert "weather.uwyo.edu" in doc["source"]
+
+
+def test_selection_script_is_shipped_and_states_the_rule():
+    text = (REPO / "scripts" / "fetch_soundings.py").read_text(encoding="utf-8")
+    assert "Selection rule" in text and "closest to the launch first" in text
+    assert "6 h" in text and "OUT = str(Path(__file__)" in text
+    assert "/workspace" not in text
