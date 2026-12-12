@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from . import overlay_checks
+from . import plan
 
 SCHEMA = "flightreplay-insights/1"
 ROUND_DIGITS = 3
@@ -187,6 +188,7 @@ def _events(doc, ctx):
 SECTIONS = [
     ("events", _events),
     (overlay_checks.SECTION_NAME, overlay_checks.section),
+    (plan.SECTION_NAME, plan.section),
 ]
 
 

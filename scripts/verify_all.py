@@ -91,6 +91,9 @@ def main():
                           "--name", n, "--title", c["title"], "--site", c["site"], "--azimuth", str(c["azimuth"])])
         # fails on any nonzero exit; exit 3 (data-quality warnings) is a FAIL for these curated launches
         step(f"pipeline {n}", rc == 0, f"({dt:.0f} s)" + (f" data-quality warnings: {last(out)}" if rc == 3 else f" exit {rc}" if rc else ""))
+    # v1: read-only insights sidecars (runs/<n>/insights.json), after every run so trends see the corpus
+    rc, out, _ = sh([PY, "-m", "flightreplay.cli", "insights", *[f"runs/{n}" for n in todo]])
+    step("insights sidecars (derived checks, telemetry unchanged)", rc == 0, "" if rc == 0 else last(out))
     rc, out, _ = sh([PY, "-m", "flightreplay.cli", "bundle", *[f"runs/{n}" for n in DEMO], "-o", "viewer/data"])
     step("viewer demo data", rc == 0)
 
