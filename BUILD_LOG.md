@@ -968,3 +968,51 @@ Real runs against round 13 (RC 217f85b): only the ss13, ss14 and ss15 booster ME
 | full pytest after the new tests | 744 passed |
 
 Human inputs in round 14: 8:06, 8:34, 8:50, 9:07, 9:18, 9:28 and 9:42 AM ET. Fable calls: none (total spend unchanged, about $58.89).
+
+## Round 15 (cold critic 1 on RC 2044018, NOT APPROVED; Dec 11 11:00 PM ET; one human input; no Claude API calls)
+
+Prompts: the user pointed to /workspace/fr-review/cold1/verdict.md and final/ (six findings). Claude API calls this round: none (0 tokens, $0.00), so the cap of about $20 was not approached; Fable calls none, total Fable spend unchanged at about $58.89.
+
+Fixes (one principle per finding):
+1. C0-F3: a step across a hole of up to STEP_GAP_MAX_S = 10 s is judged like any other step, with the trends taken from the read steps on both sides of the hole. The junction across the hole was never judged before. Samples after an unexplained step are offset, as before.
+2. C1-TB-2: a clockless run that shows comparable gauge values but cannot be compared with a trend on either side is not placed, whatever its length (before, up to 3 strips passed). Only a run with nothing comparable passes, up to 3 strips.
+3. Console summary: peak speed and altitude use read samples only (frozen, offset, recovering, filled and modelled values are not evidence).
+4. C0-F2: Max Q coverage counts interpolated samples as usable (README wording corrected to say so). A read-only rule would have withheld the ss14 and ss15 booster Max Q (3 s gaps of filled samples beside the peak), so the code stays and the run now warns "Max Q uses N interpolated ... samples" with the possible 2 percent shift; the limit is listed in README Limitations.
+5. Anomaly warnings end with "[low confidence: baseline of N flights, threshold at the floor]" for low confidence flags, as the README said.
+6. README corrected: a run with any flag has status flagged even if other items were not assessed; those items stay in the incomplete list and the warnings. Listed as a limit.
+
+Known limit: an offset that starts after a hole longer than 10 s is still not judged at the junction (pinned by a test).
+
+Real runs against round 14 (RC 2044018): every event, withheld entry and sample status of the nine runs is unchanged. Only ss14 changes in warnings: one Max Q fill note, and its 13 anomaly flags now carry the low confidence label.
+
+Tests: tests/test_round15.py (16 tests), each failing on the round 14 code; one round 3 timebase test and one round 14 repro test updated to the new behaviour (the round 14 u432 repro now marks the lagged samples offset from T+112, so the peak is a lower bound at T+108 of 3789 km/h). Full suite: 760 passed. Mutants: 15 new (i01 to i15); the first full run killed 136/140 with h05, i03, i05 and i07 surviving; four tests were added and those four rerun, all killed, so 140/140.
+
+### Round 15 verification
+
+```
+gate15 armed 23:23
+2 mutants start 23:23
+2 mutants end 00:01 killed 136/140; base00 passes
+STOP: mutants
+2b mutant rerun end 00:12 killed 4/4; base00 passes
+2c: 136 killed in full run + 4 killed in rerun = 140/140 (tests only changed in between)
+3 write start 00:12
+3 write end 00:22  23/23 steps passed 
+committed f6fedc6
+4 checks start 00:22
+write 6cae7bc113ab7307 runs-content 16247d1e213a771b
+c1 start 00:22
+c1 end 00:32 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps passed 
+c2 start 00:32
+c2 end 00:42 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps passed 
+5 loo start 00:42
+5 loo end 00:42 rc 0 ss13 starship compared 0 flags [] ss15 starship compared 0 flags [] true leave-one-out: 17 event comparisons, 1 false flags on ng25 
+gate15b steps done 00:42
+write 6cae7bc113ab7307 runs-content 16247d1e213a771b
+c1 start 00:22
+c1 end 00:32 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps passed 
+c2 start 00:32
+c2 end 00:42 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps passed 
+```
+
+The RC rebuild, tests, fresh-clone test, two more --check passes, full mutants, holdout and the six repros are recorded in the final summary written by the final script.
