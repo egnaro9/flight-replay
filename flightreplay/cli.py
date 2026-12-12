@@ -120,8 +120,12 @@ def _summary(doc):
     print(f"{m['title']} [{m['family']}]  clock offset {m['clock_offset_s']} s, "
           f"{m['n_strips']} strips")
     for name, v in doc["vehicles"].items():
-        sp = [(x, t) for x, t in zip(v["speed_kmh"], v["t"]) if x is not None]
-        al = [x for x in v["alt_km"] if x is not None]
+        # round 15 (cold critic C3): only READ samples; frozen, offset, recovering, filled and
+        # modelled values are not evidence, so they are not the peak
+        sst = v.get("speed_status") or ["read"] * len(v["t"])
+        ast = v.get("alt_status") or ["read"] * len(v["t"])
+        sp = [(x, t) for x, t, st in zip(v["speed_kmh"], v["t"], sst) if x is not None and st == "read"]
+        al = [x for x, st in zip(v["alt_km"], ast) if x is not None and st == "read"]
         n_model = sum(1 for s in v["alt_status"] if s == "model")
         line = f"  {name}: {len(v['t'])} s"
         if sp:

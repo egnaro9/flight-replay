@@ -386,22 +386,26 @@ def test_integer_altitude_display_step_is_allowed(monkeypatch):
     assert "clockless_jump" in _integer_altitude_case()
 
 
-def _window_case(last):
-    """Clocked strips within 25 s of the run have no gauge values; the run is off by 1000."""
+def _window_case(last, shift=-1000):
+    """Clocked strips within 25 s of the run have no gauge values; the run is off by `shift`."""
     df = _gf()
     mt = (df["t"] - 100).to_numpy()
     df.loc[((mt >= 125) & (mt < 150)) | ((mt > last) & (mt <= last + 25)), "L1"] = None
     m = _hide(df, 150, last)
-    _bump(df, m, "L1", -1000)
+    _bump(df, m, "L1", shift)
     r, _ = _fit(df)
     return set(r.loc[m, "tb_reason"])
 
 
 def test_trend_window_s(monkeypatch):
-    assert _window_case(152) == {"ok"}               # nothing comparable, 3 strips: passes
-    assert _window_case(153) == {"clockless_jump"}   # nothing comparable, 4 strips: rejected
+    # round 15 (cold critic C1-TB-2): a run that shows gauge values but has nothing comparable
+    # within the window is rejected whatever its length (rounds 3 to 14 let up to 3 strips pass)
+    assert _window_case(152, 0) == {"clockless_jump"}
+    assert _window_case(153, 0) == {"clockless_jump"}
+    assert _window_case(152) == {"clockless_jump"}
     monkeypatch.setattr(timebase, "TREND_WINDOW_S", 40.0)
-    assert _window_case(152) == {"clockless_jump"}   # now compared with strips 26 s away
+    assert _window_case(152, 0) == {"ok"}            # compared with strips 26 s away: consistent
+    assert _window_case(152) == {"clockless_jump"}   # and the one that is off by 1000 is not
 
 
 @pytest.mark.parametrize("n_run,severity,prefix", [(4, "warn", "clockless junk"),

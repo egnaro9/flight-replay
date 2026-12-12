@@ -30,7 +30,7 @@ TREND_ABS_KM = 0.3
 TREND_REL = 0.005
 ALT_INT_STEP_KM = 1.0       # extra tolerance for altitudes displayed in whole km
 COHERENT_MIN_N = 5          # rejected run with this many consecutive continuous speeds: high severity
-NOCOMPARE_MAX_N = 3         # a run with nothing comparable passes only up to this length
+NOCOMPARE_MAX_N = 3         # a run with nothing comparable passes only up to this length (round 15: and only if it shows no comparable gauge value)
 # Aliases so pipeline.py keeps importing; its text will be updated by the director.
 GLITCH_MAX_N = REPLAY_MIN_N
 SHORT_RUN_S = COHERENT_MIN_N
@@ -331,7 +331,12 @@ def _check_clockless(t, off, idx, has, reason, g):
             if final:
                 ncmp += res["after"][0]
                 nbad += res["after"][1]
-            if (not (first or final)) or nbad or (ncmp == 0 and len(part) > NOCOMPARE_MAX_N):
+            # round 15 (cold critic C1-TB-2): a part that shows comparable gauge values but could
+            # be compared with no trend (the clocked strips beside it are dark or too far) is not
+            # placed whatever its length; only a part with nothing comparable passes, up to
+            # NOCOMPARE_MAX_N strips
+            shows = bool(anyc[bounds[k]:bounds[k + 1]].any())
+            if (not (first or final)) or nbad or (ncmp == 0 and (shows or len(part) > NOCOMPARE_MAX_N)):
                 reason[part] = "clockless_jump"
     return brk
 

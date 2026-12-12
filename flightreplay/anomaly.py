@@ -449,7 +449,16 @@ def _fmt_t(t):
 
 
 def flag_warning(flag):
-    """One warning line for a flag, with the evidence."""
+    """One warning line for a flag, with the evidence. Round 15 (cold critic C3): a low
+    confidence flag (a baseline of 2 flights, or a threshold at the floor) says so."""
+    line = _flag_line(flag)
+    if flag.get("confidence") == "low":
+        line += " [low confidence: baseline of %s flights%s]" % (
+            flag.get("n", "?"), ", threshold at the floor" if flag.get("floor_bound") else "")
+    return line
+
+
+def _flag_line(flag):
     if flag.get("kind") == "event":
         return ("anomaly: %s (%s) at %s is %+.1f s from the baseline median %.1f s "
                 "(%s; threshold %.1f s)"

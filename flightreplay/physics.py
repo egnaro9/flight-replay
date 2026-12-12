@@ -709,6 +709,14 @@ def _status_ok(d, name):
     return np.isin(d[name].to_numpy(object).astype(str), ("read", "filled"))
 
 
+def _read_ok(d, name):
+    """True where the status column is read (all True if absent)."""
+    if name not in d:
+        return np.ones(len(d), bool)
+    return d[name].to_numpy(object).astype(str) == "read"
+
+
+MAXQ_FILL_NOTE_S = 2  # round 15: filled samples this close to the peak window are noted (see events)
 MAXQ_MARGIN_S = 10   # usable q samples must reach this far before and after the peak window
 MAXQ_GAP_S = 2       # longest allowed step between consecutive usable q samples in that span
 MAXQ_RULE = (f"also not reported unless usable q samples reach at least {MAXQ_MARGIN_S} s "
@@ -1249,6 +1257,12 @@ def still_mask(mt, v, h, vread, hread, slot=None):
 # of the opposite sign on the same slot) or, if none does, to the end of that contiguous read
 # data are not evidence: speed_status 'offset', excluded like frozen samples.
 STEP_TREND_N = 3
+# round 15 (cold critic C0-F3): the junction across a hole is judged like any other step, with the
+# trends taken from the steps on both sides of it (a step across a hole of g s covers g s of
+# motion, so the band and the allowance scale with dt as for any step). A hole longer than
+# STEP_GAP_MAX_S, the window W within which the gate judges every event, ends the contiguous data
+# as before; the offset persists past it by the existing rule.
+STEP_GAP_MAX_S = 10
 
 
 def step_mask(mt, v, vread, slot=None):
@@ -1263,7 +1277,7 @@ def step_mask(mt, v, vread, slot=None):
     # contiguous same-slot segments of read samples
     segs, cur = [], [idx[0]]
     for p, q in zip(idx[:-1], idx[1:]):
-        if mt[q] - mt[p] > STILL_GAP_S or (slot is not None and slot[q] != slot[p]):
+        if mt[q] - mt[p] > STEP_GAP_MAX_S or (slot is not None and slot[q] != slot[p]):
             segs.append(cur)
             cur = []
         cur.append(q)
@@ -1276,10 +1290,14 @@ def step_mask(mt, v, vread, slot=None):
         dt = np.diff(tt)
         dv = np.diff(xx)
         rate = dv / dt
+        isgap = dt > STILL_GAP_S                     # round 15: a short hole is a step too
+        ng = np.flatnonzero(~isgap)                  # steps that carry a trend
         flags = []                                   # (step index k: between sg[k] and sg[k+1], sign)
         for k in range(len(dv)):
-            bef = rate[max(0, k - STEP_TREND_N):k]
-            aft = rate[k + 1:k + 1 + STEP_TREND_N]
+            j = int(np.searchsorted(ng, k))
+            bef = rate[ng[max(0, j - STEP_TREND_N):j]]
+            j2 = j + 1 if (j < len(ng) and ng[j] == k) else j
+            aft = rate[ng[j2:j2 + STEP_TREND_N]]
             if bef.size < 2 or aft.size < 2:
                 continue
             rb, ra = float(np.median(bef)), float(np.median(aft))
@@ -1739,6 +1757,17 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
     why = _maxq_reason(mt, q_ok, fin_q, i, a, b)
     if why is not None and notes is not None:
         notes.append("Max Q not reported: " + why)
+    if why is None and notes is not None:
+        # round 15 (cold critic C0-F2): interpolated samples count as usable (README), so a
+        # hole of up to the fill limit at the peak is bridged; say so, with the possible shift
+        near = (mt >= mt[a] - MAXQ_FILL_NOTE_S) & (mt <= mt[b] + MAXQ_FILL_NOTE_S)
+        nf = int((near & ~(_read_ok(d, "speed_status") & _read_ok(d, "alt_status"))
+                  & np.isfinite(q)).sum())
+        if nf:
+            notes.append("Max Q uses %d interpolated (filled or modelled) speed or altitude sample%s "
+                         "at or within %d s of its peak window (T+%d..%d); the value can be off by "
+                         "about 2 percent" % (nf, "" if nf == 1 else "s", MAXQ_FILL_NOTE_S,
+                                              int(mt[a]), int(mt[b])))
     if why is None:
         t_mid = int(np.floor(0.5 * (mt[a] + mt[b]) + 0.5))
         e = _event("max_q", "Max Q (window midpoint)", t_mid, q[i], lead,

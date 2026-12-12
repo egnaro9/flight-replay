@@ -75,7 +75,9 @@ claimed time and as a clock glitch otherwise. A strip with no readable clock is 
 on-path clocks lie on both sides within 300 s, and every clockless run, of any length, must
 continue the gauge trend of the clocked strips on both sides (a quadratic fit over at most 6 strips
 within 20 s, tolerance 30 km/h or 0.3 km plus 1 s of the local rate plus 0.5 percent) and be
-continuous inside; across an overlay layout change a speed may continue in the other speed slot. A
+continuous inside. If no trend can be fitted on either side (the clocked strips beside the run are
+dark or more than 20 s away), a run that shows comparable gauge values is not placed, whatever its
+length; only a run with no comparable values is placed, up to 3 strips. Across an overlay layout change a speed may continue in the other speed slot. A
 coherent run that does not (for example a replay with the clock hidden) is dropped with a
 high-severity warning and exit 3. Limits: a hidden-clock replay of data only a few seconds old can
 fall inside the tolerance and pass; a glitch on the last strips of a webcast is used only if the
@@ -93,7 +95,9 @@ readings (a burn change can do that; a swap that no pair confirms is not detecte
 used, and unused pairs are counted in a warning. A left speed above 12000 km/h is never stage 1.
 A stage 1 speed that rises more than 3000 km/h above its MECO value is flagged as a likely stage
 mix-up (exit 3). Max Q is reported only when usable dynamic pressure samples reach at least 10 s
-before and after the peak with no step longer than 2 s; otherwise it is omitted with a `Max Q not
+before and after the peak with no step longer than 2 s between usable samples (read or
+interpolated; a hole of up to the fill limit is bridged, and then the run warns "Max Q uses N
+interpolated samples" with the possible 2 percent shift); otherwise it is omitted with a `Max Q not
 reported` warning. With fewer than 30 in-flight strips on the time base no events are reported at
 all (exit 3). The run name `index` is reserved (it would collide with `index.json` in a bundle),
 and `bundle` accepts a `telemetry.json` only if it has `meta`, `vehicles` and `events`. Every
@@ -115,7 +119,7 @@ What fails closed (recorded as not assessed, printed as a warning, and shown in 
 - an event the pipeline reports only as a lower bound (`bound_only`, see Limitations);
 - a profile hole of 10 s or more, or a profile with less than 90 percent of the baseline seconds present (`low_coverage`).
 
-A run with anything not assessed has status `incomplete` and the viewer shows NOT FULLY ASSESSED.
+A run with anything not assessed and no flag has status `incomplete` and the viewer shows NOT FULLY ASSESSED. A run with any flag has status `flagged` even if other items were not assessed; those items stay listed in `incomplete` and in the warnings ("anomaly check not assessed"), so `flagged` does not mean everything else was assessed.
 
 How good is it? The honest answer is: not validated out of sample for Starship.
 
@@ -123,7 +127,7 @@ How good is it? The honest answer is: not validated out of sample for Starship.
 - Starship has 2 normal flights, so leaving one out leaves a single peer: 0 comparisons. The rule that flags Flight 14 has no out-of-sample validation.
 - Against the frozen file itself no normal flight is flagged. That is in sample by construction (each normal is part of its own threshold) and is not evidence of a low false alarm rate. The test `test_frozen_threshold_other_flight_median_check_in_sample` recomputes only the median on the other flights with the frozen threshold; it is not leave-one-out.
 
-Thin baselines. Every Starship event has 2 baseline flights (ship apogee 1); Falcon boostback, SECO and stage 2 apogee have 2, stage separation, SES-1 and stage 2 peak speed 3, the rest 6. With 2 flights the threshold is 3 times half their difference, floored at 3 s; four of the seven Starship event thresholds sit at that floor (ship apogee has none), and the profile bands are nearly as tight (shifting all of ss15 by 3 s, a plausible normal variation, gives 9 flags on the current code, 10 before the round 5 status fix). Every flag from a baseline of 2 flights, or with the threshold at the floor, is labelled low confidence in `telemetry.json` (`confidence`, `n`, `floor_bound`), in the warnings and in the viewer; this is presentation only, the thresholds are unchanged. The Falcon stage 1 peak-speed check has a 657 s threshold (u432's peak is a descent sample at T+6:09) and cannot flag anything; runs list it under `uninformative`.
+Thin baselines. Every Starship event has 2 baseline flights (ship apogee 1); Falcon boostback, SECO and stage 2 apogee have 2, stage separation, SES-1 and stage 2 peak speed 3, the rest 6. With 2 flights the threshold is 3 times half their difference, floored at 3 s; four of the seven Starship event thresholds sit at that floor (ship apogee has none), and the profile bands are nearly as tight (shifting all of ss15 by 3 s, a plausible normal variation, gives 9 flags on the current code, 10 before the round 5 status fix). Every flag from a baseline of 2 flights, or with the threshold at the floor, is labelled low confidence in `telemetry.json` (`confidence`, `n`, `floor_bound`), with the text "[low confidence: baseline of N flights]" at the end of the warning line, and in the viewer; this is presentation only, the thresholds are unchanged. The Falcon stage 1 peak-speed check has a 657 s threshold (u432's peak is a descent sample at T+6:09) and cannot flag anything; runs list it under `uninformative`.
 
 Flight 14, assessed after the freeze: 13 flags, all low confidence by that rule (n = 2).
 
@@ -431,7 +435,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 744 tests.
+Test suite: 756 tests.
 
 <!-- verify_all:end -->
 
@@ -549,7 +553,10 @@ error; it is fixed in the current code.
   wrong one.
 - Max Q is not part of the read-sample window rule (it has its own coverage rule, see above). A
   hole of 1 or 2 s beside the peak window is allowed and can shift the reported value by about
-  1 to 1.5 percent.
+  1 to 1.5 percent. Round 15: interpolated samples count as usable, so a longer hole at the peak
+  (up to the fill limit, 5 s) is also bridged and the shift can reach about 2 percent; the run
+  then carries a "Max Q uses N interpolated samples" warning (ss14 booster has one such sample).
+  Making the rule read-only would have withheld the ss14 and ss15 booster Max Q.
 - Frozen or flickering overlay (round 9, `physics.still_mask`; replaces the round 8 rule of 10 s
   of exactly repeated values, which was longer than the 5 s quiet window that confirms a SECO).
   Read samples of one stage are "implausibly still" and get the status `frozen` (all but the

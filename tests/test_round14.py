@@ -151,7 +151,14 @@ def test_r14_1_lagged_peak_with_an_offset_rival_is_a_bound(rt14):
     pk = _ev(d, "peak_speed", "stage1")
     assert pk and pk[0]["bound"] == "lower"
     w = [x for x in d["events_withheld"] if x["key"] == "peak_speed" and x.get("vehicle") == "stage1"]
-    assert w and "7960" in w[0]["reason"] and "offset" in w[0]["reason"]
+    # round 15: the 4 s lag after the hole at T+109..111 is now judged as a step (C0-F3), so the
+    # samples from T+112 are offset (not evidence) and the peak is the last read value, a lower
+    # bound; the round 14 reason (an offset rival of 7960 at T+369) no longer arises on this
+    # repro; the rule itself is pinned by the synthetic tests below
+    assert pk[0]["t"] == 108 and pk[0]["value"] == 3789.0
+    assert w and "data ends" in w[0]["reason"]
+    v = d["vehicles"]["stage1"]
+    assert all(st == "offset" for t, st in zip(v["t"], v["speed_status"]) if 112 <= t <= 200)
 
 
 # ---- rule 9 (round 14): a cutoff is exact only if the overlay shows thrust up to it
