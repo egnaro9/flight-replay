@@ -292,7 +292,9 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     e, i = orb["hypothesis_earth_relative"], orb["hypothesis_inertial"]
     L.append("\n### Orbit check (Starlink 15-18, SECO-1)\n")
     L.append("This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and "
-             "inertial speed. The 25 km pass threshold was chosen after seeing the result.\n")
+             "inertial speed. The 25 km pass threshold of this check was chosen after seeing the result on this launch, "
+             "so it has no independent justification; the v1 insights orbit_truth verdict does not use it and takes its "
+             "range from the display quantization alone (see v1 insights).\n")
     if not orb.get("assessed", True):   # round 12 (R12-3): f9b SECO is withheld
         L.append("**Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made: "
                  f"{orb['state_source']}.\n")
