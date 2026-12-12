@@ -59,7 +59,7 @@ def test_constants_pinned():
     assert d.SECTION_NAME == "density"
     assert d.RD == 287.05
     assert d.EPSILON == 0.622
-    assert d.MAX_OFFSET_H == 12.0
+    assert d.MAX_OFFSET_H == 6.0 and d.NEAR_OFFSET_H == 3.0
     assert d.MIN_TOP_KM == 15.0
     assert d.MAX_BOTTOM_KM == 1.0
     assert d.MAX_LEVEL_GAP_KM == 2.0
@@ -176,10 +176,11 @@ def test_fallback_no_file(tmp_path):
 
 
 def test_fallback_offset_boundary(tmp_path):
-    assert run(tmp_path, sounding=make_sounding(offset=12.0))["status"] == "assessed"
-    assert run(tmp_path, sounding=make_sounding(offset=-12.0))["status"] == "assessed"
-    assert_fallback(run(tmp_path, sounding=make_sounding(offset=12.01)), "more than 12 h")
-    assert_fallback(run(tmp_path, sounding=make_sounding(offset=-12.01)), "more than 12 h")
+    assert run(tmp_path, sounding=make_sounding(offset=6.0))["status"] == "assessed"
+    assert run(tmp_path, sounding=make_sounding(offset=-6.0))["status"] == "assessed"
+    assert_fallback(run(tmp_path, sounding=make_sounding(offset=6.01)), "more than 6 h")
+    assert_fallback(run(tmp_path, sounding=make_sounding(offset=-6.01)), "more than 6 h")
+    assert_fallback(run(tmp_path, sounding=make_sounding(offset=11.6)), "more than 6 h")   # R16-2 nrol
     s = make_sounding()
     s["offset_h"] = None
     assert_fallback(run(tmp_path, sounding=s), "offset_h missing")
@@ -329,22 +330,24 @@ def test_bad_track_arrays_withheld(tmp_path):
     assert v["max_q_sounding"]["status"].startswith("withheld: sample times")
 
 
-def test_committed_ss14_sounding():
+def test_committed_ss14_is_beyond_the_frozen_offset_and_falls_back():
     path = REPO / "data" / "soundings" / "ss14.json"
     if not path.is_file():
         pytest.skip("data/soundings/ss14.json not committed")
-    before = path.read_bytes()
     out = d.section({}, {"run_dir": REPO / "runs" / "ss14", "root": REPO, "name": "ss14"})
-    assert path.read_bytes() == before
-    assert out["status"] == "assessed"
-    assert out["density_source"] == (
-        "sounding 72250 BRO Brownsville TX 2026-09-29 00:00 (11.18 h from launch)")
-    assert out["profile"]["top_km"] == 31.831
-    assert out["profile"]["above_top"] == "USSA76 scaled above 31.831 km"
-    for r in out["ratios"]:
-        assert r["status"] == "assessed"
-        assert 0.85 < r["ratio"] < 1.15
-    assert out["vehicles"] == []
+    assert out["status"].startswith("not assessed: USSA76 fallback: sounding is 11.18 h from launch")
+    assert out["sounding_offset_h"] is None
+
+
+def test_committed_nrol_uses_the_sounding_closest_to_launch():
+    # R16-2: the 12Z sounding 0.4 h before launch, not the 00Z one 11.6 h after
+    path = REPO / "data" / "soundings" / "nrol.json"
+    if not path.is_file():
+        pytest.skip("data/soundings/nrol.json not committed")
+    out = d.section({}, {"run_dir": REPO / "runs" / "nrol", "root": REPO, "name": "nrol"})
+    assert out["status"] == "assessed" and out["sounding_offset_h"] == -0.4
+    assert out["offset_class"] == "near"
+    assert "2026-11-22 12:00" in out["density_source"]
 
 
 def test_build_leaves_telemetry_unchanged():
@@ -368,3 +371,13 @@ def test_build_leaves_telemetry_unchanged():
     for v in sec["vehicles"]:
         for k in ("max_q_sounding", "max_q_telemetry", "comparison", "ratio_at_max_q"):
             assert isinstance(v[k]["status"], str) and isinstance(v[k]["source"], str)
+
+
+def test_offset_is_carried_and_classed(tmp_path):
+    near = run(tmp_path, sounding=make_sounding(offset=-3.0))
+    far = run(tmp_path, sounding=make_sounding(offset=3.01))
+    assert (near["sounding_offset_h"], near["offset_class"]) == (-3.0, "near")
+    assert (far["sounding_offset_h"], far["offset_class"]) == (3.01, "far")
+    assert "several percent" in far["offset_caution"] and "few percent" in near["offset_caution"]
+    fb = run(tmp_path, sounding=make_sounding(offset=7.0))
+    assert fb["sounding_offset_h"] is None and fb["offset_class"] is None and fb["offset_caution"] is None

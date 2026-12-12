@@ -24,7 +24,8 @@ from .. import physics
 SECTION_NAME = "density"
 RD = 287.05                 # J/(kg K), dry air gas constant
 EPSILON = 0.622             # ratio of molar masses, water vapour / dry air
-MAX_OFFSET_H = 12.0         # sounding further than this from launch: fallback
+MAX_OFFSET_H = 6.0          # frozen up front: half the 12 h interval between synoptic soundings, so the closer of two is never further; beyond it: fallback
+NEAR_OFFSET_H = 3.0         # within this the sounding is classed near, beyond it (to MAX_OFFSET_H) far
 MIN_TOP_KM = 15.0           # sounding top below this: fallback
 MAX_BOTTOM_KM = 1.0         # lowest sounding level above this: fallback
 MAX_LEVEL_GAP_KM = 2.0      # larger gap between adjacent levels: fallback
@@ -42,6 +43,11 @@ FALLBACK = "USSA76 fallback: "
 STATUS_OK = "assessed"
 EVIDENCE_READ = "read"
 EVIDENCE_FILLED = "filled (labelled, not direct evidence)"
+CAUTION_NEAR = ("the ratios are point values for the sounding time; air density changes between "
+                "soundings, so they carry an uncertainty of a few percent that is not quantified here")
+CAUTION_FAR = ("the sounding is more than %s h from launch; the ratios are point values and the "
+               "density can differ by several percent (4.4 percent at 12 km between two soundings "
+               "12 h apart at Vandenberg, 2026-11-22 12Z and 2026-11-23 00Z)" % NEAR_OFFSET_H)
 WIND_NOTE = ("wind is ignored: q uses the Earth-relative overlay speed, so it is "
              "relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged")
 
@@ -140,7 +146,7 @@ def parse_profile(raw):
         "top_km": top, "bottom_km": bottom,
         "scale_top": rhos[-1] / u_top, "scale_bottom": rhos[0] / u_bot,
         "levels_used": len(hs), "levels_skipped": skipped, "levels_dry": dry,
-        "levels_dewpoint_capped": capped, "tag": tag,
+        "levels_dewpoint_capped": capped, "tag": tag, "offset_h": float(off),
         "above": "USSA76 scaled above %s km" % _fmt(top),
         "below": "USSA76 scaled below %s km" % _fmt(bottom),
     }, ""
@@ -339,9 +345,14 @@ def section(doc, ctx):
             "comparison": _comparison(snd, tel),
             "ratio_at_max_q": _ratio_item(prof, snd["alt_km"] if why is None else None, rel, why),
         })
+    off = None if prof is None else prof["offset_h"]
+    near = off is not None and abs(off) <= NEAR_OFFSET_H
     return {
         "status": STATUS_OK if prof is not None else "not assessed: " + tag,
         "density_source": tag,
+        "sounding_offset_h": None if off is None else _r(off),
+        "offset_class": None if off is None else ("near" if near else "far"),
+        "offset_caution": None if off is None else (CAUTION_NEAR if near else CAUTION_FAR),
         "source": rel,
         "note": WIND_NOTE,
         "profile": profile,
