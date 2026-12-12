@@ -64,7 +64,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (918 tests). It then rewrites the results block in "How
+broken-reader fleet and the test suite (934 tests). It then rewrites the results block in "How
 well it works". CI runs it with `--check`, which fails if this README no longer matches byte for
 byte.
 
@@ -594,7 +594,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 918 tests.
+Test suite: 934 tests.
 
 <!-- verify_all:end -->
 
