@@ -971,7 +971,7 @@ Human inputs in round 14: 8:06, 8:34, 8:50, 9:07, 9:18, 9:28 and 9:42 AM ET. Fab
 
 ## Round 15 (cold critic 1 on RC 2044018, NOT APPROVED; Dec 11 11:00 PM ET; one human input; no Claude API calls)
 
-Prompts: the user pointed to [REDACTED-WORKDIR]/fr-review/cold1/verdict.md and final/ (six findings). Claude API calls this round: none (0 tokens, $0.00), so the cap of about $20 was not approached; Fable calls none, total Fable spend unchanged at about $58.89.
+Prompts: the user pointed to the cold critic 1 verdict file and the final folder (internal review notes, not shipped) (six findings). Claude API calls this round: none (0 tokens, $0.00), so the cap of about $20 was not approached; Fable calls none, total Fable spend unchanged at about $58.89.
 
 Fixes (one principle per finding):
 1. C0-F3: a step across a hole of up to STEP_GAP_MAX_S = 10 s is judged like any other step, with the trends taken from the read steps on both sides of the hole. The junction across the hole was never judged before. Samples after an unexplained step are offset, as before.

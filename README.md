@@ -130,14 +130,16 @@ withheld and the ones that still pass undetected. Fixtures are under `tests/fixt
 
 Each run also has `runs/<n>/insights.json`. It is built from `telemetry.json` and the outside
 sources above, and it changes nothing in `telemetry.json`. Every number in it carries its source
-and a status. Anything uncertain is withheld with a reason or given as a bound. Sections:
+and a status. Anything uncertain is withheld with a reason or given as a bound, with one stated
+exception: the density ratios are point values whose uncertainty is not quantified (each density
+section says so, and it is listed under the known limits below). Sections:
 
 | section | contents |
 |---|---|
 | `events` | each event as exact, bound or withheld (with the reason), beside the same event on past flights of the family |
 | `overlay_checks` | consistency checks on the overlay readings; flags only, they never change a value |
 | `plan_vs_actual` | derived event times against the archived SpaceX nominal timeline |
-| `orbit_truth` | the state after SECO propagated to an orbit and compared with GCAT elements, only where SECO is exact; otherwise not assessed, with the reason |
+| `orbit_truth` | the state after SECO propagated to an orbit and compared with GCAT elements, only where SECO is exact; the result is a range from display rounding and a verdict of "not contradicted" or "not determinable" with the reason; otherwise not assessed |
 | `density` | air density from the radiosonde sounding, or a labelled USSA76 fallback when no sounding is available |
 | `trends` | event times and values across the flights of a family |
 | `engine_inferred` | quantities inferred about the engines from speed and altitude; always labelled inferred, always given with ranges |
@@ -1068,8 +1070,10 @@ error; it is fixed in the current code.
   and are not modelled.
 - Soundings are not taken at the launch time or place. For each run the sounding closest in time
   to the launch is used (data/soundings, chosen from the station's 00Z and 12Z soundings of the
-  launch day and neighbours; a sounding must also reach 15 km, start below 1 km and have no gap
-  over 2 km). It must be within 6 h of the launch, a limit fixed in advance as half the 12 h
+  launch day and neighbours; `scripts/fetch_soundings.py` states the rule, and a test checks every
+  file against it: nearest 00Z or 12Z time, offset equal to sounding minus launch, launch time
+  equal to the GCAT Launch_Date; a sounding must also reach 15 km, start below 1 km and have no
+  gap over 2 km). It must be within 6 h of the launch, a limit fixed in advance as half the 12 h
   interval between soundings; beyond that the section is a labelled USSA76 fallback (ss14, whose
   nearest Brownsville sounding is 11.2 h away, and which therefore uses USSA76). Within 3 h the
   offset class is "near", from 3 to 6 h "far"; both carry a caution and the offset in
@@ -1088,18 +1092,29 @@ error; it is fixed in the current code.
   not used. The comparison is a consistency check, not an accuracy measurement.
 - The `orbit_truth` verdict has no tolerance. The flight path angle comes from a line fit of
   altitudes that the overlay shows in whole km (0.1 km below 100 km), so one display step changes
-  the angle by up to about 1 degree on Starship. The section evaluates the orbit at the extremes of
-  the display rounding of angle, altitude and speed (21 angles by 3 altitudes by 3 speeds) and
-  reports the resulting apogee and perigee ranges. The verdict is "inconsistent" only when the
-  published apogee lies entirely outside the apogee range, "not contradicted" when it lies inside,
-  and "not determinable" when some state in the range has no bound orbit. "Not contradicted" is
-  weaker than agreement: on ss13, ss14 and ss15 the apogee ranges are 144 to 219 km, 160 to 337 km
-  and 169 to 372 km against 195, 278 and 278 km published, so the check cannot tell a good
-  insertion from a poor one. The speed check is separate: the overlay speed minus the speed the
-  published orbit implies at the cutoff radius is -16.5, -39.5 and -44.0 km/h on ss13, ss14 and
-  ss15 (0.06 to 0.17 percent); the 1 km/h display step does not explain them and this README
-  does not claim a cause. The latitude used (from the approximate ground track) is not propagated
-  into the range.
+  the angle by up to about 1 degree on Starship. The speed is the median of the exact (read)
+  speed samples from 2 s to 6 s after the SECO event, the post cutoff plateau; the speed at the
+  event itself is 6 to 12 km/h lower on the three Starship flights (the speed is still rising there). The window, a minimum of
+  3 samples and a maximum spread of 6 km/h were fixed before any flight was scored with them; if
+  the plateau is not found the section is not assessed. The speed range is the plateau minimum and
+  maximum, each +- 0.5 km/h. The section evaluates the orbit at the extremes of the display
+  rounding of angle, altitude and speed (21 angles by 3 altitudes by 3 speeds) and reports the
+  apogee and perigee ranges. It then searches the whole display box for the one state whose
+  perigee and apogee are both closest to the published pair. The verdict is "not contradicted"
+  when that pair is reachable (each within 0.5 km, GCAT lists whole km) and "not determinable"
+  when it is not, or when some state in the range has no bound orbit. A miss never produces a
+  claim that the published orbit is wrong, because the speed definition (Earth-relative with the
+  co-rotation removed) is an assumption. On ss13, ss14 and ss15 the published orbit lies outside
+  the display box: the best joint miss is 2.1, 13.5 and 12.9 km, the overlay speed range lies
+  8.0, 33.0 and 31.5 km/h below the speed the published orbit implies at the cutoff radius (plateau
+  speed minus implied speed: -8.5, -33.5 and -32.0 km/h), and the apogee ranges are 144 to 221 km,
+  160 to 339 km and 170 to 376 km against 195, 278 and 278 km published. This README does not claim
+  a cause for the gap. The latitude used (from the approximate ground track) is not propagated
+  into the range, the speed is taken at the plateau while altitude and angle are taken at the
+  event, and "not contradicted" would be weaker than agreement.
+- The density ratios are point values. Their uncertainty is not quantified. The only known size is
+  an example (4.4 percent at 12 km between two Vandenberg soundings 12 h apart); the sounding is
+  from a station, not the flight path, and winds are not modelled. No bound is given.
 - Engine inferences are not engine telemetry. `engine_inferred` is computed from overlay speed
   and altitude under stated assumptions. It is always labelled inferred and given as a range. It
   says nothing measured about any engine.
