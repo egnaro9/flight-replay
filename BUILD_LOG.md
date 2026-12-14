@@ -1096,3 +1096,14 @@ One principle per finding:
    example labelled as not reproducible from this repository; a lower bound booster MECO reported
    as a bound; README mutant text corrected.
 
+
+Verification of the round 19 fixes (Dec 14, local tree before this note was added):
+- `verify_all.py` write pass: 23 of 23 steps, pytest 951 passed.
+- `verify_all.py --check --quick` on a clean tree: 25 of 25 steps passed; every regenerated file
+  equals the committed file (628 files; the 9 chart images differ in bytes only).
+- Tamper run: a copy with a faked ss15 orbit verdict ("not contradicted") committed in
+  `runs/ss15/insights.json` failed --check on "every regenerated file equals the committed file"
+  (24 of 25), naming that file.
+- Planted bugs `dev/mut/mutants_r19.py`: 21 of 21 caught, base00 passes.
+- Not rerun: the full `mutants_r9` list (215 entries, several hours); the round 17 results stand
+  for the code it covers. The --check mutation step (cleaning, 1538 of 1597) passed.
