@@ -5,6 +5,7 @@ each function returns the JSON value stored under that name. Later features
 append sections. The "events" section is a list, one entry per event or
 withheld event.
 """
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -200,6 +201,11 @@ SECTIONS = [
 ]
 
 
+def telemetry_sha256(path):
+    """Round 19 (R18 N2): the hash that ties an insights file to the telemetry it was built from."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def build(run_dir, root=None):
     run_dir = Path(run_dir)
     doc = _load_json(run_dir / "telemetry.json")
@@ -209,6 +215,8 @@ def build(run_dir, root=None):
     out = {
         "schema": SCHEMA, "name": ctx["name"],
         "family": ctx["family"], "family_source": ctx["family_source"],
+        # round 19 (R18 N2): bundle and the viewer drop insights whose hash differs
+        "telemetry_sha256": telemetry_sha256(run_dir / "telemetry.json"),
     }
     for name, fn in SECTIONS:
         out[name] = fn(doc, ctx)

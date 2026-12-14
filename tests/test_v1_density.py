@@ -126,6 +126,12 @@ def test_assessed_synthetic(tmp_path):
     cmp_ = v["comparison"]
     assert cmp_["status"] == "assessed"
     assert cmp_["t_delta_s"] == 1.0
+    # round 19 (R18 N3): the Max Q time is a window of samples within 1 percent of the peak
+    peak = expected_q(63.0)
+    inside = [float(t) for t in range(121) if expected_q(float(t)) >= 0.99 * peak]
+    assert mq["t_window"] == [min(inside), max(inside)] and min(inside) < 63.0 < max(inside)
+    assert inside == [float(t) for t in range(int(min(inside)), int(max(inside)) + 1)]
+    assert cmp_["t_delta_range_s"] == [min(inside) - 62.0, max(inside) - 62.0]
     assert cmp_["q_delta_kpa"] == round(mq["q_kpa"] - 60.0, 3)
     assert cmp_["q_ratio_sounding_over_telemetry"] == round(mq["q_kpa"] / 60.0, 3)
     assert v["ratio_at_max_q"]["status"] == "assessed"
@@ -335,7 +341,9 @@ def test_committed_ss14_is_beyond_the_frozen_offset_and_falls_back():
     if not path.is_file():
         pytest.skip("data/soundings/ss14.json not committed")
     out = d.section({}, {"run_dir": REPO / "runs" / "ss14", "root": REPO, "name": "ss14"})
-    assert out["status"].startswith("not assessed: USSA76 fallback: sounding is 11.18 h from launch")
+    # round 19 (R18 N5): a closer 12Z sounding is listed as not used, so the selection is not verified
+    assert out["status"].startswith("not assessed: USSA76 fallback: selection rule not verified")
+    assert "2026-09-28 12:00" in out["status"]
     assert out["sounding_offset_h"] is None
 
 
@@ -399,7 +407,8 @@ def test_ratio_uncertainty_is_stated_as_not_quantified(tmp_path):
         out = run(tmp_path, sounding=make_sounding(offset=off))
         assert out["ratio_uncertainty"] == d.RATIO_UNCERTAINTY
         assert out["ratio_uncertainty"].startswith("not quantified")
-        assert "4.4 percent" in out["ratio_uncertainty"] and "no bound is given" in out["ratio_uncertainty"]
+        assert "about 4 percent" in out["ratio_uncertainty"] and "no bound is given" in out["ratio_uncertainty"]
+        assert "not in this repository" in out["ratio_uncertainty"]
     assert "ratio_uncertainty" in run(tmp_path, sounding=make_sounding(offset=9.0))
 
 
@@ -424,10 +433,20 @@ def test_committed_sounding_files_follow_the_stated_selection_rule():
         day = launch.replace(hour=0, minute=0, second=0)
         nearest = min((day + dt.timedelta(hours=h) for h in (-12, 0, 12, 24)),
                       key=lambda c: abs((c - launch).total_seconds()))
-        if abs(doc["offset_h"]) <= d.MAX_OFFSET_H:
-            assert snd == nearest, f.name           # closest synoptic time, never a farther one
+        # round 19 (R18 N5): the nearest rule is checked for every file, whatever its offset.
+        # A file whose sounding is not the nearest synoptic time must list every closer one under
+        # closer_candidates_not_used, and the density section must then refuse it.
+        closer = sorted(c for c in (day + dt.timedelta(hours=h) for h in (-12, 0, 12, 24))
+                        if abs((c - launch).total_seconds()) < abs((snd - launch).total_seconds()))
+        listed = sorted(dt.datetime.strptime(c["sounding_utc"], "%Y-%m-%d %H:%M")
+                        for c in doc.get("closer_candidates_not_used", []))
+        assert listed == closer, f.name
+        if closer:
+            prof, why = d.parse_profile(doc)
+            assert prof is None and why.startswith("selection rule not verified"), f.name
         else:
-            assert abs(doc["offset_h"]) <= 13.0
+            assert snd == nearest, f.name           # closest synoptic time, never a farther one
+        assert abs(doc["offset_h"]) <= 13.0
         tag = orbit.RUN_TAG.get(f.stem)
         if tag in rows:
             g = dt.datetime.strptime(" ".join(rows[tag][0]["Launch_Date"].split()), "%Y %b %d %H%M:%S")
@@ -440,3 +459,24 @@ def test_selection_script_is_shipped_and_states_the_rule():
     assert "Selection rule" in text and "closest to the launch first" in text
     assert "6 h" in text and "OUT = str(Path(__file__)" in text
     assert "/workspace" not in text
+
+
+def test_a_closer_unused_sounding_is_refused_even_within_the_offset_limit():
+    """Round 19 (R18 N5): fail closed when the selection cannot be shown to follow the rule."""
+    doc = {"columns": list(d.COLUMNS), "levels": [], "offset_h": 4.0,
+           "closer_candidates_not_used": [{"sounding_utc": "2026-01-01 12:00", "offset_h": -1.0}]}
+    prof, why = d.parse_profile(doc)
+    assert prof is None and "selection rule not verified" in why and "2026-01-01 12:00" in why
+
+
+def test_peak_window_reaching_the_edge_is_withheld(tmp_path):
+    """Round 19 (R18 N3): the peak sample is inside, but the 1 percent window runs to the edge."""
+    peak = expected_q(63.0)
+    inside = [t for t in range(121) if expected_q(float(t)) >= 0.99 * peak]
+    doc = make_doc()
+    veh = doc["vehicles"]["ship"]
+    for k in list(veh):
+        veh[k] = veh[k][min(inside) + 1:]
+    mq = run(tmp_path, doc=doc)["vehicles"][0]["max_q_sounding"]
+    assert mq["status"].startswith("withheld: q within 1 percent of its peak reaches the edge")
+    assert mq["t"] is None and mq["t_window"] is None

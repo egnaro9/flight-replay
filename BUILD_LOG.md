@@ -1,7 +1,7 @@
 # Flight Replay build log
 
 Honest log. Director: Grok Bot (spec, review, run, verify, glue code). Code writer: claude-fable-5-2 via the Anthropic API. The API key was never printed or written to any file.
-All times are America/New_York (ET), Dec 3 to Dec 4, 2026.
+All times are America/New_York (ET). The build ran from Dec 3, 2026 (11:50 PM ET) to Dec 12 (rounds 1 to 17); rounds 18 and 19 followed on Dec 14. The header above describes rounds 1 to 15; the sections from "v1 insights" on say who did each later step.
 
 ## Human input from Erik (running count)
 - Before this run: 1 go-ahead exchange (Dec 3, about 11:49 PM ET) to use Erik's Anthropic API access.
@@ -1016,3 +1016,83 @@ c2 end 00:42 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps pa
 ```
 
 The RC rebuild, tests, fresh-clone test, two more --check passes, full mutants, holdout and the six repros are recorded in the final summary written by the final script.
+
+## v1 insights (Dec 12, 2:18 AM to 3:32 AM ET; Grok Bot directing on its own computer)
+
+Written in round 19 from the git history and the review files on the build machine, because the
+v1 work and rounds 16 and 17 were not logged here when they happened. Their prompts, raw outputs,
+token use and spend were not recorded in this repository and are not reconstructed.
+
+Commits: 0c1ce22 (viewer hover readout and event panel, insights sidecar, overlay checks, cached
+GCAT rows and soundings), aacacd3 (plan versus actual, verify_all insights step), ba80116 (orbit
+truth from GCAT, sounding density with a labelled USSA76 fallback, trends), 78b7485 (engine
+inferences, README), 833121e (README test count), 1628ead (verify write).
+
+## Round 16 (red team on the v1 tree, NOT APPROVED; Dec 12)
+
+Run by Grok Bot on the same computer as the fixes, with one Claude Opus call that scored 7 claims
+as a second opinion. Findings: R16-1 high, the orbit flight path angle carries a display
+uncertainty worth about 80 km of apogee against a 25 km tolerance; R16-2 medium, the nrol density
+used a sounding 11.6 h after launch although a 12Z sounding near launch existed; R16-3 low, a
+build machine path in this log.
+
+Fixes: 7beedc4 (orbit range from display quantization at the extremes, verdict from the range,
+no tolerance), 12dbe84 (closest sounding, frozen 6 h limit, offset class and caution; nrol and
+ng25 12Z cached), 96616aa (README limits, path redacted), f8b2b08 (mutants), 7c7c8b9 (verify
+write).
+
+## Round 17 (red team, NOT APPROVED; Dec 12)
+
+Run by Grok Bot on the same computer as the fixes, with the red team's mutants running there at
+the same time as the fix work. Findings: R17-1 medium and R17-2 medium (the orbit verdict and the
+speed taken at the cutoff instant), R17-3 low (density uncertainty wording), plus notes.
+
+Fixes: d34e0a7 (speed from the post cutoff plateau with a frozen window; joint perigee and apogee
+reachability; "not determinable" with the miss instead of an apogee-only verdict), cfe2ace
+(density ratio uncertainty stated as not quantified, offset message decimals, sounding selection
+script shipped, rule test over the data files), 728c656 (README limits), 341b93d (insights
+regenerated), 36c550e (mutants), af7418e (README test count 934), f21fe56 (verify write).
+
+## Round 18 (red team, fresh independent reviewer, NOT APPROVED; Dec 14)
+
+Run by Claude at Erik's request, from a fresh clone of f21fe56 by a reviewer with no history and
+no access to earlier notes. R17-1, R17-2 and R17-3 resolved. Findings:
+- N1 high: `verify_all.py --check` compared only the README results block; it rewrote runs,
+  insights and viewer data in place without comparing them, and numbers in the Limitations section
+  were not guarded. A faked ss15 orbit verdict and a faked README sentence both passed.
+- N2 medium: a stale `insights.json` (built from an earlier `telemetry.json`) was bundled and the
+  viewer preferred its event times.
+- N3 medium: the density section gave the sounding Max Q time as a single argmax although q is
+  within 1 percent of its peak for 4 to 8 s.
+- N4 medium: this log ended at round 15, and the README said the build was one overnight session.
+- N5 medium: ss14 used the next-day 00Z sounding (11.2 h after launch) while the same-day 12Z one
+  is 0.8 h away, and the selection test checked "nearest" only within 6 h.
+- N6 to N10 low: orbit speed and altitude taken at different times, stale orbit docstring and an
+  unused apogee-only helper, the unreproducible 4.4 percent example, the ss15 hot staging status
+  calling a lower bound "withheld or missing", and the README's 18 parameter mutants against a
+  harness of 215.
+
+## Round 19 fixes (Dec 14; Claude, at Erik's request; local branch fix-r18, not pushed)
+
+One principle per finding:
+1. N1: `verify_all.py --check` needs a clean git tree and fails if any file in the tree differs
+   after the run (chart.png images compared by image size only, because matplotlib output differs
+   between versions). README sentences outside the results block that carry pipeline numbers sit
+   between `<!-- gen:NAME -->` markers and are rendered by `scripts/readme_fragments.py`; --check
+   and a test compare them.
+2. N2: `insights.json` records `telemetry_sha256`; the pipeline deletes an old `insights.json`
+   when it rewrites `telemetry.json`; bundle copies insights only when the hash matches and removes
+   an older copy; the viewer checks the hash before showing insights.
+3. N3: the sounding Max Q time is a window (`t_window`, q within 1 percent of the peak) and the
+   difference from the telemetry Max Q a range (`t_delta_range_s`); a window that reaches the edge
+   of the usable samples is withheld. The 1 percent level was set here, after the round 18 review.
+4. N5: a sounding file that lists a closer synoptic sounding it did not use is refused. ss14.json
+   lists the same-day 12Z one; why it was not used was not recorded, and the archive was not
+   reachable from this machine. The selection test checks "nearest" for every file.
+5. N4: this log gained the sections above; README "How this was built" corrected.
+6. N6: `timing_check` repeats the joint orbit search with altitude and angle fitted at the
+   plateau middle; "not contradicted" needs both timings.
+7. N7 to N10: orbit docstring and later-burn note corrected, `apogee_in_range` removed; the 4 percent
+   example labelled as not reproducible from this repository; a lower bound booster MECO reported
+   as a bound; README mutant text corrected.
+

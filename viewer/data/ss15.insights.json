@@ -18,7 +18,7 @@
    "status": "assessed",
    "top_km": 31.666
   },
-  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example, 4.4 percent at 12 km between two Vandenberg soundings 12 h apart, and no bound is given",
+  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example measured during the build, about 4 percent at 12 km between two Vandenberg soundings 12 h apart (one of them is not in this repository), and no bound is given",
   "ratios": [
    {
     "alt_km": 5.0,
@@ -58,6 +58,10 @@
      "q_ratio_sounding_over_telemetry": 1.021,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "assessed",
+     "t_delta_range_s": [
+      4.0,
+      12.0
+     ],
      "t_delta_s": 7.0
     },
     "max_q_sounding": {
@@ -72,7 +76,12 @@
      "speed_kmh": 1816.0,
      "speed_status": "read",
      "status": "assessed",
-     "t": 71.0
+     "t": 71.0,
+     "t_window": [
+      68.0,
+      76.0
+     ],
+     "t_window_rule": "contiguous samples with q within 1 percent of the peak; t is the single highest sample inside it and is not more precise than the window"
     },
     "max_q_telemetry": {
      "q_kpa": 39.55,
@@ -99,6 +108,7 @@
      "q_ratio_sounding_over_telemetry": null,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "not assessed: telemetry Max Q not assessed: no Max Q event for this vehicle in telemetry.json",
+     "t_delta_range_s": null,
      "t_delta_s": null
     },
     "max_q_sounding": {
@@ -113,7 +123,12 @@
      "speed_kmh": 1816.0,
      "speed_status": "read",
      "status": "assessed",
-     "t": 71.0
+     "t": 71.0,
+     "t_window": [
+      68.0,
+      76.0
+     ],
+     "t_window_rule": "contiguous samples with q within 1 percent of the peak; t is the single highest sample inside it and is not more precise than the window"
     },
     "max_q_telemetry": {
      "q_kpa": null,
@@ -175,7 +190,7 @@
    "range_s": null,
    "ship_ignition_t": null,
    "source": "telemetry.json vehicles[ship].proper_g (speed_status read only); telemetry.json events meco|booster",
-   "status": "not assessed: booster MECO withheld or missing",
+   "status": "not assessed: booster MECO is a lower bound (T+139), not an exact time",
    "vehicle": "ship"
   },
   "source": "telemetry.json vehicles proper_g, events, events_withheld",
@@ -502,6 +517,15 @@
    "status": "assessed"
   },
   "status": "assessed",
+  "timing_check": {
+   "alt_km": 163.091,
+   "best_miss_km": 11.358,
+   "gamma_deg": 1.485,
+   "reachable": false,
+   "source": "round 19 (R18 N6): altitude and flight path angle refitted on the read altitudes within GAMMA_WINDOW_S of the plateau middle (event + 4 s), the time of the speed; same display rounding box and joint search as joint",
+   "status": "assessed",
+   "t_s": 495.0
+  },
   "uncertainty": {
    "alt_km": [
     161.864,
@@ -722,6 +746,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
+ "telemetry_sha256": "6f4157a9831caf41ad64709136ad2fe2973c673482e21cccc340edf9d5ed0501",
  "trends": {
   "family": "starship",
   "flights": [

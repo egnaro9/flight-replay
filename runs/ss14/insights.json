@@ -1,11 +1,11 @@
 {
  "density": {
-  "density_source": "USSA76 fallback: sounding is 11.18 h from launch, more than 6 h",
+  "density_source": "USSA76 fallback: selection rule not verified: a closer sounding (2026-09-28 12:00) was not used and no reason was recorded",
   "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
   "offset_caution": null,
   "offset_class": null,
   "profile": null,
-  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example, 4.4 percent at 12 km between two Vandenberg soundings 12 h apart, and no bound is given",
+  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example measured during the build, about 4 percent at 12 km between two Vandenberg soundings 12 h apart (one of them is not in this repository), and no bound is given",
   "ratios": [
    {
     "alt_km": 5.0,
@@ -37,7 +37,7 @@
   ],
   "sounding_offset_h": null,
   "source": "data/soundings/ss14.json",
-  "status": "not assessed: USSA76 fallback: sounding is 11.18 h from launch, more than 6 h",
+  "status": "not assessed: USSA76 fallback: selection rule not verified: a closer sounding (2026-09-28 12:00) was not used and no reason was recorded",
   "vehicles": [
    {
     "comparison": {
@@ -45,6 +45,7 @@
      "q_ratio_sounding_over_telemetry": null,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "not assessed: sounding Max Q not assessed: no usable sounding",
+     "t_delta_range_s": null,
      "t_delta_s": null
     },
     "max_q_sounding": {
@@ -59,7 +60,8 @@
      "speed_kmh": null,
      "speed_status": null,
      "status": "not assessed: no usable sounding",
-     "t": null
+     "t": null,
+     "t_window": null
     },
     "max_q_telemetry": {
      "q_kpa": 39.39,
@@ -86,6 +88,7 @@
      "q_ratio_sounding_over_telemetry": null,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "not assessed: sounding Max Q not assessed: no usable sounding",
+     "t_delta_range_s": null,
      "t_delta_s": null
     },
     "max_q_sounding": {
@@ -100,7 +103,8 @@
      "speed_kmh": null,
      "speed_status": null,
      "status": "not assessed: no usable sounding",
-     "t": null
+     "t": null,
+     "t_window": null
     },
     "max_q_telemetry": {
      "q_kpa": null,
@@ -162,7 +166,7 @@
    "range_s": null,
    "ship_ignition_t": null,
    "source": "telemetry.json vehicles[ship].proper_g (speed_status read only); telemetry.json events meco|booster",
-   "status": "not assessed: booster MECO withheld or missing",
+   "status": "not assessed: booster MECO is a lower bound (T+141), not an exact time",
    "vehicle": "ship"
   },
   "source": "telemetry.json vehicles proper_g, events, events_withheld",
@@ -503,6 +507,15 @@
    "status": "assessed"
   },
   "status": "assessed",
+  "timing_check": {
+   "alt_km": 165.182,
+   "best_miss_km": 11.998,
+   "gamma_deg": 1.627,
+   "reachable": false,
+   "source": "round 19 (R18 N6): altitude and flight path angle refitted on the read altitudes within GAMMA_WINDOW_S of the plateau middle (event + 4 s), the time of the speed; same display rounding box and joint search as joint",
+   "status": "assessed",
+   "t_s": 510.0
+  },
   "uncertainty": {
    "alt_km": [
     163.955,
@@ -723,6 +736,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
+ "telemetry_sha256": "4e6eca7aa1478082b665213301f70120258e0fa1055e82be489759f746bef49d",
  "trends": {
   "family": "starship",
   "flights": [

@@ -64,7 +64,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (934 tests). It then rewrites the results block in "How
+broken-reader fleet and the test suite (951 tests). It then rewrites the results block in "How
 well it works". CI runs it with `--check`, which fails if this README no longer matches byte for
 byte.
 
@@ -74,9 +74,11 @@ byte.
   digits, decimal shifts, frozen frames, clock skips, junk runs). The current cleaning catches
   1538 of 1597 material mutants (96.3 percent). The gate-era cleaning caught 1083 of 1597 (67.8
   percent). The 59 survivors are described under "What survives".
-- **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`. The suite was checked
-  against 18 single-line parameter mutants of the package, and `tests/test_round1.py` holds the
-  targeted tests.
+- **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with 214 single-line
+  mutants of the package in `dev/mut/mutants_r9.py` and 21 for the round 19 fixes in
+  `dev/mut/mutants_r19.py` (each list also has an unchanged control, `base00`, that must pass).
+  The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
+  parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
   The control must come out not detected, and it does. Two members (glyph-8-as-6 and stale-frame)
   are also not detected, and the table says so.
@@ -146,7 +148,19 @@ section says so, and it is listed under the known limits below). Sections:
 
 The dynamic pressure in `telemetry.json` and `telemetry.csv` stays on USSA76, because the frozen
 anomaly thresholds and the gated events (Max Q) were computed with it. The sounding-based density
-appears only in `insights.json`. Known limits of the insights are listed under Limitations.
+appears only in `insights.json`. Its Max Q time is a window (`t_window`: the samples where the
+sounding q is within 1 percent of its peak) and the difference from the telemetry Max Q is a range
+(`t_delta_range_s`), because the q curve is flat near its peak (the windows span <!-- gen:maxq_window -->2 to 8 s<!-- /gen:maxq_window --> on the committed runs); the single highest
+sample `t` is not more precise than the window. The 1 percent level was set in the round 19 fixes,
+after the round 18 review had measured those plateaus.
+
+Each `insights.json` records `telemetry_sha256`, the hash of the `telemetry.json` it was built
+from. Re-running the pipeline on a run deletes its old `insights.json`; `flightreplay bundle`
+copies insights only when the hash matches (otherwise it warns and leaves them out), and the viewer
+shows insights only when the hash matches the telemetry it loaded. `trends` and the past-flight
+columns also depend on the other runs, so `flightreplay insights` should be run over all runs
+after any of them changes (verify_all.py does this). Known limits of the insights are listed under
+Limitations.
 
 ## Prior work
 
@@ -396,7 +410,7 @@ comes after the actual separation; it is labelled that way in the viewer and the
 **Max Q is late, and the method was chosen after looking.** Dynamic pressure uses the overlay
 speed (Earth-relative, which is close to airspeed because the atmosphere turns with the Earth),
 the overlay altitude and the US Standard Atmosphere 1976. The q curve is flat near its peak: at
-SpaceX's time the derived q is already 96.9 to 98.7 percent of its maximum, and shifting the
+SpaceX's time the derived q is already <!-- gen:q_at_spacex -->96.9 to 98.7 percent<!-- /gen:q_at_spacex --> of its maximum, and shifting the
 altitude by 1 km moves the peak by 3 to 8 s. The plain argmax sat on the atmosphere model's 11 km
 kink, so after comparing with the references flightreplay switched to reporting the window where q
 is within 1 percent of its peak. That choice was made post hoc, after seeing the comparison. The
@@ -415,8 +429,8 @@ planted reader faults (digit swaps, dropped digits, decimal shifts, frozen frame
 junk runs and more). A mutant is *caught* when the cleaning no longer reports the planted value as
 read. Only material faults count (at least 50 km/h or 1 percent of speed, 0.5 km or 1 percent of
 altitude). The *gate-era* column is the original cleaning, frozen before stage 2. Separately, the
-test suite was checked against 18 single-line parameter mutants of the package (the red team's
-harness); `tests/test_round1.py` holds the targeted tests.
+test suite is checked with the planted-bug harness described above (`dev/mut/run_mutants.py`;
+results in BUILD_LOG.md).
 
 **Broken readers** (the reference-fleet method): six deliberately faulty readers, each modelled on
 a real failure seen during development, rerun the full pipeline on three launches with seeded
@@ -594,7 +608,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 934 tests.
+Test suite: 951 tests.
 
 <!-- verify_all:end -->
 
@@ -1074,11 +1088,17 @@ error; it is fixed in the current code.
   file against it: nearest 00Z or 12Z time, offset equal to sounding minus launch, launch time
   equal to the GCAT Launch_Date; a sounding must also reach 15 km, start below 1 km and have no
   gap over 2 km). It must be within 6 h of the launch, a limit fixed in advance as half the 12 h
-  interval between soundings; beyond that the section is a labelled USSA76 fallback (ss14, whose
-  nearest Brownsville sounding is 11.2 h away, and which therefore uses USSA76). Within 3 h the
+  interval between soundings; beyond that the section is a labelled USSA76 fallback. A file that
+  lists a closer 00Z or 12Z sounding it did not use (`closer_candidates_not_used`) is refused too,
+  because the rule cannot be shown to hold for it. ss14's file uses the 00Z sounding 11.2 h after
+  launch, and the same-day 12Z sounding 0.8 h before launch was not used; the reason was not
+  recorded when the data was fetched, and the archive could not be reached to check it later.
+  <!-- gen:density_fallback -->On the USSA76 fallback: ss14 (selection rule not verified: a closer sounding (2026-09-28 12:00) was not used and no reason was recorded).<!-- /gen:density_fallback --> Within 3 h the
   offset class is "near", from 3 to 6 h "far"; both carry a caution and the offset in
-  `sounding_offset_h`. Air density changes between soundings (4.4 percent at 12 km between the
-  Vandenberg soundings of 2026-11-22 12Z and 2026-11-23 00Z), so the ratios are point values with
+  `sounding_offset_h`. Air density changes between soundings (about 4 percent at 12 km between
+  the Vandenberg soundings of 2026-11-22 12Z and 2026-11-23 00Z, measured during the build; the
+  00Z sounding is not in this repository, so the figure cannot be reproduced from it), so the
+  ratios are point values with
   an uncertainty of a few percent that is not quantified. The sounding comes from the station's
   location, not the flight path, and reaches only to about 32 km (about 18 to 19 km for the
   12Z Vandenberg and Cape Canaveral soundings). Above that the profile is USSA76 scaled, labelled
@@ -1094,7 +1114,7 @@ error; it is fixed in the current code.
   altitudes that the overlay shows in whole km (0.1 km below 100 km), so one display step changes
   the angle by up to about 1 degree on Starship. The speed is the median of the exact (read)
   speed samples from 2 s to 6 s after the SECO event, the post cutoff plateau; the speed at the
-  event itself is 6 to 12 km/h lower on the three Starship flights (the speed is still rising there). The window, a minimum of
+  event itself is <!-- gen:event_speed -->6 to 12 km/h lower on the 3 assessed Starship flights<!-- /gen:event_speed --> (the speed is still rising there). The window, a minimum of
   3 samples and a maximum spread of 6 km/h were fixed before any flight was scored with them; if
   the plateau is not found the section is not assessed. The speed range is the plateau minimum and
   maximum, each +- 0.5 km/h. The section evaluates the orbit at the extremes of the display
@@ -1104,16 +1124,15 @@ error; it is fixed in the current code.
   when that pair is reachable (each within 0.5 km, GCAT lists whole km) and "not determinable"
   when it is not, or when some state in the range has no bound orbit. A miss never produces a
   claim that the published orbit is wrong, because the speed definition (Earth-relative with the
-  co-rotation removed) is an assumption. On ss13, ss14 and ss15 the published orbit lies outside
-  the display box: the best joint miss is 2.1, 13.5 and 12.9 km, the overlay speed range lies
-  8.0, 33.0 and 31.5 km/h below the speed the published orbit implies at the cutoff radius (plateau
-  speed minus implied speed: -8.5, -33.5 and -32.0 km/h), and the apogee ranges are 144 to 221 km,
-  160 to 339 km and 170 to 376 km against 195, 278 and 278 km published. This README does not claim
+  co-rotation removed) is an assumption. <!-- gen:orbit_gap -->On ss13, ss14 and ss15 the published orbit lies outside the display box: the best joint miss is 2.1, 13.5 and 12.9 km (with altitude and angle taken at the time of the speed instead of at the event: 1.4, 12.0 and 11.4 km), the overlay speed range lies 8.0, 33.0 and 31.5 km/h below the speed the published orbit implies at the cutoff radius (plateau speed minus implied speed: -8.5, -33.5 and -32.0 km/h), and the apogee ranges are 144 to 221 km, 160 to 339 km and 170 to 376 km against 195, 278 and 278 km published.<!-- /gen:orbit_gap --> This README does not claim
   a cause for the gap. The latitude used (from the approximate ground track) is not propagated
-  into the range, the speed is taken at the plateau while altitude and angle are taken at the
-  event, and "not contradicted" would be weaker than agreement.
+  into the range. The speed is taken at the plateau, 2 to 6 s after the event, while altitude and
+  angle are fitted at the event; `timing_check` repeats the search with altitude and angle fitted
+  at the plateau middle (the miss in brackets above), and "not contradicted" needs both timings to
+  reach the published pair. "Not contradicted" would be weaker than agreement.
 - The density ratios are point values. Their uncertainty is not quantified. The only known size is
-  an example (4.4 percent at 12 km between two Vandenberg soundings 12 h apart); the sounding is
+  an example measured during the build (about 4 percent at 12 km between two Vandenberg soundings
+  12 h apart, one of which is not in this repository); the sounding is
   from a station, not the flight path, and winds are not modelled. No bound is given.
 - Engine inferences are not engine telemetry. `engine_inferred` is computed from overlay speed
   and altitude under stated assumptions. It is always labelled inferred and given as a range. It
@@ -1143,13 +1162,17 @@ error; it is fixed in the current code.
 
 ## How this was built
 
-flightreplay was built in one overnight session starting Dec 3, 2026 at 11:50 PM ET, with
-**Grok Bot directing Claude Fable 5.2**. Grok Bot wrote the specs, reviewed and ran everything,
-verified each number and wrote the glue; Fable wrote most of the code. Erik's input was a
-go-ahead, the brief and its scope messages, one steering message, a resume after an interruption
-and the relay of an independent red team review; BUILD_LOG.md counts each one. Every prompt,
-every raw output, what was accepted or fixed, token usage and spend are in
-[BUILD_LOG.md](BUILD_LOG.md), and the prompts and outputs themselves are in `dev/fable/`.
+flightreplay was built from Dec 3, 2026 (11:50 PM ET) to Dec 12, 2026, with **Grok Bot
+directing Claude Fable 5.2** for the first version and the red team rounds 1 to 15: Grok Bot wrote
+the specs, reviewed and ran everything, verified each number and wrote the glue; Fable wrote most
+of the code. Erik's inputs (the go-ahead, the brief and its scope messages, steering messages,
+approvals of principles, and the relay of independent reviews) are counted round by round in
+[BUILD_LOG.md](BUILD_LOG.md), with the prompts, raw outputs, what was accepted or fixed, token
+usage and spend for those rounds; the prompts and outputs themselves are in `dev/fable/`. The v1
+insights and red team rounds 16 and 17 (Dec 12) were directed by Grok Bot on its own computer; the
+log has a summary of them written afterwards from the git history and review files, without their
+prompts, token usage or spend. Red team round 18 and the round 19 fixes (Dec 14) were run by
+Claude at Erik's request, with a fresh independent reviewer for each red team round.
 
 ## Credits
 

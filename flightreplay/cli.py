@@ -178,6 +178,20 @@ def _read_meta(src):
     return meta, None
 
 
+def _stale_insights(ins, telemetry):
+    """None when insights.json was built from this telemetry.json, else the reason it is not."""
+    from flightreplay.insights import build as _ib
+    try:
+        recorded = json.loads(Path(ins).read_text(encoding="utf-8")).get("telemetry_sha256")
+    except (OSError, ValueError, AttributeError):
+        return "insights.json is not readable"
+    if not recorded:
+        return "insights.json records no telemetry_sha256"
+    if recorded != _ib.telemetry_sha256(telemetry):
+        return "insights.json was built from a different telemetry.json"
+    return None
+
+
 def _bundle(outs, dest):
     """Copy the telemetry.json of each run into dest and write index.json.
     Returns 0, or 2 (nothing written) when a run directory does not exist or a
@@ -207,9 +221,19 @@ def _bundle(outs, dest):
                   file=sys.stderr)
             index = [e for e in index if e["file"] != fname]
         shutil.copyfile(src, dest / fname)
-        ins = Path(src).parent / "insights.json"        # v1: optional sidecar, copied as is
+        # v1: optional sidecar. Round 19 (R18 N2): copied only when it was built from this exact
+        # telemetry.json (telemetry_sha256); otherwise it is left out and any older copy removed.
+        ins = Path(src).parent / "insights.json"
+        ins_dest = dest / (_safe_name(meta["name"]) + ".insights.json")
+        if ins_dest.exists():
+            ins_dest.unlink()
         if ins.exists():
-            shutil.copyfile(ins, dest / (_safe_name(meta["name"]) + ".insights.json"))
+            why = _stale_insights(ins, src)
+            if why is None:
+                shutil.copyfile(ins, ins_dest)
+            else:
+                print(f"warning: {ins} not bundled: {why}; run `flightreplay insights` on the run first",
+                      file=sys.stderr)
         index.append({"name": meta["name"], "title": meta["title"], "family": meta["family"],
                       "file": fname})
     with open(dest / "index.json", "w", encoding="ascii") as f:

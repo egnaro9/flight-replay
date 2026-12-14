@@ -158,11 +158,13 @@ def _hot(doc):
         return e.get("key") == "meco" and e.get("vehicle") == "booster"
 
     ev = [e for e in _dicts(doc, "events") if is_meco(e)]
+    # round 19 (R18 N9): a bound is reported as a bound, before the withheld-or-missing case
+    if len(ev) == 1 and ev[0].get("bound") is not None:
+        out["status"] = ("not assessed: booster MECO is a %s bound (%s), not an exact time"
+                         % (ev[0].get("bound"), "T+%g" % ev[0]["t"] if _fin(ev[0].get("t")) else "no time"))
+        return out
     if any(is_meco(w) for w in _dicts(doc, "events_withheld")) or len(ev) != 1 or not _fin(ev[0].get("t")):
         out["status"] = "not assessed: booster MECO withheld or missing"
-        return out
-    if ev[0].get("bound") is not None:
-        out["status"] = "not assessed: booster MECO is a bound"
         return out
     meco = float(ev[0]["t"])
     w = _window(_track(doc, "ship"), meco - HOT_WINDOW_S, meco + HOT_WINDOW_S)

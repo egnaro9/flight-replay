@@ -163,7 +163,7 @@ def test_constants_pinned():
     assert orbit.NOTE_LATITUDE == ("latitude comes from the approximate ground track "
                                    "and is not propagated into the range")
     assert orbit.ITEMS == ("published", "state", "derived", "difference",
-                           "implied_speed", "uncertainty", "joint")
+                           "implied_speed", "uncertainty", "joint", "timing_check")
     assert orbit.REQUIRED_COLUMNS == ("Launch_Tag", "Launch_Date", "Mission",
                                       "Perigee", "Apogee", "Inc")
     assert "CelesTrak unreachable" in orbit.TRUTH_SOURCE
@@ -221,11 +221,9 @@ def test_physics_r_local_and_round_trip():
     assert orbit.implied_speed_kmh(300.0, 300.0, 200.0, 25.0, 53.0) is None
 
 
-def test_apogee_in_range_boundary_no_tolerance():
-    f = orbit.apogee_in_range
-    assert f(75.0, 50.0, 100.0) and f(100.5, 50.0, 100.0) and f(49.5, 50.0, 100.0)
-    assert not f(100.501, 50.0, 100.0) and not f(49.499, 50.0, 100.0)
-    assert not f(125.0, 50.0, 100.0) and not f(26.0, 50.0, 100.0)
+def test_unused_apogee_only_helper_is_gone():
+    # round 19 (R18 N7): the verdict uses the joint search only; no apogee-only test remains
+    assert not hasattr(orbit, "apogee_in_range")
 
 
 def test_slope_halfwidth_and_gamma_range():
@@ -706,7 +704,8 @@ def check_committed(sec):
         return
     if unc["status"] == "assessed":
         assert sec["verdict"] in (orbit.VERDICT_OK, orbit.VERDICT_UNDET)
-        assert (sec["verdict"] == orbit.VERDICT_OK) == (sec["joint"]["reachable"] is True)
+        assert (sec["verdict"] == orbit.VERDICT_OK) == (
+            sec["joint"]["reachable"] is True and sec["timing_check"]["reachable"] is True)
         assert "inconsistent" not in json.dumps(sec)
         lo, hi = unc["apogee_diff_km"]
         assert lo - 0.002 <= sec["difference"]["apogee_km"] <= hi + 0.002
@@ -960,3 +959,33 @@ def test_committed_starship_joint_repro_is_not_called_not_contradicted():
         if sec["joint"]["reachable"] is False:
             assert sec["verdict"] == "not determinable"
             assert "best joint miss" in sec["verdict_reason"] and "assumption" in sec["verdict_reason"]
+
+
+def test_r18_n6_timing_check_reaches_the_pair_when_the_state_is_steady(tmp_path):
+    out = run(tmp_path, **reach_kw())
+    tc = out["timing_check"]
+    assert tc["status"] == "assessed" and tc["t_s"] == 504.0
+    assert tc["reachable"] is True and tc["best_miss_km"] == 0.0
+    assert tc["alt_km"] == 250.0 and tc["gamma_deg"] == 0.0
+    assert out["verdict"] == "not contradicted"
+
+
+def test_r18_n6_verdict_needs_both_timings(tmp_path):
+    """Reachable at the event, not at the time of the speed: the verdict is not determinable."""
+    doc = make_doc()
+    veh = doc["vehicles"]["stage2"]
+    veh["alt_km"] = [ALT + (6.0 if x > TS + 5 else 0.0) for x in veh["t"]]
+    out = run(tmp_path, doc=doc, **reach_kw())
+    assert out["joint"]["reachable"] is True
+    assert out["timing_check"]["reachable"] is not True
+    assert out["verdict"] == "not determinable"
+    assert out["verdict_reason"].startswith("the published pair is reachable at the event time but not")
+
+
+def test_r18_n6_committed_starship_timing_misses_are_reported():
+    for n in ("ss13", "ss14", "ss15"):
+        p = REPO / "runs" / n / "insights.json"
+        if not p.is_file():
+            pytest.skip("runs not committed")
+        tc = json.loads(p.read_text())["orbit_truth"]["timing_check"]
+        assert tc["status"] == "assessed" and tc["best_miss_km"] is not None, n

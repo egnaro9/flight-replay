@@ -2,7 +2,7 @@
  "density": {
   "density_source": "sounding 72393 VBG Vandenberg SFB CA 2026-10-31 00:00 (-4.08 h from launch)",
   "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
-  "offset_caution": "the sounding is more than 3.0 h from launch; the ratios are point values and the density can differ by several percent (4.4 percent at 12 km between two soundings 12 h apart at Vandenberg, 2026-11-22 12Z and 2026-11-23 00Z)",
+  "offset_caution": "the sounding is more than 3.0 h from launch; the ratios are point values and the density can differ by several percent between soundings 12 h apart (about 4 percent at 12 km at Vandenberg, 2026-11-22 12Z against 2026-11-23 00Z, measured during the build; the 00Z sounding is not in this repository, so that figure is not reproducible from it)",
   "offset_class": "far",
   "profile": {
    "above_top": "USSA76 scaled above 34.065 km",
@@ -18,7 +18,7 @@
    "status": "assessed",
    "top_km": 34.065
   },
-  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example, 4.4 percent at 12 km between two Vandenberg soundings 12 h apart, and no bound is given",
+  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example measured during the build, about 4 percent at 12 km between two Vandenberg soundings 12 h apart (one of them is not in this repository), and no bound is given",
   "ratios": [
    {
     "alt_km": 5.0,
@@ -58,6 +58,10 @@
      "q_ratio_sounding_over_telemetry": 1.022,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "assessed",
+     "t_delta_range_s": [
+      0.0,
+      2.0
+     ],
      "t_delta_s": 0.0
     },
     "max_q_sounding": {
@@ -72,7 +76,12 @@
      "speed_kmh": 1591.0,
      "speed_status": "read",
      "status": "assessed",
-     "t": 71.0
+     "t": 71.0,
+     "t_window": [
+      71.0,
+      73.0
+     ],
+     "t_window_rule": "contiguous samples with q within 1 percent of the peak; t is the single highest sample inside it and is not more precise than the window"
     },
     "max_q_telemetry": {
      "q_kpa": 35.09,
@@ -99,6 +108,7 @@
      "q_ratio_sounding_over_telemetry": null,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "not assessed: telemetry Max Q not assessed: no Max Q event for this vehicle in telemetry.json",
+     "t_delta_range_s": null,
      "t_delta_s": null
     },
     "max_q_sounding": {
@@ -113,7 +123,12 @@
      "speed_kmh": 1591.0,
      "speed_status": "read",
      "status": "assessed",
-     "t": 71.0
+     "t": 71.0,
+     "t_window": [
+      71.0,
+      73.0
+     ],
+     "t_window_rule": "contiguous samples with q within 1 percent of the peak; t is the single highest sample inside it and is not more precise than the window"
     },
     "max_q_telemetry": {
      "q_kpa": null,
@@ -566,6 +581,15 @@
    "status": "not assessed: SECO withheld (no SECO candidate found)"
   },
   "status": "not assessed: SECO withheld (no SECO candidate found)",
+  "timing_check": {
+   "alt_km": null,
+   "best_miss_km": null,
+   "gamma_deg": null,
+   "reachable": null,
+   "source": "round 19 (R18 N6): altitude and flight path angle refitted on the read altitudes within GAMMA_WINDOW_S of the plateau middle (event + 4 s), the time of the speed; same display rounding box and joint search as joint",
+   "status": "not assessed: SECO withheld (no SECO candidate found)",
+   "t_s": null
+  },
   "uncertainty": {
    "alt_km": null,
    "apogee_diff_km": null,
@@ -757,6 +781,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
+ "telemetry_sha256": "111d5f14e50fed99681ad3e72aa5d6bbf5ac231c1f601118bd1e360ebea6f822",
  "trends": {
   "family": "falcon",
   "flights": [

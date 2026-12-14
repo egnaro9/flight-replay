@@ -14,9 +14,19 @@ Steps (no webcast footage needed; the glyph readings of each webcast are in data
   7. validation/mutation_suite.py  evalmut mutation testing, gate-era and current cleaning
   8. validation/broken_readers.py  broken readers and a control against the cleaning
   9. pytest, readme-test-count and deadgate
+ 10. README sentences between <!-- gen:NAME --> markers (scripts/readme_fragments.py)
+ 11. --check only: every file in the tree after the run equals the file before it (round 19, R18 N1)
 Every step must pass its stated criterion; the script exits 1 otherwise.
+
+--check needs a clean git tree: the regenerated runs/, insights, viewer data, results and
+crosscheck files must equal the committed ones byte for byte. chart.png images are the one
+exception: matplotlib output differs between library and font versions, so they are compared by
+image size only, and this is said in the step's output.
 """
-import argparse, fcntl, json, os, re, subprocess, sys, time
+import argparse, fcntl, hashlib, json, os, re, struct, subprocess, sys, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import readme_fragments  # noqa: E402  (round 19, R18 N1)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
@@ -54,6 +64,48 @@ def last(out):
     return out.strip().splitlines()[-1] if out.strip() else ""
 
 
+def tree_state():
+    """{path: sha256} of every tracked file and every untracked file git does not ignore, or None."""
+    p = subprocess.run(["git", "ls-files", "-z", "-co", "--exclude-standard"], cwd=ROOT,
+                       capture_output=True)
+    if p.returncode != 0:
+        return None
+    out = {}
+    for rel in sorted(x for x in p.stdout.decode().split("\0") if x):
+        fp = os.path.join(ROOT, rel)
+        if os.path.isfile(fp):
+            out[rel] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+    return out
+
+
+def git_dirty():
+    p = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT,
+                       capture_output=True, text=True)
+    return None if p.returncode != 0 else [l for l in p.stdout.splitlines() if l.strip()]
+
+
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return struct.unpack(">II", head[16:24])
+
+
+def compare_trees(before, after, png_before):
+    """Return (differing paths, png paths compared by size only)."""
+    diff, png_only = [], []
+    for rel in sorted(set(before) | set(after)):
+        if before.get(rel) == after.get(rel):
+            continue
+        if rel.endswith(".png") and rel in before and rel in after:
+            if png_before.get(rel) is not None and png_before.get(rel) == png_size(os.path.join(ROOT, rel)):
+                png_only.append(rel)
+                continue
+        diff.append(rel)
+    return diff, png_only
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="fail if README.md differs from the generated block")
@@ -79,6 +131,16 @@ def main():
         print(f"[{'PASS' if ok else 'FAIL'}] {name} {detail}")
         if not ok:
             fails.append(name)
+
+    # round 19 (R18 N1): --check compares every regenerated file with the committed one, so the
+    # tree must be clean and the state before the run is the commit.
+    before = tree_state()
+    png_before = {r: png_size(os.path.join(ROOT, r)) for r in (before or {}) if r.endswith(".png")}
+    if a.check:
+        dirty = git_dirty()
+        step("check runs on a clean git tree", before is not None and dirty == [],
+             "not a git checkout" if before is None or dirty is None
+             else "" if not dirty else f"{len(dirty)} uncommitted change(s), first: {dirty[0].strip()}")
 
     cfg = {n: c for n, c in load("data/launches.json").items() if not n.startswith("_") and isinstance(c, dict)}
     names = {n: c.get("name") or re.sub(r"\s*\([^()]*\)\s*$", "", c["title"]) for n, c in cfg.items()}
@@ -180,8 +242,33 @@ def main():
             rc_rtc, out_rtc, _ = sh([os.path.join(BIN, "readme-test-count")])
     else:
         step("README has the results markers", False)
+    # round 19 (R18 N1): README sentences with pipeline numbers outside the results block
+    readme = open(os.path.join(ROOT, "README.md")).read()
+    new, found, unknown = readme_fragments.apply(readme, ROOT)
+    missing = sorted(set(readme_fragments.RENDER) - set(found))
+    frag_ok = not unknown and not missing
+    if a.check:
+        step("README generated sentences match the outputs", frag_ok and new == readme,
+             f"{len(found)} sentences" + (f"; unknown: {unknown}" if unknown else "")
+             + (f"; markers missing: {missing}" if missing else ""))
+    else:
+        open(os.path.join(ROOT, "README.md"), "w").write(new)
+        step("README generated sentences written", frag_ok,
+             f"{len(found)} sentences" + (f"; unknown: {unknown}" if unknown else "")
+             + (f"; markers missing: {missing}" if missing else ""))
     step("readme-test-count", rc_rtc == 0, last(out_rtc))
     step("deadgate (no CI check that cannot fail)", rc_dg == 0, last(out_dg))
+    after = tree_state()
+    if before is not None and after is not None:
+        diff, png_only = compare_trees(before, after, png_before)
+        detail = (f"{len(after)} files; {len(png_only)} chart image(s) differ in bytes only and are compared by size"
+                  + (f"; differ: {', '.join(diff[:8])}{' ...' if len(diff) > 8 else ''}" if diff else ""))
+        if a.check:
+            step("every regenerated file equals the committed file", not diff, detail)
+        else:
+            print(f"[INFO] files changed by this run: {len(diff)}" + (f" ({', '.join(diff[:8])})" if diff else ""))
+    elif a.check:
+        step("every regenerated file equals the committed file", False, "git file list not available")
 
     # round 14: content hash of every run's outputs (all runs/*/telemetry.csv in name order, then all
     # runs/*/telemetry.json; the same bytes as `cat runs/*/telemetry.csv runs/*/telemetry.json`),

@@ -543,6 +543,10 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     from . import anomaly as _anomaly
     _anomaly.attach(doc, name, warns=warns)
     doc["warnings"] = warns
+    # round 19 (R18 N2): insights built from an earlier telemetry.json no longer describe this one
+    stale = out / "insights.json"
+    if stale.exists():
+        stale.unlink()
     with open(out / "telemetry.json", "w", encoding="ascii") as f:
         json.dump(doc, f, allow_nan=False)
     debug = {"timebase": tb, "timebase_segments": segments,

@@ -117,7 +117,14 @@ def test_hot_staging_assessed():
 
 
 def test_hot_staging_fail_closed():
-    assert sec(starship(bound="lower"))["hot_staging"]["status"] == "not assessed: booster MECO is a bound"
+    assert sec(starship(bound="lower"))["hot_staging"]["status"] == (
+        "not assessed: booster MECO is a lower bound (T+162), not an exact time")
+    # round 19 (R18 N9): the pipeline also lists a lower bound in events_withheld (as on ss15);
+    # that is still a bound, not a withheld or missing event
+    doc = starship(bound="lower")
+    doc["events_withheld"] = [{"key": "meco", "vehicle": "booster", "t": 162, "bound": "lower", "reason": "x"}]
+    assert sec(doc)["hot_staging"]["status"] == (
+        "not assessed: booster MECO is a lower bound (T+162), not an exact time")
     doc = starship()
     doc["events_withheld"] = [{"key": "meco", "vehicle": "booster", "reason": "x"}]
     assert sec(doc)["hot_staging"]["status"] == "not assessed: booster MECO withheld or missing"

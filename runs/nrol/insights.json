@@ -18,7 +18,7 @@
    "status": "assessed",
    "top_km": 19.034
   },
-  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example, 4.4 percent at 12 km between two Vandenberg soundings 12 h apart, and no bound is given",
+  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example measured during the build, about 4 percent at 12 km between two Vandenberg soundings 12 h apart (one of them is not in this repository), and no bound is given",
   "ratios": [
    {
     "alt_km": 5.0,
@@ -58,6 +58,10 @@
      "q_ratio_sounding_over_telemetry": 1.023,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "assessed",
+     "t_delta_range_s": [
+      -1.0,
+      1.0
+     ],
      "t_delta_s": -1.0
     },
     "max_q_sounding": {
@@ -72,7 +76,12 @@
      "speed_kmh": 1526.0,
      "speed_status": "read",
      "status": "assessed",
-     "t": 67.0
+     "t": 67.0,
+     "t_window": [
+      67.0,
+      69.0
+     ],
+     "t_window_rule": "contiguous samples with q within 1 percent of the peak; t is the single highest sample inside it and is not more precise than the window"
     },
     "max_q_telemetry": {
      "q_kpa": 34.47,
@@ -382,6 +391,15 @@
    "status": "not assessed: published perigee or apogee unknown"
   },
   "status": "not assessed: published perigee or apogee unknown",
+  "timing_check": {
+   "alt_km": null,
+   "best_miss_km": null,
+   "gamma_deg": null,
+   "reachable": null,
+   "source": "round 19 (R18 N6): altitude and flight path angle refitted on the read altitudes within GAMMA_WINDOW_S of the plateau middle (event + 4 s), the time of the speed; same display rounding box and joint search as joint",
+   "status": "not assessed: published perigee or apogee unknown",
+   "t_s": null
+  },
   "uncertainty": {
    "alt_km": null,
    "apogee_diff_km": null,
@@ -584,6 +602,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
+ "telemetry_sha256": "ac9d2ea1932334d31d24c4e83beb57a6aebc1ffe7a4ffa9573ad52acd97bb5eb",
  "trends": {
   "family": "falcon",
   "flights": [

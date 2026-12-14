@@ -277,12 +277,22 @@ function renderEvPanel() {
   });
 }
 
+async function insightsMatch(ins, telemetryUrl) {
+  if (typeof ins.telemetry_sha256 !== 'string' || !(globalThis.crypto && crypto.subtle)) return false;
+  const buf = await (await fetch(telemetryUrl)).arrayBuffer();
+  const hex = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)))
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex === ins.telemetry_sha256;
+}
+
 async function loadInsights(entry, F, token) {
   let ins = null;
   try {
     const stem = String(entry.file).replace(/\.json$/, '');
     const doc = await fetchJSON('data/' + stem + '.insights.json');
     if (doc && doc.schema === INSIGHTS_SCHEMA && Array.isArray(doc.events)) ins = doc;
+    // round 19 (R18 N2): show insights only when they were built from this telemetry file
+    if (ins && !(await insightsMatch(ins, 'data/' + entry.file))) ins = null;
   } catch (e) { ins = null; }      // optional sidecar: keep going without it
   if (token !== S.loadToken || S.flight !== F) return;
   F.insights = ins;
