@@ -1,5 +1,7 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
 
+import { endCardText } from './readout.js';
+
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
@@ -610,17 +612,13 @@ export class Hud {
     const st = F.stats;
     const cell = (l, v, unit, sub) => '<div class="ec-cell"><div class="ec-l">' + l + '</div><div class="ec-v">' + v +
       (unit ? '<i>' + unit + '</i>' : '') + '</div><div class="ec-s">' + (sub || '&nbsp;') + '</div></div>';
-    // round 20 (R19-3): cells come from the gated events only (readout.endSummary); a bound says
-    // "at least", a withheld event says so, and engine events are marked inferred
+    // round 20 (R19-3): cells come from the gated events only (readout.endSummary); round 21 (R20 F3):
+    // the words come from readout.endCardText, which is tested
     let g = '';
     for (const c of (st.end || [])) {
-      if (c.withheld) { g += cell(c.label, 'withheld', '', 'not reported, see warnings'); continue; }
-      const num = c.digits === 0 ? fmtInt(c.value) : c.value.toFixed(c.digits);
       const veh = c.vehicle && F.byId[c.vehicle] ? F.byId[c.vehicle].label : '';
-      const when = (c.bound ? 'at or after ' : '') + fmtClock(c.t, false);
-      const sub = [c.key === 'peak_speed' || c.key === 'apogee' ? esc(veh) : '', when,
-        c.inferred ? 'inferred' : ''].filter(Boolean).join(' ');
-      g += cell(c.label, (c.bound ? 'at least ' : '') + num, c.unit, sub);
+      const x = endCardText(c, veh);
+      g += cell(esc(c.label), esc(x.value), esc(x.unit), esc(x.sub));
     }
     g += cell('DURATION', fmtClock(st.duration, false), '', 'end of telemetry');
     const el = $('endcard');

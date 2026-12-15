@@ -1152,3 +1152,38 @@ Tests: `tests/test_r20_fixes.py`, `tests/test_r20_inputs_manifest.py`. Planted b
 `dev/mut/mutants_r20.py` (25 plus base00). `dev/mut/run_mutants.py` now copies `dev/mut/` into its
 snapshot, because a README sentence counts the mutant lists. `crosscheck/timeline_check.py` gained
 `build()` so a test can recompute the committed file.
+
+## Round 20 (red team, fresh independent reviewer on fix-r19, NOT APPROVED; Dec 15)
+
+0 high, 3 medium, 6 low. The reviewer reran `verify_all --check` (30/30), the planted bugs (21/21 and
+25/25) and recomputed 23 numbers (all matched). Its own tampering and planted bugs found:
+- F1 medium: the viewer gauges and chart lines (and chart.png) showed frozen readings as values, for
+  example f9b stage 2 T+524 to 530 (up to 27,757 km/h) and nrol stage 1 T+375 to 395.
+- F2 medium: `--check` never looked at the committed chart pixels; the hash label could be copied onto
+  another or a near-blank chart, and the blank check ran on the regenerated file.
+- F3 medium: the hud.js end-card words were not tested.
+- F4 low: the nrol end card said "at or after" for a peak-speed bound whose gap lies earlier.
+- F5 low: README paragraphs without a digit were not locked.
+- F6 low: the README named only peak speed and apogee as bounds, not the Starship booster MECO.
+- F7 low: orbit_check.json carried an unpinned CelesTrak figure while the README said it was not used.
+- F8 low: a locked paragraph quoted ng25 accel values at T+517 to 519 that the CSV now leaves empty.
+- F9 low: the frozen thresholds use baseline times that the current gate withholds, undisclosed.
+
+## Round 21 fixes (Dec 15; Claude, at Erik's request; branch fix-r20)
+
+One principle per finding:
+1. F1: one rule for every place that draws a value. `readout.isEvidence` (viewer) and
+   `charts.evidence` (chart.png) drop a sample when a status it rests on is frozen, offset, recovering
+   or dropped (q and accel rest on speed and altitude, proper g on g status or speed). Gauges, chart
+   lines, hover and maxima use it; a gap or "--" shows instead. The chart hash covers the masked data.
+2. F2: `--check` compares the committed chart with the regenerated one in pixels (10 x 10 block means
+   within 0.004, size and hash equal) and fails on any blank or near-blank chart (under 1 percent ink),
+   changed or not. A README fragment states the measured distance between the real charts.
+3. F3, F4: the end card's words come from `readout.endCardText` and are tested: "at least" for a
+   bound, "largest read sample at" for peak speed and apogee, "at or after" for other bounds.
+4. F5: the lock covers every hand-written paragraph.
+5. F6 to F9: README text corrected (MECO named as a bound; CelesTrak figure removed from orbit_check;
+   ng25 cells and the stale frozen baseline times are generated fragments).
+
+Tests: `tests/test_r21_fixes.py`. Planted bugs: `dev/mut/mutants_r21.py` (30 plus base00); stale
+snippets in mutants_r19 (v01, v02) and mutants_r20 (l01, c01, c02) moved to the new code.

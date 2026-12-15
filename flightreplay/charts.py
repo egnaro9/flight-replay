@@ -30,17 +30,49 @@ def _r(a):
     return out
 
 
+# round 21 (R20 F1): a sample is drawn only when the statuses it rests on are evidence; frozen,
+# offset, recovering and dropped samples leave a gap (the same rule as viewer/readout.js isEvidence)
+WITHHELD = ("frozen", "offset", "recovering", "dropped")
+
+
+def _status_cols(d, col):
+    if col == "speed_kmh":
+        return ["speed_status"]
+    if col == "alt_km":
+        return ["alt_status"]
+    if col == "proper_g":
+        return ["g_status" if "g_status" in d else "speed_status"]
+    if col in ("q_kpa", "accel_g"):
+        return ["speed_status", "alt_status"]
+    return []
+
+
+def evidence(d, col):
+    """Values of column col as floats, NaN where a status it rests on is withheld."""
+    x = np.asarray(d[col], dtype=float).copy()
+    for sc in _status_cols(d, col):
+        if sc in d:
+            bad = np.isin(np.asarray(d[sc]).astype(str), WITHHELD)
+            x[bad] = np.nan
+    return x
+
+
+def event_note(e):
+    """The text written beside an event line on the speed panel."""
+    return f"{e['label']} {fmt_t(e['t'])}"
+
+
 def chart_data_sha256(tracks, events, title):
-    """sha256 of the plotted data, independent of how matplotlib draws it."""
+    """sha256 of the plotted data and the event notes, independent of how matplotlib draws it."""
     doc = {"title": title or "", "tracks": {}, "events": [
         [e["key"], e.get("vehicle"), e["label"], int(e["t"]),
-         None if e.get("value") is None else round(float(e["value"]), 4)]
+         None if e.get("value") is None else round(float(e["value"]), 4), event_note(e)]
         for e in sorted(events, key=lambda x: (x["t"], x["key"], str(x.get("vehicle"))))]}
     for name, d in tracks.items():
         doc["tracks"][name] = {"mt": _r(d["mt"])}
         for c in SERIES:
             if c in d:
-                doc["tracks"][name][c] = _r(d[c])
+                doc["tracks"][name][c] = _r(d[c]) if c in ("alt_status",) else _r(evidence(d, c))
     return hashlib.sha256(json.dumps(doc, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
@@ -84,8 +116,8 @@ def proof_chart(tracks, events, title, out_png):
         if not len(t):
             continue
         t_lo, t_hi = min(t_lo, t[0]), max(t_hi, t[-1])
-        axes[0].plot(t, d["speed_kmh"], color=col, lw=1.3, alpha=0.9, label=name)
-        h = d["alt_km"].to_numpy(float)
+        axes[0].plot(t, evidence(d, "speed_kmh"), color=col, lw=1.3, alpha=0.9, label=name)
+        h = evidence(d, "alt_km")
         model = (d["alt_status"] == "model").to_numpy()
         axes[1].plot(t, np.where(model, np.nan, h), color=col, lw=1.3, alpha=0.9, label=name)
         for i, j in runs(model):
@@ -94,17 +126,17 @@ def proof_chart(tracks, events, title, out_png):
                          label=None if model_done else "model-filled (gamma-linear)")
             axes[1].axvspan(t[lo], t[hi], color=col, alpha=0.08, lw=0)
             model_done = True
-        axes[2].plot(t, d["proper_g"], color=col, lw=1.2, alpha=0.9, label=f"{name} proper")
-        axes[2].plot(t, d["accel_g"], ":", color=col, lw=1.0, alpha=0.9, label=f"{name} kinematic")
+        axes[2].plot(t, evidence(d, "proper_g"), color=col, lw=1.2, alpha=0.9, label=f"{name} proper")
+        axes[2].plot(t, evidence(d, "accel_g"), ":", color=col, lw=1.0, alpha=0.9, label=f"{name} kinematic")
         if not overlay_done and "g_overlay" in d and d["g_overlay"].notna().any():
             axes[2].plot(t, d["g_overlay"], ".", color="k", ms=3, label="overlay G")
             overlay_done = True
-        axes[3].plot(t, d["q_kpa"], color=col, lw=1.3, alpha=0.9, label=name)
+        axes[3].plot(t, evidence(d, "q_kpa"), color=col, lw=1.3, alpha=0.9, label=name)
     for k, e in enumerate(sorted(events, key=lambda x: x["t"])):
         col = colour.get(e.get("vehicle"), "0.3")
         for ax in axes:
             ax.axvline(e["t"], color=col, ls="--", lw=0.8, alpha=0.6)
-        axes[0].annotate(f"{e['label']} {fmt_t(e['t'])}", (e["t"], 1.0),
+        axes[0].annotate(event_note(e), (e["t"], 1.0),
                          xycoords=axes[0].get_xaxis_transform(), xytext=(2, -3 - 11 * (k % 5)),
                          textcoords="offset points", fontsize=7, va="top", color=col)
         if e["key"] == "max_q" and e.get("value") is not None:

@@ -233,7 +233,8 @@ def _mutant_count(root, name):
 
 MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_r19", "for the round 19 fixes"),
-                ("mutants_r20", "for the round 20 fixes"))
+                ("mutants_r20", "for the round 20 fixes"),
+                ("mutants_r21", "for the round 21 fixes"))
 
 
 def mutant_lists(root):
@@ -622,6 +623,85 @@ def nrol_gap(root):
             else "MECO not withheld for a gap")
 
 
+# round 21 (R20 F9): baseline times in the frozen thresholds file that the current outputs no
+# longer report as the same exact time
+EV_WORDS = {"meco": "MECO", "seco": "SECO", "ses1": "SES-1", "stage_sep": "stage separation",
+            "boostback_start": "boostback start", "boostback_end": "boostback end",
+            "peak_speed": "peak speed", "apogee": "apogee", "max_q": "Max Q"}
+
+
+def _frozen_vs_now(root):
+    th = json.loads(Path(root, "data", "anomaly_thresholds.json").read_text(encoding="utf-8"))
+    gone, moved = [], []
+    for fam in sorted(th["families"]):
+        for k, st in sorted(th["families"][fam]["event_stats"].items()):
+            key, veh = k.split("|")
+            for n, t in zip(st["names"], st["times"]):
+                cur = [e for e in _tel(root, n)["events"] if e["key"] == key and e.get("vehicle") == veh]
+                if not cur:
+                    gone.append((n, key, veh, t))
+                elif abs(float(cur[0]["t"]) - float(t)) > 0.5:
+                    moved.append((n, key, veh, t, float(cur[0]["t"]), cur[0].get("bound") == "lower"))
+    return gone, moved
+
+
+def frozen_stale(root):
+    gone, moved = _frozen_vs_now(root)
+    g = [f"{n} {EV_WORDS.get(k, k)} ({_ts(t)})" for n, k, v, t in gone]
+    m = [f"{n} {v} {EV_WORDS.get(k, k)} ({_ts(t)}, now {'a lower bound at ' if b else ''}{_ts(c)})"
+         for n, k, v, t, c, b in moved]
+    out = f"{len(g)} of its baseline times are events that the current pipeline withholds: {_join(g)}"
+    if m:
+        out += f". {len(m)} more have moved since it was frozen: {_join(m)}"
+    return out
+
+
+def ng25_frozen_cells(root):
+    """round 21 (R20 F8): what the current CSV holds for ng25 stage 2 accel and proper g, T+517 to 519."""
+    import csv
+    rows = [r for r in csv.DictReader(Path(root, "runs", "ng25", "telemetry.csv").open(encoding="utf-8"))
+            if r["vehicle"] == "stage2" and 517 <= float(r["t"]) <= 519]
+    vals = [r[c] for r in rows for c in ("accel_g", "proper_g")]
+    if rows and all(v == "" for v in vals):
+        return f"the current CSV leaves those {len(vals)} cells empty (speed status {_join(sorted({r['speed_status'] for r in rows}))})"
+    return "the current CSV has accel " + ", ".join(r["accel_g"] or "empty" for r in rows) + \
+        " and proper g " + ", ".join(r["proper_g"] or "empty" for r in rows) + " g there"
+
+
+def _chart_pixels(root):
+    import matplotlib.image as mpimg
+    import numpy as np
+    out = {}
+    for n in RUN_NAMES:
+        a = np.asarray(mpimg.imread(str(Path(root, "runs", n, "chart.png"))), dtype=float)
+        a = a[..., :3].mean(axis=2) if a.ndim == 3 else a
+        out[n] = a
+    return out
+
+
+def chart_gap(root):
+    """round 21 (R20 F2): how far apart the committed charts are, in the measure --check uses
+    (mean absolute difference of 10 x 10 pixel block means), and how much ink each has."""
+    import numpy as np
+    px = _chart_pixels(root)
+
+    def thumb(a, f=10):
+        h, w = a.shape
+        return a[:h // f * f, :w // f * f].reshape(h // f, f, w // f, f).mean(axis=(1, 3))
+
+    def ink(a):
+        vals, counts = np.unique(np.round(a, 2), return_counts=True)
+        return float((np.abs(a - vals[counts.argmax()]) > 0.1).mean())
+
+    th = {n: thumb(a) for n, a in px.items()}
+    pairs = [(float(np.abs(th[a] - th[b]).mean()), a, b) for i, a in enumerate(RUN_NAMES)
+             for b in RUN_NAMES[i + 1:] if th[a].shape == th[b].shape]
+    d, a, b = min(pairs)
+    inks = [100 * ink(x) for x in px.values()]
+    return (f"differ from each other by {d:.3f} or more (closest pair: {a} and {b}); they have "
+            f"{min(inks):.1f} to {max(inks):.1f} percent of pixels off the background")
+
+
 RENDER.update({
     "model_span": model_span, "model_span_s": model_span_s, "test_count": test_count,
     "mut_cases": mut_cases, "mut_current": mut_current, "mut_gate": mut_gate, "mut_survivors": mut_survivors,
@@ -634,4 +714,6 @@ RENDER.update({
     "stage2_peak_bounds": stage2_peak_bounds, "f9b_apogee": f9b_apogee, "f9b_seco_speeds": f9b_seco_speeds,
     "end_apogees": end_apogees, "stage1_peaks": stage1_peaks, "f9b_plateau": f9b_plateau,
     "booster_end": booster_end, "sep_gap": sep_gap, "nrol_gap": nrol_gap,
+    "frozen_stale": frozen_stale, "ng25_frozen_cells": ng25_frozen_cells,
+    "chart_gap": chart_gap,
 })

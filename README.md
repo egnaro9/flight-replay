@@ -44,8 +44,10 @@ Every event is one of three things:
 - **exact**: read samples of the event's own signal and stage cover the window around it, no
   frame in that window was given to no stage or assigned on swapped sides, the detector decided
   without falling back to another candidate, and the events it depends on are kept;
-- **a lower bound** (peak speed and apogee only, label ", at least", `bound: "lower"`): taken from
-  read samples only, with a warning, and not compared by the anomaly check;
+- **a lower bound** (`bound: "lower"`): peak speed and apogee (label ", at least"), and the
+  Starship booster MECO (label ", at or after T+..., at least ...", because an overlay hold at hot
+  staging can only delay the displayed cutoff). A bound is taken from read samples only, comes
+  with a warning, and is not compared by the anomaly check, though it counts as a baseline peer;
 - **withheld**: listed in `events_withheld` with the reason, and printed as a "not reported"
   warning.
 
@@ -70,21 +72,25 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->998 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1024 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
-writes differs from the committed one (a chart is compared by the hash of the data it plots, which
-is stored in the PNG, and must not be blank; the PNG bytes themselves vary between matplotlib
-builds and are restored after the comparison), if an input or outside reference file differs from
-`data/INPUTS.sha256`, or if a hand-written number changed (see "Numbers in this README" below).
+writes differs from the committed one, if an input or outside reference file differs from
+`data/INPUTS.sha256`, or if hand-written README text changed (see "Numbers in this README" below).
+Charts are the one exception to byte equality, because the PNG bytes vary between matplotlib builds:
+a chart whose bytes changed must keep its size and the hash of the data it plots (stored in the
+PNG), and its pixels, averaged over 10 by 10 blocks, must stay within 0.004 of the committed image;
+no chart may be blank (under 1 percent of pixels off the background). The nine charts here <!-- gen:chart_gap -->differ from each other by 0.009 or more (closest pair: f9b and old23); they have 2.7 to 3.2 percent of pixels off the background<!-- /gen:chart_gap -->, so a wrong flight's chart fails, but a small change, such as one
+wrong label, can pass. The committed bytes are restored after the comparison.
 `--quick` skips the two mutation runs (about 10 minutes each) and checks the committed mutation
 results instead, so a quick run does not re-measure the mutation scores.
 
 **Numbers in this README.** Each number is one of three kinds. (1) Generated: the results block
 and every sentence between `<!-- gen:NAME -->` markers (`scripts/readme_fragments.py`) are
 rendered from the committed outputs; `--check` fails when they disagree. (2) Locked: every other
-paragraph that holds a number (history of earlier rounds, constants and design choices, red team
-repro measurements, figures typed in from outside sources) is listed with its sha256 in
+paragraph (history of earlier rounds, constants and design choices, red team repro measurements,
+figures typed in from outside sources, and since round 21 also paragraphs without a digit, so that
+the words around the numbers, such as a stated exception, cannot change unnoticed) is listed with its sha256 in
 `data/README_NUMBERS.lock`, together with a hash of the outputs (`scripts/readme_lock.py`).
 `--check` fails if any such paragraph is edited, added or removed, or if the outputs change, until
 the lock is renewed on purpose with `python scripts/readme_lock.py --write`. A locked number is
@@ -98,7 +104,7 @@ SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sh
   digits, decimal shifts, frozen frames, clock skips, junk runs). The current cleaning catches
   <!-- gen:mut_current -->1538 of 1597 material mutants (96.3 percent)<!-- /gen:mut_current -->. The gate-era cleaning caught <!-- gen:mut_gate -->1083 of 1597 (67.8 percent)<!-- /gen:mut_gate -->. The <!-- gen:mut_survivors -->59 survivors<!-- /gen:mut_survivors --> are described under "What survives".
 - **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
-  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py` and 25 for the round 20 fixes in `dev/mut/mutants_r20.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py` and 30 for the round 21 fixes in `dev/mut/mutants_r21.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
   The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
   parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
@@ -225,6 +231,12 @@ Viewer controls: space plays or pauses, the arrow keys seek 10 s, `1` to `5` set
 speed, `R` restarts, `C` returns to the cinematic camera, `X` cycles the altitude exaggeration,
 and the timeline is scrubbable. Drag to orbit the camera. URL options: `?flight=f9b&speed=20&t=120&ui=clean&intro=1`.
 
+The gauges, the chart lines and the hover readout show a value only when its status is evidence
+(read, filled or model); frozen, offset, recovering and dropped samples show as "--" or a gap, as in
+`chart.png`. The end card shows only gated events: a bound reads "at least", a bound on a peak
+speed or apogee gives the time of its largest read sample (the true peak may lie in missing data),
+a bound on MECO reads "at or after", and engine events read "inferred".
+
 ## Your own launch
 
 flightreplay needs a local video file of the webcast. Use a copy you are permitted to have, for
@@ -320,7 +332,7 @@ A run with anything not assessed and no flag has status `incomplete` and the vie
 
 How good is it? The honest answer is: not validated out of sample for Starship.
 
-- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`: refit the thresholds on the other normals, assess the one left out) <!-- gen:loo_detail -->makes 17 event comparisons, all on Falcon, and raises 1 false flag: ng25 MECO (T+2:17, 12.5 s before its peers, threshold 4.5 s)<!-- /gen:loo_detail -->. Round 10 (rule 7f) made the stage 1 peak speeds of f9a, old23 and u432 at least bounds, which are not compared, so u432's false flag on its peak speed (+220 s) is gone with the comparison: fewer comparisons, not a better false alarm rate. Rounds 7 to 10 had 20 comparisons and 2 false flags. Round 5 had 30 comparisons and 4 false flags, round 6 had 23 and 2 (f9b stage 2 peak speed instead of ng25 MECO). In round 7 the f9b and ng25 stage separation and SES-1 and the nrol MECO are withheld, so those events have fewer peers or none, and f9b stage 2 peak speed is an at-least bound. The count falls and the flag moves: that is fewer comparisons, not a better false alarm rate. Lower-bound event times (peak speed and apogee) count as baseline peers in the frozen thresholds and in this leave-one-out; excluding them everywhere gives the same 20 comparisons and the same 2 flags (u432's threshold then falls to the 3 s floor, deviation 219 s). The frozen thresholds file is not changed. Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
+- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`: refit the thresholds on the other normals, assess the one left out) <!-- gen:loo_detail -->makes 17 event comparisons, all on Falcon, and raises 1 false flag: ng25 MECO (T+2:17, 12.5 s before its peers, threshold 4.5 s)<!-- /gen:loo_detail -->. Round 10 (rule 7f) made the stage 1 peak speeds of f9a, old23 and u432 at least bounds, which are not compared, so u432's false flag on its peak speed (+220 s) is gone with the comparison: fewer comparisons, not a better false alarm rate. Rounds 7 to 10 had 20 comparisons and 2 false flags. Round 5 had 30 comparisons and 4 false flags, round 6 had 23 and 2 (f9b stage 2 peak speed instead of ng25 MECO). In round 7 the f9b and ng25 stage separation and SES-1 and the nrol MECO are withheld, so those events have fewer peers or none, and f9b stage 2 peak speed is an at-least bound. The count falls and the flag moves: that is fewer comparisons, not a better false alarm rate. Lower-bound event times (peak speed, apogee and the Starship booster MECO) count as baseline peers in the frozen thresholds and in this leave-one-out; excluding them everywhere gives the same 20 comparisons and the same 2 flags (u432's threshold then falls to the 3 s floor, deviation 219 s). The frozen thresholds file is not changed, so it is out of step with the current outputs: <!-- gen:frozen_stale -->11 of its baseline times are events that the current pipeline withholds: nrol boostback end (T+204), nrol boostback start (T+155), nrol MECO (T+134), f9b SECO (T+525), ng25 SECO (T+518), f9b SES-1 (T+165), ng25 SES-1 (T+152), old23 SES-1 (T+165), f9b stage separation (T+165), ng25 stage separation (T+152) and old23 stage separation (T+165). 3 more have moved since it was frozen: f9b stage2 peak speed (T+529, now a lower bound at T+523), ng25 stage2 peak speed (T+521, now a lower bound at T+516) and ss13 ship apogee (T+383, now a lower bound at T+425)<!-- /gen:frozen_stale -->. A future flight's events of these kinds would be compared with those values. No flag in this repository rests on them (Flight 14 is compared with the Starship baselines, and bounds are not compared). Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
 - Starship has 2 normal flights, so leaving one out leaves a single peer: 0 comparisons. The rule that flags Flight 14 has no out-of-sample validation.
 - Against the frozen file itself no normal flight is flagged. That is in sample by construction (each normal is part of its own threshold) and is not evidence of a low false alarm rate. The test `test_frozen_threshold_other_flight_median_check_in_sample` recomputes only the median on the other flights with the frozen threshold; it is not leave-one-out.
 
@@ -631,7 +643,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 998 tests.
+Test suite: 1024 tests.
 
 <!-- verify_all:end -->
 
@@ -667,8 +679,8 @@ error; it is fixed in the current code.
 - The truth is an AI transcription with an AI spot check, not a human-checked reference.
 - One gate for every event (round 7, `flightreplay/gate.py`, rule R*). An event is reported
   as exact only if all of these hold, otherwise it is withheld (warning "not reported", listed in
-  `events_withheld` with the reason) or, for peak speed and apogee, reported as an "at least"
-  bound from READ samples only (label ", at least", `bound: "lower"`, a warning, not compared by
+  `events_withheld` with the reason) or, for peak speed, apogee and the Starship booster MECO,
+  reported as an "at least" bound from READ samples only (label ", at least", `bound: "lower"`, a warning, not compared by
   the anomaly check):
   1. READ samples (status `read`; filled, modelled, dropped and copied values do not count, and
      neither does an overlay slot that merely shows something) of the event's own signal and
@@ -869,7 +881,7 @@ error; it is fixed in the current code.
   are frozen). No other real event or read value changed. Derived columns next to frozen samples are
   one-sided smoothing fits, as at any gap or data end: ng25 stage 2 accel and proper g at T+517
   to 519 changed from 1.40, 0.70 and 0.27 g to 1.22, 0.21 and -0.79 g (the speed steps there give
-  about +0.17 g at T+519). These CSV values are not reliable. Round 10 (N1): before, the end rule
+  about +0.17 g at T+519). Those were the round 9 values; <!-- gen:ng25_frozen_cells -->the current CSV leaves those 6 cells empty (speed status frozen)<!-- /gen:ng25_frozen_cells -->. Round 10 (N1): before, the end rule
   took the last finite proper g, so 2 to 4 copied strips at the end of old23 (red team
   `old23__tailfreeze_k2` to `k4`) gave -0.03 to -1.39 g there and made the stage 2 apogee (161 km,
   T+392) exact although the stage was under 3.6 g. Now the end rule uses only samples whose smoothing windows are covered by genuine read data

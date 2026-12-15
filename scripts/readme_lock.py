@@ -1,11 +1,12 @@
-"""Lock on the hand-written numbers of README.md (round 20, R19-1).
+"""Lock on the hand-written text of README.md (round 20, R19-1; every paragraph since round 21, R20 F5).
 
 Every number in README.md is one of three kinds:
 
 1. generated: the results block (<!-- verify_all:begin/end -->) and the sentences between
    <!-- gen:NAME --> markers (scripts/readme_fragments.py), rendered from the committed outputs;
-2. locked: every other paragraph that contains a digit (history of earlier rounds, constants and
-   design choices, red team repro measurements, figures typed in from outside sources);
+2. locked: every other paragraph (history of earlier rounds, constants and design choices, red team
+   repro measurements, figures typed in from outside sources, and the wording around them: round 21,
+   R20 F5, locks paragraphs without digits too, so a disclosure cannot be dropped unnoticed);
 3. inputs: figures read straight from committed input files, pinned by data/INPUTS.sha256.
 
 This script handles kind 2. data/README_NUMBERS.lock lists the sha256 of each locked paragraph
@@ -34,13 +35,13 @@ OUTPUT_GLOBS = ("runs/*/telemetry.json", "runs/*/telemetry.csv", "runs/*/insight
 
 
 def paragraphs(text):
-    """Locked paragraphs of README text: (sha256, first 60 characters), in order."""
+    """Locked paragraphs of README text (every non-empty one): (sha256, first 60 characters), in order."""
     text = BLOCK.sub("<results block>", text)
     text = GEN.sub(lambda m: f"<gen:{m.group(1)}>", text)
     out = []
     for para in re.split(r"\n\s*\n", text):
         norm = " ".join(para.split())
-        if norm and re.search(r"\d", norm):
+        if norm:
             out.append((hashlib.sha256(norm.encode("utf-8")).hexdigest(), norm[:60]))
     return out
 
@@ -59,7 +60,7 @@ def render(root=ROOT):
     with open(os.path.join(root, "README.md"), encoding="utf-8") as f:
         paras = paragraphs(f.read())
     lines = ["# README_NUMBERS.lock: written by scripts/readme_lock.py --write; see that script.",
-             "# A line per README paragraph with a hand-written number: sha256, then its start.",
+             "# A line per hand-written README paragraph: sha256, then its start.",
              f"outputs {outputs_sha256(root)}"]
     lines += [f"{d} {start}" for d, start in paras]
     return "\n".join(lines) + "\n"

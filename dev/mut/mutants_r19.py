@@ -29,8 +29,9 @@ M = [
     ("r02_q_pct_max_only", RF, '    return f"{min(v):g} to {max(v):g} percent"', '    return f"{max(v):g} to {max(v):g} percent"'),
     ("r03_fallback_empty", RF, '    fb = [(n, d["density"]["status"]) for n, d in _runs(root).items() if d["density"]["status"] != "assessed"]', '    fb = []'),
     ("r04_apply_no_render", RF, '        return f"<!-- gen:{name} -->{RENDER[name](root)}<!-- /gen:{name} -->"', '        return m.group(0)'),
-    ("v01_compare_ignores_changes", VA, "        if before.get(rel) == after.get(rel):\n            continue", "        if True:\n            continue"),
+    ("v01_compare_ignores_changes", VA, "        if before.get(rel) == after.get(rel):\n            # round 21", "        if True:\n            # round 21"),
+    # round 21: the chart compare is same_chart(); v02 now lets any changed chart pass
+    ("v02_png_any_size", VA, "            if same_chart(png_before.get(rel), png_state(os.path.join(ROOT, rel))):", "            if True:"),
     # v02 follows the round 20 chart compare (R19-7): size, plotted-data hash and non-blank
-    ("v02_png_any_size", VA, "            if (pb is not None and pa is not None and pb[1] is not None and pb == pa\n                    and not png_blank(os.path.join(ROOT, rel))):", "            if True:"),
     ("v03_new_files_ignored", VA, "    for rel in sorted(set(before) | set(after)):", "    for rel in sorted(set(before) & set(after)):"),
 ]

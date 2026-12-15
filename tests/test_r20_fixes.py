@@ -94,7 +94,7 @@ def test_generated_text_is_outside_the_lock(tmp_path):
 
 def test_verify_all_checks_the_lock_and_never_renews_it():
     src = (ROOT / "scripts" / "verify_all.py").read_text()
-    assert 'README hand-written numbers match data/README_NUMBERS.lock' in src
+    assert 'README hand-written text matches data/README_NUMBERS.lock' in src
     assert "readme_lock.check(ROOT)" in src
     code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith("#"))
     assert "readme_lock.render" not in code and "README_NUMBERS.lock\", \"w\"" not in code
@@ -243,8 +243,10 @@ def test_end_card_marks_bounds_inferred_and_withheld():
 
 
 def test_hud_words_for_bounds_and_inferred():
-    hud = (ROOT / "viewer" / "hud.js").read_text()
-    assert "'at or after '" in hud and "'at least '" in hud and "'inferred'" in hud
+    # round 21 (R20 F3): the words moved to readout.js endCardText, tested in test_r21_fixes.py
+    ro = (ROOT / "viewer" / "readout.js").read_text()
+    assert "'at or after '" in ro and "'at least '" in ro and "'inferred'" in ro
+    assert "endCardText(c, veh)" in (ROOT / "viewer" / "hud.js").read_text()
 
 
 def test_timeline_check_recomputes_to_the_committed_file():
@@ -276,4 +278,4 @@ def test_insights_rebuild_to_the_committed_file_with_event_bases():
 
 def test_the_lock_step_fails_when_the_lock_has_problems():
     src = (ROOT / "scripts" / "verify_all.py").read_text()
-    assert 'step("README hand-written numbers match data/README_NUMBERS.lock", not lock_problems,' in src
+    assert 'step("README hand-written text matches data/README_NUMBERS.lock", not lock_problems,' in src

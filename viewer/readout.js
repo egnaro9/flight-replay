@@ -83,6 +83,78 @@ export function readout(veh, t) {
   return { t: times(veh)[i], index: i, fields };
 }
 
+// round 21 (R20 F1): the same rule for every place that draws a value (gauges, chart lines, maxima).
+// A value is evidence only when none of the statuses it rests on is withheld.
+export function statusKeys(d, key) {
+  d = data(d);
+  if (key === 'speed_kmh') return ['speed_status'];
+  if (key === 'alt_km') return ['alt_status'];
+  if (key === 'proper_g') return [Array.isArray(d.g_status) ? 'g_status' : 'speed_status'];
+  if (key === 'q_kpa' || key === 'accel_g') return ['speed_status', 'alt_status'];
+  return [];
+}
+
+export function isEvidence(d, key, i) {
+  d = data(d);
+  for (const sk of statusKeys(d, key)) {
+    const st = at(d, sk, i);
+    if (typeof st === 'string' && WITHHELD.has(st)) return false;
+  }
+  return isNum(at(d, key, i));
+}
+
+// Linear interpolation at fractional sample index f; null where the sample is not evidence, and a
+// value next to a sample that is not evidence is held, never bridged (round 21, R20 F1).
+export function interpAt(d, key, f) {
+  d = data(d);
+  const a = d[key];
+  if (!Array.isArray(a) || !isNum(f) || f < 0) return null;
+  const i = Math.min(a.length - 1, Math.floor(f));
+  if (!isEvidence(d, key, i)) return null;
+  const x = a[i];
+  if (!(i + 1 < a.length && isEvidence(d, key, i + 1))) return x;
+  return x + (a[i + 1] - x) * (f - i);
+}
+
+// Largest evidence value of key and its sample index ({ value: 0, index: -1 } when there is none).
+export function evidenceMax(d, key) {
+  d = data(d);
+  const a = Array.isArray(d[key]) ? d[key] : [];
+  let best = { value: 0, index: -1 };
+  for (let i = 0; i < a.length; i++) {
+    if (isEvidence(d, key, i) && (best.index < 0 || a[i] > best.value)) best = { value: a[i], index: i };
+  }
+  return best;
+}
+
+// round 21 (R20 F3, F4): the end card's words, built here so they can be tested without a page.
+// A lower bound on an event time is "at or after" that time. For peak speed and apogee the bound
+// is on the value; its true time may lie in missing data on either side, so the card names the
+// time of the largest read sample instead.
+function fmtThousands(x) {
+  const r = Math.round(x);
+  return (r < 0 ? '-' : '') + String(Math.abs(r)).replace(/\B(?=(\d{3})+$)/g, ',');
+}
+function clockShort(t) {
+  const neg = t < 0;
+  const s = neg ? Math.ceil(-t) : Math.floor(t);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  const p2 = (x) => (x < 10 ? '0' : '') + x;
+  return 'T' + (neg && s > 0 ? '-' : '+') + (h > 0 ? p2(h) + ':' : '') + p2(m) + ':' + p2(ss);
+}
+const VALUE_BOUND = new Set(['peak_speed', 'apogee']);
+
+export function endCardText(c, vehicleLabel) {
+  if (!c || c.withheld) return { value: 'withheld', unit: '', sub: 'not reported, see warnings' };
+  const num = c.digits === 0 ? fmtThousands(c.value) : c.value.toFixed(c.digits);
+  const value = (c.bound ? 'at least ' : '') + num;
+  let when = clockShort(c.t);
+  if (c.bound) when = (VALUE_BOUND.has(c.key) ? 'largest read sample at ' : 'at or after ') + when;
+  const sub = [VALUE_BOUND.has(c.key) ? (vehicleLabel || '') : '', when, c.inferred ? 'inferred' : '']
+    .filter(Boolean).join(' ');
+  return { value, unit: c.unit, sub };
+}
+
 export function fmtT(t) {
   if (!isNum(t)) return 'T?';
   const s = Math.abs(Math.round(t));
@@ -148,7 +220,7 @@ export function eventInfo(ev, ins) {
 }
 
 // Round 20 (R19-3): the end card shows only gated events, with the same rule as the event panel.
-// A lower bound says "at least" and "at or after", a withheld event says so, and nothing is taken
+// A lower bound says "at least" (and, on its time, what endCardText says), a withheld event says so, and nothing is taken
 // from the raw samples (a frozen or offset sample is never a summary value).
 // Round 20 (R19-5): engine events carry "inferred" (they come from the overlay speed).
 const END_CELLS = [

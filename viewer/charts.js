@@ -191,7 +191,7 @@ export class Charts {
         ctx.beginPath();
         let pen = false, prevModel = false;
         for (let i = 0; i < v.n; i++) {
-          if (!isNum(a[i]) || v.t[i] < from) { pen = false; continue; }
+          if (!v.ok(def.key, i) || v.t[i] < from) { pen = false; continue; }   // round 21 (R20 F1): gaps, not values
           const x = this._x(c, v.t[i]), y = this._y(c, a[i]);
           const isModel = !!st && st[i] === 'model';
           if (pen && (isModel || prevModel) === dashed) ctx.lineTo(x, y);

@@ -1,9 +1,9 @@
 """Orbit check: overlay speed and altitude at SECO-1 against public orbital elements.
 
 Source of elements: GCAT (Jonathan McDowell, planet4589.org/space/gcat, public TSV, no login),
-satcat100k.tsv, first-epoch perigee/apogee/inclination of the deployed payloads. CelesTrak
-(celestrak.org/pub/satcat.csv) only carries CURRENT elements, which for Starlink reflect weeks of
-orbit raising, so they are reported for reference but not used for the energy check.
+satcat100k.tsv, first-epoch perigee/apogee/inclination of the deployed payloads. CelesTrak was not
+used (round 21, R20 F7: an earlier figure typed in from it was removed, because it was not cached
+or pinned and the README says CelesTrak was not reachable from the build machine).
 
 Method, for one SECO state (overlay speed v_E km/h, altitude h km, flight path angle gamma from the
 altitude trend, latitude phi from the approximate ground track):
@@ -30,8 +30,7 @@ CASES = {
                      "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)",
                      # round 20 (R19-8): say what this is; the cached data/orbit rows are launch rows
                      "provenance": "literal typed in from the GCAT satellite catalog; not in data/orbit (whose launch row for 2026-246 lists 135 x 271 km); used by no verdict"},
-            "celestrak_current": {"perigee_km": 362, "apogee_km": 366, "inc_deg": 70.00,
-                                  "source": "https://celestrak.org/pub/satcat.csv (STARLINK-38432, 2026-246A, current, after orbit raising)"}},
+            },
 }
 SKIPPED = {
     "f9a": "USSF-627: military payload, stage 2 telemetry not shown in the webcast",
@@ -101,7 +100,7 @@ def check(name, cfg):
            "state_t": ts, "state_source": source, "speed_after_seco_kmh": round(vE * 3600, 1),
            "alt_km": round(hkm, 2), "gamma_deg": round(np.degrees(gam), 3), "lat_deg_approx": round(phi, 2),
            "co_rotation_speed_m_s": round(u * 1000, 1), "inertial_azimuth_deg": round(np.degrees(az), 2),
-           "published": cfg["gcat"], "celestrak_current_reference": cfg["celestrak_current"]}
+           "published": cfg["gcat"]}
     for key, v, g in (("hypothesis_earth_relative", vi, gam_i), ("hypothesis_inertial", vE, gam)):
         a, e, hp, ha = elements(r, v, g)
         out[key] = {"v_inertial_km_s": round(v, 4), "perigee_km": round(hp, 1), "apogee_km": round(ha, 1),

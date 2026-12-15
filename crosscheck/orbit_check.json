@@ -18,12 +18,6 @@
     "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)",
     "provenance": "literal typed in from the GCAT satellite catalog; not in data/orbit (whose launch row for 2026-246 lists 135 x 271 km); used by no verdict"
    },
-   "celestrak_current_reference": {
-    "perigee_km": 362,
-    "apogee_km": 366,
-    "inc_deg": 70.0,
-    "source": "https://celestrak.org/pub/satcat.csv (STARLINK-38432, 2026-246A, current, after orbit raising)"
-   },
    "hypothesis_earth_relative": {
     "v_inertial_km_s": 7.7544,
     "perigee_km": -105.8,

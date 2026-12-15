@@ -7,13 +7,13 @@ RO = "viewer/readout.js"
 M = [
     ("base00", RL, "OUTPUT_GLOBS = (", "OUTPUT_GLOBS = ("),
     # R19-1 README number lock
-    ("l01_lock_skips_bullets", RL, '        if norm and re.search(r"\\d", norm):', '        if norm and re.search(r"\\d", norm) and not norm.startswith("-"):'),
+    ("l01_lock_skips_bullets", RL, "        if norm:\n", "        if norm and not norm.startswith(\"-\"):\n"),
     ("l02_lock_ignores_new", RL, "        if d not in want:\n            problems.append", "        if False:\n            problems.append"),
     ("l03_lock_ignores_removed", RL, "        if d not in have:\n            problems.append", "        if False:\n            problems.append"),
     ("l04_lock_ignores_outputs", RL, "    if cur != outputs:", "    if False:"),
     ("l05_outputs_skip_insights", RL, '"runs/*/insights.json"', '"runs/*/insights.jsonx"'),
     ("l06_lock_case_folds", RL, '        norm = " ".join(para.split())', '        norm = " ".join(para.split()).lower()'),
-    ("l07_verify_skips_lock", VA, "    step(\"README hand-written numbers match data/README_NUMBERS.lock\", not lock_problems,", "    step(\"README hand-written numbers match data/README_NUMBERS.lock\", True,"),
+    ("l07_verify_skips_lock", VA, "    step(\"README hand-written text matches data/README_NUMBERS.lock\", not lock_problems,", "    step(\"README hand-written text matches data/README_NUMBERS.lock\", True,"),
     ("f01_loo_count_plural", RF, "{'s' if d['event_false_flags'] != 1 else ''}", "s"),
     # R19-2 bounds are not exact times
     ("t01_bound_compared", TC, "            exact = d is not None and bound is None", "            exact = d is not None"),
@@ -33,8 +33,8 @@ M = [
     ("b02_starship_sep_exact", PL, "    if key in ENGINE_KEYS or (key == \"stage_sep\" and family == \"starship\"):", "    if key in ENGINE_KEYS:"),
     ("b03_insights_basis_dropped", B, '            "basis": e.get("basis") if isinstance(e.get("basis"), str) else None,  # round 20 (R19-5)', '            "basis": None,'),
     # R19-7 charts
-    ("c01_blank_not_checked", VA, "    return float(a[..., :3].std()) < 0.02", "    return False"),
-    ("c02_hash_not_compared", VA, "            if (pb is not None and pa is not None and pb[1] is not None and pb == pa", "            if (pb is not None and pa is not None and pb[0] == pa[0]"),
+    ("c01_blank_not_checked", VA, "    return a is None or a.size == 0 or ink(a) < INK_MIN", "    return a is None or a.size == 0"),
+    ("c02_hash_not_compared", VA, " or pb[0] != pa[0] or pb[1] != pa[1]:", " or pb[0] != pa[0]:"),
     ("c03_chart_hash_missing", CH, "                metadata={DATA_KEY: chart_data_sha256(tracks, events, title), \"Software\": None})", "                metadata={\"Software\": None})"),
     # R19-10 engine-out warning
     ("o01_bounds_reported_lost", E, "                   if _is_guard(w.get(\"key\")) and not _fin(w.get(\"t\"))})", "                   if _is_guard(w.get(\"key\"))})"),

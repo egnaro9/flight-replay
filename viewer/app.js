@@ -2,7 +2,7 @@
 import { Globe } from './globe.js';
 import { Charts } from './charts.js';
 import { Hud, isNum, clamp, fmtInt, niceCeil } from './hud.js';
-import { eventInfo, endSummary } from './readout.js';
+import { eventInfo, endSummary, isEvidence, interpAt, evidenceMax } from './readout.js';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -58,18 +58,9 @@ function makeVehicle(id, d, role, color) {
     return lo + (span > 0 ? (tt - t[lo]) / span : 0);
   };
   // Linear interpolation between 1 s samples; null is held, never bridged.
-  v.sample = (key, tt) => {
-    const a = d[key];
-    if (!Array.isArray(a)) return null;
-    const f = v.fidx(tt);
-    if (f < 0) return null;
-    const i = Math.min(n - 1, Math.floor(f));
-    const x = a[i];
-    if (!isNum(x)) return null;
-    const y = a[i + 1];
-    if (!isNum(y)) return x;
-    return x + (y - x) * (f - i);
-  };
+  // round 21 (R20 F1): a sample that is not evidence (frozen, offset, recovering, dropped) is null
+  v.ok = (key, i) => i >= 0 && i < n && isEvidence(d, key, i);
+  v.sample = (key, tt) => interpAt(d, key, v.fidx(tt));
   v.status = (key, tt) => {
     const a = d[key];
     if (!Array.isArray(a)) return null;
@@ -80,15 +71,15 @@ function makeVehicle(id, d, role, color) {
   };
 
   v.firstT = t1; v.maxSpeed = 0; v.maxAlt = 0; v.maxAltT = t0; v.maxAltModel = false; v.maxQ = 0;
-  const sp = d.speed_kmh || [], al = d.alt_km || [], qq = d.q_kpa || [], st = d.alt_status || [];
-  let seen = false;
+  const sp = d.speed_kmh || [], al = d.alt_km || [], st = d.alt_status || [];
   for (let i = 0; i < n; i++) {
-    const hasS = isNum(sp[i]), hasA = isNum(al[i]);
-    if (!seen && (hasS || hasA)) { seen = true; v.firstT = t[i]; }
-    if (hasS && sp[i] > v.maxSpeed) v.maxSpeed = sp[i];
-    if (hasA && al[i] > v.maxAlt) { v.maxAlt = al[i]; v.maxAltT = t[i]; v.maxAltModel = st[i] === 'model'; }
-    if (isNum(qq[i]) && qq[i] > v.maxQ) v.maxQ = qq[i];
+    if (isNum(sp[i]) || isNum(al[i])) { v.firstT = t[i]; break; }
   }
+  // round 21 (R20 F1): maxima from evidence samples only (a frozen speed is not a peak)
+  const ms = evidenceMax(d, 'speed_kmh'), ma = evidenceMax(d, 'alt_km'), mq = evidenceMax(d, 'q_kpa');
+  v.maxSpeed = ms.value;
+  if (ma.index >= 0) { v.maxAlt = ma.value; v.maxAltT = t[ma.index]; v.maxAltModel = st[ma.index] === 'model'; }
+  v.maxQ = mq.value;
   return v;
 }
 

@@ -21,12 +21,15 @@ Every step must pass its stated criterion; the script exits 1 otherwise.
 
 --check needs a clean git tree: the regenerated runs/, insights, viewer data, results and
 crosscheck files must equal the committed ones byte for byte. chart.png images are the one
-exception: matplotlib output differs between library and font versions, so they are compared by the
-sha256 of the plotted data that each chart carries in a PNG text chunk, by image size, and by a check
-that the image is not blank (round 20, R19-7); a chart drawn wrongly from the right data is not
-detected. --check puts the committed chart bytes back afterwards.
+exception: matplotlib output differs between library and font versions, so a chart whose bytes
+changed must keep its image size and the sha256 of the plotted data that it carries in a PNG text
+chunk (round 20, R19-7), and its pixels, reduced to 10 x 10 blocks, must match the committed image
+within THUMB_TOL (round 21, R20 F2). No chart, changed or not, may be blank. The tolerance can pass a
+chart that differs from the committed one in small details, such as one label.
+--check puts the committed chart bytes back afterwards.
 """
 import argparse, fcntl, hashlib, json, os, re, struct, subprocess, sys, time
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import readme_fragments  # noqa: E402  (round 19, R18 N1)
@@ -104,38 +107,77 @@ def png_size(path):
 
 
 def png_state(path):
-    """(width, height, plotted-data sha256 from the chart's text chunk) or None.
+    """(width, height), plotted-data sha256 from the chart's text chunk, and a pixel thumbnail; or None.
 
-    round 20 (R19-7): chart.png bytes differ between matplotlib and font versions, so a chart is
-    compared by the hash of what it plots (flightreplay.charts.DATA_KEY), by its size, and by a
-    check that it is not blank. A chart without the hash is compared byte for byte."""
+    round 20 (R19-7): chart.png bytes differ between matplotlib and font versions, so a chart whose
+    bytes changed is compared by the hash of what it plots (flightreplay.charts.DATA_KEY) and its size.
+    round 21 (R20 F2): the hash is only a label, so the pixels are compared too: the committed image
+    and the redrawn one are reduced to 10 x 10 pixel block means, and their mean absolute difference
+    must stay under THUMB_TOL; neither may be blank. A chart without the hash is compared byte for byte."""
     size = png_size(path)
     if size is None:
         return None
     from flightreplay.charts import png_text
-    return (size, png_text(path))
+    return (size, png_text(path), png_pixels(path))
 
 
-def png_blank(path):
-    """True if the image has (almost) no variation: a blank or single-colour chart."""
+# round 21 (R20 F2): set after looking at the committed charts. When this was set, the nine charts
+# differed from each other by 0.009 or more and a chart redrawn with the same matplotlib differed by
+# 0; blank means under 1 percent of the pixels off the background colour, against about 3 percent for
+# a real chart. The README sentence gen:chart_gap gives the current figures.
+THUMB_TOL = 0.004
+INK_MIN = 0.01
+
+
+def png_pixels(path):
+    """Grey levels (0 to 1) of a PNG as a 2-D array, or None if it cannot be read."""
     import matplotlib.image as mpimg
     try:
         a = mpimg.imread(path)
     except Exception:
-        return True
-    return float(a[..., :3].std()) < 0.02
+        return None
+    a = np.asarray(a, dtype=float)
+    return a[..., :3].mean(axis=2) if a.ndim == 3 else a
+
+
+def thumb(a, f=10):
+    h, w = a.shape
+    return a[:h // f * f, :w // f * f].reshape(h // f, f, w // f, f).mean(axis=(1, 3))
+
+
+def ink(a):
+    """Fraction of pixels that differ from the most common grey level by more than 0.1."""
+    vals, counts = np.unique(np.round(a, 2), return_counts=True)
+    return float((np.abs(a - vals[counts.argmax()]) > 0.1).mean())
+
+
+def png_blank(path_or_pixels):
+    """True if the image is unreadable or (almost) empty: a blank, single-colour or near-blank chart."""
+    a = png_pixels(path_or_pixels) if isinstance(path_or_pixels, (str, os.PathLike)) else path_or_pixels
+    return a is None or a.size == 0 or ink(a) < INK_MIN
+
+
+def same_chart(pb, pa):
+    """True if two png_state values show the same chart: same size, same data hash, neither blank,
+    and pixels within THUMB_TOL."""
+    if pb is None or pa is None or pb[1] is None or pb[0] != pa[0] or pb[1] != pa[1]:
+        return False
+    if png_blank(pb[2]) or png_blank(pa[2]) or pb[2].shape != pa[2].shape:
+        return False
+    return float(np.abs(thumb(pb[2]) - thumb(pa[2])).mean()) < THUMB_TOL
 
 
 def compare_trees(before, after, png_before):
-    """Return (differing paths, png paths compared by plotted-data hash, size and non-blank)."""
+    """Return (differing paths, png paths that differ in bytes but show the same chart)."""
     diff, png_only = [], []
     for rel in sorted(set(before) | set(after)):
         if before.get(rel) == after.get(rel):
+            # round 21 (R20 F2): equal bytes still must not be a blank chart
+            if rel.endswith(".png") and rel in after and png_blank(os.path.join(ROOT, rel)):
+                diff.append(rel)
             continue
         if rel.endswith(".png") and rel in before and rel in after:
-            pb, pa = png_before.get(rel), png_state(os.path.join(ROOT, rel))
-            if (pb is not None and pa is not None and pb[1] is not None and pb == pa
-                    and not png_blank(os.path.join(ROOT, rel))):
+            if same_chart(png_before.get(rel), png_state(os.path.join(ROOT, rel))):
                 png_only.append(rel)
                 continue
         diff.append(rel)
@@ -308,7 +350,7 @@ def main():
     # round 20 (R19-1): every other README paragraph with a number is locked against edits and
     # against changes of the outputs; this step never renews the lock (scripts/readme_lock.py --write)
     lock_problems = readme_lock.check(ROOT)
-    step("README hand-written numbers match data/README_NUMBERS.lock", not lock_problems,
+    step("README hand-written text matches data/README_NUMBERS.lock", not lock_problems,
          f"{len(readme_lock.read_lock(ROOT)[1])} locked paragraphs"
          + (f"; {len(lock_problems)} problem(s): {'; '.join(lock_problems[:3])}" if lock_problems else ""))
     step("readme-test-count", rc_rtc == 0, last(out_rtc))
