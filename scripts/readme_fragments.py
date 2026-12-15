@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-FRAGMENT = re.compile(r"<!-- gen:([a-z_]+) -->(.*?)<!-- /gen:\1 -->", re.S)
+FRAGMENT = re.compile(r"<!-- gen:([a-z0-9_]+) -->(.*?)<!-- /gen:\1 -->", re.S)
 
 
 def _runs(root):
@@ -111,3 +111,527 @@ def apply(text, root):
             return m.group(0)
         return f"<!-- gen:{name} -->{RENDER[name](root)}<!-- /gen:{name} -->"
     return FRAGMENT.sub(sub, text), found, unknown
+
+
+# ---------------------------------------------------------------------------------------------
+# Round 20 (R19-1): every number in the README prose that the current outputs determine is
+# rendered here. Numbers outside the results block and these fragments are history (what an
+# earlier round measured), constants, red-team repro measurements or outside figures; they are
+# listed by paragraph in data/README_NUMBERS.lock (scripts/readme_lock.py), so an edit to any of
+# them, or any change of the outputs they sit beside, fails `verify_all.py --check` until the
+# lock is renewed on purpose.
+# ---------------------------------------------------------------------------------------------
+
+RUN_NAMES = ("f9a", "f9b", "nrol", "old23", "ng25", "u432", "ss13", "ss14", "ss15")
+FALCON = ("f9a", "f9b", "nrol", "old23", "ng25", "u432")
+STARSHIP = ("ss13", "ss14", "ss15")
+
+
+def _tel(root, n):
+    return json.loads(Path(root, "runs", n, "telemetry.json").read_text(encoding="utf-8"))
+
+
+def _clk(t, prefix=True):
+    t = int(round(t))
+    s = f"{t // 60}:{t % 60:02d}"
+    return ("T+" + s) if prefix else s
+
+
+def _ts(t):
+    return f"T+{t:g}"
+
+
+def _span(a, b):
+    return f"{_clk(a)} to {_clk(b, False)}"
+
+
+def _ev(doc, key, vehicle, withheld=False):
+    for e in doc["events_withheld" if withheld else "events"]:
+        if e.get("key") == key and e.get("vehicle") == vehicle:
+            return e
+    return None
+
+
+def _col(doc, vehicle, name):
+    v = doc["vehicles"][vehicle]
+    return v["t"], v[name]
+
+
+def _status_runs(doc, vehicle, name, status):
+    """Contiguous runs (t0, t1) of samples whose column `name` has `status` (1 s steps)."""
+    t, st = _col(doc, vehicle, name)
+    out = []
+    for ti, s in zip(t, st):
+        if s == status:
+            if out and ti - out[-1][1] <= 1:
+                out[-1][1] = ti
+            else:
+                out.append([ti, ti])
+    return [tuple(r) for r in out]
+
+
+def _warn(doc, pattern):
+    for w in doc["warnings"]:
+        m = re.search(pattern, w)
+        if m:
+            return m
+    return None
+
+
+def _block(root):
+    t = Path(root, "README.md").read_text(encoding="utf-8")
+    a, b = t.find("<!-- verify_all:begin -->"), t.find("<!-- verify_all:end -->")
+    return t[a:b] if a >= 0 and b > a else ""
+
+
+def model_span(root):
+    runs = _status_runs(_tel(root, "ss15"), "ship", "alt_status", "model")
+    a, b = max(runs, key=lambda r: r[1] - r[0])
+    return f"{b - a + 1} s ({_clk(a)} to {_clk(b)})"
+
+
+def model_span_s(root):
+    runs = _status_runs(_tel(root, "ss15"), "ship", "alt_status", "model")
+    a, b = max(runs, key=lambda r: r[1] - r[0])
+    return f"{b - a + 1} s"
+
+
+def test_count(root):
+    m = re.search(r"Test suite: (\d+) tests", _block(root))
+    return f"{m.group(1)} tests" if m else "the test suite (count not in the results block)"
+
+
+def _mut(root, which):
+    return json.loads(Path(root, "validation", "results", f"mutation_{which}.json").read_text(encoding="utf-8"))
+
+
+def mut_cases(root):
+    return str(_mut(root, "current")["cases"])
+
+
+def mut_current(root):
+    m = _mut(root, "current")
+    return (f"{m['material_caught']} of {m['material_applied']} material mutants "
+            f"({100 * m['material_caught'] / m['material_applied']:.1f} percent)")
+
+
+def mut_gate(root):
+    m = _mut(root, "gate")
+    return f"{m['material_caught']} of {m['material_applied']} ({100 * m['material_caught'] / m['material_applied']:.1f} percent)"
+
+
+def mut_survivors(root):
+    m = _mut(root, "current")
+    return f"{m['material_applied'] - m['material_caught']} survivors"
+
+
+def _mutant_count(root, name):
+    ns = {}
+    exec(compile(Path(root, "dev", "mut", name + ".py").read_text(encoding="utf-8"), name, "exec"), ns)
+    return sum(1 for m in ns["M"] if m[0] != "base00")
+
+
+MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
+                ("mutants_r19", "for the round 19 fixes"),
+                ("mutants_r20", "for the round 20 fixes"))
+
+
+def mutant_lists(root):
+    parts = [f"{_mutant_count(root, n)} {what} in `dev/mut/{n}.py`" for n, what in MUTANT_LISTS
+             if Path(root, "dev", "mut", n + ".py").exists()]
+    return _join(parts)
+
+
+def _holdout_sum(root, code="frozen"):
+    h = json.loads(Path(root, "validation", "results", "holdout_r1.json").read_text(encoding="utf-8"))
+    rows = h[code]["by_launch"]
+    keys = ("values", "read_correct", "read_wrong", "filled_correct", "filled_wrong", "removed")
+    tot = {k: sum(r[k] for r in rows.values()) for k in keys}
+    wrong_by = {k.split("/")[0]: r["read_wrong"] + r["filled_wrong"] for k, r in rows.items()}
+    return tot, wrong_by
+
+
+def holdout_n(root):
+    return f"{_holdout_sum(root)[0]['values']} values"
+
+
+def holdout_row(root):
+    t, _ = _holdout_sum(root)
+    return (f"| {t['read_correct']} | {t['read_wrong']} | {t['filled_correct']} | "
+            f"{t['filled_wrong']} | {t['removed']} |")
+
+
+LAUNCH = {"f9a": "Falcon 9 USSF-627", "f9b": "Falcon 9 Starlink 15-18", "nrol": "Falcon 9 NROL-136",
+          "old23": "Falcon 9 Starlink 6-13", "ng25": "Falcon 9 NG-25", "u432": "Falcon 9 USSF-432",
+          "ss13": "Starship Flight 13", "ss14": "Starship Flight 14", "ss15": "Starship Flight 15"}
+
+
+def holdout_wrong(root):
+    t, by = _holdout_sum(root)
+    n = t["read_wrong"] + t["filled_wrong"]
+    who = [LAUNCH.get(k, k) for k, v in by.items() if v]
+    if not n:
+        return "no wrong values"
+    return f"{n} wrong value{'s' if n != 1 else ''}, all from {_join(who)}" if len(who) == 1 else \
+        f"{n} wrong values, from {_join(who)}"
+
+
+def _loo(root):
+    return json.loads(Path(root, "validation", "results", "anomaly_loo.json").read_text(encoding="utf-8"))
+
+
+def loo_count(root):
+    d = _loo(root)
+    return (f"{d['event_false_flags']} false flag{'s' if d['event_false_flags'] != 1 else ''} in "
+            f"{d['event_compared']} comparisons")
+
+
+def loo_detail(root):
+    d = _loo(root)
+    fams = sorted({f["family"] for f in d["flights"].values() if f["n_event_compared"]})
+    flags = []
+    for n, f in d["flights"].items():
+        for e in f["event_flags"]:
+            flags.append(f"{n} {e['key'].upper() if e['key'] in ('meco', 'seco') else e['key']} "
+                         f"({_clk(e['t'])}, {abs(e['deviation']):g} s "
+                         f"{'before' if e['deviation'] < 0 else 'after'} its peers, threshold {e['threshold']:g} s)")
+    fam_txt = "all on Falcon" if fams == ["falcon"] else "on " + _join(fams)
+    nf = d["event_false_flags"]
+    return (f"makes {d['event_compared']} event comparisons, {fam_txt}, and raises {nf} false "
+            f"flag{'s' if nf != 1 else ''}" + (": " + _join(flags) if flags else ""))
+
+
+def _thresholds(root):
+    return json.loads(Path(root, "data", "anomaly_thresholds.json").read_text(encoding="utf-8"))
+
+
+def u432_peak(root):
+    st = _thresholds(root)["families"]["falcon"]["event_stats"]["peak_speed|stage1"]
+    e = _ev(_tel(root, "u432"), "peak_speed", "stage1")
+    return f"{st['threshold']:g} s threshold (u432's peak is a descent sample at {_clk(e['t'])})"
+
+
+def ss15_shift(root):
+    import copy
+    import sys
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from flightreplay import anomaly
+    th = anomaly.load_thresholds(str(Path(root, "data", "anomaly_thresholds.json")))
+    doc = _tel(root, "ss15")
+    out = []
+    for s in (3, -3):
+        x = copy.deepcopy(doc)
+        for v in x["vehicles"].values():
+            v["t"] = [t + s for t in v["t"]]
+        for e in x["events"]:
+            if e.get("t") is not None:
+                e["t"] = e["t"] + s
+        out.append(len(anomaly.assess(x, "ss15", th)["flags"]))
+    return f"{out[0]} flags ({out[1]} when shifted 3 s earlier)"
+
+
+def _spacex_t(root, n, words):
+    tl = json.loads(Path(root, "crosscheck", "spacex", n + ".json").read_text(encoding="utf-8"))["timeline"]
+    for r in tl:
+        if all(w.lower() in r["description"].lower() for w in words):
+            h, m, s = (int(x) for x in r["time"].split(":"))
+            return 3600 * h + 60 * m + s
+    return None
+
+
+def _flags(root, n):
+    return _tel(root, n)["anomalies"]["flags"]
+
+
+def ss14_count(root):
+    f = _flags(root, "ss14")
+    ev = sum(1 for x in f if x["kind"] == "event")
+    low = all(x.get("confidence") == "low" for x in f)
+    return (f"{len(f)} flags ({ev} on event times, {len(f) - ev} on speed or altitude profiles), "
+            f"{'all' if low else 'not all'} low confidence by that rule (n = 2)")
+
+
+def ss14_seco(root):
+    f = next((x for x in _flags(root, "ss14") if x["kind"] == "event" and x["key"] == "seco"), None)
+    if f is None:
+        return "Ship SECO is not flagged"
+    plan = _spacex_t(root, "ss14", ["starship engine cutoff"])
+    names = ", ".join(f"{n} at {t:g} s" for n, t in zip(f["baseline_names"], f["baseline_times"]))
+    kmax = f["deviation"] / max(1.0, f["baseline_spread"])
+    return (f"Ship SECO at {_clk(f['t'])} ({f['t']:g} s) is {f['deviation']:g} s after the baseline median "
+            f"{f['baseline_median']:g} s ({names}; threshold {f['threshold']:g} s). SpaceX's archived timeline "
+            f"(`crosscheck/spacex/ss14.json`) planned the cutoff at {_clk(plan)}, so the measured cutoff is "
+            f"about {f['t'] - plan:g} s later than Flight 14's own plan as well as the baseline. The deviation "
+            f"is {f['deviation'] / f['threshold']:.1f} times the threshold and the flag holds for any K below "
+            f"{kmax:g}")
+
+
+def ss14_maxq_sep(root):
+    fl = {x["key"]: x for x in _flags(root, "ss14") if x["kind"] == "event"}
+    parts = []
+    for k, label in (("max_q", "Max Q window"), ("stage_sep", "stage separation")):
+        x = fl.get(k)
+        if x:
+            parts.append(f"{label} {abs(x['deviation']):g} s {'late' if x['deviation'] > 0 else 'early'} "
+                         f"(threshold {x['threshold']:g} s{', at the floor' if x.get('floor_bound') else ''})")
+        else:
+            parts.append(f"{label} not flagged")
+    mq = [_spacex_t(root, n, ["max q"]) for n in STARSHIP]
+    hs = [_spacex_t(root, n, ["hot-staging"]) for n in STARSHIP]
+    return (f"{_join(parts)}: SpaceX's nominal timelines give Max Q {_join(sorted({_clk(t, False) for t in mq}))} "
+            f"for Flights 13, 14 and 15 and hot staging {_join([_clk(t, False) for t in hs])}")
+
+
+QTY = {"speed_kmh": "speed", "alt_km": "altitude"}
+
+
+def ss14_profiles(root):
+    f = [x for x in _flags(root, "ss14") if x["kind"] == "profile"]
+    groups = {}
+    for x in f:
+        groups.setdefault((x["vehicle"], x["quantity"]), []).append(_span(x["t0"], x["t1"]))
+    order = [(v, q) for v in ("booster", "ship") for q in ("speed_kmh", "alt_km") if (v, q) in groups]
+    return "; ".join(f"{v} {QTY[q]} {_join(groups[(v, q)])}" for v, q in order)
+
+
+def ss14_not_compared(root):
+    inc = _tel(root, "ss14")["anomalies"]["incomplete"]
+    b = [f"{x['vehicle']} {x['key'].replace('_', ' ').replace('meco', 'MECO')}" for x in inc
+         if x.get("status") == "bound_only"]
+    return _join(b)
+
+
+def _q_peak_shift(doc):
+    import numpy as np
+    from flightreplay.physics import rho_ussa76, _peak_window
+    lead = "stage1" if "stage1" in doc["vehicles"] else "booster"
+    v = doc["vehicles"][lead]
+    t = np.array(v["t"], float)
+    s = np.array([np.nan if x is None else x for x in v["speed_kmh"]], float)
+    h = np.array([np.nan if x is None else x for x in v["alt_km"]], float)
+    ok = np.array([a in ("read", "filled") and b in ("read", "filled")
+                   for a, b in zip(v["speed_status"], v["alt_status"])])
+    peaks = []
+    for dh in (0.0, -1.0, 1.0):
+        q = 0.5 * rho_ussa76(h + dh) * (s / 3.6) ** 2 / 1000.0
+        m = (t >= 0) & (t <= 150) & np.isfinite(q) & ok
+        peaks.append(t[_peak_window(q, m)[0]])
+    return max(abs(peaks[1] - peaks[0]), abs(peaks[2] - peaks[0]))
+
+
+def alt_shift(root):
+    import sys
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    sh = {n: _q_peak_shift(_tel(root, n)) for n in RUN_NAMES}
+    lo, hi = min(sh.values()), max(sh.values())
+    return (f"{lo:g} to {hi:g} s (the larger move of the two per run, highest q sample; "
+            f"{_join([n for n in RUN_NAMES if sh[n] == hi])} move {hi:g} s"
+            + (f", {_join([n for n in RUN_NAMES if sh[n] == lo])} {lo:g} s" if lo != hi else "") + ")")
+
+
+def _rows_tl(root):
+    return json.loads(Path(root, "crosscheck", "timeline_check.json").read_text(encoding="utf-8"))["rows"]
+
+
+def maxq_callouts(root):
+    out = []
+    for n in ("f9a", "ss15"):
+        e = _ev(_tel(root, n), "max_q", "stage1" if n in FALCON else "booster")
+        r = next(x for x in _rows_tl(root) if x["launch"] == n and x["event"] == "max_q")
+        c, (a, b) = r["callout_t"], e["window"]
+        if c is None:
+            out.append(f"{LAUNCH[n]} has no Max Q callout")
+        elif a > c:
+            out.append(f"{LAUNCH[n].replace('Falcon 9 ', '')}'s window {_clk(a)} to {_clk(b, False)} is entirely "
+                       f"after the {_clk(c)} callout (T+{c:g} s), so it is at least {a - c:.1f} s late")
+        elif b < c:
+            out.append(f"{LAUNCH[n]}'s window {_clk(a)} to {_clk(b, False)} is entirely before the "
+                       f"{_clk(c)} callout (T+{c:g} s)")
+        else:
+            out.append(f"{LAUNCH[n]}'s window {_clk(a)} to {_clk(b, False)} contains the {_clk(c)} callout, "
+                       f"but its midpoint {_clk(e['t'])} is {'after' if e['t'] > c else 'at or before'} it")
+    return "; ".join(out)
+
+
+def maxq_late(root):
+    rows = _rows_tl(root)
+
+    def rng(names, ev):
+        v = [r["derived_minus_spacex_s"] for r in rows if r["launch"] in names and r["event"] == ev
+             and r.get("derived_minus_spacex_s") is not None]
+        return f"{min(v):g} to {max(v):g} s"
+    return (f"Falcon Max Q is {rng(FALCON, 'max_q')} late and Starship {rng(STARSHIP, 'max_q')} late. "
+            f"Part of the Falcon difference may be a common offset to the nominal timeline (Falcon MECO is "
+            f"also {rng(FALCON, 'meco')} later than nominal)")
+
+
+def f627_meco(root):
+    r = next(x for x in _rows_tl(root) if x["launch"] == "f9a" and x["event"] == "meco")
+    d = r["derived_minus_callout_s"]
+    return (f"its derived MECO ({_clk(r['derived_t'])}) is {abs(d):g} s from the host callout "
+            f"(T+{r['callout_t']:g} s)")
+
+
+def dual_speed(root):
+    out = []
+    for n in ("f9b", "ng25"):
+        m = _warn(_tel(root, n), r"around separation \(T\+(\d+) to T\+(\d+)\).*?up to (\d+) km/h apart")
+        out.append(f"{n} T+{m.group(1)} to T+{m.group(2)}, up to {m.group(3)} km/h apart" if m
+                   else f"{n} no such frames")
+    return "; ".join(out)
+
+
+def maxq_interp(root):
+    hits = []
+    for n in RUN_NAMES:
+        m = _warn(_tel(root, n), r"Max Q uses (\d+) interpolated")
+        if m:
+            lead = "stage 1" if n in FALCON else "booster"
+            hits.append(f"{n} {lead} has {m.group(1)} such sample{'s' if m.group(1) != '1' else ''}")
+    return _join(hits) if hits else "no run has such a sample"
+
+
+def _frozen_spans(root, names, vehicle="stage1"):
+    out = []
+    for n in names:
+        for w in _tel(root, n)["warnings"]:
+            m = re.match(vehicle + r": (\d+) samples \(T\+(\d+) to T\+(\d+)\) are implausibly still", w)
+            if m:
+                out.append(f"{n} T+{m.group(2)} to {m.group(3)}")
+    return out
+
+
+def frozen_falcon(root):
+    return _join(_frozen_spans(root, FALCON)) or "none"
+
+
+def stage2_peak_bounds(root):
+    out = []
+    for n in ("f9b", "ng25"):
+        e = _ev(_tel(root, n), "peak_speed", "stage2")
+        e = e if e and e.get("bound") else None
+        out.append(f"{n} at least {e['value']:g} km/h at {_ts(e['t'])}" if e else f"{n} not a bound")
+    return _join(out)
+
+
+def _end_reason(e):
+    return re.search(r"\(T\+(\d+), ([\d.]+) g\)", e.get("bound_reason", ""))
+
+
+def f9b_apogee(root):
+    e = _ev(_tel(root, "f9b"), "apogee", "stage2")
+    if not e or not e.get("bound"):
+        return "f9b stage 2 apogee is not an at least bound"
+    m = _end_reason(e)
+    why = (f"the stage was under thrust at the last supported sample (T+{m.group(1)}, {m.group(2)} g)"
+           if m else e["bound_reason"])
+    return f"f9b stage 2 apogee ({e['value']:g} km, {_ts(e['t'])}) is an at least bound, since {why}"
+
+
+def f9b_seco_speeds(root):
+    doc = _tel(root, "f9b")
+    t, v = _col(doc, "stage2", "speed_kmh")
+    pts = [(ti, vi) for ti, vi in zip(t, v) if ti >= 524 and vi is not None]
+    fr = _frozen_spans(root, ["f9b"], "stage2")
+    seco = _ev(doc, "seco", "stage2", True)
+    return (f"the stage 2 read speeds T+{pts[0][0]} to {pts[-1][0]} are "
+            f"{_join([f'{x:g}' for _, x in pts])} km/h"
+            + (f"; these samples ({fr[0].split(' ', 1)[1]}) are a flat run that ends the data and are marked "
+               f"frozen, so the detector reports: {seco['reason']}" if fr and seco else ""))
+
+
+def end_apogees(root):
+    out = []
+    for n, veh in (("ng25", "stage2"), ("ss14", "ship"), ("ss15", "ship")):
+        e = _ev(_tel(root, n), "apogee", veh)
+        if e and e.get("bound"):
+            out.append(f"{n} {'stage 2' if veh == 'stage2' else veh} at least {e['value']:g} km at {_ts(e['t'])} "
+                       f"({e['bound_reason']})")
+        else:
+            out.append(f"{n} {veh} apogee not a bound")
+    return "; ".join(out)
+
+
+def stage1_peaks(root):
+    out = []
+    for n in FALCON:
+        e = _ev(_tel(root, n), "peak_speed", "stage1")
+        if e and e.get("bound"):
+            out.append(f"{n} at least {e['value']:g} km/h at {_ts(e['t'])} ({e['bound_reason']})")
+        else:
+            out.append(f"{n} exact or absent")
+    return "; ".join(out)
+
+
+def f9b_plateau(root):
+    doc = _tel(root, "f9b")
+    t, v = _col(doc, "stage1", "speed_kmh")
+    _, h = _col(doc, "stage1", "alt_km")
+    ap = _ev(doc, "apogee", "stage1")
+    i = t.index(ap["t"])
+    v0 = v[i]
+    a = b = i
+    while a > 0 and v[a - 1] is not None and abs(v[a - 1] - v0) <= 1:
+        a -= 1
+    while b < len(t) - 1 and v[b + 1] is not None and abs(v[b + 1] - v0) <= 1:
+        b += 1
+    vals = v[a:b + 1]
+    runs = []
+    for x in vals:
+        if runs and runs[-1][0] == x:
+            runs[-1][1] += 1
+        else:
+            runs.append([x, 1])
+    txt = ", ".join(f"{x:g}" + (f" x{k}" if k > 1 else "") for x, k in runs)
+    hh = sorted(set(h[a:b + 1]))
+    return (f"on f9b the real speed also stays within {max(vals) - min(vals):g} km/h for {t[b] - t[a] + 1:g} s "
+            f"there ({txt} at T+{t[a]:g} to {t[b]:g}) at {_join([f'{x:g}' for x in hh])} km; the reported "
+            f"apogee is {ap['value']:g} km at {_clk(ap['t'])}")
+
+
+def booster_end(root):
+    ends, mecos = [], []
+    for n in STARSHIP:
+        doc = _tel(root, n)
+        t, v = _col(doc, "booster", "speed_kmh")
+        _, st = _col(doc, "booster", "speed_status")
+        m = _ev(doc, "meco", "booster")
+        mt = m["t"]
+        last = max(ti for ti, x, s in zip(t, v, st) if x is not None and s == "read" and ti <= mt + 30)
+        ends.append(f"T+{last}")
+        mecos.append(f"T+{mt:g}")
+    return f"Flights 13, 14 and 15: {_join(ends)} for MECO at {_join(mecos)}"
+
+
+def sep_gap(root):
+    out = []
+    for n in ("f9b", "ng25"):
+        e = _ev(_tel(root, n), "stage_sep", "stage2", True)
+        m = re.search(r"T\+(\d+)\.\.(\d+)", e["reason"]) if e else None
+        out.append(f"{n} T+{int(m.group(1)) + 1} to T+{int(m.group(2)) - 1}, read again from T+{m.group(2)}"
+                   if m else f"{n} not withheld for a gap")
+    return "; ".join(out)
+
+
+def nrol_gap(root):
+    e = _ev(_tel(root, "nrol"), "meco", "stage1", True)
+    m = re.search(r"T\+(\d+)\.\.(\d+)", e["reason"]) if e else None
+    return (f"no read speed from T+{int(m.group(1)) + 1} to T+{int(m.group(2)) - 1}" if m
+            else "MECO not withheld for a gap")
+
+
+RENDER.update({
+    "model_span": model_span, "model_span_s": model_span_s, "test_count": test_count,
+    "mut_cases": mut_cases, "mut_current": mut_current, "mut_gate": mut_gate, "mut_survivors": mut_survivors,
+    "mutant_lists": mutant_lists, "holdout_n": holdout_n, "holdout_row": holdout_row,
+    "holdout_wrong": holdout_wrong, "loo_count": loo_count, "loo_detail": loo_detail,
+    "u432_peak": u432_peak, "ss15_shift": ss15_shift, "ss14_count": ss14_count, "ss14_seco": ss14_seco,
+    "ss14_maxq_sep": ss14_maxq_sep, "ss14_profiles": ss14_profiles, "ss14_not_compared": ss14_not_compared,
+    "alt_shift": alt_shift, "maxq_callouts": maxq_callouts, "maxq_late": maxq_late, "f627_meco": f627_meco,
+    "dual_speed": dual_speed, "maxq_interp": maxq_interp, "frozen_falcon": frozen_falcon,
+    "stage2_peak_bounds": stage2_peak_bounds, "f9b_apogee": f9b_apogee, "f9b_seco_speeds": f9b_seco_speeds,
+    "end_apogees": end_apogees, "stage1_peaks": stage1_peaks, "f9b_plateau": f9b_plateau,
+    "booster_end": booster_end, "sep_gap": sep_gap, "nrol_gap": nrol_gap,
+})

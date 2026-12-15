@@ -172,6 +172,7 @@ def _events(doc, ctx):
         out.append({
             "key": key, "vehicle": veh, "label": e.get("label") or key, "t": t, "value": value,
             "tag": tag, "reason": reason, "past": _past(ctx, key, veh, t, tag),
+            "basis": e.get("basis") if isinstance(e.get("basis"), str) else None,  # round 20 (R19-5)
             "source": "telemetry.json events",
         })
     for w in withheld:

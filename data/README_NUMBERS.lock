@@ -1,0 +1,55 @@
+# README_NUMBERS.lock: written by scripts/readme_lock.py --write; see that script.
+# A line per README paragraph with a hand-written number: sha256, then its start.
+outputs 5c4599311e3244e4fb28c2ad4342322bc727cc19b2d4d18a0534ca42d27830b4
+76620742836837f94b91312dfe321d148ed1905405ee4c2581dc0c68ba967327 **Turn a SpaceX launch webcast into telemetry and an interac
+f3b8afa25c16467f46ae9e03d961eb73e4cf772734f9b21be6944d8ccf943ccd The webcast overlay shows speed, altitude and (on newer stre
+72c227145760225767a10fe4d4bde567f17156bcb0835a10ca827f6414eecb9a ![Starship Flight 15 replayed from its webcast overlay](docs
+4d28426c0e913a2fb1469ccc5cba92c33f183fa14baea6d0ef4f43daf264ef39 *Starship Flight 15, replayed from numbers read off the webc
+dca912ec607b7efc876a4fe6bf55b66daf9557e6bc13fc2cd9147e280c5c3dfa - **Misread digits.** The reader can accept a wrong digit at
+d306a65c89fc36959674fc5aab8ddd7b88c1ea661da5c4b0712992d9bc543e50 Engine events (MECO, hot staging and stage separation on Sta
+dc55647831eb30ba881eea64d2a42ad39b80e126b45063148ccaa991463940a8 Samples that are implausibly still are marked `frozen`, and 
+ee83498308d9ab3b5b7c6510eea09507612327a62373ab9e9bc648e537b81c8f `scripts/verify_all.py` reruns every pipeline from the saved
+b32e46aef2f18543c7a7ae61ef5718f1f0472b0fb686158029ba4ed8e5a6b7d5 **Numbers in this README.** Each number is one of three kind
+e757b94e948fb2c9f44b3f17e8f1289320826721de6cdff274eafbb7fed9261f - **Of the cleaning layer.** <gen:mut_cases> trusted reading
+c705ddc36c9f0b7b2a8ba0eb7a462cd1b6238ae5157922c8e8bccc3736a5be76 After red team round 1 the cleaning was frozen (`dev/freeze_
+9582a5f5c61fcf3a9197a950fb3630d10ae0effccd44b26ff9dc30fe8e3c74fb The <gen:holdout_wrong>, come from one new overlay layout, w
+a42522778affce103b5a1c903b0f06408cd0d5b510be55bd18d2f856c9824930 `data/anomaly_thresholds.json` was fitted on eight normal fl
+0906d5e434a9331724e5d522d1b4bbd9ef06c5e72af6ec5c70cc2d46a42a1b1b - the freeze was not a blind test; - Starship has 2 normal f
+379848c467e3307389094e5ec7babb54d169969febe0b7ca6b8108dd3c3b5c00 - **GCAT orbital elements**: data from GCAT (J. McDowell, pl
+16b61f42873a9c3a5aa8109e56cd7761b3f932faf93cc70b5b364891e08749e0 ## v1 insights
+5d2294c9011ffa36fa6fec25ccf6667e4d85f29f2e9beb4497841ddf1d4f37a6 | section | contents | |---|---| | `events` | each event as 
+fc444fb617c2287e3075113d7a4e58ec57ca51d99c2ae033841884bbca536895 The dynamic pressure in `telemetry.json` and `telemetry.csv`
+0e984916f094e0e43298dc434f595169bd0daf68ed815cb47dac50c27077fd58 Each `insights.json` records `telemetry_sha256`, the hash of
+c513d513eebcace6db41b79bbee6b4abf07d117b4de311f3b142771fa33d798d Extracting telemetry from SpaceX webcasts is not new. shahar
+618192788f111daecf2ec084c1b73de2dcff8c7479602513d47d08143a1fafa3 - per-event gating: each event is exact, a lower bound, or w
+e2bebe3b93d74f547e3b9491d7bea03e359eee3cff0713936bbba5c974db5abb `flightreplay view` opens the replay viewer on three demo fl
+5b9115d5679260f545ba3cd9f2a46be53002b156b984663c70db92b8556a95d8 Viewer controls: space plays or pauses, the arrow keys seek 
+632de54211af6bf4160c028017aeee7c22c7859e80a7c837ac8d83bd2e529852 ```bash flightreplay extract webcast.mp4 -o out/myflight --t
+d410096e3ade58ef3e9f438d190e0b79d6fe8a94a9c5f65cdf4359727f0403d2 Sites: `lc39a`, `slc40`, `slc4e`, `starbase`, or `lat,lon`. 
+c8336e063cc9f97f9c1dec098a844ff40b681e5b298818f0d769aa0e1867e5ee **Exit codes and warnings.** `0`: done (warnings, if any, ar
+c6a24b5d2d32ff4b3cd5a1bfddd52cc2d256429430f884310bb95a1ef99a0079 Each completed run is compared with the other flights of the
+b524954b09afb04fa922d3fd8796daf2db980eff1a6cd9a653a0395e5ba65efd For each event the baseline is the median time on the flight
+ebf45b54f51a615908a90245dec38ced54d4767bde07dbcff12d3321157b85e9 - thresholds file missing, unreadable, or with a sha256 othe
+507995ebf32440b8c55d7cfc1234e578872ce27b24d70a1f711709df226d0d0f - True leave-one-out on the eight normals (`scripts/anomaly_
+dc543925173e738d9dc2db7749ce8ba29916f9a5ba14449303e4fd32fc13b769 Thin baselines. Every Starship event has 2 baseline flights 
+97ee860d7db3174a6d30b401c88a57f5d0892127dcf42819710275e2395466e9 Flight 14, assessed after the freeze: <gen:ss14_count>.
+f517c06dd62c16ca652975467a7c65223c4eef4ed6a934ae86413bc35acddb51 - <gen:ss14_seco>; this is the one flag the data supports st
+373b472032a4f6256447dfd7980c09ad6643ce1424fa25707e19614c39413200 1. **Read.** One frame per second is cut into small strips a
+2b712f07e592e7a18b42f45cc7455af244bdcfed46224bf8eb263d3e9f7a893d **Measured versus modelled.** Speed, altitude and G are what
+2f23767869f4a6b91980de3cea8acde23b6b7e79ee32cf2d1a3fd73694e61988 **Truth** is a transcription of randomly sampled overlay str
+c6dc2baec970717e498424fb2def6deb99c3197ed1003671966345118aaefa25 - *development* and *reader holdout* (Starlink 15-18, USSF-6
+5fd15120c5bcc6fe3a1b13f606e39aeb0725ab5e99de6345230c462cf96b13a6 **Independent time check.** The accuracy scorer places each 
+0caadcbac826cf6d5542dc5c4eed39c3a51a09cf193c6090b1b3884d88230819 **Known reader error the threshold does not stop.** On Stars
+f09d0533c9a7cd864d985d762303791203d73f3e76b93b6ae0b6c8201144943d **Cross-checks** compare the derived events with SpaceX's pu
+db84271f0741a703fbe8631068a8340f06d971a8c7dcabf87fa455375b57e749 **Max Q is late, and the method was chosen after looking.** 
+dc6665d31acb4fd29c964bda5160f38da8308a294bc663e02b04f545a11f4186 **Mutation testing** ([evalmut](https://github.com/egnaro9/e
+3d74d025929e4e5e2f02284b4fd2aaea1df333ebeb5f6f5fe4936c280542106d **Broken readers** (the reference-fleet method): six deliber
+ba457f2abff203f32e3a9c0aa217ef4184595ca363d47532eb07778611ce6f8e - **Clock repeats and skips**: a repeated or skipped clock s
+2a263e599ce833d3944b5a0d5f52711f133681a9d9b2f4454a37c7579101b569 The broken-reader table shows the same pattern on full pipel
+e320e50a2971726066089759e9a128cdbf17f20e0257811f20242f4d83ec552f - Tested on nine SpaceX webcasts with the 2023 to 2026 overl
+7f3ef696d70ad1b5a9981a889c003e30b53858e93ae00182680eff1570502d48 | drift | worst event value error | worst Max Q error | |---
+385009d0965d72b951dbfe43e39ef076b66f1927970ddeffe93927a91832011d Measured examples (red team, exit 0): `ss15__peak_speed_boos
+701f8f9cc4e0024c6edf94b645b23560b9dd608ffc2448a4806acb00499ff375 - v1 insights (`runs/<n>/insights.json`) are derived from `t
+6a17493797dc533b0b69d8014465b40c6d5b8e8222a60f06260d471f18e4b46a | path | purpose | |---|---| | `flightreplay/` | the package
+3d53f7a51a991f1ae9bf2279195cf69c241a17c5d61894c80fff6094df682455 flightreplay was built from Dec 3, 2026 (11:50 PM ET) to Dec
+beaaebf923f8ac8114daf8345fad6048b1dc524a85e08daa1de474053fa4c3e0 - [three.js](https://threejs.org) (MIT), vendored in `viewer

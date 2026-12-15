@@ -169,8 +169,7 @@
     "status": "assessed",
     "vehicle": "stage1",
     "warnings": [
-     "withheld event with no time, cannot be guarded: seco",
-     "withheld event with no time, cannot be guarded: stage_sep"
+     "withheld event with no time, cannot be guarded: seco"
     ]
    },
    {
@@ -192,8 +191,7 @@
     "status": "assessed",
     "vehicle": "stage2",
     "warnings": [
-     "withheld event with no time, cannot be guarded: seco",
-     "withheld event with no time, cannot be guarded: stage_sep"
+     "withheld event with no time, cannot be guarded: seco"
     ]
    }
   ],
@@ -230,6 +228,7 @@
  },
  "events": [
   {
+   "basis": "mission clock",
    "key": "liftoff",
    "label": "Liftoff",
    "past": {
@@ -251,6 +250,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "derived from overlay speed and altitude (USSA76)",
    "key": "max_q",
    "label": "Max Q (window midpoint)",
    "past": {
@@ -284,6 +284,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "meco",
    "label": "MECO",
    "past": {
@@ -317,6 +318,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "peak_speed",
    "label": "Peak speed (stage1), at least",
    "past": {
@@ -350,6 +352,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "boostback_start",
    "label": "Boostback start",
    "past": {
@@ -375,6 +378,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "boostback_end",
    "label": "Boostback end",
    "past": {
@@ -400,6 +404,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "apogee",
    "label": "Apogee (stage1)",
    "past": {
@@ -433,6 +438,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "apogee",
    "label": "Apogee (stage2), at least",
    "past": {
@@ -460,6 +466,7 @@
    "vehicle": "stage2"
   },
   {
+   "basis": "read from the overlay",
    "key": "peak_speed",
    "label": "Peak speed (stage2), at least",
    "past": {
@@ -870,7 +877,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "7c4b5c58cdd21284d85054ac785c221ba6f36baad0f9a9d0f8d47ee7421f6693",
+ "telemetry_sha256": "e3b696ad133ce954cb7c1a072d9332028b3ac8056ed16a38660ea262df883e43",
  "trends": {
   "family": "falcon",
   "flights": [

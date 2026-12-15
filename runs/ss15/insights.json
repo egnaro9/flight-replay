@@ -163,9 +163,7 @@
     "source": "telemetry.json vehicles[booster].proper_g (speed_status read only)",
     "status": "not assessed: data gap or excluded samples in window",
     "vehicle": "booster",
-    "warnings": [
-     "withheld event with no time, cannot be guarded: meco"
-    ]
+    "warnings": []
    },
    {
     "assessed_spans": [],
@@ -176,9 +174,7 @@
     "source": "telemetry.json vehicles[ship].proper_g (speed_status read only)",
     "status": "not assessed: data gap or excluded samples in window",
     "vehicle": "ship",
-    "warnings": [
-     "withheld event with no time, cannot be guarded: meco"
-    ]
+    "warnings": []
    }
   ],
   "hot_staging": {
@@ -214,6 +210,7 @@
  },
  "events": [
   {
+   "basis": "mission clock",
    "key": "liftoff",
    "label": "Liftoff",
    "past": {
@@ -235,6 +232,7 @@
    "vehicle": "booster"
   },
   {
+   "basis": "derived from overlay speed and altitude (USSA76)",
    "key": "max_q",
    "label": "Max Q (window midpoint)",
    "past": {
@@ -260,6 +258,7 @@
    "vehicle": "booster"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "meco",
    "label": "MECO, at or after T+139, at least 5845 km/h",
    "past": {
@@ -285,6 +284,7 @@
    "vehicle": "booster"
   },
   {
+   "basis": "read from the overlay",
    "key": "peak_speed",
    "label": "Peak speed (booster), at least",
    "past": {
@@ -310,6 +310,7 @@
    "vehicle": "booster"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "stage_sep",
    "label": "Hot staging",
    "past": {
@@ -335,6 +336,7 @@
    "vehicle": "ship"
   },
   {
+   "basis": "read from the overlay",
    "key": "apogee",
    "label": "Apogee (booster), at least",
    "past": {
@@ -360,6 +362,7 @@
    "vehicle": "booster"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "seco",
    "label": "SECO",
    "past": {
@@ -385,6 +388,7 @@
    "vehicle": "ship"
   },
   {
+   "basis": "read from the overlay",
    "key": "peak_speed",
    "label": "Peak speed (ship), at least",
    "past": {
@@ -410,6 +414,7 @@
    "vehicle": "ship"
   },
   {
+   "basis": "read from the overlay",
    "key": "apogee",
    "label": "Apogee (ship), at least",
    "past": {
@@ -746,7 +751,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "6f4157a9831caf41ad64709136ad2fe2973c673482e21cccc340edf9d5ed0501",
+ "telemetry_sha256": "bca96944cabfe20333372a0b7b48ae93c306259efb3000931c59493499cc2a78",
  "trends": {
   "family": "starship",
   "flights": [

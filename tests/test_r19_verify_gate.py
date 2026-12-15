@@ -48,16 +48,17 @@ def test_a_faked_orbit_verdict_changes_the_rendered_sentence(tmp_path):
     assert "ss15 the published pair is reachable" in rf.orbit_gap(tmp_path)
 
 
-def test_tree_compare_flags_any_changed_file_and_only_resizes_of_charts():
+def test_tree_compare_flags_any_changed_file_and_only_redraws_of_the_same_chart_data():
+    # round 20 (R19-7): a chart is the same when its size and plotted-data hash match and it is not blank
     va = _verify_all()
     chart = "runs/ss15/chart.png"
-    size = va.png_size(ROOT / chart)
-    assert size is not None
+    state = va.png_state(ROOT / chart)
+    assert state is not None and state[1] is not None
     before = {"runs/ss15/insights.json": "a", chart: "x", "README.md": "r"}
     after = {"runs/ss15/insights.json": "b", chart: "y", "README.md": "r", "new.json": "n"}
-    diff, png_only = va.compare_trees(before, after, {chart: size})
+    diff, png_only = va.compare_trees(before, after, {chart: state})
     assert diff == ["new.json", "runs/ss15/insights.json"] and png_only == [chart]
-    diff, png_only = va.compare_trees(before, after, {chart: (size[0] + 1, size[1])})
+    diff, png_only = va.compare_trees(before, after, {chart: ((state[0][0] + 1, state[0][1]), state[1])})
     assert chart in diff and png_only == []
     assert va.compare_trees(before, dict(before), {}) == ([], [])
     gone = dict(before)

@@ -12,7 +12,7 @@ import argparse, importlib, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FOCUS = sorted(os.path.relpath(p, ROOT) for p in (__import__("glob").glob(os.path.join(ROOT, "tests", "test_v1_*.py")) + __import__("glob").glob(os.path.join(ROOT, "tests", "test_*_v1.py")) + __import__("glob").glob(os.path.join(ROOT, "tests", "test_r19_*.py")))) + ["tests/test_round15.py", "tests/test_round14_ab.py", "tests/test_round14.py", "tests/test_round13.py", "tests/test_round12.py", "tests/test_round11.py", "tests/test_round10.py", "tests/test_round9.py", "tests/test_round8.py"]
+FOCUS = sorted(os.path.relpath(p, ROOT) for p in (__import__("glob").glob(os.path.join(ROOT, "tests", "test_v1_*.py")) + __import__("glob").glob(os.path.join(ROOT, "tests", "test_*_v1.py")) + __import__("glob").glob(os.path.join(ROOT, "tests", "test_r19_*.py")) + __import__("glob").glob(os.path.join(ROOT, "tests", "test_r20_*.py")))) + ["tests/test_round15.py", "tests/test_round14_ab.py", "tests/test_round14.py", "tests/test_round13.py", "tests/test_round12.py", "tests/test_round11.py", "tests/test_round10.py", "tests/test_round9.py", "tests/test_round8.py"]
 
 
 def snapshot(dst):
@@ -20,7 +20,8 @@ def snapshot(dst):
                            capture_output=True, text=True, check=True).stdout.splitlines()
     for f in files:
         src = os.path.join(ROOT, f)
-        if not os.path.isfile(src) or f.startswith(("venv/", "dev/mut/")):
+        # round 20: dev/mut/ is copied too, because a README sentence counts the mutant lists
+        if not os.path.isfile(src) or f.startswith("venv/"):
             continue
         os.makedirs(os.path.dirname(os.path.join(dst, f)), exist_ok=True)
         shutil.copy2(src, os.path.join(dst, f))

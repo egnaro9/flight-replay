@@ -109,6 +109,8 @@ function pastLine(past) {
   return (o < 0 ? '-' : '+') + Math.abs(o).toFixed(1) + ' s vs ' + tail;
 }
 
+function inferred_(ev) { return ev && typeof ev.basis === 'string' && ev.basis.indexOf('inferred') === 0; }
+
 export function eventInfo(ev, ins) {
   ev = ev || {};
   const key = String(ev.key || (ins && ins.key) || '');
@@ -128,15 +130,55 @@ export function eventInfo(ev, ins) {
   } else {
     lines.push(fmtT(t));
     const vt = valueText(key, ev.value);
+    // round 20 (R19-5): an engine event is an inference from the overlay speed, not a measurement
+    const inferred = typeof ev.basis === 'string' && ev.basis.indexOf('inferred') === 0;
     if (tag === 'lower bound') {
       lines.push('lower bound: at least ' + (vt || fmtT(t)));
       if (reason) lines.push('reason: ' + reason);
     } else if (tag === 'exact') {
-      lines.push(vt ? 'exact: ' + vt : 'exact');
+      const head = inferred ? 'gated, inferred from overlay speed' : 'exact';
+      lines.push(vt ? head + ': ' + vt : head);
     } else {
       lines.push('tag: ' + tag);
     }
   }
+  if (inferred_(ev) && tag !== 'exact') lines.push('inferred from overlay speed, not engine telemetry');
   lines.push(pastLine(ins ? ins.past : null));
   return { title, lines };
+}
+
+// Round 20 (R19-3): the end card shows only gated events, with the same rule as the event panel.
+// A lower bound says "at least" and "at or after", a withheld event says so, and nothing is taken
+// from the raw samples (a frozen or offset sample is never a summary value).
+// Round 20 (R19-5): engine events carry "inferred" (they come from the overlay speed).
+const END_CELLS = [
+  { key: 'max_q', label: 'MAX Q', unit: 'kPa', digits: 1, pick: 'first' },
+  { key: 'meco', label: 'MECO', unit: 'km/h', digits: 0, pick: 'first' },
+  { key: 'seco', label: 'SECO', unit: 'km/h', digits: 0, pick: 'first' },
+  { key: 'peak_speed', label: 'PEAK SPEED', unit: 'km/h', digits: 0, pick: 'max' },
+  { key: 'apogee', label: 'PEAK ALTITUDE', unit: 'km', digits: 1, pick: 'max' },
+];
+
+export function endSummary(raw) {
+  raw = raw || {};
+  const evs = (Array.isArray(raw.events) ? raw.events : []).filter((e) => e && isNum(e.t));
+  const wh = Array.isArray(raw.events_withheld) ? raw.events_withheld : [];
+  const out = [];
+  for (const c of END_CELLS) {
+    const mine = evs.filter((e) => e.key === c.key && isNum(e.value));
+    let e = null;
+    if (mine.length) {
+      e = c.pick === 'max' ? mine.reduce((a, b) => (b.value > a.value ? b : a)) : mine[0];
+    }
+    if (e) {
+      const bound = e.bound === 'lower';
+      const inferred = typeof e.basis === 'string' && e.basis.indexOf('inferred') === 0;
+      out.push({ key: c.key, label: c.label, unit: c.unit, value: e.value, digits: c.digits, t: e.t,
+                 vehicle: e.vehicle == null ? null : String(e.vehicle), bound, inferred, withheld: false });
+    } else if (wh.some((w) => w && w.key === c.key)) {
+      out.push({ key: c.key, label: c.label, unit: '', value: null, digits: 0, t: null, vehicle: null,
+                 bound: false, inferred: false, withheld: true });
+    }
+  }
+  return out;
 }

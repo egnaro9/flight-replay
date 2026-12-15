@@ -161,6 +161,7 @@
  },
  "events": [
   {
+   "basis": "mission clock",
    "key": "liftoff",
    "label": "Liftoff",
    "past": {
@@ -182,6 +183,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "derived from overlay speed and altitude (USSA76)",
    "key": "max_q",
    "label": "Max Q (window midpoint)",
    "past": {
@@ -215,6 +217,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "meco",
    "label": "MECO",
    "past": {
@@ -248,6 +251,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "apogee",
    "label": "Apogee (stage1)",
    "past": {
@@ -281,6 +285,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "peak_speed",
    "label": "Peak speed (stage1), at least",
    "past": {
@@ -556,7 +561,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "ee515989e3eeddd13c87ef6bed1ffdbf89d843c01e8f90eefa0e70085be657ef",
+ "telemetry_sha256": "96808b237dbcbe95881791943747006672785fb10a8d3d4947a5cd59e54240af",
  "trends": {
   "family": "falcon",
   "flights": [

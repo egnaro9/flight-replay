@@ -1107,3 +1107,48 @@ Verification of the round 19 fixes (Dec 14, local tree before this note was adde
 - Planted bugs `dev/mut/mutants_r19.py`: 21 of 21 caught, base00 passes.
 - Not rerun: the full `mutants_r9` list (215 entries, several hours); the round 17 results stand
   for the code it covers. The --check mutation step (cleaning, 1538 of 1597) passed.
+
+## Round 19 (red team, fresh independent reviewer on fix-r18, NOT APPROVED; Dec 15)
+
+Report: REPORT_round19.md, kept with the project's notes outside the repository. 1 high, 4 medium,
+6 low:
+- R19-1 high: README numbers outside the generated sentences were neither generated nor checked,
+  and several were stale (f9b apogee time and g, the f9b plateau count, frozen spans, the "3 to 8 s"
+  altitude shift, Flight 14 flag counts).
+- R19-2 medium: Starship booster MECO is a lower bound but the timeline check compared it with the
+  plan and the callout as an exact time.
+- R19-3 medium: the viewer's end card showed bounds and frozen or withheld values as plain numbers.
+- R19-4 medium: outside data (GCAT rows, SpaceX timelines, callouts, soundings, truth files) was not
+  pinned, so a changed input file changed outputs without any check failing.
+- R19-5 medium: engine events (MECO, SES-1, SECO, boostback, Starship hot staging) read as measured
+  though they are inferred from overlay speed.
+- R19-6 to R19-11 low: the leave-one-out run was not a verify step; charts compared by size only; the
+  245 x 256 km orbit typed in with no source label; the "3 to 8 s" claim (0 to 8 s); the engine-out
+  warning listing lower-bound guards as lost; missing notes on shallow clones and on --quick.
+
+## Round 20 fixes (Dec 15; Claude, at Erik's request; branch fix-r19)
+
+One principle per finding:
+1. R19-1: each README number is one of three kinds. Generated: the results block and `gen:` fragments
+   (41 of them, rendered by `scripts/readme_fragments.py`). Locked: every other paragraph with a
+   digit is listed by sha256 in `data/README_NUMBERS.lock` (`scripts/readme_lock.py`), together with a
+   hash of the outputs; `verify_all.py` fails on an edited, new or removed locked paragraph and on
+   changed outputs, and never renews the lock. Inputs: pinned by `data/INPUTS.sha256`. The stale
+   numbers the reviewer found are now generated.
+2. R19-2: `timeline_check` records `derived_bound` and `derived_basis` and gives no difference from the
+   plan or the callout for a bound; the README table says "at or after".
+3. R19-3: the end card is built from the gated events only (`readout.endSummary`): a bound says "at
+   least" and "at or after", a withheld event says withheld, an engine event says inferred.
+4. R19-4: `scripts/inputs_manifest.py` and `data/INPUTS.sha256` pin every input file; a verify step
+   fails on a changed, missing or unlisted file.
+5. R19-5: every event has a `basis`; engine events say "inferred from overlay speed ..., not engine
+   telemetry", in telemetry.json, insights.json, the README table and the viewer.
+6. R19-6 to R19-11: leave-one-out is a verify step; charts carry the sha256 of the plotted data in a
+   PNG text chunk and are compared by that hash, size and a non-blank check; the 245 x 256 km orbit is
+   labelled as typed in from GCAT; the altitude shift is generated (0 to 8 s); the engine-out warning
+   lists only guards withheld with no time; README notes on shallow clones and --quick.
+
+Tests: `tests/test_r20_fixes.py`, `tests/test_r20_inputs_manifest.py`. Planted bugs:
+`dev/mut/mutants_r20.py` (25 plus base00). `dev/mut/run_mutants.py` now copies `dev/mut/` into its
+snapshot, because a README sentence counts the mutant lists. `crosscheck/timeline_check.py` gained
+`build()` so a test can recompute the committed file.

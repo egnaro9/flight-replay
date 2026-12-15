@@ -197,7 +197,10 @@ def _is_guard(key):
 
 def _engine_out(doc, bucket):
     guards = [float(e["t"]) for e in _dicts(doc, "events") if _fin(e.get("t")) and _is_guard(e.get("key"))]
-    lost = sorted({str(w.get("key")) for w in _dicts(doc, "events_withheld") if _is_guard(w.get("key"))})
+    # round 20 (R19-10): a lower bound keeps its time among the events and is used as a guard;
+    # only entries withheld with no time cannot be guarded
+    lost = sorted({str(w.get("key")) for w in _dicts(doc, "events_withheld")
+                   if _is_guard(w.get("key")) and not _fin(w.get("t"))})
     warn = ["withheld event with no time, cannot be guarded: " + k for k in lost]
     items = []
     for v in sorted(_vehicles(doc)):

@@ -164,8 +164,7 @@
     "status": "not assessed: data gap or excluded samples in window",
     "vehicle": "stage1",
     "warnings": [
-     "withheld event with no time, cannot be guarded: seco",
-     "withheld event with no time, cannot be guarded: stage_sep"
+     "withheld event with no time, cannot be guarded: seco"
     ]
    },
    {
@@ -178,8 +177,7 @@
     "status": "not assessed: data gap or excluded samples in window",
     "vehicle": "stage2",
     "warnings": [
-     "withheld event with no time, cannot be guarded: seco",
-     "withheld event with no time, cannot be guarded: stage_sep"
+     "withheld event with no time, cannot be guarded: seco"
     ]
    }
   ],
@@ -216,6 +214,7 @@
  },
  "events": [
   {
+   "basis": "mission clock",
    "key": "liftoff",
    "label": "Liftoff",
    "past": {
@@ -237,6 +236,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "derived from overlay speed and altitude (USSA76)",
    "key": "max_q",
    "label": "Max Q (window midpoint)",
    "past": {
@@ -270,6 +270,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "meco",
    "label": "MECO",
    "past": {
@@ -303,6 +304,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "peak_speed",
    "label": "Peak speed (stage1), at least",
    "past": {
@@ -336,6 +338,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "apogee",
    "label": "Apogee (stage1)",
    "past": {
@@ -369,6 +372,7 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "apogee",
    "label": "Apogee (stage2), at least",
    "past": {
@@ -394,6 +398,7 @@
    "vehicle": "stage2"
   },
   {
+   "basis": "read from the overlay",
    "key": "peak_speed",
    "label": "Peak speed (stage2), at least",
    "past": {
@@ -748,7 +753,7 @@
   "status": "not assessed: no mapped events in published timeline"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "c69ad5e9ca6b24f264228bcea09852d2d9975bbb845c46ace0f9e74a5f933a06",
+ "telemetry_sha256": "6be69383a6105c4d294b50ceb99c593fe7557411bb9f4fad413c6dd003f8378b",
  "trends": {
   "family": "falcon",
   "flights": [

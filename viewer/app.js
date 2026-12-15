@@ -2,7 +2,7 @@
 import { Globe } from './globe.js';
 import { Charts } from './charts.js';
 import { Hud, isNum, clamp, fmtInt, niceCeil } from './hud.js';
-import { eventInfo } from './readout.js';
+import { eventInfo, endSummary } from './readout.js';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -134,6 +134,7 @@ function buildFlight(raw, entry) {
       const ev = { key: String(e.key || ''), label: String(e.label || e.key || 'Event'), t: e.t, value: e.value, veh };
       ev.vid = e.vehicle == null ? null : e.vehicle;      // raw vehicle id, for the insights lookup
       ev.bound = e.bound == null ? null : e.bound;
+      ev.basis = typeof e.basis === 'string' ? e.basis : null;   // round 20 (R19-5)
       ev.title = ev.label.toUpperCase();
       ev.short = SHORT[ev.key] || ev.title.slice(0, 10);
       // director edit (red team L3): on Falcon this event is the overlay switch to the stage 2 view
@@ -183,8 +184,7 @@ function buildFlight(raw, entry) {
     qPeak: Math.max(...vehicles.map((v) => v.maxQ)),
     stats: {
       maxQ: find('max_q'), meco: find('meco'), seco: find('seco'),
-      peakSpeed: { value: peakSpV.maxSpeed, veh: peakSpV },
-      peakAlt: { value: peakAltV.maxAlt, veh: peakAltV, t: peakAltV.maxAltT, model: peakAltV.maxAltModel },
+      end: endSummary(raw),                     // round 20 (R19-3): the end card, gated events only
       duration: tEnd,
     },
   };

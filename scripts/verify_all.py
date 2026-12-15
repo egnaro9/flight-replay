@@ -14,19 +14,23 @@ Steps (no webcast footage needed; the glyph readings of each webcast are in data
   7. validation/mutation_suite.py  evalmut mutation testing, gate-era and current cleaning
   8. validation/broken_readers.py  broken readers and a control against the cleaning
   9. pytest, readme-test-count and deadgate
- 10. README sentences between <!-- gen:NAME --> markers (scripts/readme_fragments.py)
+ 10. README sentences between <!-- gen:NAME --> markers (scripts/readme_fragments.py), and the
+     lock on every other README paragraph with a number (scripts/readme_lock.py, data/README_NUMBERS.lock)
  11. --check only: every file in the tree after the run equals the file before it (round 19, R18 N1)
 Every step must pass its stated criterion; the script exits 1 otherwise.
 
 --check needs a clean git tree: the regenerated runs/, insights, viewer data, results and
 crosscheck files must equal the committed ones byte for byte. chart.png images are the one
-exception: matplotlib output differs between library and font versions, so they are compared by
-image size only, and this is said in the step's output.
+exception: matplotlib output differs between library and font versions, so they are compared by the
+sha256 of the plotted data that each chart carries in a PNG text chunk, by image size, and by a check
+that the image is not blank (round 20, R19-7); a chart drawn wrongly from the right data is not
+detected. --check puts the committed chart bytes back afterwards.
 """
 import argparse, fcntl, hashlib, json, os, re, struct, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import readme_fragments  # noqa: E402  (round 19, R18 N1)
+import readme_lock  # noqa: E402  (round 20, R19-1)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
@@ -38,6 +42,13 @@ SET_NOTE = {"development": "reader and cleaning were tuned on it",
             "new launch, reader frozen": "reader frozen; in-sample for the cleaning",
             "true holdout": "new launches and a fresh seed, drawn after the cleaning was frozen. Only the frozen-code score is out of sample",
             "holdout launches, current code (in-sample after the NG-25 fix)": "the same launches scored on the current code, which was changed after seeing them"}  # director edit
+# round 20 (R19-5): the basis column of the event table, from telemetry.json events[].basis
+sys.path.insert(0, ROOT)
+from flightreplay.pipeline import BASIS_INFERRED  # noqa: E402
+BASIS_CELL = {BASIS_INFERRED: "inferred from speed",
+              "derived from overlay speed and altitude (USSA76)": "derived q",
+              "overlay switch to the stage 2 view": "overlay switch",
+              "read from the overlay": "read"}
 BR_STATUS = ("detected", "not detected", "insufficient")
 
 
@@ -92,14 +103,39 @@ def png_size(path):
     return struct.unpack(">II", head[16:24])
 
 
+def png_state(path):
+    """(width, height, plotted-data sha256 from the chart's text chunk) or None.
+
+    round 20 (R19-7): chart.png bytes differ between matplotlib and font versions, so a chart is
+    compared by the hash of what it plots (flightreplay.charts.DATA_KEY), by its size, and by a
+    check that it is not blank. A chart without the hash is compared byte for byte."""
+    size = png_size(path)
+    if size is None:
+        return None
+    from flightreplay.charts import png_text
+    return (size, png_text(path))
+
+
+def png_blank(path):
+    """True if the image has (almost) no variation: a blank or single-colour chart."""
+    import matplotlib.image as mpimg
+    try:
+        a = mpimg.imread(path)
+    except Exception:
+        return True
+    return float(a[..., :3].std()) < 0.02
+
+
 def compare_trees(before, after, png_before):
-    """Return (differing paths, png paths compared by size only)."""
+    """Return (differing paths, png paths compared by plotted-data hash, size and non-blank)."""
     diff, png_only = [], []
     for rel in sorted(set(before) | set(after)):
         if before.get(rel) == after.get(rel):
             continue
         if rel.endswith(".png") and rel in before and rel in after:
-            if png_before.get(rel) is not None and png_before.get(rel) == png_size(os.path.join(ROOT, rel)):
+            pb, pa = png_before.get(rel), png_state(os.path.join(ROOT, rel))
+            if (pb is not None and pa is not None and pb[1] is not None and pb == pa
+                    and not png_blank(os.path.join(ROOT, rel))):
                 png_only.append(rel)
                 continue
         diff.append(rel)
@@ -135,7 +171,10 @@ def main():
     # round 19 (R18 N1): --check compares every regenerated file with the committed one, so the
     # tree must be clean and the state before the run is the commit.
     before = tree_state()
-    png_before = {r: png_size(os.path.join(ROOT, r)) for r in (before or {}) if r.endswith(".png")}
+    png_before = {r: png_state(os.path.join(ROOT, r)) for r in (before or {}) if r.endswith(".png")}
+    # round 20 (R19-7): --check puts the committed chart bytes back afterwards, so the tree stays clean
+    png_bytes = ({r: open(os.path.join(ROOT, r), "rb").read() for r in png_before}
+                 if a.check else {})
     if a.check:
         dirty = git_dirty()
         step("check runs on a clean git tree", before is not None and dirty == [],
@@ -145,6 +184,12 @@ def main():
     cfg = {n: c for n, c in load("data/launches.json").items() if not n.startswith("_") and isinstance(c, dict)}
     names = {n: c.get("name") or re.sub(r"\s*\([^()]*\)\s*$", "", c["title"]) for n, c in cfg.items()}
     todo = [n for n in cfg if os.path.exists(os.path.join(ROOT, "data", "glyphs", f"{n}.glyphs.csv"))]
+    # round 20 (R19-4): every input and outside reference file must match data/INPUTS.sha256
+    import inputs_manifest
+    md = inputs_manifest.diff()
+    step("inputs and outside reference data match data/INPUTS.sha256", not md,
+         f"{len(inputs_manifest.current())} files" + (
+             "; " + ", ".join(f"{r} ({w})" for r, w in md[:5]) if md else ""))
     # fails if data/glyphs is empty or misnamed (otherwise every later step would run on stale runs/)
     step("launches with glyph readings found", len(todo) > 0, f"{len(todo)} of {len(cfg)}")
     for n in todo:
@@ -158,6 +203,10 @@ def main():
     step("insights sidecars (derived checks, telemetry unchanged)", rc == 0, "" if rc == 0 else last(out))
     rc, out, _ = sh([PY, "-m", "flightreplay.cli", "bundle", *[f"runs/{n}" for n in DEMO], "-o", "viewer/data"])
     step("viewer demo data", rc == 0)
+    # round 20 (R19-6): the leave-one-out of the anomaly rule is regenerated from the runs, so the
+    # tree comparison of --check covers validation/results/anomaly_loo.json
+    rc, out, _ = sh([PY, "scripts/anomaly_loo.py"])
+    step("anomaly leave-one-out (scripts/anomaly_loo.py)", rc == 0, last(out))
 
     rc, out, _ = sh([PY, "validation/accuracy.py"])
     acc = load("validation/results/accuracy.json")
@@ -256,15 +305,24 @@ def main():
         step("README generated sentences written", frag_ok,
              f"{len(found)} sentences" + (f"; unknown: {unknown}" if unknown else "")
              + (f"; markers missing: {missing}" if missing else ""))
+    # round 20 (R19-1): every other README paragraph with a number is locked against edits and
+    # against changes of the outputs; this step never renews the lock (scripts/readme_lock.py --write)
+    lock_problems = readme_lock.check(ROOT)
+    step("README hand-written numbers match data/README_NUMBERS.lock", not lock_problems,
+         f"{len(readme_lock.read_lock(ROOT)[1])} locked paragraphs"
+         + (f"; {len(lock_problems)} problem(s): {'; '.join(lock_problems[:3])}" if lock_problems else ""))
     step("readme-test-count", rc_rtc == 0, last(out_rtc))
     step("deadgate (no CI check that cannot fail)", rc_dg == 0, last(out_dg))
     after = tree_state()
     if before is not None and after is not None:
         diff, png_only = compare_trees(before, after, png_before)
-        detail = (f"{len(after)} files; {len(png_only)} chart image(s) differ in bytes only and are compared by size"
+        detail = (f"{len(after)} files; {len(png_only)} chart image(s) differ in bytes only and are compared by "
+                  "plotted-data sha256, size and a non-blank check"
                   + (f"; differ: {', '.join(diff[:8])}{' ...' if len(diff) > 8 else ''}" if diff else ""))
         if a.check:
             step("every regenerated file equals the committed file", not diff, detail)
+            for rel in png_only:
+                open(os.path.join(ROOT, rel), "wb").write(png_bytes[rel])
         else:
             print(f"[INFO] files changed by this run: {len(diff)}" + (f" ({', '.join(diff[:8])})" if diff else ""))
     elif a.check:
@@ -367,15 +425,24 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     else:
         L.append("holdout_r1 produced no results in this run.\n")
     L.append("### Event times against SpaceX and the webcast\n")
-    L.append("| launch | event | flightreplay | SpaceX timeline | webcast callout | note |")
-    L.append("|---|---|---|---|---|---|")
+    L.append("Engine events (MECO, hot staging, SES-1, SECO, boostback) are inferred from the overlay "
+             "speed: the time is where the proper g derived from read speed and altitude crosses the "
+             "detector's level. Nothing in a webcast measures an engine. A lower bound is shown as "
+             "\"at or after\" its time and is not compared with the plan.\n")
+    L.append("| launch | event | flightreplay | basis | SpaceX timeline | webcast callout | note |")
+    L.append("|---|---|---|---|---|---|---|")
     for r in tl:
         note = r["note"]
+        if r.get("derived_bound") == "lower":
+            note = (note + "; " if note else "") + "lower bound: the displayed cutoff can only be delayed by an overlay hold, so no difference from the plan is given"
         if r.get("overlay_g_below_1_t") is not None:
             note = (note + "; " if note else "") + f"overlay G-FORCE below 1 g at {fmt_t(r['overlay_g_below_1_t'])}"
         if r.get("q_at_spacex_t_pct_of_peak") is not None:
             note = (note + "; " if note else "") + f"derived q at the SpaceX time is {r['q_at_spacex_t_pct_of_peak']} percent of its peak"
-        L.append(f"| {nm(r['launch'])} | {r['event']} | {fmt_t(r['derived_t'])} | {fmt_t(r['spacex_t'])} | {fmt_t(r['callout_t'])} | {note} |")
+        dcell = fmt_t(r["derived_t"])
+        if r.get("derived_bound") == "lower" and r.get("derived_t") is not None:
+            dcell = "at or after " + dcell
+        L.append(f"| {nm(r['launch'])} | {r['event']} | {dcell} | {BASIS_CELL.get(r.get('derived_basis'), '-')} | {fmt_t(r['spacex_t'])} | {fmt_t(r['callout_t'])} | {note} |")
     e, i = orb["hypothesis_earth_relative"], orb["hypothesis_inertial"]
     L.append("\n### Orbit check (Starlink 15-18, SECO-1)\n")
     L.append("This is a consistency check on one launch, not an accuracy measurement: it decides between Earth-relative and "
@@ -388,8 +455,9 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     if not orb.get("assessed", True):
         # round 13 (R13-6): only the labelled pre-cutoff speed; no orbit or error figure is shown
         L.append(f"Pre-cutoff state from the overlay (not a validation): {orb['pre_cutoff_speed_kmh']:.0f} km/h at "
-                 f"{orb['alt_km']:.1f} km. Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x "
-                 f"{orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")
+                 f"{orb['alt_km']:.1f} km. Published first orbit of the payloads (GCAT satellite catalog): {orb['published']['perigee_km']} x "
+                 f"{orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg; these figures are typed into "
+                 "crosscheck/orbit_check.py from the GCAT satellite catalog, are not in the cached launch rows, and no verdict uses them.\n")
     else:
         L.append(f"State after SECO from the overlay: {orb['speed_after_seco_kmh']:.0f} km/h at {orb['alt_km']:.1f} km, flight path angle {orb['gamma_deg']} deg. "
                  f"Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x {orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")

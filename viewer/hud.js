@@ -610,16 +610,17 @@ export class Hud {
     const st = F.stats;
     const cell = (l, v, unit, sub) => '<div class="ec-cell"><div class="ec-l">' + l + '</div><div class="ec-v">' + v +
       (unit ? '<i>' + unit + '</i>' : '') + '</div><div class="ec-s">' + (sub || '&nbsp;') + '</div></div>';
+    // round 20 (R19-3): cells come from the gated events only (readout.endSummary); a bound says
+    // "at least", a withheld event says so, and engine events are marked inferred
     let g = '';
-    if (st.maxQ && isNum(st.maxQ.value)) g += cell('MAX Q', st.maxQ.value.toFixed(1), 'kPa', fmtClock(st.maxQ.t, false));
-    else if (F.qPeak > 0) g += cell('MAX Q', F.qPeak.toFixed(1), 'kPa', 'peak in data');
-    if (st.meco && isNum(st.meco.value)) g += cell('MECO', fmtInt(st.meco.value), 'km/h', fmtClock(st.meco.t, false));
-    else if (st.meco) g += cell('MECO', fmtClock(st.meco.t, false), '', '');
-    if (st.seco && isNum(st.seco.value)) g += cell('SECO', fmtInt(st.seco.value), 'km/h', fmtClock(st.seco.t, false));
-    else if (st.peakSpeed && st.peakSpeed.value > 0) g += cell('PEAK SPEED', fmtInt(st.peakSpeed.value), 'km/h', esc(st.peakSpeed.veh.label));
-    if (st.peakAlt && st.peakAlt.value > 0) {
-      g += cell('PEAK ALTITUDE', st.peakAlt.value.toFixed(1), 'km',
-        esc(st.peakAlt.veh.label) + (st.peakAlt.model ? ' (modelled)' : '') + ' ' + fmtClock(st.peakAlt.t, false));
+    for (const c of (st.end || [])) {
+      if (c.withheld) { g += cell(c.label, 'withheld', '', 'not reported, see warnings'); continue; }
+      const num = c.digits === 0 ? fmtInt(c.value) : c.value.toFixed(c.digits);
+      const veh = c.vehicle && F.byId[c.vehicle] ? F.byId[c.vehicle].label : '';
+      const when = (c.bound ? 'at or after ' : '') + fmtClock(c.t, false);
+      const sub = [c.key === 'peak_speed' || c.key === 'apogee' ? esc(veh) : '', when,
+        c.inferred ? 'inferred' : ''].filter(Boolean).join(' ');
+      g += cell(c.label, (c.bound ? 'at least ' : '') + num, c.unit, sub);
     }
     g += cell('DURATION', fmtClock(st.duration, false), '', 'end of telemetry');
     const el = $('endcard');

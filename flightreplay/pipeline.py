@@ -23,6 +23,21 @@ from .vehicles import (FAMILY_TRACKS, ambiguous_left_frames, build_tracks, detec
                        family_warnings, swapped_frames)
 
 TOOL = "flightreplay 0.1.0"
+
+# round 20 (R19-5): what each event rests on. "inferred" events are engine transitions detected
+# from proper g derived from the overlay speed (and altitude); nothing measures an engine.
+ENGINE_KEYS = ("meco", "ses1", "seco", "boostback_start", "boostback_end")
+BASIS_INFERRED = "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry"
+BASIS = {"liftoff": "mission clock", "max_q": "derived from overlay speed and altitude (USSA76)",
+         "peak_speed": "read from the overlay", "apogee": "read from the overlay"}
+
+
+def event_basis(key, family):
+    if key in ENGINE_KEYS or (key == "stage_sep" and family == "starship"):
+        return BASIS_INFERRED
+    if key == "stage_sep":
+        return "overlay switch to the stage 2 view"
+    return BASIS.get(key)
 DROP_CLOCK_MISMATCH = True   # drop strips that cannot be placed on the time base
 ALWAYS_DROPPED = ("replay", "clockless_jump", "clock_ambiguous")   # never used, whatever DROP_CLOCK_MISMATCH says (p12a)
 G_STATUS_MIN, G_STATUS_MAX = -2.0, 10.0
@@ -522,6 +537,12 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     else:
         ev_withheld = []
     severity = withheld_warnings(ev_withheld, warns, severity)
+    # round 20 (R19-5): engine transitions are found from proper g computed from the read overlay
+    # speed and altitude; they are inferences about the engines, not engine telemetry
+    for e in ev + ev_withheld:
+        b = event_basis(e["key"], fam)
+        if b:
+            e["basis"] = b
 
     csv = pd.concat([d.assign(vehicle=v) for v, d in vehicles.items()], ignore_index=True)
     csv = csv.rename(columns={"mt": "t"})

@@ -1,4 +1,7 @@
 """Proof chart: speed, altitude, acceleration and dynamic pressure per vehicle."""
+import hashlib
+import json
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -8,6 +11,57 @@ from matplotlib.ticker import FuncFormatter, MultipleLocator
 from .physics import runs
 
 COLOURS = ("tab:blue", "tab:orange", "tab:green", "tab:red")
+# round 20 (R19-7): matplotlib output differs between library and font versions, so the PNG bytes
+# cannot be compared across machines. The chart carries a sha256 of exactly what it plots (series
+# rounded to 4 decimals, event labels and times, title) in a PNG text chunk under this key, and
+# scripts/verify_all.py compares that hash and checks that the image is not blank.
+DATA_KEY = "flightreplay-chart-data-sha256"
+SERIES = ("speed_kmh", "alt_km", "alt_status", "proper_g", "accel_g", "g_overlay", "q_kpa")
+
+
+def _r(a):
+    out = []
+    for x in a:
+        if isinstance(x, str):
+            out.append(x)
+        else:
+            x = float(x)
+            out.append(None if not np.isfinite(x) else round(x, 4))
+    return out
+
+
+def chart_data_sha256(tracks, events, title):
+    """sha256 of the plotted data, independent of how matplotlib draws it."""
+    doc = {"title": title or "", "tracks": {}, "events": [
+        [e["key"], e.get("vehicle"), e["label"], int(e["t"]),
+         None if e.get("value") is None else round(float(e["value"]), 4)]
+        for e in sorted(events, key=lambda x: (x["t"], x["key"], str(x.get("vehicle"))))]}
+    for name, d in tracks.items():
+        doc["tracks"][name] = {"mt": _r(d["mt"])}
+        for c in SERIES:
+            if c in d:
+                doc["tracks"][name][c] = _r(d[c])
+    return hashlib.sha256(json.dumps(doc, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def png_text(path, key=DATA_KEY):
+    """Value of a tEXt chunk of a PNG file, or None."""
+    import struct
+    with open(path, "rb") as f:
+        b = f.read()
+    if b[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    i = 8
+    while i + 8 <= len(b):
+        n, typ = struct.unpack(">I4s", b[i:i + 8])
+        if typ == b"tEXt":
+            k, _, v = b[i + 8:i + 8 + n].partition(b"\0")
+            if k.decode("latin-1") == key:
+                return v.decode("latin-1")
+        if typ == b"IEND":
+            break
+        i += 12 + n
+    return None
 
 
 def fmt_t(x, _=None):
@@ -72,5 +126,6 @@ def proof_chart(tracks, events, title, out_png):
     axes[3].xaxis.set_major_formatter(FuncFormatter(fmt_t))
     axes[3].set_xlabel("Mission time")
     fig.suptitle(title or "", fontsize=13)
-    fig.savefig(out_png, dpi=100)
+    fig.savefig(out_png, dpi=100,
+                metadata={DATA_KEY: chart_data_sha256(tracks, events, title), "Software": None})
     plt.close(fig)
