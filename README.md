@@ -72,7 +72,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1132 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1143 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
@@ -107,8 +107,11 @@ SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sh
 - **Of the cleaning layer.** <!-- gen:mut_cases -->240<!-- /gen:mut_cases --> trusted readings get planted reader faults (digit swaps, dropped
   digits, decimal shifts, frozen frames, clock skips, junk runs). The current cleaning catches
   <!-- gen:mut_current -->1538 of 1597 material mutants (96.3 percent)<!-- /gen:mut_current -->. The gate-era cleaning caught <!-- gen:mut_gate -->1083 of 1597 (67.8 percent)<!-- /gen:mut_gate -->. The <!-- gen:mut_survivors -->59 survivors<!-- /gen:mut_survivors --> are described under "What survives".
+  This score is in-sample: the planted faults are of the kinds the cleaning was written to catch,
+  on readings from the same launches it was tuned on, so it says how well the known fault kinds are
+  caught, not how the cleaning does on new faults or new launches.
 - **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
-  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py` and 27 for the round 24 fixes in `dev/mut/mutants_r24.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py` and 24 for the round 25 fixes in `dev/mut/mutants_r25.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
   The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
   parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
@@ -340,7 +343,7 @@ How good is it? The honest answer is: not validated out of sample for Starship.
 - Starship has 2 normal flights, so leaving one out leaves a single peer: 0 comparisons. The rule that flags Flight 14 has no out-of-sample validation.
 - Against the frozen file itself no normal flight is flagged. That is in sample by construction (each normal is part of its own threshold) and is not evidence of a low false alarm rate. The test `test_frozen_threshold_other_flight_median_check_in_sample` recomputes only the median on the other flights with the frozen threshold; it is not leave-one-out.
 
-Thin baselines. Every Starship event has 2 baseline flights (ship apogee 1); Falcon boostback, SECO and stage 2 apogee have 2, stage separation, SES-1 and stage 2 peak speed 3, the rest 6. With 2 flights the threshold is 3 times half their difference, floored at 3 s; four of the seven Starship event thresholds sit at that floor (ship apogee has none), and the profile bands are nearly as tight (shifting all of ss15 by 3 s later, a plausible normal variation, gives <!-- gen:ss15_shift -->9 flags (9 when shifted 3 s earlier)<!-- /gen:ss15_shift --> on the current code; 10 before the round 5 status fix). Every flag from a baseline of 2 flights, or with the threshold at the floor, is labelled low confidence in `telemetry.json` (`confidence`, `n`, `floor_bound`), with the text "[low confidence: baseline of N flights]" at the end of the warning line, and in the viewer; this is presentation only, the thresholds are unchanged. The Falcon stage 1 peak-speed check has a <!-- gen:u432_peak -->657 s threshold (u432's peak is a descent sample at T+6:09)<!-- /gen:u432_peak --> and cannot flag anything; runs list it under `uninformative`.
+Thin baselines. Every Starship event has 2 baseline flights (ship apogee 1); Falcon boostback, SECO and stage 2 apogee have 2, stage separation, SES-1 and stage 2 peak speed 3, the rest 6. With 2 flights the threshold is 3 times half their difference, floored at 3 s; four of the seven Starship event thresholds sit at that floor (ship apogee has none), and the profile bands are nearly as tight (shifting all of ss15 by 3 s later, a plausible normal variation, gives <!-- gen:ss15_shift -->9 flags (9 when shifted 3 s earlier)<!-- /gen:ss15_shift --> on the current code; 10 before the round 5 status fix). Every flag from a baseline of 2 flights, or with the threshold at the floor, is labelled low confidence in `telemetry.json` (`confidence`, `n`, `floor_bound`), with the text "[low confidence: baseline of N flights]" at the end of the warning line, and in the viewer; this is presentation only, the thresholds are unchanged. The Falcon stage 1 peak-speed check has a <!-- gen:u432_peak -->657 s threshold (u432's peak is a descent sample at T+6:09)<!-- /gen:u432_peak -->, but it is never used: every Falcon stage 1 peak speed in the current outputs is a lower bound, and bounds are not compared, so each run lists it in `incomplete` as `bound_only` and it never reaches the `uninformative` test (every run's `uninformative` list is empty).
 
 Flight 14, assessed after the freeze: <!-- gen:ss14_count -->12 flags (3 on event times, 9 on speed or altitude profiles), all low confidence by that rule (n = 2)<!-- /gen:ss14_count -->.
 
@@ -380,8 +383,10 @@ heading. In `telemetry.csv`, `g_status` says whether G was read, dropped or abse
 where the speed or altitude at that sample is frozen, offset, recovering, dropped or missing and the
 integration bridges it, and `model` where they rest on a modelled altitude or the boostback model. The overlay speed is Earth-relative (it reads 0 on the pad; the orbit check below is
 not assessed while the f9b SECO is withheld (round 12): it gives no pass or fail, verify_all
-treats that as fail closed, not as a gate failure, and since round 13 it outputs only the
-labelled pre-cutoff speed, no after-SECO speed and no orbit error figure), and its G value is proper acceleration (about 1 g on the pad).
+treats that as fail closed, not as a gate failure, and since round 13 it gives no after-SECO speed
+and no orbit error figure; `crosscheck/orbit_check.json` still keeps the pre-cutoff speed and the
+perigee, apogee and sensitivity figures computed from that state under thrust, labelled as
+hypotheses that validate nothing), and its G value is proper acceleration (about 1 g on the pad).
 
 ## How well it works
 
@@ -651,7 +656,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1132 tests.
+Test suite: 1143 tests.
 
 <!-- verify_all:end -->
 

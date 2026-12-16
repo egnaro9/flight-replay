@@ -11,7 +11,7 @@ M = [
     ("v01_flag_bare", HU, "      s.textContent = flagText(ev);", "      s.textContent = ev.short;"),
     ("v02_caption_bare", HU, "next ? nextCaption(next) : ''", "next ? 'NEXT: ' + next.short : ''"),
     ("v03_flag_no_bound_mark", RO, "isBound(ev) ? '\\u2265' : ''", "''"),
-    ("v04_when_ignores_bound", RO, "  if (!isBound(ev)) return c;", "  return c;"),
+    ("v04_when_ignores_bound", RO, "  if (!isBound(ev)) return approxTime(ev.key, false) ? 'about ' + c : c;", "  return approxTime(ev.key, false) ? 'about ' + c : c;"),
     ("v05_value_bound_as_time", RO, "(VALUE_BOUND.has(ev.key) ? 'lower bound, largest read sample at ' : 'at or after ')", "'at or after '"),
     ("v06_caption_no_inferred", RO, "  return 'NEXT: ' + [String(ev.short || ''), whenText(ev), isInferred(ev) ? 'inferred' : '']", "  return 'NEXT: ' + [String(ev.short || ''), whenText(ev), '']"),
     ("v07_no_bound_style", HU, "el.className = 'tl-flag' + (ev.bound != null ? ' bound' : '');", "el.className = 'tl-flag';"),

@@ -192,7 +192,8 @@ console.log(JSON.stringify(out));
 
 def test_end_card_text():
     o = _node(NODE_END)
-    assert o["max_q"] == {"value": "31.2", "unit": "kPa", "sub": "T+01:02"}
+    # round 25 (R24 L7): Max Q is "about" its time and biased late (no window in this event)
+    assert o["max_q"] == {"value": "31.2", "unit": "kPa", "sub": "about T+01:02 (biased late)"}
     assert o["peak_speed"] == {"value": "at least 27,731", "unit": "km/h",
                                "sub": "Stage 2 largest read sample at T+08:43"}
     assert o["apogee"] == {"value": "at least 210.5", "unit": "km",

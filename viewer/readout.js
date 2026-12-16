@@ -152,13 +152,30 @@ function clockShort(t) {
 }
 const VALUE_BOUND = new Set(['peak_speed', 'apogee']);
 
+// Round 25 (R24 L7): two event times are less exact than a whole second suggests. Max Q is the
+// middle of the window where q is within 1 percent of its peak, and it is biased late (README, "Max
+// Q is late"); an apogee that is not a bound is the middle of a flat plateau of whole-km readings.
+// Every place that prints such a time says "about" and names why (timingNote).
+const APPROX_TIME = new Set(['max_q', 'apogee']);
+function approxTime(key, bound) { return !bound && APPROX_TIME.has(key); }
+export function timingNote(key, bound, win) {
+  if (!approxTime(key, bound)) return '';
+  if (key === 'apogee') return 'middle of a flat plateau';
+  const w = Array.isArray(win) && win.length === 2 && isNum(win[0]) && isNum(win[1])
+    ? 'q window ' + clockShort(win[0]) + ' to ' + clockShort(win[1]) + ', ' : '';
+  return w + 'biased late';
+}
+
 export function endCardText(c, vehicleLabel) {
   if (!c || c.withheld) return { value: 'withheld', unit: '', sub: 'not reported, see warnings' };
   const num = c.digits === 0 ? fmtThousands(c.value) : c.value.toFixed(c.digits);
   const value = (c.bound ? 'at least ' : '') + num;
   let when = clockShort(c.t);
   if (c.bound) when = (VALUE_BOUND.has(c.key) ? 'largest read sample at ' : 'at or after ') + when;
-  const sub = [VALUE_BOUND.has(c.key) ? (vehicleLabel || '') : '', when, c.inferred ? 'inferred' : '']
+  else if (approxTime(c.key, c.bound)) when = 'about ' + when;
+  const note = timingNote(c.key, c.bound, c.window);
+  const sub = [VALUE_BOUND.has(c.key) ? (vehicleLabel || '') : '', when, c.inferred ? 'inferred' : '',
+               note ? '(' + note + ')' : '']
     .filter(Boolean).join(' ');
   return { value, unit: c.unit, sub };
 }
@@ -198,13 +215,14 @@ export function flagText(ev) {
 
 function whenText(ev) {
   const c = clockShort(ev.t);
-  if (!isBound(ev)) return c;
+  if (!isBound(ev)) return approxTime(ev.key, false) ? 'about ' + c : c;
   return (VALUE_BOUND.has(ev.key) ? 'lower bound, largest read sample at ' : 'at or after ') + c;
 }
 
 export function flagTitle(ev) {
   if (!ev) return '';
-  return [String(ev.label || ev.short || ''), whenText(ev), isInferred(ev) ? 'inferred' : '']
+  return [String(ev.label || ev.short || ''), whenText(ev), isInferred(ev) ? 'inferred' : '',
+          timingNote(ev.key, isBound(ev), ev.window)]
     .filter(Boolean).join(', ');
 }
 
@@ -269,6 +287,9 @@ export function eventInfo(ev, ins) {
     } else if (tag === 'exact') {
       const head = inferred ? 'gated, inferred from overlay speed' : 'exact';
       lines.push(vt ? head + ': ' + vt : head);
+      // round 25 (R24 L7): "exact" is about the gate, not the time; say how loose the time is
+      const note = timingNote(key, false, ev.window);
+      if (note) lines.push('time: about ' + fmtT(t) + ' (' + note + ')');
     } else {
       lines.push('tag: ' + tag);
     }
@@ -306,7 +327,8 @@ export function endSummary(raw) {
       const bound = e.bound === 'lower';
       const inferred = typeof e.basis === 'string' && e.basis.indexOf('inferred') === 0;
       out.push({ key: c.key, label: c.label, unit: c.unit, value: e.value, digits: c.digits, t: e.t,
-                 vehicle: e.vehicle == null ? null : String(e.vehicle), bound, inferred, withheld: false });
+                 vehicle: e.vehicle == null ? null : String(e.vehicle), bound, inferred, withheld: false,
+                 window: Array.isArray(e.window) ? e.window.slice(0, 2) : null });
     } else if (wh.some((w) => w && w.key === c.key)) {
       out.push({ key: c.key, label: c.label, unit: '', value: null, digits: 0, t: null, vehicle: null,
                  bound: false, inferred: false, withheld: true });

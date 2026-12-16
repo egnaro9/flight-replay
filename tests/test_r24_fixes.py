@@ -88,7 +88,8 @@ def test_flags_and_next_caption_on_every_viewer_file():
             inf = (e["basis"] or "").startswith("inferred")
             clk = _clock(e["t"])
             if e["bound"] is None:
-                when = clk
+                # round 25 (R24 L7): Max Q and a plateau apogee are "about" their time
+                when = ("about " + clk) if e["key"] in ("max_q", "apogee") else clk
                 assert "≥" not in e["flag"]
             elif e["key"] in ("peak_speed", "apogee"):
                 when = "lower bound, largest read sample at " + clk
@@ -109,7 +110,7 @@ def test_flags_and_next_caption_on_every_viewer_file():
     assert ss15[("apogee", 221)]["next"] == "NEXT: APOGEE lower bound, largest read sample at T+03:41"
     assert ss15[("seco", 491)]["next"] == "NEXT: SECO T+08:11 inferred"
     assert ss15[("stage_sep", 145)]["flag"] == "STAGING INFERRED"
-    assert ss15[("max_q", 64)]["flag"] == "MAX Q" and ss15[("max_q", 64)]["next"] == "NEXT: MAX Q T+01:04"
+    assert ss15[("max_q", 64)]["flag"] == "MAX Q" and ss15[("max_q", 64)]["next"] == "NEXT: MAX Q about T+01:04"
     f9b = {(e["key"], e["t"]): e for e in out["f9b.json"]}
     assert f9b[("peak_speed", 523)]["next"] == "NEXT: V MAX lower bound, largest read sample at T+08:43"
 
@@ -202,6 +203,7 @@ STEPS = [
     ("'launches with glyph readings found'", "len(todo) > 0"),
     ("f'pipeline {n}'", "rc == 0"),
     ("'runs/*/glyphs.csv equal data/glyphs (the readings each run was made from)'", "not gp"),
+    ("'runs/ holds only what the pipeline writes (' + ', '.join(RUN_FILES) + ')'", "not xr"),
     ("'insights sidecars (derived checks, telemetry unchanged)'", "rc == 0"),
     ("'viewer demo data'", "rc == 0"),
     ("'anomaly leave-one-out (scripts/anomaly_loo.py)'", "rc == 0"),
@@ -229,6 +231,8 @@ STEPS = [
 # the variables in those conditions come from these assignments
 ASSIGNED = [
     "gp = run_glyphs_problems(ROOT, todo)",
+    "xr = runs_extra_files(cur or {}, set(todo)) if cur is not None else ['git file list not available']",
+    "cur = tree_state()",
     "assessed, orb_ok = orbit_ok(rc, orb)",
     "passed = pytest_passed(out)",
     "rc, out, dt = sh([PY, '-m', 'pytest', '-q', '-p', 'no:cacheprovider'])",

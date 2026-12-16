@@ -1330,3 +1330,46 @@ Report: REPORT_round23.md (shared folder).
 Tests: `tests/test_r24_fixes.py`; the f9 fixture of test_v1_engine.py has a separation event, and
 the round 22 media fixture copies the newly listed files. Planted bugs: `dev/mut/mutants_r24.py`
 (27 plus base00).
+
+Results on fix-r23 (head 9c08859, which also moved three planted-bug snippets to the refactored
+code: r9 d13 and r22 m01 and m02):
+- `verify_all.py --quick` (write mode) then `--check`: pass; pytest 1132 passed.
+- Planted bugs, every list rerun after the refactor: r24 27/27, r23 30/30, r22 30/30, r21 30/30,
+  r20 25/25, r19 21/21, r9 d13 1/1; base00 passes in each.
+- GitHub CI on f34a3ee and 9c08859: all four jobs pass (full verify 33/33 on the CI machine).
+
+## Round 24 (red team, fresh independent reviewer on fix-r23, APPROVED; Dec 16)
+
+Report: REPORT_round24.md (kept outside the repository with the other round reports). Verdict:
+APPROVED, 0 high, 0 medium, 8 low, 1 informational. The reviewer reran `--check --quick` (31/31),
+every planted-bug list r19 to r24 (all caught), four tamper runs (stale chart and picture under
+runs/ not caught: L2; an edited mutation results file with a renewed lock not caught in quick
+mode: L3, caught by CI's full run; a swapped chart, an edited locked number and a removed bound
+flag caught) and recomputed about 60 README numbers. The low findings: L1 README said runs list
+the Falcon stage 1 peak-speed check under `uninformative` (they list it as `bound_only`); L2
+nothing checked extra files under runs/; L3 quick mode trusts the committed mutation results; L4
+the mutation score is in-sample and the README did not say so; L5 README said the orbit check
+outputs only the pre-cutoff speed (the JSON keeps labelled hypotheses); L6 these results were not
+in this log; L7 the viewer showed Max Q and plateau apogee times without their caveats; L8 three
+checker behaviours had no test (untracked files in the tree compare, .svg in the media check, the
+chart byte restore after --check).
+
+## Round 25 fixes (Dec 16; Claude, at Erik's request; branch fix-r24)
+
+The low findings are fixed before the cold critic rounds, so the critic reviews the tidied tree.
+1. L1: the README sentence says what the outputs show: every Falcon stage 1 peak speed is a lower
+   bound, listed in `incomplete` as `bound_only`, and never reaches the `uninformative` test.
+2. L2: a new verify_all step: runs/ holds only runs/<launch>/<one of the six files a pipeline run
+   writes> (tracked or untracked, not ignored). A stale picture or a copied chart there fails.
+3. L3: unchanged and disclosed (quick mode reuses the committed mutation results; CI runs the full
+   check).
+4. L4: the README says the 96.3 percent mutation score is in-sample.
+5. L5: the README says orbit_check.json keeps the pre-cutoff speed and the labelled perigee,
+   apogee and sensitivity hypotheses.
+6. L6: the round 24 results are recorded above.
+7. L7: the viewer says "about" for Max Q and for an apogee that is not a bound, and why: "q window
+   T+01:00 to T+01:08, biased late" or "middle of a flat plateau", in the end card, the event
+   panel, the flag tooltip and the "NEXT:" caption (`readout.timingNote`).
+8. L8: tree_state, restore_charts and the .svg media extension have tests.
+
+Tests: `tests/test_r25_fixes.py`. Planted bugs: `dev/mut/mutants_r25.py`.

@@ -90,15 +90,17 @@ def last(out):
     return out.strip().splitlines()[-1] if out.strip() else ""
 
 
-def tree_state():
-    """{path: sha256} of every tracked file and every untracked file git does not ignore, or None."""
-    p = subprocess.run(["git", "ls-files", "-z", "-co", "--exclude-standard"], cwd=ROOT,
+def tree_state(root=None):
+    """{path: sha256} of every tracked file and every untracked file git does not ignore, or None.
+    Untracked files count (round 25, R24 L8): a regeneration that writes a new file must show."""
+    root = root or ROOT
+    p = subprocess.run(["git", "ls-files", "-z", "-co", "--exclude-standard"], cwd=root,
                        capture_output=True)
     if p.returncode != 0:
         return None
     out = {}
     for rel in sorted(x for x in p.stdout.decode().split("\0") if x):
-        fp = os.path.join(ROOT, rel)
+        fp = os.path.join(root, rel)
         if os.path.isfile(fp):
             out[rel] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
     return out
@@ -302,6 +304,33 @@ def run_glyphs_problems(root, todo):
     return probs
 
 
+# Round 25 (R24 L2): the files a pipeline run writes into runs/<launch>/ and git keeps (debug.json is
+# ignored). Nothing else may sit there: media_check leaves runs/ to this rule, and the tree compare
+# only sees files a regeneration changes, so a stale picture or a copied chart here went unchecked.
+RUN_FILES = ("chart.png", "glyphs.csv", "insights.json", "readings.csv", "telemetry.csv", "telemetry.json")
+
+
+def runs_extra_files(paths, launches):
+    """Paths under runs/ (from tree_state: tracked and untracked, not ignored) that a pipeline run
+    does not write: not runs/<launch>/<one of RUN_FILES> for a launch in data/launches.json."""
+    bad = []
+    for rel in sorted(paths):
+        if not rel.startswith("runs/"):
+            continue
+        parts = rel.split("/")
+        if len(parts) != 3 or parts[1] not in launches or parts[2] not in RUN_FILES:
+            bad.append(rel)
+    return bad
+
+
+def restore_charts(root, png_only, png_bytes):
+    """Round 20 (R19-7), tested since round 25 (R24 L8): after --check, put the committed bytes back
+    for every chart that differs in bytes but shows the same chart, so the tree stays clean."""
+    for rel in png_only:
+        with open(os.path.join(root, rel), "wb") as f:
+            f.write(png_bytes[rel])
+
+
 def compare_trees(before, after, png_before, tolerant=False):
     """Return (differing paths, png paths that differ in bytes but show the same chart)."""
     diff, png_only = [], []
@@ -385,6 +414,10 @@ def main():
     gp = run_glyphs_problems(ROOT, todo)
     step("runs/*/glyphs.csv equal data/glyphs (the readings each run was made from)", not gp,
          "; ".join(gp[:3]) if gp else f"{len(todo)} files")
+    cur = tree_state()
+    xr = runs_extra_files(cur or {}, set(todo)) if cur is not None else ["git file list not available"]
+    step("runs/ holds only what the pipeline writes (" + ", ".join(RUN_FILES) + ")", not xr,
+         f"{len(xr)} other file(s): {', '.join(xr[:5])}" if xr else f"{len(todo)} runs")
     # v1: read-only insights sidecars (runs/<n>/insights.json), after every run so trends see the corpus
     rc, out, _ = sh([PY, "-m", "flightreplay.cli", "insights", *[f"runs/{n}" for n in todo]])
     step("insights sidecars (derived checks, telemetry unchanged)", rc == 0, "" if rc == 0 else last(out))
@@ -510,8 +543,7 @@ def main():
                   + (f"; differ: {', '.join(diff[:8])}{' ...' if len(diff) > 8 else ''}" if diff else ""))
         if a.check:
             step("every regenerated file equals the committed file", not diff, detail)
-            for rel in png_only:
-                open(os.path.join(ROOT, rel), "wb").write(png_bytes[rel])
+            restore_charts(ROOT, png_only, png_bytes)
         else:
             print(f"[INFO] files changed by this run: {len(diff)}" + (f" ({', '.join(diff[:8])})" if diff else ""))
     elif a.check:
