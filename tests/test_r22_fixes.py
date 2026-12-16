@@ -431,9 +431,10 @@ def test_event_value_text_says_inferred():
 
 def test_globe_labels_and_toasts_use_the_event_value_text():
     app = (ROOT / "viewer" / "app.js").read_text()
-    assert "ev.valueText = eventValueText(ev);" in app
-    assert "function eventValueText" not in app          # one definition, in readout.js
-    assert "eventValueText" in app.split("\n")[4]
+    evs = (ROOT / "viewer" / "events.js").read_text()   # round 25: the event list moved to events.js
+    assert "ev.valueText = eventValueText(ev);" in evs and "buildEvents(raw, family, tStart, tEnd)" in app
+    assert "function eventValueText" not in app + evs    # one definition, in readout.js
+    assert "import { eventValueText } from './readout.js';" in evs.split("\n")[4]
     assert "ev.valueText" in (ROOT / "viewer" / "globe.js").read_text()
     assert "ev.valueText" in (ROOT / "viewer" / "hud.js").read_text()
 

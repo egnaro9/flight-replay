@@ -101,11 +101,38 @@ def _context(doc, run_dir, root):
     }
 
 
+def _peer_doc(ctx, name):
+    """The current telemetry.json of a baseline flight (runs/<name>/), cached; None if there is none."""
+    cache = ctx.setdefault("peer_docs", {})
+    if name not in cache:
+        p = Path(ctx["root"]) / "runs" / name / "telemetry.json"
+        try:
+            cache[name] = _load_json(p) if p.is_file() else None
+        except (OSError, ValueError):
+            cache[name] = None
+    return cache[name]
+
+
+def _peer_now(doc, key, vehicle):
+    """Round 25 (critic 2 M3): (time, why) of a baseline flight's event in its current outputs. time
+    is set only for an exact event (a numeric time, no bound); otherwise why says what it is now."""
+    for e in doc.get("events") or []:
+        if isinstance(e, dict) and e.get("key") == key and e.get("vehicle") == vehicle and _num(e.get("t")):
+            if e.get("bound") is None:
+                return float(e["t"]), None
+            return None, "now a lower bound (T+%g s)" % float(e["t"])
+    for w in doc.get("events_withheld") or []:
+        if isinstance(w, dict) and w.get("key") == key and w.get("vehicle") == vehicle:
+            return None, "now withheld"
+    return None, "not in its current outputs"
+
+
 def _past(ctx, key, vehicle, t, tag):
     source = "%s families.%s.event_stats[%s|%s]" % (THRESHOLDS_REL, ctx["family"], key, vehicle)
     out = {
         "median_t": None, "n": 0, "names": [], "times": [], "threshold": None,
         "offset_s": None, "status": STATUS_NONE, "note": "", "source": source,
+        "dropped": [], "unchecked": [],
     }
     st = ctx["event_stats"].get("%s|%s" % (key, vehicle))
     if not isinstance(st, dict):
@@ -116,20 +143,43 @@ def _past(ctx, key, vehicle, t, tag):
     if len(names) != len(times):
         out["note"] = "baseline names and times differ in length, baseline not used"
         return out
-    pairs = [(str(n), float(x)) for n, x in zip(names, times) if n not in ctx["own_names"] and _num(x)]
+    frozen = [(str(n), float(x)) for n, x in zip(names, times) if n not in ctx["own_names"] and _num(x)]
+    # Round 25 (critic 2 M3): the baseline flights are the ones the frozen file names, but each one's
+    # time comes from its current outputs: a peer whose event is now withheld or a lower bound is
+    # dropped (and listed), one whose exact time moved uses the current time. A peer with no run in
+    # runs/ keeps the frozen time and is listed as unchecked.
+    pairs = []
+    for n, x in frozen:
+        pdoc = _peer_doc(ctx, n)
+        if pdoc is None:
+            pairs.append((n, x))
+            out["unchecked"].append(n)
+            continue
+        now, why = _peer_now(pdoc, key, vehicle)
+        if now is None:
+            out["dropped"].append({"name": n, "frozen_t": x, "why": why})
+        else:
+            pairs.append((n, now))
     out["n"] = len(pairs)
     out["names"] = [p[0] for p in pairs]
     out["times"] = [p[1] for p in pairs]
     if _num(st.get("threshold")):
         out["threshold"] = float(st["threshold"])
+    head = []
+    if out["dropped"]:
+        head.append("%d baseline flight(s) dropped: %s" % (
+            len(out["dropped"]), ", ".join("%s %s" % (d["name"], d["why"]) for d in out["dropped"])))
+    if out["unchecked"]:
+        head.append("no current run for %s, frozen time used" % ", ".join(out["unchecked"]))
     if len(pairs) < MIN_BASELINE:
-        out["note"] = "fewer than %d other flights have this event, no comparison made" % MIN_BASELINE
+        out["note"] = "; ".join(head + ["fewer than %d other flights have this event as an exact time, "
+                                        "no comparison made" % MIN_BASELINE])
         return out
     med = float(np.median(np.asarray(out["times"], dtype=float)))
     out["median_t"] = med
     out["status"] = STATUS_THIN if len(pairs) == THIN_BASELINE else STATUS_COMPARED
-    notes = ["median recomputed over other flights only (this run excluded)",
-             "threshold copied unchanged from " + THRESHOLDS_REL]
+    notes = head + ["median over the other baseline flights' current exact times (this run excluded)",
+                    "threshold copied unchanged from " + THRESHOLDS_REL]
     if _num(t):
         out["offset_s"] = float(t) - med
         if tag == TAG_BOUND:

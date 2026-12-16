@@ -46,12 +46,12 @@ def _node(script):
 
 # M1: the timeline flags and the "NEXT:" caption say lower bound and inferred ----------------------
 
-# The event list is built as viewer/app.js builds it (SHORT labels taken from app.js itself), then
+# The event list is built as viewer/app.js builds it (SHORT labels taken from events.js, round 25), then
 # the flag and caption text come from the functions hud.js calls.
 NODE_CAPTIONS = """
 import { readFileSync } from 'node:fs';
 import { flagText, flagTitle, nextCaption } from @READOUT@;
-const app = readFileSync('app.js', 'utf8');
+const app = readFileSync('events.js', 'utf8');
 const SHORT = eval('(' + app.match(/const SHORT = (\\{[\\s\\S]*?\\});/)[1] + ')');
 const out = {};
 for (const f of %s) {

@@ -1,6 +1,6 @@
 # README_NUMBERS.lock: written by scripts/readme_lock.py --write; see that script.
 # A line per hand-written README paragraph: sha256, then its start.
-outputs 988b050358e6e486f6d8baa35c83ccdc5980888fd6c2735dc306a88737776eea
+outputs 9632ec14ca9aa6d95d6b23af799aae74c04658a1bc8cb1cac18ff9fabb2044e5
 1df86ec4f254113396690e0787e431627ad887789d23c1abc06f67694cd2b769 # flightreplay
 76620742836837f94b91312dfe321d148ed1905405ee4c2581dc0c68ba967327 **Turn a SpaceX launch webcast into telemetry and an interac
 f3b8afa25c16467f46ae9e03d961eb73e4cf772734f9b21be6944d8ccf943ccd The webcast overlay shows speed, altitude and (on newer stre
@@ -35,7 +35,7 @@ f897ec3111014473e03c40fa8ede11dd04c98a744757410309a3408da3de484f ### Independent
 379848c467e3307389094e5ec7babb54d169969febe0b7ca6b8108dd3c3b5c00 - **GCAT orbital elements**: data from GCAT (J. McDowell, pl
 16b61f42873a9c3a5aa8109e56cd7761b3f932faf93cc70b5b364891e08749e0 ## v1 insights
 aa5d3e216d8cdcf0c15d77fc429e4fa01d2192b35fc09b925305ff19c964b324 Each run also has `runs/<n>/insights.json`. It is built from
-5d2294c9011ffa36fa6fec25ccf6667e4d85f29f2e9beb4497841ddf1d4f37a6 | section | contents | |---|---| | `events` | each event as 
+0755695501d08f229bd3c60b11186580d7f83affbcc244015590899e78d0d7f1 | section | contents | |---|---| | `events` | each event as 
 fc444fb617c2287e3075113d7a4e58ec57ca51d99c2ae033841884bbca536895 The dynamic pressure in `telemetry.json` and `telemetry.csv`
 0e984916f094e0e43298dc434f595169bd0daf68ed815cb47dac50c27077fd58 Each `insights.json` records `telemetry_sha256`, the hash of
 9c5c3973fdcb9d171d04abe754fb9d30aa54ad3057f984ff79f6ec4672f11ea4 ## Prior work
@@ -57,7 +57,7 @@ c145f7d24462deb8f79f92ef06f47466736bee44b615cba9f825e0e170e57614 | file | conten
 d410096e3ade58ef3e9f438d190e0b79d6fe8a94a9c5f65cdf4359727f0403d2 Sites: `lc39a`, `slc40`, `slc4e`, `starbase`, or `lat,lon`. 
 c8336e063cc9f97f9c1dec098a844ff40b681e5b298818f0d769aa0e1867e5ee **Exit codes and warnings.** `0`: done (warnings, if any, ar
 0f985a7f3242398f40e6b58d99cf4d11cb0b56be4a979f863a4749dc7743d51e ## Anomaly flags
-c6a24b5d2d32ff4b3cd5a1bfddd52cc2d256429430f884310bb95a1ef99a0079 Each completed run is compared with the other flights of the
+e9da10c9b32411f100fd02d99b163155b44099b5b22840028f3138ded5f50a99 Each completed run is compared with the other flights of the
 b524954b09afb04fa922d3fd8796daf2db980eff1a6cd9a653a0395e5ba65efd For each event the baseline is the median time on the flight
 bce664511b25f958bd876453b25704aa816388b0ae588aa512ed5629f3ba4174 What fails closed (recorded as not assessed, printed as a wa
 ebf45b54f51a615908a90245dec38ced54d4767bde07dbcff12d3321157b85e9 - thresholds file missing, unreadable, or with a sha256 othe
@@ -93,7 +93,7 @@ ba457f2abff203f32e3a9c0aa217ef4184595ca363d47532eb07778611ce6f8e - **Clock repea
 c420e60ab737d0020291535c4eae4d903dc4442b157f01000b0504aed8aafaf6 - Tested on nine SpaceX webcasts with the 2023 to 2026 overl
 7f3ef696d70ad1b5a9981a889c003e30b53858e93ae00182680eff1570502d48 | drift | worst event value error | worst Max Q error | |---
 385009d0965d72b951dbfe43e39ef076b66f1927970ddeffe93927a91832011d Measured examples (red team, exit 0): `ss15__peak_speed_boos
-701f8f9cc4e0024c6edf94b645b23560b9dd608ffc2448a4806acb00499ff375 - v1 insights (`runs/<n>/insights.json`) are derived from `t
+96b9fe479a77c842c5e722ee7f71edd09a7c2832ecc750e1b3b022d9efe2c9c6 - v1 insights (`runs/<n>/insights.json`) are derived from `t
 e0b878e218330b9ff7876a4e3d7f5ded2c09f222ab952e2f65896f8f75436431 ## Repository layout
 6a17493797dc533b0b69d8014465b40c6d5b8e8222a60f06260d471f18e4b46a | path | purpose | |---|---| | `flightreplay/` | the package
 0b12478353ba5e2f088ce02fc660d3c3dacf07c2b03be8248a6baf8df4e5a5e0 ## How this was built

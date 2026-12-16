@@ -74,5 +74,7 @@ def test_committed_insights_match_their_telemetry():
 
 def test_viewer_checks_the_hash_before_showing_insights():
     js = (ROOT / "viewer" / "app.js").read_text()
-    assert "async function insightsMatch" in js and "telemetry_sha256" in js
-    assert "if (ins && !(await insightsMatch(ins, 'data/' + entry.file))) ins = null;" in js
+    # round 25 (critic 2 M2): the rule is events.acceptInsights (tested in test_c2_fixes.py)
+    assert "ins = acceptInsights(doc, await sha256Hex('data/' + entry.file));" in js
+    evs = (ROOT / "viewer" / "events.js").read_text()
+    assert "return doc.telemetry_sha256 === telemetryHex ? doc : null;" in evs

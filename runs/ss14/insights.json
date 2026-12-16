@@ -190,6 +190,7 @@
    "key": "liftoff",
    "label": "Liftoff",
    "past": {
+    "dropped": [],
     "median_t": null,
     "n": 0,
     "names": [],
@@ -198,7 +199,8 @@
     "source": "data/anomaly_thresholds.json families.starship.event_stats[liftoff|booster]",
     "status": "no baseline",
     "threshold": null,
-    "times": []
+    "times": [],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -212,13 +214,14 @@
    "key": "max_q",
    "label": "Max Q (window midpoint)",
    "past": {
+    "dropped": [],
     "median_t": 63.0,
     "n": 2,
     "names": [
      "ss13",
      "ss15"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
     "offset_s": 6.0,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[max_q|booster]",
     "status": "thin baseline (n=2)",
@@ -226,7 +229,8 @@
     "times": [
      62.0,
      64.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -240,21 +244,28 @@
    "key": "meco",
    "label": "MECO, at or after T+141, at least 6039 km/h",
    "past": {
-    "median_t": 139.0,
-    "n": 2,
-    "names": [
-     "ss13",
-     "ss15"
+    "dropped": [
+     {
+      "frozen_t": 139.0,
+      "name": "ss13",
+      "why": "now a lower bound (T+139 s)"
+     },
+     {
+      "frozen_t": 139.0,
+      "name": "ss15",
+      "why": "now a lower bound (T+139 s)"
+     }
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event is a lower bound, offset is indicative only; only 2 past flights, treat as weak evidence",
-    "offset_s": 2.0,
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "2 baseline flight(s) dropped: ss13 now a lower bound (T+139 s), ss15 now a lower bound (T+139 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[meco|booster]",
-    "status": "thin baseline (n=2)",
+    "status": "no baseline",
     "threshold": 3.0,
-    "times": [
-     139.0,
-     139.0
-    ]
+    "times": [],
+    "unchecked": []
    },
    "reason": "hot staging: booster cutoff not separable from an overlay hold by speed alone; a hold can only delay the displayed cutoff",
    "source": "telemetry.json events",
@@ -268,21 +279,28 @@
    "key": "peak_speed",
    "label": "Peak speed (booster), at least",
    "past": {
-    "median_t": 141.5,
-    "n": 2,
-    "names": [
-     "ss13",
-     "ss15"
+    "dropped": [
+     {
+      "frozen_t": 142.0,
+      "name": "ss13",
+      "why": "now a lower bound (T+142 s)"
+     },
+     {
+      "frozen_t": 141.0,
+      "name": "ss15",
+      "why": "now a lower bound (T+141 s)"
+     }
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event is a lower bound, offset is indicative only; only 2 past flights, treat as weak evidence",
-    "offset_s": 2.5,
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "2 baseline flight(s) dropped: ss13 now a lower bound (T+142 s), ss15 now a lower bound (T+141 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[peak_speed|booster]",
-    "status": "thin baseline (n=2)",
+    "status": "no baseline",
     "threshold": 3.0,
-    "times": [
-     142.0,
-     141.0
-    ]
+    "times": [],
+    "unchecked": []
    },
    "reason": "gap of 53 s without read speed (T+144..197) within 10 s of the event",
    "source": "telemetry.json events",
@@ -296,13 +314,14 @@
    "key": "stage_sep",
    "label": "Hot staging",
    "past": {
+    "dropped": [],
     "median_t": 145.5,
     "n": 2,
     "names": [
      "ss13",
      "ss15"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
     "offset_s": 3.5,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[stage_sep|ship]",
     "status": "thin baseline (n=2)",
@@ -310,7 +329,8 @@
     "times": [
      146.0,
      145.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -324,21 +344,28 @@
    "key": "apogee",
    "label": "Apogee (booster), at least",
    "past": {
-    "median_t": 228.5,
-    "n": 2,
-    "names": [
-     "ss13",
-     "ss15"
+    "dropped": [
+     {
+      "frozen_t": 236.0,
+      "name": "ss13",
+      "why": "now a lower bound (T+236 s)"
+     },
+     {
+      "frozen_t": 221.0,
+      "name": "ss15",
+      "why": "now a lower bound (T+221 s)"
+     }
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event is a lower bound, offset is indicative only; only 2 past flights, treat as weak evidence",
-    "offset_s": 13.5,
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "2 baseline flight(s) dropped: ss13 now a lower bound (T+236 s), ss15 now a lower bound (T+221 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[apogee|booster]",
-    "status": "thin baseline (n=2)",
+    "status": "no baseline",
     "threshold": 22.5,
-    "times": [
-     236.0,
-     221.0
-    ]
+    "times": [],
+    "unchecked": []
    },
    "reason": "gap of 59 s without read altitude (T+138..197) could hide a higher value",
    "source": "telemetry.json events",
@@ -352,13 +379,14 @@
    "key": "seco",
    "label": "SECO",
    "past": {
+    "dropped": [],
     "median_t": 489.5,
     "n": 2,
     "names": [
      "ss13",
      "ss15"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
     "offset_s": 16.5,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[seco|ship]",
     "status": "thin baseline (n=2)",
@@ -366,7 +394,8 @@
     "times": [
      488.0,
      491.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -380,21 +409,28 @@
    "key": "peak_speed",
    "label": "Peak speed (ship), at least",
    "past": {
-    "median_t": 491.5,
-    "n": 2,
-    "names": [
-     "ss13",
-     "ss15"
+    "dropped": [
+     {
+      "frozen_t": 490.0,
+      "name": "ss13",
+      "why": "now a lower bound (T+490 s)"
+     },
+     {
+      "frozen_t": 493.0,
+      "name": "ss15",
+      "why": "now a lower bound (T+493 s)"
+     }
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event is a lower bound, offset is indicative only; only 2 past flights, treat as weak evidence",
-    "offset_s": 16.5,
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "2 baseline flight(s) dropped: ss13 now a lower bound (T+490 s), ss15 now a lower bound (T+493 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[peak_speed|ship]",
-    "status": "thin baseline (n=2)",
+    "status": "no baseline",
     "threshold": 4.5,
-    "times": [
-     490.0,
-     493.0
-    ]
+    "times": [],
+    "unchecked": []
    },
    "reason": "data ends at 190.0 km; an unpowered fall from there could reach 27301 km/h",
    "source": "telemetry.json events",
@@ -408,19 +444,23 @@
    "key": "apogee",
    "label": "Apogee (ship), at least",
    "past": {
-    "median_t": null,
-    "n": 1,
-    "names": [
-     "ss13"
+    "dropped": [
+     {
+      "frozen_t": 383.0,
+      "name": "ss13",
+      "why": "now a lower bound (T+425 s)"
+     }
     ],
-    "note": "fewer than 2 other flights have this event, no comparison made",
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "1 baseline flight(s) dropped: ss13 now a lower bound (T+425 s); fewer than 2 other flights have this event as an exact time, no comparison made",
     "offset_s": null,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[apogee|ship]",
     "status": "no baseline",
     "threshold": null,
-    "times": [
-     383.0
-    ]
+    "times": [],
+    "unchecked": []
    },
    "reason": "data ends 3 s after the event",
    "source": "telemetry.json events",

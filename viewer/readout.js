@@ -245,20 +245,30 @@ function valueText(key, value) {
   return value.toFixed(u[1]) + ' ' + u[0];
 }
 
+// round 25 (critic 2 M3): baseline flights whose event is now withheld or a lower bound are left out
+// of the median (insights past.dropped); the line says how many and why
+function droppedText(past) {
+  const d = past && Array.isArray(past.dropped) ? past.dropped.filter((x) => x && x.name) : [];
+  if (!d.length) return '';
+  return d.length + ' baseline flight' + (d.length === 1 ? '' : 's') + ' left out (' +
+    d.map((x) => String(x.name) + ' ' + String(x.why || 'not exact now')).join(', ') + ')';
+}
+
 function pastLine(past) {
+  const dropped = droppedText(past);
   if (!past || typeof past.status !== 'string' || past.status === 'no baseline' || !isNum(past.median_t)) {
-    return 'no past-flight baseline';
+    return 'no past-flight baseline' + (dropped ? ': ' + dropped : '');
   }
   const n = isNum(past.n) ? past.n : 0;
   const names = Array.isArray(past.names) ? ' (' + past.names.join(', ') + ')' : '';
   const thin = past.status.indexOf('thin') === 0 ? ', thin baseline' : '';
   const tail = 'median of ' + n + ' past flights' + names + thin;
-  if (!isNum(past.offset_s)) return 'no offset: ' + tail + ' is ' + fmtT(past.median_t);
+  const tail2 = tail + (dropped ? '; ' + dropped : '');
+  if (!isNum(past.offset_s)) return 'no offset: ' + tail + ' is ' + fmtT(past.median_t) + (dropped ? '; ' + dropped : '');
   const o = past.offset_s;
-  return (o < 0 ? '-' : '+') + Math.abs(o).toFixed(1) + ' s vs ' + tail;
+  return (o < 0 ? '-' : '+') + Math.abs(o).toFixed(1) + ' s vs ' + tail2;
 }
 
-function inferred_(ev) { return ev && typeof ev.basis === 'string' && ev.basis.indexOf('inferred') === 0; }
 
 export function eventInfo(ev, ins) {
   ev = ev || {};
@@ -280,7 +290,7 @@ export function eventInfo(ev, ins) {
     lines.push(fmtT(t));
     const vt = valueText(key, ev.value);
     // round 20 (R19-5): an engine event is an inference from the overlay speed, not a measurement
-    const inferred = typeof ev.basis === 'string' && ev.basis.indexOf('inferred') === 0;
+    const inferred = isInferred(ev) || isInferred(ins);
     if (tag === 'lower bound') {
       lines.push('lower bound: at least ' + (vt || fmtT(t)));
       if (reason) lines.push('reason: ' + reason);
@@ -294,7 +304,7 @@ export function eventInfo(ev, ins) {
       lines.push('tag: ' + tag);
     }
   }
-  if (inferred_(ev) && tag !== 'exact') lines.push('inferred from overlay speed, not engine telemetry');
+  if ((isInferred(ev) || isInferred(ins)) && tag !== 'exact') lines.push('inferred from overlay speed, not engine telemetry');
   lines.push(pastLine(ins ? ins.past : null));
   return { title, lines };
 }

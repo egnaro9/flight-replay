@@ -171,6 +171,7 @@
    "key": "liftoff",
    "label": "Liftoff",
    "past": {
+    "dropped": [],
     "median_t": null,
     "n": 0,
     "names": [],
@@ -179,7 +180,8 @@
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[liftoff|stage1]",
     "status": "no baseline",
     "threshold": null,
-    "times": []
+    "times": [],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -193,6 +195,7 @@
    "key": "max_q",
    "label": "Max Q (window midpoint)",
    "past": {
+    "dropped": [],
     "median_t": 71.0,
     "n": 5,
     "names": [
@@ -202,7 +205,7 @@
      "old23",
      "u432"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
     "offset_s": -3.0,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[max_q|stage1]",
     "status": "compared",
@@ -213,7 +216,8 @@
      71.0,
      66.0,
      70.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -227,27 +231,43 @@
    "key": "peak_speed",
    "label": "Peak speed (stage1), at least",
    "past": {
-    "median_t": 151.0,
-    "n": 5,
-    "names": [
-     "f9a",
-     "f9b",
-     "ng25",
-     "old23",
-     "u432"
+    "dropped": [
+     {
+      "frozen_t": 151.0,
+      "name": "f9a",
+      "why": "now a lower bound (T+151 s)"
+     },
+     {
+      "frozen_t": 151.0,
+      "name": "f9b",
+      "why": "now a lower bound (T+151 s)"
+     },
+     {
+      "frozen_t": 137.0,
+      "name": "ng25",
+      "why": "now a lower bound (T+137 s)"
+     },
+     {
+      "frozen_t": 149.0,
+      "name": "old23",
+      "why": "now a lower bound (T+149 s)"
+     },
+     {
+      "frozen_t": 369.0,
+      "name": "u432",
+      "why": "now a lower bound (T+369 s)"
+     }
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event is a lower bound, offset is indicative only",
-    "offset_s": -16.0,
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "5 baseline flight(s) dropped: f9a now a lower bound (T+151 s), f9b now a lower bound (T+151 s), ng25 now a lower bound (T+137 s), old23 now a lower bound (T+149 s), u432 now a lower bound (T+369 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[peak_speed|stage1]",
-    "status": "compared",
+    "status": "no baseline",
     "threshold": 657.0,
-    "times": [
-     151.0,
-     151.0,
-     137.0,
-     149.0,
-     369.0
-    ]
+    "times": [],
+    "unchecked": []
    },
    "reason": "gap of 12 s without read speed (T+120..132) within 10 s of the event",
    "source": "telemetry.json events",
@@ -261,6 +281,7 @@
    "key": "apogee",
    "label": "Apogee (stage1)",
    "past": {
+    "dropped": [],
     "median_t": 261.0,
     "n": 5,
     "names": [
@@ -270,7 +291,7 @@
      "old23",
      "u432"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
     "offset_s": -19.0,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[apogee|stage1]",
     "status": "compared",
@@ -281,7 +302,8 @@
      238.0,
      260.0,
      261.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -294,6 +316,7 @@
    "key": "meco",
    "label": "MECO",
    "past": {
+    "dropped": [],
     "median_t": 149.0,
     "n": 5,
     "names": [
@@ -303,7 +326,7 @@
      "old23",
      "u432"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event time withheld, no offset",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event time withheld, no offset",
     "offset_s": null,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[meco|stage1]",
     "status": "compared",
@@ -314,7 +337,8 @@
      137.0,
      148.0,
      149.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": "gap or unusable sample at T+120..132 s",
    "source": "telemetry.json events_withheld",

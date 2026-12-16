@@ -1379,3 +1379,38 @@ Results on fix-r24 (186f308):
 - Planted bugs: r25 24/24, r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21;
   base00 passes in each.
 - GitHub CI on 186f308: all four jobs pass.
+
+## Cold critic 2 (Dec 16, on fix-r24 54f86d2): NOT APPROVED (0 high, 3 medium, 3 low)
+
+A fresh critic with only the goal, the risks and the files. It reran `--check --quick` (32/32),
+pytest (1143 passed) and the r23 to r25 planted bugs (all caught), planted 17 bugs of its own (9
+caught) and tampered three ways (two not caught).
+- M1: the viewer's event panel showed engine events inferred from the overlay speed as "exact":
+  app.js dropped each event's basis when it built the panel rows.
+- M2: the app.js event list, panel rows and insights check had no tests (dropping basis or bound,
+  matching insights by key only and skipping the hash check all survived).
+- M3: the insights past-flight medians came from the frozen thresholds file, so 21 comparisons
+  leaned on baseline events that are now withheld, lower bounds or at another time.
+- L1: data/MEDIA.json was not in data/INPUTS.sha256.
+- L2: the README gave 1:47 AM for Flight 14's SpaceX timeline; that commit is 2:38 AM ET.
+- L3: three latent branches untested: a callout difference for a lower-bound event, the end card
+  taking the last MECO, the "indicative only" note on a lower-bound offset.
+
+## Cold critic 2 fixes (Dec 16; Claude, at the owner's request; branch fix-c2)
+
+1. M1 and M2: the event list, the panel rows and the insights check are now pure functions in
+   `viewer/events.js` (`buildEvents`, `eventItems`, `acceptInsights`); app.js calls them. Each
+   panel row carries bound, basis and window, and matches its insights entry by key and vehicle.
+   The panel says "gated, inferred from overlay speed" for an inferred engine event. The tests run
+   these functions on every viewer data file.
+2. M3: the baseline flights are still the ones the frozen file names, but each one's time is its
+   event's current exact time in runs/<name>/telemetry.json. A baseline flight whose event is now a
+   lower bound, withheld or missing is left out and listed in `past.dropped` with the reason; one
+   with no run keeps its frozen time and is listed in `past.unchecked` (none in the committed runs).
+   The viewer's past line names the flights left out.
+3. L1: data/MEDIA.json is in the inputs manifest; INPUTS.sha256 and its pin are renewed.
+4. L2: the README gives both commit times (readings 1:47 AM ET, d0535f0; timeline 2:38 AM ET,
+   e22be16).
+5. L3: the three branches have tests.
+
+Tests: `tests/test_c2_fixes.py`. Planted bugs: `dev/mut/mutants_c2.py`.

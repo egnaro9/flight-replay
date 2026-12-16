@@ -28,6 +28,25 @@ def test_constants_pinned():
     assert [n for n, _ in ib.SECTIONS][0] == "events"
 
 
+def _current_peers(st, own, key, vehicle):
+    """Critic 2 M3: the frozen baseline flights, each at its event's current exact time in
+    runs/<name>/telemetry.json; a peer whose event is now a bound, withheld or gone is dropped."""
+    if st is None:
+        return [], []
+    keep, dropped = [], []
+    for n, _ in zip(st["names"], st["times"]):
+        if n in own:
+            continue
+        doc = json.loads((ROOT / "runs" / n / "telemetry.json").read_text(encoding="utf-8"))
+        hit = [e for e in doc.get("events", []) if e.get("key") == key and e.get("vehicle") == vehicle
+               and isinstance(e.get("t"), (int, float)) and not isinstance(e.get("t"), bool)]
+        if hit and hit[0].get("bound") is None:
+            keep.append(float(hit[0]["t"]))
+        else:
+            dropped.append(n)
+    return keep, dropped
+
+
 def _expected_tags(doc):
     exp, seen = [], set()
     for e in doc.get("events", []):
@@ -81,7 +100,9 @@ def test_real_run(name, tmp_path):
         if e["tag"] == "withheld":
             assert e["t"] is None and e["value"] is None and past["offset_s"] is None
         st = stats.get("%s|%s" % (e["key"], e["vehicle"]))
-        others = [] if st is None else [float(x) for n, x in zip(st["names"], st["times"]) if n not in own]
+        others, dropped = _current_peers(st, own, e["key"], e["vehicle"])
+        assert [d["name"] for d in past["dropped"]] == dropped
+        assert past["unchecked"] == []
         assert past["n"] == len(others)
         assert past["times"] == pytest.approx(others, abs=1e-3)
         if len(others) < 2:

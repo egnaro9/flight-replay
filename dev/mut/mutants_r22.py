@@ -46,5 +46,5 @@ M = [
     ("i03_verify_no_inputs_step", VA, "         *inputs_verdict(inputs_manifest))", "         True, \"\")"),
     # L7 globe labels and toasts
     ("v01_value_text_no_inferred", RO, "  return [v, inf ? 'inferred' : ''].filter(Boolean).join(' ');", "  return v;"),
-    ("v02_app_own_text", APP, "      ev.valueText = eventValueText(ev);", "      ev.valueText = typeof ev.value === 'number' ? String(ev.value) : '';"),
+    ("v02_app_own_text", "viewer/events.js", "      ev.valueText = eventValueText(ev);", "      ev.valueText = typeof ev.value === 'number' ? String(ev.value) : '';"),
 ]

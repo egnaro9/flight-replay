@@ -72,7 +72,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1143 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1159 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
@@ -111,7 +111,7 @@ SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sh
   on readings from the same launches it was tuned on, so it says how well the known fault kinds are
   caught, not how the cleaning does on new faults or new launches.
 - **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
-  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py` and 24 for the round 25 fixes in `dev/mut/mutants_r25.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py`, 24 for the round 25 fixes in `dev/mut/mutants_r25.py` and 23 for the cold critic 2 fixes in `dev/mut/mutants_c2.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
   The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
   parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
@@ -175,7 +175,7 @@ section says so, and it is listed under the known limits below). Sections:
 
 | section | contents |
 |---|---|
-| `events` | each event as exact, bound or withheld (with the reason), beside the same event on past flights of the family |
+| `events` | each event as exact, bound or withheld (with the reason), beside the same event on past flights of the family: the baseline flights the frozen thresholds file names, each at its current exact time; a baseline flight whose event is now withheld or a lower bound is dropped and listed (`dropped`) |
 | `overlay_checks` | consistency checks on the overlay readings; flags only, they never change a value |
 | `plan_vs_actual` | derived event times against the archived SpaceX nominal timeline |
 | `orbit_truth` | the state after SECO propagated to an orbit and compared with GCAT elements, only where SECO is exact; the result is a range from display rounding and a verdict of "not contradicted" or "not determinable" with the reason; otherwise not assessed |
@@ -323,7 +323,7 @@ warning is also stored in `telemetry.json` (`warnings`, `meta.timebase`) and eve
 
 ## Anomaly flags
 
-Each completed run is compared with the other flights of the same family in `data/anomaly_thresholds.json`. That file was fitted on eight normal flights (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15) and then frozen (sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`, commit 76424d5). Flight 14 data was not an input to the fit. This was not a blind test: Flight 14's SECO at 506 s and its timeline had been in the repository since 1:47 AM ET, 13 hours before the freeze at 2:47 PM ET, and the method choices (K, floors, Starship-only profiles) were made with that known.
+Each completed run is compared with the other flights of the same family in `data/anomaly_thresholds.json`. That file was fitted on eight normal flights (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15) and then frozen (sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`, commit 76424d5). Flight 14 data was not an input to the fit. This was not a blind test: Flight 14's readings (SECO at 506 s) had been in the repository since 1:47 AM ET (commit d0535f0) and its SpaceX timeline since 2:38 AM ET (commit e22be16), 12 to 13 hours before the freeze at 2:47 PM ET, and the method choices (K, floors, Starship-only profiles) were made with that known.
 
 For each event the baseline is the median time on the flights that have that event on the same vehicle. The threshold is 3 times the larger of 1 s and the maximum absolute deviation of those times from the median. A flag is raised when the flight is outside that threshold in either direction, and the warning names the event, the deviation, the median, the threshold, and the baseline flights. Speed and altitude profiles are compared the same way, but only for Starship (Falcon missions in the set are too mixed for a single envelope), and only on samples read or filled from the overlay (modelled and dropped samples are not compared).
 
@@ -656,7 +656,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1143 tests.
+Test suite: 1159 tests.
 
 <!-- verify_all:end -->
 
@@ -1190,7 +1190,8 @@ error; it is fixed in the current code.
   (see above).
 - `trends` and the past-flight columns in `events` rest on the same thin baselines as the anomaly
   check (Starship: 2 normal flights). Lower bounds and withheld events are shown as such and are
-  not treated as exact points.
+  not treated as exact points: a baseline flight whose event is now withheld or a lower bound is
+  left out of the past-flight median and named in `dropped`, so many events have no baseline.
 
 ## Repository layout
 

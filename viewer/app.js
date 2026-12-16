@@ -2,7 +2,8 @@
 import { Globe } from './globe.js';
 import { Charts } from './charts.js';
 import { Hud, isNum, clamp, niceCeil } from './hud.js';
-import { eventInfo, endSummary, isEvidence, interpAt, evidenceMax, eventValueText } from './readout.js';
+import { eventInfo, endSummary, isEvidence, interpAt, evidenceMax } from './readout.js';
+import { buildEvents, eventItems, acceptInsights } from './events.js';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -14,11 +15,6 @@ const COLORS = {
   falcon: { first: '#ff9838', upper: '#38bdff' },
   starship: { first: '#ffb03a', upper: '#d4f2ff' },
 };
-const SHORT = {
-  liftoff: 'LIFTOFF', max_q: 'MAX Q', meco: 'MECO', stage_sep: 'STAGING', ses1: 'SES-1',
-  boostback_start: 'BB START', boostback_end: 'BB END', apogee: 'APOGEE', seco: 'SECO', peak_speed: 'V MAX',
-};
-const INSIGHTS_SCHEMA = 'flightreplay-insights/1';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -108,31 +104,12 @@ function buildFlight(raw, entry) {
   const tEnd = Math.max(...vehicles.map((v) => v.t1));
   const tStart = Math.min(-5, tMin);
 
-  const events = (Array.isArray(raw.events) ? raw.events : [])
-    .filter((e) => e && isNum(e.t) && e.t >= tStart && e.t <= tEnd)
-    .map((e) => {
-      const veh = byId[e.vehicle] || null;
-      const ev = { key: String(e.key || ''), label: String(e.label || e.key || 'Event'), t: e.t, value: e.value, veh };
-      ev.vid = e.vehicle == null ? null : e.vehicle;      // raw vehicle id, for the insights lookup
-      ev.bound = e.bound == null ? null : e.bound;
-      ev.basis = typeof e.basis === 'string' ? e.basis : null;   // round 20 (R19-5)
-      ev.title = ev.label.toUpperCase();
-      ev.short = SHORT[ev.key] || ev.title.slice(0, 10);
-      // director edit (red team L3): on Falcon this event is the overlay switch to the stage 2 view
-      if (ev.key === 'stage_sep' && family === 'falcon') { ev.short = 'S2 VIEW'; ev.title = 'STAGE 2 VIEW'; }
-      ev.color = veh ? veh.color : '#a9bbd6';
-      ev.valueText = eventValueText(ev);
-      ev.quiet = false;
-      return ev;
-    })
-    .sort((a, b) => a.t - b.t);
+  // round 25 (critic 2 M2): the event list comes from events.js (tested); here it only gets its vehicle
+  const events = buildEvents(raw, family, tStart, tEnd);
   for (const ev of events) {
-    if (ev.key === 'peak_speed') ev.quiet = events.some((o) => o !== ev && o.key !== 'peak_speed' && Math.abs(o.t - ev.t) <= 10);
+    ev.veh = byId[ev.vid] || null;
+    ev.color = ev.veh ? ev.veh.color : '#a9bbd6';
   }
-  // director edit (red team L3): on Falcon the derived SES-1 is the same overlay switch; show one globe label
-  const s2v = events.find((e) => e.key === 'stage_sep' && family === 'falcon');
-  const ses = events.find((e) => e.key === 'ses1');
-  if (s2v && ses && ses.t === s2v.t) { ses.quiet = true; s2v.title = 'STAGE 2 VIEW, SES-1'; }
   const find = (k) => events.find((e) => e.key === k) || null;
 
   const sep = find('stage_sep') || find('meco');
@@ -181,19 +158,8 @@ function firstNum(a, def) {
 function evItems() {
   const F = S.flight;
   if (!F) return [];
-  const list = F.insights && Array.isArray(F.insights.events) ? F.insights.events : [];
-  const same = (a, b) => (a == null ? null : a) === (b == null ? null : b);
-  const items = F.events.map((ev) => ({
-    ev: { key: ev.key, label: ev.label, t: ev.t, value: ev.value, vehicle: ev.vid, bound: ev.bound },
-    ins: list.find((x) => x && x.key === ev.key && same(x.vehicle, ev.vid)),
-    color: ev.color,
-  }));
-  for (const x of list) {
-    if (x && x.tag === 'withheld') {
-      items.push({ ev: { key: x.key, label: x.label, t: null, value: null, vehicle: x.vehicle }, ins: x, color: '#8696b0' });
-    }
-  }
-  return items;
+  // round 25 (critic 2 M1, M2): events.js passes bound, basis and window on, and is tested
+  return eventItems(F.events, F.insights, (ev) => ev.color);
 }
 
 function ensureEvPanel() {
@@ -258,12 +224,11 @@ function renderEvPanel() {
   });
 }
 
-async function insightsMatch(ins, telemetryUrl) {
-  if (typeof ins.telemetry_sha256 !== 'string' || !(globalThis.crypto && crypto.subtle)) return false;
-  const buf = await (await fetch(telemetryUrl)).arrayBuffer();
-  const hex = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)))
+async function sha256Hex(url) {
+  if (!(globalThis.crypto && crypto.subtle)) return null;
+  const buf = await (await fetch(url)).arrayBuffer();
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)))
     .map((b) => b.toString(16).padStart(2, '0')).join('');
-  return hex === ins.telemetry_sha256;
 }
 
 async function loadInsights(entry, F, token) {
@@ -271,9 +236,9 @@ async function loadInsights(entry, F, token) {
   try {
     const stem = String(entry.file).replace(/\.json$/, '');
     const doc = await fetchJSON('data/' + stem + '.insights.json');
-    if (doc && doc.schema === INSIGHTS_SCHEMA && Array.isArray(doc.events)) ins = doc;
-    // round 19 (R18 N2): show insights only when they were built from this telemetry file
-    if (ins && !(await insightsMatch(ins, 'data/' + entry.file))) ins = null;
+    // round 19 (R18 N2): show insights only when they were built from this telemetry file;
+    // round 25 (critic 2 M2): the rule is events.acceptInsights, which is tested
+    ins = acceptInsights(doc, await sha256Hex('data/' + entry.file));
   } catch (e) { ins = null; }      // optional sidecar: keep going without it
   if (token !== S.loadToken || S.flight !== F) return;
   F.insights = ins;
