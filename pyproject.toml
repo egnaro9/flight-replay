@@ -12,8 +12,13 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "matplotlib>=3.8", "opencv-python-headless>=4.8"]
 
 [project.optional-dependencies]
-# round 23: gradecore is imported by validation/mutation_suite.py, which a test imports
-test = ["pytest", "gradecore==0.10.3"]
+# round 23: evalmut and its grading engine gradecore are imported by validation/mutation_suite.py,
+# which a test imports
+test = [
+    "pytest",
+    "evalmut @ git+https://github.com/egnaro9/evalmut@6343acdbdf0049d24890e8359f46bd0ff1fa6816",
+    "gradecore==0.10.3",
+]
 # Erik Hill's evaluation tools, pinned to the commits this repository was verified with
 verify = [
     "evalmut @ git+https://github.com/egnaro9/evalmut@6343acdbdf0049d24890e8359f46bd0ff1fa6816",

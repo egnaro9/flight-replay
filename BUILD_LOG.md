@@ -1270,8 +1270,8 @@ Report: REPORT_round22.md (shared folder).
    of the pipeline code. Two values in runs/ng25/telemetry.csv changed in their last digit; no other
    output changed. The frozen round 1 code in dev/freeze_r1 still calls BLAS (it is pinned by hash
    and cannot change); its holdout totals were the same on every GitHub runner tried. telemetry.csv floats are written with fixed decimals and no output has a negative zero.
-   The verify extra pins numpy, scipy, pandas and pillow too; the test extra installs gradecore (a
-   test imports validation/mutation_suite.py). Reproduced locally by turning off numpy's AVX-512 and
+   The verify extra pins numpy, scipy, pandas and pillow too; the test extra installs evalmut and
+   gradecore (a test imports validation/mutation_suite.py; CI's test jobs failed on it). Reproduced locally by turning off numpy's AVX-512 and
    AVX2 paths: unpinned, telemetry.csv and a chart hash differed; pinned, every output is identical.
 1. M1: charts are compared in colour and, by default, pixel for pixel (`same_chart`); the block
    tolerance is opt-in (`verify_all.py --chart-tolerance`) and also per colour channel.
