@@ -38,8 +38,8 @@ M = [
     ("i01_pin_ignored", IM, "    if h != PINNED_SHA256:", "    if False:"),
     ("i02_verify_ignores_pin", VA, "    return (not md and mpin is None), detail", "    return (not md), detail"),
     # M1 docs/ media
-    ("m01_unlisted_media_ok", MC, '    out = [(p, "under docs/ but not listed") for p in have if p not in listed]', "    out = []"),
-    ("m02_caption_not_checked", MC, "        if meta.get(\"current\") is not True:", "        if False:"),
+    ("m01_unlisted_media_ok", MC, '    out = [(p, "under docs/ but not listed") for p in in_docs if p not in listed]', "    out = []"),  # round 24
+    ("m02_caption_not_checked", MC, "        if meta.get(\"current\") is not True:\n            linked", "        if False:\n            linked"),
     ("m03_media_sha_ignored", MC, '        if hashlib.sha256(open(os.path.join(root, p), "rb").read()).hexdigest() != meta.get("sha256"):', "        if False:"),
     ("m04_verify_ignores_media", VA, "    return (not mp), (", "    return True, ("),
     ("m05_verify_no_media_step", VA, '    step("docs/ media listed in data/MEDIA.json, stale recordings captioned", *media_verdict(media_check))\n', ""),
