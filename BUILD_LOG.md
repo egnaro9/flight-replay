@@ -1187,3 +1187,54 @@ One principle per finding:
 
 Tests: `tests/test_r21_fixes.py`. Planted bugs: `dev/mut/mutants_r21.py` (30 plus base00); stale
 snippets in mutants_r19 (v01, v02) and mutants_r20 (l01, c01, c02) moved to the new code.
+
+## Round 21 (red team, fresh independent reviewer on fix-r20, NOT APPROVED; Dec 16)
+
+0 high, 3 medium, 7 low. The reviewer reran `verify_all --check` (30/30), the planted bugs (30/30,
+25/25, 21/21) and recomputed the README numbers. Of its own 9 planted bugs, 5 survived pytest (x01,
+x02, x03, x08, x09); two tamperings passed `--check` (A: unmasked charts with a copied label; D: an
+edited archived timeline with the manifest and lock renewed).
+- M1 medium: the hero GIF and demo video (Dec 4, round 2) show MECO, SECO and peak altitude as exact
+  values and the booster apogee as an exact event; `docs/f9b_seco.jpg` shows the withheld f9b SECO.
+  Nothing checked docs/.
+- M2 medium: the hover tagged the derived proper g "[read]" from the overlay G status.
+- M3 medium: an end card that picks the first apogee survived; no check ran the viewer code on the data.
+- L1: the pixel check passed charts that draw frozen samples (mean within tolerance).
+- L2: the lock compared paragraphs as a set (order and duplicates unchecked).
+- L3: the frozen_falcon spans included read stretches.
+- L4: Max Q midpoints round half up, undisclosed (5 of 9 times 0.5 s late).
+- L5: track_status said "derived" over frozen and recovering spans where downrange is interpolated.
+- L6: outside reference data had no second pin besides the renewable manifest.
+- L7: globe labels and toasts left out "inferred"; gradecore and matplotlib were unpinned.
+
+## Round 22 fixes (Dec 16; Claude, at Erik's request; branch fix-r21)
+
+1. M1: the two unlinked stale stills (`docs/f9b_seco.jpg`, `docs/hero.jpg`) are removed. The hero
+   GIF and demo video stay with a README caption that says they date from Dec 4 (round 2) and which
+   of their labels the current outputs give only as bounds or as inferred. `data/MEDIA.json` lists
+   every docs/ file with its sha256 and whether it is current; `scripts/media_check.py` (a verify
+   step and tests) fails on an unlisted or changed file and on a stale recording without the caption.
+   Re-recording from the current viewer needs Chrome and the recording tools in `dev/rec`; it is left
+   for the polish step.
+2. M2: proper g, q and accel rest on the speed and altitude status in the viewer and in chart.png;
+   the overlay G is its own hover field (`g_overlay`) on `g_status`.
+3. M3: tests run `endSummary`/`endCardText` on every committed flight (viewer bundles and every
+   run's telemetry.json) against an independent pick, and rebuild the results report from the
+   committed results (x08, x09). x03 has a test on every withheld status. The end card's "first"
+   events (Max Q, MECO, SECO) are now the earliest in time, not the first in the list.
+4. L1: `same_chart` also bounds every 10 x 10 block (BLOCK_MAX 0.03; unmasked charts measured 0.079
+   to 0.255). L2: the lock is an ordered list. L3: frozen_falcon comes from the CSV runs. L4: the
+   README says Max Q times round half up and gives the lateness on exact midpoints.
+5. L5: track_status is "interpolated" where the speed or altitude at a sample is not evidence and the
+   downrange integration bridges it ("model" still wins).
+6. L6: `scripts/inputs_manifest.py` pins the manifest's own sha256 (PINNED_SHA256, never changed by
+   `--write`); tests pin the archived timeline times and labels, the caption callouts and the GCAT rows.
+7. L7: globe labels and toasts use `readout.eventValueText`, which ends engine events with
+   "inferred". The verify extra pins gradecore 0.10.3 and matplotlib 3.11.2.
+
+   The input and media verdicts are functions of verify_all (`inputs_verdict`, `media_verdict`) so
+   they are tested; three planted bugs of the first pass (a last-in-time end card, merged frozen
+   runs, a verify step that ignored the pin) survived it and got tests.
+
+Tests: `tests/test_r22_fixes.py`. Planted bugs: `dev/mut/mutants_r22.py` (30 plus base00); stale
+snippets in mutants_r21 (e02, e06, p02, c03) and mutants_r20 (j04) moved to the new code.

@@ -40,9 +40,8 @@ def _status_cols(d, col):
         return ["speed_status"]
     if col == "alt_km":
         return ["alt_status"]
-    if col == "proper_g":
-        return ["g_status" if "g_status" in d else "speed_status"]
-    if col in ("q_kpa", "accel_g"):
+    # round 22 (R21 M2): proper g is computed from speed and altitude, like q and accel
+    if col in ("proper_g", "q_kpa", "accel_g"):
         return ["speed_status", "alt_status"]
     return []
 

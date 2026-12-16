@@ -5,6 +5,8 @@
     python scripts/verify_all.py --quick   # skip the two mutation runs (about 10 minutes each)
 
 Steps (no webcast footage needed; the glyph readings of each webcast are in data/glyphs/):
+  0. inputs: data/INPUTS.sha256 and its own hash pinned in scripts/inputs_manifest.py (round 22,
+     R21 L6); docs/ media listed in data/MEDIA.json, stale recordings captioned (round 22, R21 M1)
   1. flightreplay from-glyphs for every launch in data/launches.json with glyphs -> runs/<launch>/
   2. demo data for the viewer: flightreplay bundle runs/{ss15,f9b,nrol} -> viewer/data/
   3. validation/accuracy.py        raw reader and cleaned accuracy against truth (data/truth/)
@@ -24,8 +26,10 @@ crosscheck files must equal the committed ones byte for byte. chart.png images a
 exception: matplotlib output differs between library and font versions, so a chart whose bytes
 changed must keep its image size and the sha256 of the plotted data that it carries in a PNG text
 chunk (round 20, R19-7), and its pixels, reduced to 10 x 10 blocks, must match the committed image
-within THUMB_TOL (round 21, R20 F2). No chart, changed or not, may be blank. The tolerance can pass a
-chart that differs from the committed one in small details, such as one label.
+within THUMB_TOL on average and BLOCK_MAX in every block (rounds 21 and 22, R20 F2, R21 L1). No
+chart, changed or not, may be blank. The PNG data hash is a label the file carries, not proof of what
+is drawn; the pixel comparison is the check of what is drawn. The verify extra pins matplotlib, so a
+redraw there equals the committed chart.
 --check puts the committed chart bytes back afterwards.
 """
 import argparse, fcntl, hashlib, json, os, re, struct, subprocess, sys, time
@@ -113,7 +117,7 @@ def png_state(path):
     bytes changed is compared by the hash of what it plots (flightreplay.charts.DATA_KEY) and its size.
     round 21 (R20 F2): the hash is only a label, so the pixels are compared too: the committed image
     and the redrawn one are reduced to 10 x 10 pixel block means, and their mean absolute difference
-    must stay under THUMB_TOL; neither may be blank. A chart without the hash is compared byte for byte."""
+    must stay under THUMB_TOL and every block within BLOCK_MAX; neither may be blank. A chart without the hash is compared byte for byte."""
     size = png_size(path)
     if size is None:
         return None
@@ -127,6 +131,10 @@ def png_state(path):
 # a real chart. The README sentence gen:chart_gap gives the current figures.
 THUMB_TOL = 0.004
 INK_MIN = 0.01
+# round 22 (R21 L1): no single 10 x 10 block may differ by more than this. A chart that draws the frozen
+# samples differs by 0.08 or more in some block (round 21 red team), while its average stays under
+# THUMB_TOL; a redraw with the pinned matplotlib differs by 0.
+BLOCK_MAX = 0.03
 
 
 def png_pixels(path):
@@ -164,7 +172,24 @@ def same_chart(pb, pa):
         return False
     if png_blank(pb[2]) or png_blank(pa[2]) or pb[2].shape != pa[2].shape:
         return False
-    return float(np.abs(thumb(pb[2]) - thumb(pa[2])).mean()) < THUMB_TOL
+    d = np.abs(thumb(pb[2]) - thumb(pa[2]))
+    return float(d.mean()) < THUMB_TOL and float(d.max()) <= BLOCK_MAX
+
+
+def inputs_verdict(im):
+    """(ok, detail) for the inputs step: every listed file matches data/INPUTS.sha256 (round 20,
+    R19-4) and the manifest itself matches its hash pinned in scripts/inputs_manifest.py (round 22,
+    R21 L6, the second pin)."""
+    md, mpin = im.diff(), im.pin_problem()
+    detail = f"{len(im.current())} files" + ("; " + ", ".join(f"{r} ({w})" for r, w in md[:5]) if md else "")
+    return (not md and mpin is None), detail + (f"; {mpin}" if mpin else "")
+
+
+def media_verdict(mc):
+    """(ok, detail) for the media step (round 22, R21 M1): every docs/ file listed with its sha256 in
+    data/MEDIA.json, and a recording made before the current outputs captioned as such in the README."""
+    mp = mc.problems()
+    return (not mp), ("; ".join(f"{r} ({w})" for r, w in mp[:3]) if mp else "")
 
 
 def compare_trees(before, after, png_before):
@@ -228,10 +253,10 @@ def main():
     todo = [n for n in cfg if os.path.exists(os.path.join(ROOT, "data", "glyphs", f"{n}.glyphs.csv"))]
     # round 20 (R19-4): every input and outside reference file must match data/INPUTS.sha256
     import inputs_manifest
-    md = inputs_manifest.diff()
-    step("inputs and outside reference data match data/INPUTS.sha256", not md,
-         f"{len(inputs_manifest.current())} files" + (
-             "; " + ", ".join(f"{r} ({w})" for r, w in md[:5]) if md else ""))
+    import media_check
+    step("inputs and outside reference data match data/INPUTS.sha256 and its pinned hash",
+         *inputs_verdict(inputs_manifest))
+    step("docs/ media listed in data/MEDIA.json, stale recordings captioned", *media_verdict(media_check))
     # fails if data/glyphs is empty or misnamed (otherwise every later step would run on stale runs/)
     step("launches with glyph readings found", len(todo) > 0, f"{len(todo)} of {len(cfg)}")
     for n in todo:
@@ -359,7 +384,7 @@ def main():
     if before is not None and after is not None:
         diff, png_only = compare_trees(before, after, png_before)
         detail = (f"{len(after)} files; {len(png_only)} chart image(s) differ in bytes but match the committed chart "
-                  "(size, plotted-data sha256, pixels within THUMB_TOL; no chart blank)"
+                  "(size, plotted-data sha256, pixels within THUMB_TOL and BLOCK_MAX; no chart blank)"
                   + (f"; differ: {', '.join(diff[:8])}{' ...' if len(diff) > 8 else ''}" if diff else ""))
         if a.check:
             step("every regenerated file equals the committed file", not diff, detail)

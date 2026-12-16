@@ -217,6 +217,8 @@ console.log(JSON.stringify(out));
 def test_node_readout():
     node = shutil.which("node")
     if node is None:
+        if __import__("os").environ.get("CI"):  # round 22: in CI the viewer tests must run
+            pytest.fail("node not on PATH in CI")
         pytest.skip("node not on PATH")
     url = (ROOT / "viewer" / "readout.js").resolve().as_uri()
     r = subprocess.run([node, "--input-type=module", "-e", NODE_SCRIPT % json.dumps(url)],
@@ -228,7 +230,7 @@ def test_node_readout():
         return next(x for x in row["fields"] if x["key"] == key)
 
     rows = out["rows"]
-    assert [x["key"] for x in rows[0]["fields"]] == ["speed_kmh", "alt_km", "proper_g", "q_kpa", "accel_g"]
+    assert [x["key"] for x in rows[0]["fields"]] == ["speed_kmh", "alt_km", "proper_g", "q_kpa", "accel_g", "g_overlay"]
     s0 = f(rows[0], "speed_kmh")
     assert s0["value"] == 10 and s0["status"] == "read" and s0["text"] == "10 km/h"
     assert f(rows[0], "q_kpa")["status"] == "derived" and f(rows[0], "q_kpa")["value"] == 5
@@ -237,7 +239,9 @@ def test_node_readout():
     s1 = f(rows[1], "speed_kmh")
     assert s1["value"] == 20 and s1["status"] == "filled"
     assert f(rows[1], "q_kpa")["status"] == "derived from filled" and f(rows[1], "q_kpa")["value"] == 6
-    assert f(rows[1], "proper_g")["status"] == "filled"
+    # round 22 (R21 M2): proper g is derived from speed and altitude, not tagged with a reading status
+    assert f(rows[1], "proper_g")["status"] == "derived from filled"
+    assert f(rows[0], "g_overlay")["text"] == "withheld (not on this overlay)"
 
     for i, st in ((2, "frozen"), (3, "offset"), (4, "recovering"), (5, "dropped")):
         for key in ("speed_kmh", "proper_g", "q_kpa", "accel_g"):
@@ -252,11 +256,12 @@ def test_node_readout():
     assert f(rows[6], "q_kpa")["status"] == "derived from model"
 
     r2 = out["rows2"]
-    assert f(r2[0], "proper_g")["value"] is None and f(r2[0], "proper_g")["text"] == "withheld (frozen)"
+    assert f(r2[0], "proper_g")["value"] == 1 and f(r2[0], "proper_g")["status"] == "derived"
+    assert f(r2[0], "g_overlay")["value"] is None and f(r2[0], "g_overlay")["text"] == "withheld (frozen)"
     assert f(r2[0], "speed_kmh")["value"] == 10
     assert f(r2[1], "speed_kmh")["value"] is None and f(r2[1], "speed_kmh")["text"].startswith("withheld")
     assert f(r2[1], "q_kpa")["value"] is None and f(r2[1], "q_kpa")["text"].startswith("withheld")
-    assert f(r2[1], "proper_g")["value"] == 1
+    assert f(r2[1], "proper_g")["value"] is None and f(r2[1], "g_overlay")["text"] == "withheld (read, no value)"
     assert f(r2[2], "speed_kmh")["value"] is None and f(r2[2], "q_kpa")["value"] is None
 
     assert out["idx"] == [0, 1, 6, -1, -1, -1, -1]

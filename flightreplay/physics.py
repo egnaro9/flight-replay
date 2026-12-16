@@ -1771,7 +1771,8 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
     if why is None:
         t_mid = int(np.floor(0.5 * (mt[a] + mt[b]) + 0.5))
         e = _event("max_q", "Max Q (window midpoint)", t_mid, q[i], lead,
-                   "midpoint of the contiguous window around the q_kpa peak where q is at "
+                   "midpoint (rounded half up to a whole second) of the contiguous window "
+                   "around the q_kpa peak where q is at "
                    "least 99 percent of the peak, in T+0..150 s where speed and altitude are "
                    "both read or filled (USSA76, no wind); q is flat near its peak so the "
                    "argmax time is ill-defined; value is the peak in kPa (the maximum inside "

@@ -79,7 +79,9 @@ ASSUMPTIONS = [
     "Ground track is a great circle from the launch site along a fixed initial azimuth (no "
     "steering, no Earth rotation correction); approximate only.",
     "downrange_km, lat and lon are always derived, never read from the overlay. track_status is "
-    "'derived' normally and 'model' on spans where they depend on a modelled altitude "
+    "'derived' normally, 'interpolated' where the speed or altitude at that sample is not "
+    "evidence (frozen, offset, recovering, dropped or missing) and the integration bridges it "
+    "(round 22), and 'model' on spans where they depend on a modelled altitude "
     "(alt_status 'model') or on an assumed boostback reversal (from boostback start to end, "
     "for both the detected burn and the readout-gap case). Values after such a span carry its "
     "accumulated error.",
@@ -228,8 +230,23 @@ def add_g_status(d):
 
 def add_track_status(d, boostback=None):
     """Add track_status for downrange_km, lat and lon (in place): 'model' where the
-    altitude is modelled or inside the assumed boostback reversal, else 'derived'."""
+    altitude is modelled or inside the assumed boostback reversal; 'interpolated'
+    (round 22) where downrange has a value but the speed or altitude at that sample is
+    not evidence (frozen, offset, recovering, dropped or missing), so the integration
+    bridged it; else 'derived'."""
+    from .physics import EXCLUDED_STATUS
     st = np.full(len(d), "derived", object)
+    gap = np.zeros(len(d), bool)
+    for col, stc in (("speed_kmh", "speed_status"), ("alt_km", "alt_status")):
+        if col in d:
+            x = d[col].to_numpy(float)
+            bad = ~np.isfinite(x)
+            if stc in d:
+                bad |= np.isin(d[stc].to_numpy(object).astype(str), EXCLUDED_STATUS)
+            gap |= bad
+    if "downrange_km" in d:
+        gap &= np.isfinite(d["downrange_km"].to_numpy(float))
+    st[gap] = "interpolated"
     if "alt_status" in d:
         st[d["alt_status"].to_numpy(object).astype(str) == "model"] = "model"
     if boostback:

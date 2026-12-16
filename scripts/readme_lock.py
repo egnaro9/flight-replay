@@ -100,6 +100,14 @@ def check(root=ROOT):
     for d, start in locked:
         if d not in have:
             problems.append(f"locked paragraph changed or removed: {start!r}")
+    # round 22 (R21 L2): the lock is an ordered list, so a moved paragraph (a caveat taken out of its
+    # section) or a removed duplicate is a problem too; headings are paragraphs, so sections count
+    seq_now, seq_lock = [d for d, _ in now], [d for d, _ in locked]
+    if not problems and seq_now != seq_lock:
+        k = next((i for i, (a, b) in enumerate(zip(seq_now, seq_lock)) if a != b), min(len(seq_now), len(seq_lock)))
+        at = now[k][1] if k < len(now) else "(end of README)"
+        problems.append(f"paragraph order or count differs from the lock ({len(seq_now)} now, "
+                        f"{len(seq_lock)} locked), first at paragraph {k + 1}: {at!r}")
     cur = outputs_sha256(root)
     if cur != outputs:
         problems.append(f"the outputs changed since the lock was written ({outputs[:12]} -> {cur[:12]}): "

@@ -1,8 +1,8 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
 import { Globe } from './globe.js';
 import { Charts } from './charts.js';
-import { Hud, isNum, clamp, fmtInt, niceCeil } from './hud.js';
-import { eventInfo, endSummary, isEvidence, interpAt, evidenceMax } from './readout.js';
+import { Hud, isNum, clamp, niceCeil } from './hud.js';
+import { eventInfo, endSummary, isEvidence, interpAt, evidenceMax, eventValueText } from './readout.js';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -81,16 +81,6 @@ function makeVehicle(id, d, role, color) {
   if (ma.index >= 0) { v.maxAlt = ma.value; v.maxAltT = t[ma.index]; v.maxAltModel = st[ma.index] === 'model'; }
   v.maxQ = mq.value;
   return v;
-}
-
-function eventValueText(ev) {
-  if (!isNum(ev.value)) return '';
-  switch (ev.key) {
-    case 'max_q': return ev.value.toFixed(1) + ' kPa';
-    case 'meco': case 'seco': case 'peak_speed': return fmtInt(ev.value) + ' km/h';
-    case 'apogee': return ev.value.toFixed(1) + ' km';
-    default: return '';
-  }
 }
 
 function buildFlight(raw, entry) {

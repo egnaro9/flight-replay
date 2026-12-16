@@ -234,7 +234,8 @@ def _mutant_count(root, name):
 MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_r19", "for the round 19 fixes"),
                 ("mutants_r20", "for the round 20 fixes"),
-                ("mutants_r21", "for the round 21 fixes"))
+                ("mutants_r21", "for the round 21 fixes"),
+                ("mutants_r22", "for the round 22 fixes"))
 
 
 def mutant_lists(root):
@@ -468,6 +469,25 @@ def maxq_late(root):
             f"also {rng(FALCON, 'meco')} later than nominal)")
 
 
+def maxq_half(root):
+    """round 22 (R21 L4): which Max Q times are rounded up by 0.5 s, and the lateness on exact midpoints."""
+    half = {}
+    for n in FALCON + STARSHIP:
+        e = next((x for x in _tel(root, n)["events"] if x["key"] == "max_q"), None)
+        if e and e.get("window"):
+            a, b = e["window"]
+            half[n] = 0.5 if (a + b) % 2 else 0.0
+    rows = [r for r in _rows_tl(root) if r["event"] == "max_q" and r.get("derived_minus_spacex_s") is not None]
+
+    def rng(names):
+        v = [r["derived_minus_spacex_s"] - half.get(r["launch"], 0.0) for r in rows if r["launch"] in names]
+        return f"{min(v):g} to {max(v):g} s"
+    up = [n for n in FALCON + STARSHIP if half.get(n)]
+    return (f"{_join(up)} have windows with an even number of samples, so their times are 0.5 s after the "
+            f"exact midpoint; on exact midpoints Falcon Max Q is {rng(FALCON)} late and Starship "
+            f"{rng(STARSHIP)} late")
+
+
 def f627_meco(root):
     r = next(x for x in _rows_tl(root) if x["launch"] == "f9a" and x["event"] == "meco")
     d = r["derived_minus_callout_s"]
@@ -504,8 +524,34 @@ def _frozen_spans(root, names, vehicle="stage1"):
     return out
 
 
+def _frozen_runs(root, n, vehicle="stage1"):
+    """round 22 (R21 L3): the runs of frozen speed samples themselves, from the CSV (the warning gives
+    only the first and last frozen second, with read stretches between)."""
+    import csv
+    runs, cur = [], None
+    for r in csv.DictReader(Path(root, "runs", n, "telemetry.csv").open(encoding="utf-8")):
+        if r["vehicle"] != vehicle:
+            continue
+        t = int(round(float(r["t"])))
+        if r["speed_status"] == "frozen":
+            if cur is not None and t == cur[1] + 1:
+                cur[1] = t
+            else:
+                cur = [t, t]
+                runs.append(cur)
+        else:
+            cur = None
+    return runs
+
+
 def frozen_falcon(root):
-    return _join(_frozen_spans(root, FALCON)) or "none"
+    out = []
+    for n in FALCON:
+        runs = _frozen_runs(root, n)
+        if runs:
+            spans = _join([f"{a} to {b}" for a, b in runs])
+            out.append(f"{n} T+{spans} ({sum(b - a + 1 for a, b in runs)} samples)")
+    return _join(out) or "none"
 
 
 def stage2_peak_bounds(root):
@@ -715,5 +761,5 @@ RENDER.update({
     "end_apogees": end_apogees, "stage1_peaks": stage1_peaks, "f9b_plateau": f9b_plateau,
     "booster_end": booster_end, "sep_gap": sep_gap, "nrol_gap": nrol_gap,
     "frozen_stale": frozen_stale, "ng25_frozen_cells": ng25_frozen_cells,
-    "chart_gap": chart_gap,
+    "chart_gap": chart_gap, "maxq_half": maxq_half,
 })

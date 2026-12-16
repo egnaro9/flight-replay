@@ -33,6 +33,8 @@ def _va():
 
 def _node(script):
     if NODE is None:
+        if __import__("os").environ.get("CI"):  # round 22: in CI the viewer tests must run
+            pytest.fail("node not on PATH in CI")
         pytest.skip("node not on PATH")
     url = (ROOT / "viewer" / "readout.js").resolve().as_uri()
     r = subprocess.run([NODE, "--input-type=module", "-e", script.replace("@READOUT@", json.dumps(url))],
@@ -67,7 +69,11 @@ out.syn = { mid: interpAt(syn, 'speed_kmh', 0.5), held: interpAt(syn, 'speed_kmh
             altOffset: interpAt(syn, 'alt_km', 3), altHeld: interpAt(syn, 'alt_km', 2.5),
             none: evidenceMax({ t: [0], speed_kmh: [5], speed_status: ['frozen'] }, 'speed_kmh'),
             pg: statusKeys({ g_status: ['ok'] }, 'proper_g'), pgNo: statusKeys({}, 'proper_g'),
-            pgFrozen: interpAt({ t: [0, 1], proper_g: [1, 2], g_status: ['ok', 'frozen'], speed_status: ['ok', 'ok'] }, 'proper_g', 1) };
+            pgFrozen: interpAt({ t: [0, 1], proper_g: [1, 2], g_status: ['ok', 'frozen'], speed_status: ['ok', 'ok'],
+                                 alt_status: ['ok', 'ok'] }, 'proper_g', 1),
+            pgSpeedFrozen: interpAt({ t: [0, 1], proper_g: [1, 2], g_status: ['read', 'read'],
+                                      speed_status: ['ok', 'frozen'], alt_status: ['ok', 'ok'] }, 'proper_g', 1),
+            go: statusKeys({}, 'g_overlay') };
 console.log(JSON.stringify(out));
 """
 
@@ -90,7 +96,9 @@ def test_viewer_sampling_holds_and_never_bridges():
     assert s["q"] == ["speed_status", "alt_status"]
     assert s["altOffset"] is None and s["altHeld"] == 3
     assert s["none"] == {"value": 0, "index": -1}
-    assert s["pg"] == ["g_status"] and s["pgNo"] == ["speed_status"] and s["pgFrozen"] is None
+    # round 22 (R21 M2): proper g rests on speed and altitude; the overlay G on its own status
+    assert s["pg"] == ["speed_status", "alt_status"] and s["pgNo"] == s["pg"]
+    assert s["pgFrozen"] == 2 and s["pgSpeedFrozen"] is None and s["go"] == ["g_status"]
 
 
 def test_app_and_charts_use_the_evidence_sampling():
@@ -110,9 +118,10 @@ def test_chart_series_mask_frozen_samples():
     assert np.isnan(charts.evidence(d, "alt_km")).tolist() == [False, False, True]
     assert np.isnan(charts.evidence(d, "q_kpa")).tolist() == [False, True, True]
     assert np.isnan(charts.evidence(d, "accel_g")).tolist() == [False, True, True]
-    assert np.isnan(charts.evidence(d, "proper_g")).tolist() == [False, True, False]
-    d["g_status"] = ["ok", "ok", "frozen"]
-    assert np.isnan(charts.evidence(d, "proper_g")).tolist() == [False, False, True]
+    # round 22 (R21 M2): proper g rests on speed and altitude, whatever the overlay G status says
+    assert np.isnan(charts.evidence(d, "proper_g")).tolist() == [False, True, True]
+    d["g_status"] = ["frozen", "ok", "ok"]
+    assert np.isnan(charts.evidence(d, "proper_g")).tolist() == [False, True, True]
 
 
 def test_chart_hash_covers_masking_and_event_notes():

@@ -1,0 +1,13 @@
+{
+  "_note": "Round 22 (R21 M1): every file under docs/ is listed here with its sha256. A recording made before the current outputs has current false and a caption that has to stand in README.md right after its link. scripts/media_check.py checks this in verify_all.py and tests/test_r22_fixes.py.",
+  "docs/hero.gif": {
+    "sha256": "6ac499b8a1327121c80d9709dcf8d06c89058bffa16d6d77071490ec3f0960dc",
+    "recorded": "2026-12-04, commit c70de26 (red team round 2)",
+    "current": false
+  },
+  "docs/demo.mp4": {
+    "sha256": "94f8e709a16a4faffc8f9e27018eb0bbd834714e1ce1c2d6f1146060af59aa58",
+    "recorded": "2026-12-04, commit c70de26 (red team round 2)",
+    "current": false
+  }
+}

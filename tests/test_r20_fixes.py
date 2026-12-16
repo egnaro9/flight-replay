@@ -227,6 +227,8 @@ console.log(JSON.stringify({ end: endSummary(raw), empty: endSummary(null) }));
 def test_end_card_marks_bounds_inferred_and_withheld():
     node = shutil.which("node") or ("/opt/node22/bin/node" if Path("/opt/node22/bin/node").exists() else None)
     if node is None:
+        if __import__("os").environ.get("CI"):  # round 22: in CI the viewer tests must run
+            pytest.fail("node not on PATH in CI")
         pytest.skip("node not on PATH")
     url = (ROOT / "viewer" / "readout.js").resolve().as_uri()
     r = subprocess.run([node, "--input-type=module", "-e", NODE_END % json.dumps(url)],

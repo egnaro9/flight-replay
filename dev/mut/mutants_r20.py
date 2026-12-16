@@ -23,7 +23,7 @@ M = [
     ("j01_end_bound_ignored", RO, "      const bound = e.bound === 'lower';", "      const bound = false;"),
     ("j02_end_inferred_ignored", RO, "      const inferred = typeof e.basis === 'string' && e.basis.indexOf('inferred') === 0;", "      const inferred = false;"),
     ("j03_end_withheld_dropped", RO, "    } else if (wh.some((w) => w && w.key === c.key)) {", "    } else if (false) {"),
-    ("j04_end_first_peak", RO, "      e = c.pick === 'max' ? mine.reduce((a, b) => (b.value > a.value ? b : a)) : mine[0];", "      e = mine[0];"),
+    ("j04_end_first_peak", RO, "      e = c.pick === 'max' ? mine.reduce((a, b) => (b.value > a.value ? b : a)) : mine.reduce((a, b) => (b.t < a.t ? b : a));", "      e = mine[0];"),  # round 22: line changed
     ("j05_end_untimed_kept", RO, "  const evs = (Array.isArray(raw.events) ? raw.events : []).filter((e) => e && isNum(e.t));", "  const evs = (Array.isArray(raw.events) ? raw.events : []).filter((e) => e);"),
     # R19-4 inputs manifest
     ("m01_manifest_ignores_unlisted", IM, '        elif rel not in want:\n            out.append((rel, "not listed"))', '        elif rel not in want:\n            pass'),

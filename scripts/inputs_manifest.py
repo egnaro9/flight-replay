@@ -7,6 +7,12 @@ and tests/test_r20_inputs_manifest.py fail when a listed file is changed, remove
 A deliberate change of an input is a manifest update (`python scripts/inputs_manifest.py --write`)
 that is committed together with the data and recorded in BUILD_LOG.md.
 
+Round 22 (R21 L6): `--write` alone renewed the manifest, so an edited reference file with the
+manifest renewed passed every check. PINNED_SHA256 below is the sha256 of data/INPUTS.sha256
+itself. `--write` never changes it: after a deliberate input change it has to be edited by hand
+in this file, so the change shows in the code as well as in the data. tests/test_r22_fixes.py
+also pins the key facts (archived timeline times, caption callout times, GCAT orbit rows).
+
     python scripts/inputs_manifest.py           # check, exit 1 on any difference
     python scripts/inputs_manifest.py --write   # rewrite data/INPUTS.sha256
 """
@@ -17,6 +23,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = "data/INPUTS.sha256"
+# sha256 of data/INPUTS.sha256; edited by hand only (round 22), never by --write
+PINNED_SHA256 = "480e94934925636e2f1dabd759fe57005270945ef0627d1e8a469a82369c241b"
 GLOBS = (
     "data/glyphs/*",               # the glyph readings of each webcast (pipeline input)
     "data/launches.json",          # titles, sites and azimuths of the launches
@@ -68,6 +76,24 @@ def diff():
     return out
 
 
+def manifest_sha256():
+    try:
+        return hashlib.sha256(open(os.path.join(ROOT, MANIFEST), "rb").read()).hexdigest()
+    except OSError:
+        return None
+
+
+def pin_problem():
+    """None when data/INPUTS.sha256 matches PINNED_SHA256, else a short reason."""
+    h = manifest_sha256()
+    if h is None:
+        return f"{MANIFEST} unreadable"
+    if h != PINNED_SHA256:
+        return (f"{MANIFEST} has sha256 {h[:12]}..., not the pinned {PINNED_SHA256[:12]}... "
+                "(scripts/inputs_manifest.py PINNED_SHA256)")
+    return None
+
+
 def write():
     lines = ["# sha256 of every pipeline input and outside reference file (scripts/inputs_manifest.py)\n"]
     lines += [f"{h}  {rel}\n" for rel, h in current().items()]
@@ -77,13 +103,18 @@ def write():
 def main(argv):
     if "--write" in argv:
         write()
-        print(f"wrote {MANIFEST}: {len(current())} files")
+        print(f"wrote {MANIFEST}: {len(current())} files; sha256 {manifest_sha256()}")
+        print("PINNED_SHA256 in scripts/inputs_manifest.py is not changed by --write; edit it by hand")
         return 0
     d = diff()
     for rel, why in d:
         print(f"{rel}: {why}")
-    print(f"{len(current())} input files, {len(d)} difference(s) from {MANIFEST}")
-    return 1 if d else 0
+    pin = pin_problem()
+    if pin:
+        print(pin)
+    print(f"{len(current())} input files, {len(d)} difference(s) from {MANIFEST}"
+          + ("; manifest pin differs" if pin else ""))
+    return 1 if d or pin else 0
 
 
 if __name__ == "__main__":

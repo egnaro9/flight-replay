@@ -11,6 +11,8 @@ const FIELDS = [
   { key: 'proper_g', label: 'Acceleration', unit: 'g', digits: 2 },
   { key: 'q_kpa', label: 'Dynamic pressure', unit: 'kPa', digits: 1 },
   { key: 'accel_g', label: 'Speed rate', unit: 'g', digits: 2 },
+  // round 22 (R21 M2): the overlay's own G-FORCE reading, apart from the derived acceleration
+  { key: 'g_overlay', label: 'Overlay G', unit: 'g', digits: 1 },
 ];
 const EVENT_UNITS = {
   max_q: ['kPa', 1], meco: ['km/h', 0], seco: ['km/h', 0], peak_speed: ['km/h', 0], apogee: ['km', 1],
@@ -73,11 +75,16 @@ export function readout(veh, t) {
   const i = sampleAt(veh, t);
   if (i < 0) return { t: null, index: -1, fields: FIELDS.map((def) => withheld(def, 'no sample')) };
   const d = data(veh);
-  const gKey = Array.isArray(d.g_status) ? 'g_status' : 'speed_status';
+  // round 22 (R21 M2): proper_g is computed from speed and altitude, so it is derived like q; the
+  // overlay G is a separate reading with its own status, shown only where the overlay has one.
   const fields = FIELDS.map((def) => {
     if (def.key === 'speed_kmh') return direct(def, d, i, 'speed_status');
     if (def.key === 'alt_km') return direct(def, d, i, 'alt_status');
-    if (def.key === 'proper_g') return direct(def, d, i, gKey);
+    if (def.key === 'g_overlay') {
+      if (!Array.isArray(d.g_status)) return withheld(def, 'not on this overlay');
+      if (at(d, 'g_status', i) === 'absent') return withheld(def, 'not on the overlay here');
+      return direct(def, d, i, 'g_status');
+    }
     return derived(def, d, i);
   });
   return { t: times(veh)[i], index: i, fields };
@@ -89,8 +96,9 @@ export function statusKeys(d, key) {
   d = data(d);
   if (key === 'speed_kmh') return ['speed_status'];
   if (key === 'alt_km') return ['alt_status'];
-  if (key === 'proper_g') return [Array.isArray(d.g_status) ? 'g_status' : 'speed_status'];
-  if (key === 'q_kpa' || key === 'accel_g') return ['speed_status', 'alt_status'];
+  // round 22 (R21 M2): proper g, q and the speed rate are all computed from speed and altitude
+  if (key === 'proper_g' || key === 'q_kpa' || key === 'accel_g') return ['speed_status', 'alt_status'];
+  if (key === 'g_overlay') return ['g_status'];
   return [];
 }
 
@@ -153,6 +161,24 @@ export function endCardText(c, vehicleLabel) {
   const sub = [VALUE_BOUND.has(c.key) ? (vehicleLabel || '') : '', when, c.inferred ? 'inferred' : '']
     .filter(Boolean).join(' ');
   return { value, unit: c.unit, sub };
+}
+
+// Round 22 (R21 L7): the globe labels and the toasts print this text. Engine events (basis
+// "inferred ...") end with "inferred", as in the event panel and the end card, also when the
+// event has no value to print (Starship hot staging).
+export function eventValueText(ev) {
+  if (!ev) return '';
+  let v = '';
+  if (typeof ev.value === 'number' && isFinite(ev.value)) {
+    switch (ev.key) {
+      case 'max_q': v = ev.value.toFixed(1) + ' kPa'; break;
+      case 'meco': case 'seco': case 'peak_speed': v = fmtThousands(ev.value) + ' km/h'; break;
+      case 'apogee': v = ev.value.toFixed(1) + ' km'; break;
+      default: v = '';
+    }
+  }
+  const inf = typeof ev.basis === 'string' && ev.basis.indexOf('inferred') === 0;
+  return [v, inf ? 'inferred' : ''].filter(Boolean).join(' ');
 }
 
 export function fmtT(t) {
@@ -240,7 +266,8 @@ export function endSummary(raw) {
     const mine = evs.filter((e) => e.key === c.key && isNum(e.value));
     let e = null;
     if (mine.length) {
-      e = c.pick === 'max' ? mine.reduce((a, b) => (b.value > a.value ? b : a)) : mine[0];
+      // round 22: 'first' is the earliest in time, whatever the order of the events list
+      e = c.pick === 'max' ? mine.reduce((a, b) => (b.value > a.value ? b : a)) : mine.reduce((a, b) => (b.t < a.t ? b : a));
     }
     if (e) {
       const bound = e.bound === 'lower';
