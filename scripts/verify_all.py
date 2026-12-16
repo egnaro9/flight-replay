@@ -358,8 +358,8 @@ def main():
     after = tree_state()
     if before is not None and after is not None:
         diff, png_only = compare_trees(before, after, png_before)
-        detail = (f"{len(after)} files; {len(png_only)} chart image(s) differ in bytes only and are compared by "
-                  "plotted-data sha256, size and a non-blank check"
+        detail = (f"{len(after)} files; {len(png_only)} chart image(s) differ in bytes but match the committed chart "
+                  "(size, plotted-data sha256, pixels within THUMB_TOL; no chart blank)"
                   + (f"; differ: {', '.join(diff[:8])}{' ...' if len(diff) > 8 else ''}" if diff else ""))
         if a.check:
             step("every regenerated file equals the committed file", not diff, detail)
