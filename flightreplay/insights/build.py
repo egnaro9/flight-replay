@@ -42,7 +42,8 @@ def _clean(obj):
         return obj
     if isinstance(obj, (float, np.floating)):
         f = float(obj)
-        return round(f, ROUND_DIGITS) if math.isfinite(f) else None
+        # round 23: + 0.0 turns -0.0 into 0.0 (its sign depends on the processor's SIMD path)
+        return round(f, ROUND_DIGITS) + 0.0 if math.isfinite(f) else None
     if isinstance(obj, (int, np.integer)):
         return int(obj)
     if isinstance(obj, dict):

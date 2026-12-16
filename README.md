@@ -72,16 +72,20 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1062 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1098 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
 `data/INPUTS.sha256`, or if hand-written README text changed (see "Numbers in this README" below).
-Charts are the one exception to byte equality, because the PNG bytes vary between matplotlib builds:
-a chart whose bytes changed must keep its size and the hash of the data it plots (stored in the
-PNG), and its pixels, averaged over 10 by 10 blocks, must stay within 0.004 of the committed image;
-no chart may be blank (under 1 percent of pixels off the background). The nine charts here <!-- gen:chart_gap -->differ from each other by 0.009 or more (closest pair: f9b and old23); they have 2.7 to 3.2 percent of pixels off the background<!-- /gen:chart_gap -->, so a wrong flight's chart fails, but a small change, such as one
-wrong label, can pass. The committed bytes are restored after the comparison.
+Charts are the one exception to byte equality, because the PNG encoding can vary: a chart whose
+bytes changed must keep its size and the hash of the data it plots (stored in the PNG), and every
+pixel, in colour, must equal the committed image. That holds on any x86-64 machine with the pinned
+libraries, because the charts are drawn with matplotlib's own default settings and every number is
+computed on one numeric code path (`scripts/numeric_env.py`). No chart may be blank (under 1 percent
+of pixels off the background). `--chart-tolerance`, for a machine without the pinned libraries,
+instead accepts pixels within 0.004 of the committed image when averaged over 10 by 10 blocks, and
+within 0.03 in every block; the nine charts here <!-- gen:chart_gap -->differ from each other by 0.010 or more (closest pair: f9b and old23); they have 2.7 to 3.2 percent of pixels off the background<!-- /gen:chart_gap -->, so a wrong flight's chart fails that
+comparison too, but a small change, such as one wrong label, can pass it. The committed bytes are restored after the comparison.
 `--quick` skips the two mutation runs (about 10 minutes each) and checks the committed mutation
 results instead, so a quick run does not re-measure the mutation scores.
 
@@ -104,7 +108,7 @@ SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sh
   digits, decimal shifts, frozen frames, clock skips, junk runs). The current cleaning catches
   <!-- gen:mut_current -->1538 of 1597 material mutants (96.3 percent)<!-- /gen:mut_current -->. The gate-era cleaning caught <!-- gen:mut_gate -->1083 of 1597 (67.8 percent)<!-- /gen:mut_gate -->. The <!-- gen:mut_survivors -->59 survivors<!-- /gen:mut_survivors --> are described under "What survives".
 - **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
-  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py` and 30 for the round 22 fixes in `dev/mut/mutants_r22.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py` and 24 for the round 23 fixes in `dev/mut/mutants_r23.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
   The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
   parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
@@ -607,7 +611,7 @@ This is a consistency check on one launch, not an accuracy measurement: it decid
 
 **Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made: SECO withheld; figure from the last 6 read stage 2 samples (T+518 to 523), which precede the cutoff; pre-cutoff, not a validation.
 
-Pre-cutoff state from the overlay (not a validation): 27370 km/h at 137.9 km. Published first orbit of the payloads (GCAT satellite catalog): 245 x 256 km at 70.0 deg; these figures are typed into crosscheck/orbit_check.py from the GCAT satellite catalog, are not in the cached launch rows, and no verdict uses them.
+Pre-cutoff state from the overlay (not a validation): median 27370 km/h (the 6 read samples run from 27036 to 27682 km/h) at 138 km as read (a line fit through the window gives 137.9 km). Published first orbit of the payloads (GCAT satellite catalog): 245 x 256 km at 70.0 deg; these figures are typed into crosscheck/orbit_check.py from the GCAT satellite catalog, are not in the cached launch rows, and no verdict uses them.
 
 ### Mutation testing of the cleaning layer (evalmut)
 
@@ -645,7 +649,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1062 tests.
+Test suite: 1098 tests.
 
 <!-- verify_all:end -->
 

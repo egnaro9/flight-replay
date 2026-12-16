@@ -23,19 +23,26 @@ Every step must pass its stated criterion; the script exits 1 otherwise.
 
 --check needs a clean git tree: the regenerated runs/, insights, viewer data, results and
 crosscheck files must equal the committed ones byte for byte. chart.png images are the one
-exception: matplotlib output differs between library and font versions, so a chart whose bytes
-changed must keep its image size and the sha256 of the plotted data that it carries in a PNG text
-chunk (round 20, R19-7), and its pixels, reduced to 10 x 10 blocks, must match the committed image
-within THUMB_TOL on average and BLOCK_MAX in every block (rounds 21 and 22, R20 F2, R21 L1). No
+exception: a chart whose bytes changed must keep its image size and the sha256 of the plotted data
+that it carries in a PNG text chunk (round 20, R19-7), and every pixel, in colour, must equal the
+committed image (round 23, R22 M1): the charts are drawn with matplotlib's own defaults (not the
+machine's matplotlibrc), the verify extra pins matplotlib and the numeric libraries, and
+scripts/numeric_env.py pins one numeric code path, so a redraw has the committed pixels and only the
+PNG encoding may differ. --chart-tolerance, for a machine without those libraries, accepts colour
+pixels within THUMB_TOL on average and BLOCK_MAX in every 10 x 10 block (rounds 21 and 22). No
 chart, changed or not, may be blank. The PNG data hash is a label the file carries, not proof of what
-is drawn; the pixel comparison is the check of what is drawn. The verify extra pins matplotlib, so a
-redraw there equals the committed chart.
+is drawn; the pixel comparison is the check of what is drawn.
 --check puts the committed chart bytes back afterwards.
 """
 import argparse, fcntl, hashlib, json, os, re, struct, subprocess, sys, time
-import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# round 23: one numeric code path on every processor, set before numpy is imported here or in any
+# child process (scripts/numeric_env.py)
+import numeric_env  # noqa: E402
+numeric_env.apply()
+import numpy as np  # noqa: E402
+
 import readme_fragments  # noqa: E402  (round 19, R18 N1)
 import readme_lock  # noqa: E402  (round 20, R19-1)
 
@@ -138,23 +145,35 @@ BLOCK_MAX = 0.03
 
 
 def png_pixels(path):
-    """Grey levels (0 to 1) of a PNG as a 2-D array, or None if it cannot be read."""
+    """Colour pixels (red, green, blue, each 0 to 1) of a PNG as an H x W x 3 array, or None if it
+    cannot be read. round 23 (R22 M1): colour, not grey, so a recolouring that keeps each pixel's grey
+    level (stage 1 and stage 2 swapped in a legend) is a difference."""
     import matplotlib.image as mpimg
     try:
         a = mpimg.imread(path)
     except Exception:
         return None
     a = np.asarray(a, dtype=float)
-    return a[..., :3].mean(axis=2) if a.ndim == 3 else a
+    if a.ndim == 2:
+        a = np.repeat(a[..., None], 3, axis=2)
+    return a[..., :3]
+
+
+def grey(a):
+    """Grey levels of a png_pixels array (or of a grey array, unchanged)."""
+    return a.mean(axis=2) if a.ndim == 3 else a
 
 
 def thumb(a, f=10):
-    h, w = a.shape
-    return a[:h // f * f, :w // f * f].reshape(h // f, f, w // f, f).mean(axis=(1, 3))
+    """10 x 10 block means, per colour channel for a colour array."""
+    h, w = a.shape[:2]
+    b = a[:h // f * f, :w // f * f]
+    return b.reshape(h // f, f, w // f, f, *a.shape[2:]).mean(axis=(1, 3))
 
 
 def ink(a):
     """Fraction of pixels that differ from the most common grey level by more than 0.1."""
+    a = grey(a)
     vals, counts = np.unique(np.round(a, 2), return_counts=True)
     return float((np.abs(a - vals[counts.argmax()]) > 0.1).mean())
 
@@ -165,13 +184,22 @@ def png_blank(path_or_pixels):
     return a is None or a.size == 0 or ink(a) < INK_MIN
 
 
-def same_chart(pb, pa):
+def same_chart(pb, pa, tolerant=False):
     """True if two png_state values show the same chart: same size, same data hash, neither blank,
-    and pixels within THUMB_TOL."""
+    and the same pixels.
+
+    round 23 (R22 M1, L1): the charts are drawn with matplotlib's own defaults and the pinned
+    matplotlib, and every number on the pinned numeric code path, so a redraw has exactly the
+    committed pixels on any machine; only the PNG encoding may differ. So by default every pixel must
+    be equal, in colour. tolerant=True (verify_all.py --chart-tolerance, for a machine without the
+    pinned libraries) allows block means within THUMB_TOL on average and BLOCK_MAX in every block,
+    per colour channel."""
     if pb is None or pa is None or pb[1] is None or pb[0] != pa[0] or pb[1] != pa[1]:
         return False
     if png_blank(pb[2]) or png_blank(pa[2]) or pb[2].shape != pa[2].shape:
         return False
+    if not tolerant:
+        return bool(np.array_equal(pb[2], pa[2]))
     d = np.abs(thumb(pb[2]) - thumb(pa[2]))
     return float(d.mean()) < THUMB_TOL and float(d.max()) <= BLOCK_MAX
 
@@ -192,7 +220,7 @@ def media_verdict(mc):
     return (not mp), ("; ".join(f"{r} ({w})" for r, w in mp[:3]) if mp else "")
 
 
-def compare_trees(before, after, png_before):
+def compare_trees(before, after, png_before, tolerant=False):
     """Return (differing paths, png paths that differ in bytes but show the same chart)."""
     diff, png_only = [], []
     for rel in sorted(set(before) | set(after)):
@@ -202,7 +230,7 @@ def compare_trees(before, after, png_before):
                 diff.append(rel)
             continue
         if rel.endswith(".png") and rel in before and rel in after:
-            if same_chart(png_before.get(rel), png_state(os.path.join(ROOT, rel))):
+            if same_chart(png_before.get(rel), png_state(os.path.join(ROOT, rel)), tolerant):
                 png_only.append(rel)
                 continue
         diff.append(rel)
@@ -213,6 +241,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="fail if README.md differs from the generated block")
     ap.add_argument("--quick", action="store_true", help="skip the mutation runs (use saved results)")
+    ap.add_argument("--chart-tolerance", action="store_true",
+                    help="compare charts within THUMB_TOL and BLOCK_MAX instead of pixel for pixel "
+                         "(for a machine without the pinned libraries; a small change can then pass)")
     a = ap.parse_args()
     # round 13 (R13-7): verify runs rewrite runs/, results and README on one tree, so two at once
     # corrupt each other (the unresolved 21/23 --check of round 12 had another run overlapping it).
@@ -254,6 +285,10 @@ def main():
     # round 20 (R19-4): every input and outside reference file must match data/INPUTS.sha256
     import inputs_manifest
     import media_check
+    # round 23: every number below is computed on the pinned numeric code path
+    np_probs = numeric_env.problems()
+    step("one numeric code path (numpy x86-64-v2 baseline, OpenBLAS Haswell, one thread)", not np_probs,
+         "; ".join(np_probs))
     step("inputs and outside reference data match data/INPUTS.sha256 and its pinned hash",
          *inputs_verdict(inputs_manifest))
     step("docs/ media listed in data/MEDIA.json, stale recordings captioned", *media_verdict(media_check))
@@ -382,9 +417,11 @@ def main():
     step("deadgate (no CI check that cannot fail)", rc_dg == 0, last(out_dg))
     after = tree_state()
     if before is not None and after is not None:
-        diff, png_only = compare_trees(before, after, png_before)
+        diff, png_only = compare_trees(before, after, png_before, a.chart_tolerance)
         detail = (f"{len(after)} files; {len(png_only)} chart image(s) differ in bytes but match the committed chart "
-                  "(size, plotted-data sha256, pixels within THUMB_TOL and BLOCK_MAX; no chart blank)"
+                  + ("(size, plotted-data sha256, colour pixels within THUMB_TOL and BLOCK_MAX: --chart-tolerance; "
+                     if a.chart_tolerance else "(size, plotted-data sha256, every pixel in colour; ")
+                  + "no chart blank)"
                   + (f"; differ: {', '.join(diff[:8])}{' ...' if len(diff) > 8 else ''}" if diff else ""))
         if a.check:
             step("every regenerated file equals the committed file", not diff, detail)
@@ -521,8 +558,14 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
                  f"{orb['state_source']}.\n")
     if not orb.get("assessed", True):
         # round 13 (R13-6): only the labelled pre-cutoff speed; no orbit or error figure is shown
-        L.append(f"Pre-cutoff state from the overlay (not a validation): {orb['pre_cutoff_speed_kmh']:.0f} km/h at "
-                 f"{orb['alt_km']:.1f} km. Published first orbit of the payloads (GCAT satellite catalog): {orb['published']['perigee_km']} x "
+        # round 23 (R22 L2): the speeds as a range around their median, the altitude as the overlay
+        # shows it (whole km), and the line fit labelled as one
+        lo, hi = orb["pre_cutoff_speed_range_kmh"]
+        alts = orb["pre_cutoff_alt_read_km"]
+        alt_txt = (f"{alts[0]:g} km as read" if len(alts) == 1 else f"{alts[0]:g} to {alts[-1]:g} km as read")
+        L.append(f"Pre-cutoff state from the overlay (not a validation): median {orb['pre_cutoff_speed_kmh']:.0f} km/h "
+                 f"(the {orb['pre_cutoff_speed_n']} read samples run from {lo:.0f} to {hi:.0f} km/h) at {alt_txt} "
+                 f"(a line fit through the window gives {orb['alt_km']:.1f} km). Published first orbit of the payloads (GCAT satellite catalog): {orb['published']['perigee_km']} x "
                  f"{orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg; these figures are typed into "
                  "crosscheck/orbit_check.py from the GCAT satellite catalog, are not in the cached launch rows, and no verdict uses them.\n")
     else:

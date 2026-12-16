@@ -57,8 +57,12 @@ def evidence(d, col):
 
 
 def event_note(e):
-    """The text written beside an event line on the speed panel."""
-    return f"{e['label']} {fmt_t(e['t'])}"
+    """The text written beside an event line on the speed panel. round 23 (R22 L3): events found
+    from proper g (MECO, SECO, stage separation) say "inferred", as the viewer's labels do."""
+    note = f"{e['label']} {fmt_t(e['t'])}"
+    if str(e.get("basis") or "").startswith("inferred"):
+        note += " inferred"
+    return note
 
 
 def chart_data_sha256(tracks, events, title):
@@ -101,7 +105,20 @@ def fmt_t(x, _=None):
     return f"T{'-' if x < -0.5 else '+'}{s // 60}:{s % 60:02d}"
 
 
+# round 23 (R22 L1): the chart is drawn with matplotlib's own defaults and its bundled DejaVu Sans,
+# whatever matplotlibrc the machine has, so that a redraw anywhere with the pinned matplotlib gives
+# the same pixels as the committed chart
+CHART_RC = {"font.family": ["DejaVu Sans"]}
+
+
 def proof_chart(tracks, events, title, out_png):
+    """Write a 1600x1200 px chart with 4 stacked panels (see _proof_chart), with the machine's
+    matplotlib settings replaced by matplotlib's defaults."""
+    with matplotlib.style.context("default"), matplotlib.rc_context(CHART_RC):
+        return _proof_chart(tracks, events, title, out_png)
+
+
+def _proof_chart(tracks, events, title, out_png):
     """Write a 1600x1200 px chart with 4 stacked panels.
 
     tracks: dict name -> derived DataFrame (physics.derived output). Altitude spans

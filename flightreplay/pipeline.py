@@ -175,7 +175,24 @@ def resolve_site(site):
 
 def _num_list(s, nd):
     x = pd.to_numeric(s, errors="coerce").to_numpy(float)
-    return [round(float(a), nd) if np.isfinite(a) else None for a in x]
+    # round 23: + 0.0 turns -0.0 into 0.0; the sign of a zero depends on the processor's SIMD path
+    return [round(float(a), nd) + 0.0 if np.isfinite(a) else None for a in x]
+
+
+# round 23: telemetry.csv is written with fixed decimals (four more than telemetry.json, 9 for other
+# float columns) and without negative zeros. Unrounded, its last digits came from the processor's
+# SIMD and BLAS code paths, so a regeneration on GitHub's runners differed from the committed file.
+CSV_DECIMALS = {c: nd + 4 for c, nd in _NUM_COLS}
+CSV_DEFAULT_DECIMALS = 9
+
+
+def csv_frame(df):
+    """Copy of df with float columns rounded for telemetry.csv."""
+    out = df.copy()
+    for c in out.columns:
+        if pd.api.types.is_float_dtype(out[c]):
+            out[c] = out[c].round(CSV_DECIMALS.get(c, CSV_DEFAULT_DECIMALS)) + 0.0
+    return out
 
 
 def _vehicle_json(d):
@@ -563,9 +580,12 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
 
     csv = pd.concat([d.assign(vehicle=v) for v, d in vehicles.items()], ignore_index=True)
     csv = csv.rename(columns={"mt": "t"})
-    csv[["vehicle"] + [c for c in csv.columns if c != "vehicle"]].to_csv(out / "telemetry.csv",
-                                                                         index=False)
-    proof_chart(vehicles, ev, title, out / "chart.png")
+    csv = csv_frame(csv[["vehicle"] + [c for c in csv.columns if c != "vehicle"]])
+    csv.to_csv(out / "telemetry.csv", index=False)
+    # draw the chart from the rounded values that telemetry.csv holds, so anyone can redraw it from the file
+    drawn = {v: g.drop(columns="vehicle").rename(columns={"t": "mt"}).reset_index(drop=True)
+             for v, g in csv.groupby("vehicle", sort=False)}
+    proof_chart(drawn, ev, title, out / "chart.png")
     timebase_meta = {"segments": [{**s, "offset": round(float(s["offset"]), 2)} for s in segments],
                      "warnings": list(tb["warnings"]), "severity": severity}
     doc = {"schema": "flightreplay/1",

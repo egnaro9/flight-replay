@@ -99,6 +99,10 @@ RENDER = {"maxq_window": maxq_window, "orbit_gap": orbit_gap, "event_speed": eve
           "density_fallback": density_fallback, "q_at_spacex": q_at_spacex}
 
 
+class ProseMismatch(ValueError):
+    """The outputs no longer fit the hand-written words around a fragment."""
+
+
 def apply(text, root):
     """Return (new text, names found, names unknown)."""
     found, unknown = [], []
@@ -109,7 +113,12 @@ def apply(text, root):
         if name not in RENDER:
             unknown.append(name)
             return m.group(0)
-        return f"<!-- gen:{name} -->{RENDER[name](root)}<!-- /gen:{name} -->"
+        try:
+            body = RENDER[name](root)
+        except ProseMismatch as e:     # round 23 (R22 M2): the prose around the fragment no longer fits
+            unknown.append(f"{name} ({e})")
+            return m.group(0)
+        return f"<!-- gen:{name} -->{body}<!-- /gen:{name} -->"
     return FRAGMENT.sub(sub, text), found, unknown
 
 
@@ -235,7 +244,8 @@ MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_r19", "for the round 19 fixes"),
                 ("mutants_r20", "for the round 20 fixes"),
                 ("mutants_r21", "for the round 21 fixes"),
-                ("mutants_r22", "for the round 22 fixes"))
+                ("mutants_r22", "for the round 22 fixes"),
+                ("mutants_r23", "for the round 23 fixes"))
 
 
 def mutant_lists(root):
@@ -273,7 +283,10 @@ def holdout_wrong(root):
     n = t["read_wrong"] + t["filled_wrong"]
     who = [LAUNCH.get(k, k) for k, v in by.items() if v]
     if not n:
-        return "no wrong values"
+        # round 23 (R22 M2): both README sentences around this fragment go on to describe the wrong
+        # values (one new overlay layout, a G reading taken as stage 2 speed), so a holdout with none
+        # needs those sentences rewritten by hand, not a silent "no wrong values"
+        raise ProseMismatch("the frozen holdout has no wrong values, but the README goes on to describe them")
     return f"{n} wrong value{'s' if n != 1 else ''}, all from {_join(who)}" if len(who) == 1 else \
         f"{n} wrong values, from {_join(who)}"
 
@@ -720,22 +733,23 @@ def _chart_pixels(root):
     out = {}
     for n in RUN_NAMES:
         a = np.asarray(mpimg.imread(str(Path(root, "runs", n, "chart.png"))), dtype=float)
-        a = a[..., :3].mean(axis=2) if a.ndim == 3 else a
-        out[n] = a
+        out[n] = a[..., :3] if a.ndim == 3 else np.repeat(a[..., None], 3, axis=2)   # round 23: colour
     return out
 
 
 def chart_gap(root):
-    """round 21 (R20 F2): how far apart the committed charts are, in the measure --check uses
-    (mean absolute difference of 10 x 10 pixel block means), and how much ink each has."""
+    """round 21 (R20 F2): how far apart the committed charts are, in the measure --check
+    --chart-tolerance uses (mean absolute difference of 10 x 10 pixel block means per colour channel,
+    round 23), and how much ink each has."""
     import numpy as np
     px = _chart_pixels(root)
 
     def thumb(a, f=10):
-        h, w = a.shape
-        return a[:h // f * f, :w // f * f].reshape(h // f, f, w // f, f).mean(axis=(1, 3))
+        h, w = a.shape[:2]
+        return a[:h // f * f, :w // f * f].reshape(h // f, f, w // f, f, *a.shape[2:]).mean(axis=(1, 3))
 
     def ink(a):
+        a = a.mean(axis=2)
         vals, counts = np.unique(np.round(a, 2), return_counts=True)
         return float((np.abs(a - vals[counts.argmax()]) > 0.1).mean())
 

@@ -1238,3 +1238,46 @@ edited archived timeline with the manifest and lock renewed).
 
 Tests: `tests/test_r22_fixes.py`. Planted bugs: `dev/mut/mutants_r22.py` (30 plus base00); stale
 snippets in mutants_r21 (e02, e06, p02, c03) and mutants_r20 (j04) moved to the new code.
+
+## Round 22 (red team, fresh independent reviewer on fix-r21, NOT APPROVED; Dec 16)
+
+Reviewed 8be43ce. Full `verify_all.py --check` 31/31, 1062 tests, all repository planted bugs
+caught (r19 21/21, r20 25/25, r21 30/30, r22 30/30). 0 high, 2 medium, 3 low:
+- M1: the chart check compared grey levels only, so a stage 1 / stage 2 legend colour swap that keeps
+  each pixel's grey level passed `--check`; the tolerance only ever let changed charts through.
+- M2: the frozen holdout code was pinned only by `dev/freeze_r1/SHA256`, which can be regenerated;
+  no test touched `check_sha` (the reviewer's planted bugs rt01, rt02 survived) and the README prose
+  around the holdout figure would read wrongly with no wrong values.
+- L1: the committed charts depended on this machine's matplotlibrc (Inter, no hinting).
+- L2: the pre-cutoff altitude (137.9 km) was a line fit given as read; the speed was a bare median.
+- L3: chart.png labelled inferred engine events without "inferred".
+Report: REPORT_round22.md (shared folder).
+
+## Round 23 fixes (Dec 16; Claude, at Erik's request; branch fix-r22)
+
+0. CI: GitHub's own CI had failed on every branch (also master): its runners regenerated
+   telemetry.csv with other last digits and some zeros as -0.0 (numpy picks SIMD code per processor,
+   OpenBLAS picks kernels the same way), and drew the charts without this machine's fonts. Now
+   `scripts/numeric_env.py` pins one numeric code path (numpy's x86-64-v2 baseline, OpenBLAS Haswell
+   kernels, one thread), set by verify_all.py before numpy is imported, by tests/conftest.py and by
+   the CI workflow (a test compares the two); verify_all has a step that fails when the pin is not in
+   effect. telemetry.csv floats are written with fixed decimals and no output has a negative zero.
+   The verify extra pins numpy, scipy, pandas and pillow too; the test extra installs gradecore (a
+   test imports validation/mutation_suite.py). Reproduced locally by turning off numpy's AVX-512 and
+   AVX2 paths: unpinned, telemetry.csv and a chart hash differed; pinned, every output is identical.
+1. M1: charts are compared in colour and, by default, pixel for pixel (`same_chart`); the block
+   tolerance is opt-in (`verify_all.py --chart-tolerance`) and also per colour channel.
+2. L1: `charts.proof_chart` draws inside matplotlib's default style with DejaVu Sans, whatever
+   matplotlibrc the machine has; all nine charts were redrawn.
+3. M2: `validation/holdout_r1.py` pins the sha256 of `dev/freeze_r1/SHA256` (SHA256_PIN, edited only
+   by hand); tests cover a changed, an unlisted and a missing frozen file, a renewed list, the pin
+   itself and the frozen totals (704 values; 687, 4, 6, 0, 7). The holdout_wrong fragment fails the
+   generated-sentence step (ProseMismatch) if the frozen run ever has no wrong values, since the
+   README prose around it describes them.
+4. L2: the orbit block gives the pre-cutoff speed as a median with the range of the read samples,
+   and the altitude as read (138 km), with the line fit labelled.
+5. L3: chart event notes end with "inferred" for events whose basis is inferred.
+6. rt08: a test pins the typed GCAT orbit and recomputes orbit_check.json from the committed runs.
+
+Tests: `tests/test_r23_fixes.py`. Planted bugs: `dev/mut/mutants_r23.py` (24 plus base00); stale
+snippets in mutants_r19 (r04, v02) moved to the new code.

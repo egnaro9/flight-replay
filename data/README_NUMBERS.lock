@@ -1,6 +1,6 @@
 # README_NUMBERS.lock: written by scripts/readme_lock.py --write; see that script.
 # A line per hand-written README paragraph: sha256, then its start.
-outputs 5791ebec1071ff2359f3e2b0bdc4c89633a0f0f2711f145a794893e0271cb673
+outputs 1865b2ed71748571a016272764cd08bb0e64e81521ff35ab4544f9b5c02fa856
 1df86ec4f254113396690e0787e431627ad887789d23c1abc06f67694cd2b769 # flightreplay
 76620742836837f94b91312dfe321d148ed1905405ee4c2581dc0c68ba967327 **Turn a SpaceX launch webcast into telemetry and an interac
 f3b8afa25c16467f46ae9e03d961eb73e4cf772734f9b21be6944d8ccf943ccd The webcast overlay shows speed, altitude and (on newer stre
@@ -18,7 +18,7 @@ d306a65c89fc36959674fc5aab8ddd7b88c1ea661da5c4b0712992d9bc543e50 Engine events (
 dc55647831eb30ba881eea64d2a42ad39b80e126b45063148ccaa991463940a8 Samples that are implausibly still are marked `frozen`, and 
 61891b6d9bd255ca3118caf1b7fc1961f92a764682f48e8ca9df3205c8bc9bb5 ### One command regenerates the results
 07f430f9b542e50fa41052e11c28098fd7613cc569f5809c485ca83c1efde8f9 ```bash pip install -e ".[test,verify]" python scripts/verif
-a45a136d4798d64d9e61b65e268d096b5d436e17b5e6b108761efd9ea09db781 `scripts/verify_all.py` reruns every pipeline from the saved
+cc3df33e582e6b9b704f176075b9656dd631c479280b659105991fb2eec78bbb `scripts/verify_all.py` reruns every pipeline from the saved
 fcc2044df46b09119b18e577313ac7d6dba6e363b2378b2ddabc8a1a28ac9f9f **Numbers in this README.** Each number is one of three kind
 f78958497d1fcaf02d2459c99a628737ffb8994a95f848d241f69acdaf303e4d ### Mutation testing
 e757b94e948fb2c9f44b3f17e8f1289320826721de6cdff274eafbb7fed9261f - **Of the cleaning layer.** <gen:mut_cases> trusted reading

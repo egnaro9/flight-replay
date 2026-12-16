@@ -1,5 +1,14 @@
 """Shared synthetic-track helpers for the flightreplay physics tests (no footage needed)."""
+import os
+import sys
 import types
+
+# round 23: the numeric code path that verify_all.py and CI use (scripts/numeric_env.py), set before
+# numpy is imported, so that tests comparing a redraw with a committed output agree on any processor
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+import numeric_env  # noqa: E402
+numeric_env.apply()
+sys.path.pop(0)
 
 import matplotlib
 

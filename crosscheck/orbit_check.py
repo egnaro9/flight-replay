@@ -121,6 +121,12 @@ def check(name, cfg):
         # round 13 (R13-6): no figure that reads as an after-SECO state or an orbit error is output
         # when the check is not assessed; only the labelled pre-cutoff speed is kept
         out["pre_cutoff_speed_kmh"] = out.pop("speed_after_seco_kmh")
+        # round 23 (R22 L2): the median hides that speed rises through the window, and alt_km is a
+        # line fit; keep the range of the read speeds and the altitudes as the overlay shows them
+        out["pre_cutoff_speed_n"] = int(len(post))
+        out["pre_cutoff_speed_range_kmh"] = [round(float(post.speed_kmh.min()), 1), round(float(post.speed_kmh.max()), 1)]
+        ra = post[post.alt_status.isin(okst)].alt_km
+        out["pre_cutoff_alt_read_km"] = sorted({round(float(x), 1) for x in ra})
         out.pop("equivalent_errors", None)
         for key in ("hypothesis_earth_relative", "hypothesis_inertial"):
             out[key].pop("apogee_minus_published_km", None)

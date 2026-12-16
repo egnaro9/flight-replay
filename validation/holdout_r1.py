@@ -15,30 +15,45 @@ FREEZE = os.path.join(ROOT, "dev", "freeze_r1")
 sys.path.insert(0, os.path.join(ROOT, "validation"))
 import accuracy  # noqa: E402
 
+# round 23 (R22 M2): dev/freeze_r1/SHA256 sits beside the frozen code, so anyone who changes the
+# frozen code can rewrite it with sha256sum. Its own sha256 is pinned here; no script writes this
+# line. Changing the frozen copy on purpose means editing this constant by hand, in review.
+SHA256_PIN = "56dc5b8cec6cbb75c8f72a6b428bce6508d02c4d2b8381b3fb971b07c17a59c0"
 
-def check_sha():
-    """(ok, problems). Fails on: missing SHA256 file, a listed file missing or changed, a frozen .py
-    file that is not listed, or an empty list."""
-    p = os.path.join(FREEZE, "SHA256")
+
+def sha_list_sha256(freeze=None):
+    """sha256 of dev/freeze_r1/SHA256 (the list of frozen file hashes)."""
+    with open(os.path.join(freeze or FREEZE, "SHA256"), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def check_sha(freeze=None, pin=None):
+    """(ok, problems). Fails on: missing SHA256 file, a SHA256 file whose own hash is not SHA256_PIN,
+    a listed file missing or changed, a frozen .py file that is not listed, or an empty list."""
+    freeze = freeze or FREEZE
+    pin = SHA256_PIN if pin is None else pin
+    p = os.path.join(freeze, "SHA256")
     if not os.path.exists(p):
         return False, ["dev/freeze_r1/SHA256 is missing"]
     probs, listed = [], set()
+    if sha_list_sha256(freeze) != pin:
+        probs.append("dev/freeze_r1/SHA256 does not match the hash pinned in validation/holdout_r1.py")
     for line in open(p):
         if not line.strip() or line.startswith("#"):
             continue
         h, rel = line.split(None, 1)
         rel = rel.strip().lstrip("*")
-        f = next((c for c in (os.path.join(FREEZE, rel), os.path.join(ROOT, rel)) if os.path.exists(c)), None)
+        f = next((c for c in (os.path.join(freeze, rel), os.path.join(ROOT, rel)) if os.path.exists(c)), None)
         if f is None:
             probs.append(f"missing {rel}")
             continue
         listed.add(os.path.realpath(f))
         if hashlib.sha256(open(f, "rb").read()).hexdigest() != h.lower():
             probs.append(f"changed {rel}")
-    for d, _, fs in os.walk(os.path.join(FREEZE, "flightreplay")):
+    for d, _, fs in os.walk(os.path.join(freeze, "flightreplay")):
         for f in fs:
             if f.endswith(".py") and os.path.realpath(os.path.join(d, f)) not in listed:
-                probs.append(f"not listed in SHA256: {os.path.relpath(os.path.join(d, f), FREEZE)}")
+                probs.append(f"not listed in SHA256: {os.path.relpath(os.path.join(d, f), freeze)}")
     if not listed:
         probs.append("SHA256 lists no files")
     return not probs, probs

@@ -36,6 +36,14 @@
    "assessed": false,
    "status": "not assessed (SECO withheld)",
    "pre_cutoff_speed_kmh": 27370.5,
+   "pre_cutoff_speed_n": 6,
+   "pre_cutoff_speed_range_kmh": [
+    27036.0,
+    27682.0
+   ],
+   "pre_cutoff_alt_read_km": [
+    138.0
+   ],
    "verdict": "not assessed (SECO withheld): no pass or fail; the figures above come from pre-cutoff read samples and are not a validation"
   }
  },
