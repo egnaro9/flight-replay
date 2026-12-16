@@ -35,6 +35,7 @@ is drawn; the pixel comparison is the check of what is drawn.
 --check puts the committed chart bytes back afterwards.
 """
 import argparse, fcntl, hashlib, json, os, re, struct, subprocess, sys, time
+from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # round 23: one numeric code path on every processor, set before numpy is imported here or in any
@@ -220,6 +221,87 @@ def media_verdict(mc):
     return (not mp), ("; ".join(f"{r} ({w})" for r, w in mp[:3]) if mp else "")
 
 
+# Round 24 (R23 M2): the pass conditions of the compound steps, as functions, so each criterion has
+# a unit test (tests/test_r24_fixes.py) and is not only exercised by a full run. Each returns a bool.
+def accuracy_ok(rc, acc):
+    """Accuracy: zero read_wrong and zero filled_wrong in every set, something scored, no launch with
+    truth skipped, script exit 0."""
+    tot = acc["total"]
+    return (rc == 0 and tot["values"] > 0 and tot["read_wrong"] == 0 and tot["filled_wrong"] == 0
+            and not acc["skipped_launches"])
+
+
+def holdout_ok(rc, hold):
+    """Frozen holdout: script exit 0, results written, frozen hash (and its pin) ok."""
+    return rc == 0 and bool(hold) and bool(hold.get("frozen_sha_ok"))
+
+
+def timeline_ok(rc, rows):
+    return rc == 0 and len(rows) > 0
+
+
+def orbit_ok(rc, orb):
+    """(assessed, ok): Earth-relative apogee within 25 km of published and the inertial hypothesis
+    suborbital; not assessed (SECO withheld) passes on exit 0 alone and says so."""
+    if not orb.get("assessed", True):
+        return False, rc == 0
+    e = orb["hypothesis_earth_relative"]
+    return True, (rc == 0 and abs(e["apogee_minus_published_km"]) <= 25
+                  and orb["hypothesis_inertial"]["perigee_km"] < 0)
+
+
+def mutation_ok(mc):
+    return mc["material_kill_rate"] >= 0.95 and mc["errors"] == 0 and mc["baseline_failures"] == 0
+
+
+def broken_readers_ok(rc, br, statuses):
+    ctl = br.get("control")
+    ctl_status = br["members"].get(ctl, {}).get("status")
+    others = {m: r.get("status") for m, r in br["members"].items() if m != ctl}
+    return rc == 0 and ctl_status == "not detected" and len(others) > 0 and all(s in statuses for s in others.values())
+
+
+def pytest_passed(out):
+    m = re.search(r"(\d+) passed", out)
+    return int(m.group(1)) if m else 0
+
+
+def pytest_ok(rc, out):
+    """pytest: exit 0, at least one test passed, no "failed" anywhere and no "error" after the count."""
+    return (rc == 0 and pytest_passed(out) > 0 and "failed" not in out
+            and "error" not in out.lower().split("passed")[-1])
+
+
+def block_ok(new, readme):
+    """--check: the README results block equals the regenerated report."""
+    return new == readme
+
+
+def tool_ok(rc):
+    """readme-test-count and deadgate: exit 0."""
+    return rc == 0
+
+
+def run_glyphs_problems(root, todo):
+    """Round 24 (R23 L1): runs/<n>/glyphs.csv is the copy of the readings each run was made from.
+    from-glyphs does not rewrite it, so nothing else would notice a wrong or edited copy. Every
+    runs/<n>/glyphs.csv must equal data/glyphs/<n>.glyphs.csv byte for byte, and every launch run
+    here must have one. Returns a list of problems (empty: ok)."""
+    probs = []
+    runs = os.path.join(root, "runs")
+    have = sorted(d for d in os.listdir(runs) if os.path.isfile(os.path.join(runs, d, "glyphs.csv"))) \
+        if os.path.isdir(runs) else []
+    for n in sorted(set(todo) - set(have)):
+        probs.append(f"runs/{n}/glyphs.csv missing")
+    for n in have:
+        src = os.path.join(root, "data", "glyphs", f"{n}.glyphs.csv")
+        if not os.path.isfile(src):
+            probs.append(f"runs/{n}/glyphs.csv has no data/glyphs/{n}.glyphs.csv")
+        elif open(src, "rb").read() != open(os.path.join(runs, n, "glyphs.csv"), "rb").read():
+            probs.append(f"runs/{n}/glyphs.csv differs from data/glyphs/{n}.glyphs.csv")
+    return probs
+
+
 def compare_trees(before, after, png_before, tolerant=False):
     """Return (differing paths, png paths that differ in bytes but show the same chart)."""
     diff, png_only = [], []
@@ -300,6 +382,9 @@ def main():
                           "--name", n, "--title", c["title"], "--site", c["site"], "--azimuth", str(c["azimuth"])])
         # fails on any nonzero exit; exit 3 (data-quality warnings) is a FAIL for these curated launches
         step(f"pipeline {n}", rc == 0, f"({dt:.0f} s)" + (f" data-quality warnings: {last(out)}" if rc == 3 else f" exit {rc}" if rc else ""))
+    gp = run_glyphs_problems(ROOT, todo)
+    step("runs/*/glyphs.csv equal data/glyphs (the readings each run was made from)", not gp,
+         "; ".join(gp[:3]) if gp else f"{len(todo)} files")
     # v1: read-only insights sidecars (runs/<n>/insights.json), after every run so trends see the corpus
     rc, out, _ = sh([PY, "-m", "flightreplay.cli", "insights", *[f"runs/{n}" for n in todo]])
     step("insights sidecars (derived checks, telemetry unchanged)", rc == 0, "" if rc == 0 else last(out))
@@ -316,7 +401,7 @@ def main():
     # fails if any final read or filled value disagrees with truth in any set, if a launch with truth has no
     # run, or if nothing was scored. raw_wrong is reported only and is not a criterion.
     step("accuracy: zero read_wrong and zero filled_wrong after cleaning, all sets; independent clock time check ok",
-         rc == 0 and tot["values"] > 0 and tot["read_wrong"] == 0 and tot["filled_wrong"] == 0 and not acc["skipped_launches"],
+         accuracy_ok(rc, acc),
          f"read wrong {tot['read_wrong']}, filled wrong {tot['filled_wrong']} of {tot['values']} values; removed {tot['removed']}; "
          f"raw wrong {tot['raw_wrong']} of {tot['raw_slots']} slots (reported, not a criterion)")
 
@@ -329,12 +414,12 @@ def main():
               + (f"; current: read wrong {c['read_wrong']}, filled wrong {c['filled_wrong']}, removed {c['removed']}" if c else ""))
     # fails (script exit nonzero) if a frozen file differs from dev/freeze_r1/SHA256, a frozen run fails, or
     # no launch has a "_r1" truth set. The holdout numbers themselves are reported, not gated.
-    step("holdout_r1: frozen hash ok, frozen runs scored, current-code clock time check ok", rc == 0 and bool(hold) and hold["frozen_sha_ok"], hd or last(out))
+    step("holdout_r1: frozen hash ok, frozen runs scored, current-code clock time check ok", holdout_ok(rc, hold), hd or last(out))
 
     rc, out, _ = sh([PY, "crosscheck/timeline_check.py"])
     tl = load("crosscheck/timeline_check.json")["rows"]
     # fails if the script crashes or produces no comparison rows
-    step("timeline check ran", rc == 0 and len(tl) > 0, f"{len(tl)} rows")
+    step("timeline check ran", timeline_ok(rc, tl), f"{len(tl)} rows")
 
     rc, out, _ = sh([PY, "crosscheck/orbit_check.py"])
     orb = load("crosscheck/orbit_check.json")["cases"]["f9b"]
@@ -342,12 +427,13 @@ def main():
     # fails if the Earth-relative apogee is more than 25 km off or the inertial hypothesis is not suborbital.
     # Round 12 (R12-3): with SECO withheld the check is not assessed: no pass or fail, fail closed
     # (no claim is made), and not a gate failure; the step says so.
-    if orb.get("assessed", True):
+    assessed, orb_ok = orbit_ok(rc, orb)
+    if assessed:
         step("orbit check: Earth-relative apogee within 25 km of published, inertial suborbital",
-             rc == 0 and abs(e["apogee_minus_published_km"]) <= 25 and orb["hypothesis_inertial"]["perigee_km"] < 0,
+             orb_ok,
              f"apogee {e['apogee_km']} vs {orb['published']['apogee_km']} km")
     else:
-        step("orbit check: not assessed (SECO withheld; no orbit claim is made, not a gate failure)", rc == 0,
+        step("orbit check: not assessed (SECO withheld; no orbit claim is made, not a gate failure)", orb_ok,
              orb.get("status", ""))
 
     if not a.quick:
@@ -357,7 +443,7 @@ def main():
     mg, mc = load("validation/results/mutation_gate.json"), load("validation/results/mutation_current.json")
     # fails below a 95 percent material kill rate or on any grader error or baseline failure
     step("mutation: current cleaning kills at least 95 percent of material mutants, no grader errors",
-         mc["material_kill_rate"] >= 0.95 and mc["errors"] == 0 and mc["baseline_failures"] == 0,
+         mutation_ok(mc),
          f"{mc['material_caught']}/{mc['material_applied']}")
 
     rc, out, dt = sh([PY, "validation/broken_readers.py"])
@@ -369,13 +455,12 @@ def main():
     # fails if the control comes out anything other than "not detected" (the rule would then be unable to fail),
     # if a member has no valid status, or if the script crashes. Members not detected are reported, not gated.
     step("broken readers: control not detected, every other member has a status",
-         rc == 0 and ctl_status == "not detected" and len(others) > 0 and all(s in BR_STATUS for s in others.values()),
+         broken_readers_ok(rc, br, BR_STATUS),
          f"control: {ctl_status}; not detected: {', '.join(missed) or 'none'} ({dt:.0f} s)")
 
     rc, out, dt = sh([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
-    m = re.search(r"(\d+) passed", out)
-    passed = int(m.group(1)) if m else 0
-    step("pytest", rc == 0 and passed > 0 and "failed" not in out and "error" not in out.lower().split("passed")[-1],
+    passed = pytest_passed(out)
+    step("pytest", pytest_ok(rc, out),
          f"{passed} passed ({dt:.0f} s)")
 
     rc_rtc, out_rtc, _ = sh([os.path.join(BIN, "readme-test-count")])
@@ -386,7 +471,7 @@ def main():
     if BEGIN in readme and END in readme:
         new = readme[:readme.index(BEGIN) + len(BEGIN)] + "\n" + report + readme[readme.index(END):]
         if a.check:
-            step("README results block matches the regenerated report", new == readme)
+            step("README results block matches the regenerated report", block_ok(new, readme))
         else:
             open(os.path.join(ROOT, "README.md"), "w").write(new)
             step("README results block written", True)
@@ -413,8 +498,8 @@ def main():
     step("README hand-written text matches data/README_NUMBERS.lock", not lock_problems,
          f"{len(readme_lock.read_lock(ROOT)[1])} locked paragraphs"
          + (f"; {len(lock_problems)} problem(s): {'; '.join(lock_problems[:3])}" if lock_problems else ""))
-    step("readme-test-count", rc_rtc == 0, last(out_rtc))
-    step("deadgate (no CI check that cannot fail)", rc_dg == 0, last(out_dg))
+    step("readme-test-count", tool_ok(rc_rtc), last(out_rtc))
+    step("deadgate (no CI check that cannot fail)", tool_ok(rc_dg), last(out_dg))
     after = tree_state()
     if before is not None and after is not None:
         diff, png_only = compare_trees(before, after, png_before, a.chart_tolerance)
@@ -456,6 +541,23 @@ def _clean_cells(v):
             f"{v['removed']} | {v['timebase_excluded']}")
 
 
+def removed_note(rows):
+    """Round 24 (R23 L3): what "removed" counts. It is every truth value whose final status is
+    not read or filled, so it is not scored; it does not mean the value is gone from telemetry.csv
+    (frozen and recovering values stay there under their status)."""
+    kept, gone = Counter(), Counter()
+    for r in rows:
+        (kept if r.get("final") is not None else gone)[r.get("status")] += 1
+    fmt = lambda c: ", ".join(f"{s} {n}" for s, n in sorted(c.items(), key=lambda x: (-x[1], str(x[0]))))
+    n_k, n_g = sum(kept.values()), sum(gone.values())
+    return ("Removed counts the values whose final status is neither read nor filled, so they are not scored; "
+            "it does not mean they are gone from telemetry.csv: "
+            + (f"{n_k} of the {n_k + n_g} keep a value there under their status ({fmt(kept)})" if n_k
+               else f"none of the {n_k + n_g} keep a value there")
+            + (f" and {n_g} have none ({fmt(gone)})" if n_g else "")
+            + ". A frozen or recovering value is shown with its status and is not used for events or derived values.\n")
+
+
 def render(acc, hold, tl, orb, mg, mc, br, passed, names):
     L = []
     nm = lambda n: names.get(n, n)
@@ -492,6 +594,7 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
         L.append(f"| {nm(n)} | {s} | {_clean_cells(acc['by_launch'][k])} |")
     L.append(f"| **all** | | {_clean_cells(t)} |\n")
     L.append(f"A read value must equal truth exactly; {acc['fill_tolerance']}.\n")
+    L.append(removed_note(acc.get("removed_rows", [])))
     # director edit (round 4, F-N3): independent clock time check per launch and truth set
     tcs = [(k, acc["by_launch"][k].get("time_check")) for k, _, _ in keys]
     tcs = [(k, v) for k, v in tcs if v]

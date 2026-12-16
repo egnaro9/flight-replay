@@ -358,6 +358,11 @@ def _media_tree(tmp_path):
     (tmp_path / "data").mkdir()
     shutil.copy(ROOT / "data" / "MEDIA.json", tmp_path / "data" / "MEDIA.json")
     shutil.copy(ROOT / "README.md", tmp_path / "README.md")
+    # round 24 (R23 L2): media outside docs/ are listed too; copy them so the tree is complete
+    for k in json.loads((ROOT / "data" / "MEDIA.json").read_text()):
+        if not k.startswith(("_", "docs/")):
+            (tmp_path / k).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / k, tmp_path / k)
     return tmp_path
 
 
@@ -365,7 +370,7 @@ def test_media_check_passes_on_the_tree():
     mc = _load(ROOT / "scripts" / "media_check.py", "mc_r22")
     assert mc.problems() == []
     listed = json.loads((ROOT / "data" / "MEDIA.json").read_text())
-    assert not any(v.get("current") for k, v in listed.items() if not k.startswith("_"))   # re-record pending
+    assert not any(v.get("current") for k, v in listed.items() if k.startswith("docs/"))   # re-record pending
 
 
 def test_media_check_catches_an_unlisted_file(tmp_path):

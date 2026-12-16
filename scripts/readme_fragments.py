@@ -245,7 +245,8 @@ MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_r20", "for the round 20 fixes"),
                 ("mutants_r21", "for the round 21 fixes"),
                 ("mutants_r22", "for the round 22 fixes"),
-                ("mutants_r23", "for the round 23 fixes"))
+                ("mutants_r23", "for the round 23 fixes"),
+                ("mutants_r24", "for the round 24 fixes"))
 
 
 def mutant_lists(root):

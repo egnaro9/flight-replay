@@ -1289,3 +1289,44 @@ Report: REPORT_round22.md (shared folder).
 
 Tests: `tests/test_r23_fixes.py`. Planted bugs: `dev/mut/mutants_r23.py` (30 plus base00); stale
 snippets in mutants_r19 (r04, v02) moved to the new code.
+
+## Round 23 (red team, fresh independent reviewer on fix-r22, NOT APPROVED; Dec 16)
+
+0 high, 2 medium, 4 low. Full check 32/32 and every planted bug list killed; GitHub CI green on all
+four jobs; outputs identical under seven OpenBLAS kernels and numpy's x86-64-v2 path.
+- M1: the viewer's timeline flags and its "NEXT:" caption showed lower-bound events as exact times
+  and dropped "inferred" (e.g. ss15 "NEXT: MECO T+02:19", "APOGEE T+03:41").
+- M2: four verify_all criteria survived one-line edits with every test passing (accuracy wrong
+  counts, README results block, pytest exit code, deadgate).
+- L1: runs/*/glyphs.csv was checked by nothing (ss13's copied over ss15's passed).
+- L2: dev/gate/plots/*_proof.png (Dec 4) showed old figures with no caption; media_check covered
+  docs/ only.
+- L3: the accuracy class "removed" includes frozen and recovering values that stay in telemetry.csv.
+- L4: f9b stage 2's engine check said "assessed" on the combined-stack phase only.
+Report: REPORT_round23.md (shared folder).
+
+## Round 24 fixes (Dec 16; Claude, at Erik's request; branch fix-r23)
+
+1. M1: `viewer/readout.js` has flagText, flagTitle and nextCaption. A flag reads e.g.
+   "MECO ≥ INFERRED" with a dashed line and a tooltip in words; the caption reads "NEXT: MECO at
+   or after T+02:19 inferred", or for peak speed and apogee "lower bound, largest read sample at
+   T+03:41" (the end card's wording). hud.js prints only these. A test builds the event list as
+   app.js does on every viewer/data file and checks every flag and caption.
+2. M2: every compound verify_all criterion is a function (accuracy_ok, holdout_ok, timeline_ok,
+   orbit_ok, mutation_ok, broken_readers_ok, pytest_ok, block_ok, tool_ok) with unit tests, and a
+   test pins each step of main() in order with its condition and the assignments it reads, so a
+   one-line edit of any condition fails.
+3. L1: a new step checks every runs/<n>/glyphs.csv byte for byte against data/glyphs/<n>.glyphs.csv
+   (and that each run has one).
+4. L2: the Dec 4 proof plots are deleted. media_check covers every image and video outside runs/;
+   outside docs/ each is listed with its sha256, current true and a note on what it shows (the four
+   glyph cluster sheets of the font bootstrap).
+5. L3: the report says what "removed" counts, with the count by status from accuracy.json (frozen
+   and recovering values stay in telemetry.csv under their status); accuracy.py's docstring too.
+6. L4: an upper stage (Falcon stage 2, Starship ship) is checked for engine changes only after
+   separation (stage_sep time, else MECO + 3 s; unknown: not assessed). f9b stage 2 is now "not
+   assessed" and says why; ng25 stage 2 keeps only its own span (T+502 to 516).
+
+Tests: `tests/test_r24_fixes.py`; the f9 fixture of test_v1_engine.py has a separation event, and
+the round 22 media fixture copies the newly listed files. Planted bugs: `dev/mut/mutants_r24.py`
+(27 plus base00).

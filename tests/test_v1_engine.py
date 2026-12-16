@@ -20,7 +20,9 @@ def ramp(dip=0.3, rec=True):
 
 def f9(dip=0.3, rec=True, lvl=0.91, back=400):
     s2 = lambda x: lvl if 300 <= x < back else 1.0
-    return {"vehicles": {"stage1": veh(ramp(dip, rec)), "stage2": veh(s2, 400)}, "events": [], "events_withheld": []}
+    # round 24 (R23 L4): an upper track is assessed only after separation (before it, it holds the stack)
+    sep = {"key": "stage_sep", "vehicle": "stage2", "t": 160.0, "bound": None}
+    return {"vehicles": {"stage1": veh(ramp(dip, rec)), "stage2": veh(s2, 400)}, "events": [sep], "events_withheld": []}
 
 
 def starship(after=1.0, **meco):
@@ -154,7 +156,7 @@ def test_engine_out_candidate_and_thresholds():
 
 def test_engine_out_guards_and_gaps(monkeypatch):
     doc = f9()
-    doc["events"] = [{"key": "seco_1", "vehicle": "stage2", "t": 304.0, "bound": "lower"}]
+    doc["events"].append({"key": "seco_1", "vehicle": "stage2", "t": 304.0, "bound": "lower"})
     assert cands(doc)["candidates"] == []
     doc = f9()
     doc["events_withheld"] = [{"key": "stage_sep", "vehicle": "stage1", "reason": "x"}]

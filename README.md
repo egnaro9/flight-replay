@@ -72,7 +72,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1113 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1132 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
@@ -108,7 +108,7 @@ SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sh
   digits, decimal shifts, frozen frames, clock skips, junk runs). The current cleaning catches
   <!-- gen:mut_current -->1538 of 1597 material mutants (96.3 percent)<!-- /gen:mut_current -->. The gate-era cleaning caught <!-- gen:mut_gate -->1083 of 1597 (67.8 percent)<!-- /gen:mut_gate -->. The <!-- gen:mut_survivors -->59 survivors<!-- /gen:mut_survivors --> are described under "What survives".
 - **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
-  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py` and 30 for the round 23 fixes in `dev/mut/mutants_r23.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py` and 27 for the round 24 fixes in `dev/mut/mutants_r24.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
   The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
   parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
@@ -531,6 +531,8 @@ After cleaning, per vehicle value, by final status:
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
+Removed counts the values whose final status is neither read nor filled, so they are not scored; it does not mean they are gone from telemetry.csv: 24 of the 27 keep a value there under their status (frozen 19, recovering 5) and 3 have none (missing 3). A frozen or recovering value is shown with its status and is not used for events or derived values.
+
 Independent clock time check (the run's mission time minus the clock the truth transcription read, 12 launch and truth set pairs, 810 strips): median difference 0 s, 10 strips off by 1 s or more, all checks pass.
 
 G-force (Falcon stage 1 overlay readout): 329 truth values, read correct 329, read wrong 0, removed 0.
@@ -649,7 +651,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1113 tests.
+Test suite: 1132 tests.
 
 <!-- verify_all:end -->
 

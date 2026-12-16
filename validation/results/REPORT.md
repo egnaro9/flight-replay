@@ -51,6 +51,8 @@ After cleaning, per vehicle value, by final status:
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
+Removed counts the values whose final status is neither read nor filled, so they are not scored; it does not mean they are gone from telemetry.csv: 24 of the 27 keep a value there under their status (frozen 19, recovering 5) and 3 have none (missing 3). A frozen or recovering value is shown with its status and is not used for events or derived values.
+
 Independent clock time check (the run's mission time minus the clock the truth transcription read, 12 launch and truth set pairs, 810 strips): median difference 0 s, 10 strips off by 1 s or more, all checks pass.
 
 G-force (Falcon stage 1 overlay readout): 329 truth values, read correct 329, read wrong 0, removed 0.
@@ -169,5 +171,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1113 tests.
+Test suite: 1132 tests.
 

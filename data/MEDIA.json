@@ -1,5 +1,5 @@
 {
-  "_note": "Round 22 (R21 M1): every file under docs/ is listed here with its sha256. A recording made before the current outputs has current false and a caption that has to stand in README.md right after its link. scripts/media_check.py checks this in verify_all.py and tests/test_r22_fixes.py.",
+  "_note": "Round 22 (R21 M1): every file under docs/ is listed here with its sha256. A recording made before the current outputs has current false and a caption that has to stand in README.md right after its link. scripts/media_check.py checks this in verify_all.py and tests/test_r22_fixes.py. Round 24 (R23 L2): every image and video outside runs/ is listed too; outside docs/ each needs current true and a \"what\" note (stale result figures there are deleted).",
   "docs/hero.gif": {
     "sha256": "6ac499b8a1327121c80d9709dcf8d06c89058bffa16d6d77071490ec3f0960dc",
     "recorded": "2026-12-04, commit c70de26 (red team round 2)",
@@ -9,5 +9,25 @@
     "sha256": "94f8e709a16a4faffc8f9e27018eb0bbd834714e1ce1c2d6f1146060af59aa58",
     "recorded": "2026-12-04, commit c70de26 (red team round 2)",
     "current": false
+  },
+  "dev/gate/boot/sheet.png": {
+    "sha256": "ac14d67696f014dfdd2902058d9f767f70688b319432b6c04a36151113602798",
+    "what": "glyph cluster sheet from the Dec 4 font bootstrap (mean glyph images); shows no flight values",
+    "current": true
+  },
+  "dev/gate/boot2/sheet.png": {
+    "sha256": "4d603cc860b11b14d9b2d82de70983486969c799a42afce3923919c16c83fc0c",
+    "what": "glyph cluster sheet from the Dec 4 font bootstrap (mean glyph images); shows no flight values",
+    "current": true
+  },
+  "dev/gate/boot3/sheet.png": {
+    "sha256": "17acf2abe0afd0dde8588bc30e9debe2ba157caf650e0f179ca30ae3b83865a3",
+    "what": "glyph cluster sheet from the Dec 4 font bootstrap (mean glyph images); shows no flight values",
+    "current": true
+  },
+  "dev/gate/boot3/xsheet.png": {
+    "sha256": "c60db35796d7ff6f5e8a189520e3ab2563c863a3399576e079231b51451dc013",
+    "what": "glyph cluster sheet from the Dec 4 font bootstrap (mean glyph images); shows no flight values",
+    "current": true
   }
 }

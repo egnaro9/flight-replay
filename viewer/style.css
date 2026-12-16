@@ -281,6 +281,7 @@ select.btn option { background: #0b111d; color: var(--ink); }
 .tl-flag.flip span { left: auto; right: 5px; }
 .tl-flag.nolabel span { visibility: hidden; }
 .tl-flag.past { opacity: 1; }
+.tl-flag.bound { border-left-style: dashed; }  /* round 24 (R23 M1): a lower bound, not an exact time */
 #tl-ends { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--faint); }
 
 /* ---------- end card (fade driven per frame: opacity and --ec-y are set inline) ---------- */

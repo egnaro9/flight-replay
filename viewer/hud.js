@@ -1,6 +1,6 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
 
-import { endCardText } from './readout.js';
+import { endCardText, flagText, flagTitle, nextCaption } from './readout.js';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -295,11 +295,12 @@ export class Hud {
     const span = Math.max(1e-6, F.tEnd - F.tStart);
     for (const ev of F.events) {
       const el = document.createElement('div');
-      el.className = 'tl-flag';
+      el.className = 'tl-flag' + (ev.bound != null ? ' bound' : '');   // round 24 (R23 M1)
+      el.title = flagTitle(ev);
       el.style.setProperty('--c', ev.color);
       el.style.left = (clamp((ev.t - F.tStart) / span, 0, 1) * 100).toFixed(3) + '%';
       const s = document.createElement('span');
-      s.textContent = ev.short;
+      s.textContent = flagText(ev);
       el.appendChild(s);
       flags.appendChild(el);
       this.flags.push({ ev, el, span: s, past: false, frac: clamp((ev.t - F.tStart) / span, 0, 1) });
@@ -477,7 +478,7 @@ export class Hud {
     let capNow = now ? now.title : (t < 0 ? 'COUNTDOWN' : '');
     if (now && now.key === 'liftoff' && t < 0) capNow = 'COUNTDOWN';
     this._text('capNow', $('cap-now'), capNow);
-    this._text('capNext', $('cap-next'), next ? 'NEXT: ' + next.short + ' ' + fmtClock(next.t, false) : '');
+    this._text('capNext', $('cap-next'), next ? nextCaption(next) : '');
 
     // vehicle panels
     for (const p of this.panels) {

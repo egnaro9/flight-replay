@@ -9,7 +9,10 @@ strips by eye; no human checked the truth. Sets: "" development (reader and clea
   raw      per slot string (L1, L2, R1, R2) from runs/<launch>/readings.csv, before any time base
            filtering: raw_correct (equal after stripping spaces), raw_wrong, raw_unread.
   cleaned  per vehicle value from telemetry.csv, by final status: read_correct / read_wrong (a read
-           must equal truth exactly), filled_correct / filled_wrong, removed (dropped, model, missing).
+           must equal truth exactly), filled_correct / filled_wrong, removed (any other final status:
+           frozen, recovering, model, dropped or missing; not scored. Round 24 (R23 L3): frozen,
+           recovering and model values stay in telemetry.csv under that status, so "removed"
+           means not scored as a reading, not gone from the output).
   Fill tolerance: a filled value is correct if within max(1 percent of truth, one display step) of
   truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, else 0.1 km.
   g        Falcon stage 1 G-force (truth R1 not an integer, before stage 2 appears) against g_overlay.

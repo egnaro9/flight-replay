@@ -181,6 +181,39 @@ export function eventValueText(ev) {
   return [v, inf ? 'inferred' : ''].filter(Boolean).join(' ');
 }
 
+// Round 24 (R23 M1): the timeline flags and the "NEXT:" caption carry the same qualifiers as the
+// event panel and the end card. A lower bound on an event time is "at or after" that time; for
+// peak speed and apogee the bound is on the value and the time is that of the largest read sample
+// (the true maximum may lie on either side of it). Engine events (basis "inferred ...") say
+// "inferred". The flag text is short (the full words are in its tooltip, flagTitle), the caption
+// says it in words.
+function isBound(ev) { return !!ev && ev.bound != null; }
+function isInferred(ev) { return !!ev && typeof ev.basis === 'string' && ev.basis.indexOf('inferred') === 0; }
+
+export function flagText(ev) {
+  if (!ev) return '';
+  return [String(ev.short || ''), isBound(ev) ? '\u2265' : '', isInferred(ev) ? 'INFERRED' : '']
+    .filter(Boolean).join(' ');
+}
+
+function whenText(ev) {
+  const c = clockShort(ev.t);
+  if (!isBound(ev)) return c;
+  return (VALUE_BOUND.has(ev.key) ? 'lower bound, largest read sample at ' : 'at or after ') + c;
+}
+
+export function flagTitle(ev) {
+  if (!ev) return '';
+  return [String(ev.label || ev.short || ''), whenText(ev), isInferred(ev) ? 'inferred' : '']
+    .filter(Boolean).join(', ');
+}
+
+export function nextCaption(ev) {
+  if (!ev) return '';
+  return 'NEXT: ' + [String(ev.short || ''), whenText(ev), isInferred(ev) ? 'inferred' : '']
+    .filter(Boolean).join(' ');
+}
+
 export function fmtT(t) {
   if (!isNum(t)) return 'T?';
   const s = Math.abs(Math.round(t));

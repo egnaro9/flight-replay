@@ -173,18 +173,13 @@
     ]
    },
    {
-    "assessed_spans": [
-     [
-      0.0,
-      152.0
-     ]
-    ],
+    "assessed_spans": [],
     "basis": "5 s median of proper_g under thrust: step drop within 3 s that persists 10 s with thrust still on, away from meco/seco/stage_sep events and the throttle bucket. Range is +- max(0.05, 2 * residual std).",
     "candidates": [],
     "certainty": "inferred",
     "label": "possible engine-out or throttle change",
     "source": "telemetry.json vehicles[stage2].proper_g (speed_status read only)",
-    "status": "assessed",
+    "status": "not assessed: the only usable samples are combined-stack readings from before separation (T+165 s), whose proper_g is the first stage's thrust, not this vehicle's",
     "vehicle": "stage2",
     "warnings": [
      "withheld event with no time, cannot be guarded: seco"

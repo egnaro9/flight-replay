@@ -7,17 +7,44 @@ data/MEDIA.json with its sha256, and every listed recording that is not current 
 has to carry STALE_CAPTION in README.md, in the paragraph that links it or the one right after
 it (the image caption), so a reader sees it.
 
+Round 24 (R23 L2): the check covers every image and video in the repository outside run/ (runs/
+holds the generated charts, which verify_all.py regenerates and compares), not only docs/. Old
+figures of results outside docs/ (dev/gate/plots, Dec 4) were deleted; every other media file
+must be listed with its sha256 and, outside docs/, with "current": true and a "what" note, since
+nothing there carries a caption.
+
     python scripts/media_check.py    # exit 1 on any problem
 """
 import hashlib
 import json
 import os
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIST = "data/MEDIA.json"
 STALE_CAPTION = ("This recording dates from Dec 4 2026 (red team round 2), before the event "
                  "gating added in rounds 7 to 21")
+
+
+MEDIA_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".tif", ".tiff", ".svg",
+             ".mp4", ".webm", ".mov", ".mkv", ".avi")
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
+
+
+def media_files(root=ROOT):
+    """Every image or video outside runs/: the files git tracks or would track (not ignored) when
+    root is a git checkout, else every file found by walking root."""
+    p = subprocess.run(["git", "ls-files", "-z", "-co", "--exclude-standard"], cwd=root, capture_output=True)
+    if p.returncode == 0 and os.path.isdir(os.path.join(root, ".git")):
+        rels = [x for x in p.stdout.decode().split("\0") if x]
+    else:
+        rels = []
+        for d, dirs, files in os.walk(root):
+            dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not x.startswith(("venv", ".venv"))]
+            rels += [os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/") for f in files]
+    return sorted(r for r in rels if r.lower().endswith(MEDIA_EXT) and not r.startswith("runs/")
+                  and os.path.isfile(os.path.join(root, r)))
 
 
 def problems(root=ROOT):
@@ -28,9 +55,12 @@ def problems(root=ROOT):
     except (OSError, ValueError) as exc:
         return [(LIST, "unreadable: " + type(exc).__name__)]
     docs = os.path.join(root, "docs")
-    have = sorted("docs/" + f for f in os.listdir(docs)
-                  if os.path.isfile(os.path.join(docs, f))) if os.path.isdir(docs) else []
-    out = [(p, "under docs/ but not listed") for p in have if p not in listed]
+    in_docs = sorted("docs/" + f for f in os.listdir(docs)
+                     if os.path.isfile(os.path.join(docs, f))) if os.path.isdir(docs) else []
+    out = [(p, "under docs/ but not listed") for p in in_docs if p not in listed]
+    other = [p for p in media_files(root) if not p.startswith("docs/")]
+    out += [(p, "media file outside docs/ and runs/ not listed") for p in other if p not in listed]
+    have = set(in_docs) | set(other)
     readme = open(os.path.join(root, "README.md"), encoding="utf-8").read()
     paras = readme.split("\n\n")
     for p, meta in sorted(listed.items()):
@@ -39,6 +69,12 @@ def problems(root=ROOT):
             continue
         if hashlib.sha256(open(os.path.join(root, p), "rb").read()).hexdigest() != meta.get("sha256"):
             out.append((p, "sha256 differs from the list"))
+        if not p.startswith("docs/"):
+            if meta.get("current") is not True:
+                out.append((p, "not current outside docs/, where no caption is shown: delete it"))
+            if not str(meta.get("what", "")).strip():
+                out.append((p, "outside docs/ and listed without a \"what\" note"))
+            continue
         if meta.get("current") is not True:
             linked = [k for k, q in enumerate(paras) if f"({p})" in q]
             if not linked:

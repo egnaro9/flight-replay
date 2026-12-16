@@ -204,7 +204,7 @@ def test_end_card_text():
 
 def test_hud_takes_the_end_card_words_from_readout():
     hud = (ROOT / "viewer" / "hud.js").read_text()
-    assert "import { endCardText } from './readout.js';" in hud
+    assert "import { endCardText, flagText, flagTitle, nextCaption } from './readout.js';" in hud   # round 24
     assert "const x = endCardText(c, veh);" in hud
     assert "'at or after '" not in hud
 
