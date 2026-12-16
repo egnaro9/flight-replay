@@ -1373,3 +1373,9 @@ The low findings are fixed before the cold critic rounds, so the critic reviews 
 8. L8: tree_state, restore_charts and the .svg media extension have tests.
 
 Tests: `tests/test_r25_fixes.py`. Planted bugs: `dev/mut/mutants_r25.py`.
+
+Results on fix-r24 (186f308):
+- `verify_all.py --quick` (write mode), lock renewed, test count updated; pytest 1143 passed.
+- Planted bugs: r25 24/24, r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21;
+  base00 passes in each.
+- GitHub CI on 186f308: all four jobs pass.
