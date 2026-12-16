@@ -4,6 +4,7 @@ committed outputs. Format as mutants_r9.
 Run with: python dev/mut/run_mutants.py --list mutants_r23"""
 VA, CH, PL, HO = "scripts/verify_all.py", "flightreplay/charts.py", "flightreplay/pipeline.py", "validation/holdout_r1.py"
 NE, RF, OC, IB = "scripts/numeric_env.py", "scripts/readme_fragments.py", "crosscheck/orbit_check.py", "flightreplay/insights/build.py"
+NU, GL, PH = "flightreplay/numeric.py", "flightreplay/glyphs.py", "flightreplay/physics.py"
 M = [
     ("base00", CH, 'CHART_RC = {"font.family": ["DejaVu Sans"]}', 'CHART_RC = {"font.family": ["DejaVu Sans"]}'),
     # M1 colour, pixel for pixel
@@ -32,9 +33,16 @@ M = [
     ("n01_pin_v3", NE, '    "NPY_DISABLE_CPU_FEATURES": "X86_V3 X86_V4 AVX512_ICL AVX512_SPR",', '    "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",'),
     ("n02_pin_threads", NE, '    "OPENBLAS_NUM_THREADS": "1",', '    "OPENBLAS_NUM_THREADS": "4",'),
     ("n03_problems_empty", NE, "    return probs\n", "    return []\n"),
-    ("n04_verify_no_pin_step", VA, "    step(\"one numeric code path (numpy x86-64-v2 baseline, OpenBLAS Haswell, one thread)\", not np_probs,", "    step(\"one numeric code path (numpy x86-64-v2 baseline, OpenBLAS Haswell, one thread)\", True,"),
+    ("n04_verify_no_pin_step", VA, "    step(\"one numeric code path (numpy x86-64-v2 baseline, one BLAS thread)\", not np_probs,", "    step(\"one numeric code path (numpy x86-64-v2 baseline, one BLAS thread)\", True,"),
     ("n05_csv_unrounded", PL, "            out[c] = out[c].round(CSV_DECIMALS.get(c, CSV_DEFAULT_DECIMALS)) + 0.0", "            out[c] = out[c]"),
     ("n06_csv_negative_zero", PL, "            out[c] = out[c].round(CSV_DECIMALS.get(c, CSV_DEFAULT_DECIMALS)) + 0.0", "            out[c] = out[c].round(CSV_DECIMALS.get(c, CSV_DEFAULT_DECIMALS))"),
     ("n07_json_negative_zero", PL, "    return [round(float(a), nd) + 0.0 if np.isfinite(a) else None for a in x]", "    return [round(float(a), nd) if np.isfinite(a) else None for a in x]"),
     ("n08_insights_negative_zero", IB, "        return round(f, ROUND_DIGITS) + 0.0 if math.isfinite(f) else None", "        return round(f, ROUND_DIGITS) if math.isfinite(f) else None"),
+    # CI: no BLAS or LAPACK in the pipeline (flightreplay/numeric.py)
+    ("n09_savgol_edge_shift", NU, "        q = window - half + p\n", "        q = window - half + p - 1\n"),
+    ("n10_polyfit_unscaled", NU, "    coef = [c / s for c, s in zip(solve(ys), scale)]", "    coef = solve(ys)"),
+    ("n11_glyph_blas", GL, "    sc = numeric.rows_dot(vec, v)", "    sc = vec @ v"),
+    ("n12_physics_scipy_savgol", PH, "            d[i:j] = numeric.savgol_rate(y[i:j], w, SG_POLY, delta=1.0)", "            d[i:j] = __import__(\"scipy.signal\", fromlist=[\"x\"]).savgol_filter(y[i:j], w, SG_POLY, deriv=1, delta=1.0)"),
+    ("n13_polyfit_no_rank_check", NU, "    if rmax == 0.0 or min(abs(cols[k][k]) for k in range(m)) <= n * 2.2e-16 * rmax:", "    if False:"),
+    ("n14_savgol_interior_pos", NU, "sg_weights(window, polyorder, half), y, 0, n - 2 * half)", "sg_weights(window, polyorder, half + 1), y, 0, n - 2 * half)"),
 ]

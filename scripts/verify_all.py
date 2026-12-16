@@ -287,7 +287,7 @@ def main():
     import media_check
     # round 23: every number below is computed on the pinned numeric code path
     np_probs = numeric_env.problems()
-    step("one numeric code path (numpy x86-64-v2 baseline, OpenBLAS Haswell, one thread)", not np_probs,
+    step("one numeric code path (numpy x86-64-v2 baseline, one BLAS thread)", not np_probs,
          "; ".join(np_probs))
     step("inputs and outside reference data match data/INPUTS.sha256 and its pinned hash",
          *inputs_verdict(inputs_manifest))

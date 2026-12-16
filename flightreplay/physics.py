@@ -10,8 +10,8 @@ import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 from scipy.interpolate import PchipInterpolator
 from scipy.optimize import brentq
-from scipy.signal import savgol_filter
 
+from . import numeric
 from .vehicles import FAMILY_TRACKS
 
 G0 = 9.80665
@@ -148,7 +148,7 @@ def _sg_rate(y, win, shrink=False):
         n = j - i
         w = win if n >= win else ((n if n % 2 else n - 1) if shrink else 0)
         if w >= 5:
-            d[i:j] = savgol_filter(y[i:j], w, SG_POLY, deriv=1, delta=1.0)
+            d[i:j] = numeric.savgol_rate(y[i:j], w, SG_POLY, delta=1.0)
         elif n >= 2:
             d[i:j] = np.gradient(y[i:j])
     return d
@@ -298,7 +298,7 @@ def _loo_filter(c, y, ok, abs_tol, rel_tol, step_fn, kink):
                 continue
             sel = np.r_[a:p, p + 1:b]
             x, w = t[sel] - t[p], yy[sel]
-            coef = np.polyfit(x, w, 2)
+            coef = numeric.polyfit(x, w, 2)
             scale = 1.4826 * float(np.median(np.abs(w - np.polyval(coef, x))))
             tol = max(abs_tol, rel_tol * abs(yy[p])) + 3.0 * scale
             tol = max(tol, 1.05 * step_fn(yy[p], *w))   # one display step is never a misread
@@ -430,7 +430,7 @@ def _gamma_fit(c, h, v, idx, ref):
     vm = v[idx].mean() / 3600.0
     if vm < 0.01:
         return np.nan
-    slope = np.polyfit(c[idx] - c[ref], h[idx], 1)[0]
+    slope = numeric.polyfit(c[idx] - c[ref], h[idx], 1)[0]
     return float(np.arcsin(np.clip(slope / vm, -1.0, 1.0)))
 
 

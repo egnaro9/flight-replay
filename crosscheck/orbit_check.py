@@ -21,6 +21,7 @@ Usage: python crosscheck/orbit_check.py   -> crosscheck/orbit_check.json
 """
 import json, os
 import numpy as np, pandas as pd
+from flightreplay import numeric
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MU, OMEGA, RE_EQ = 398600.4418, 7.2921159e-5, 6378.137
@@ -82,8 +83,8 @@ def check(name, cfg):
     vE = float(post.speed_kmh.median()) / 3.6 / 1000.0          # km/s
     win = s.loc[ts - 20: ts + 6]
     win = win[win.alt_status.isin(okst)]
-    slope = np.polyfit(win.index.to_numpy(float), win.alt_km.to_numpy(float), 1)[0]   # km/s
-    hkm = float(np.polyval(np.polyfit(win.index.to_numpy(float), win.alt_km.to_numpy(float), 1), ts + 3))
+    slope = numeric.polyfit(win.index.to_numpy(float), win.alt_km.to_numpy(float), 1)[0]   # km/s
+    hkm = float(np.polyval(numeric.polyfit(win.index.to_numpy(float), win.alt_km.to_numpy(float), 1), ts + 3))
     gam = float(np.arcsin(np.clip(slope / vE, -1, 1)))
     phi = float(s.loc[ts, "lat"])
     r = r_local(phi) + hkm

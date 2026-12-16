@@ -48,13 +48,13 @@ def test_the_ci_workflow_sets_the_same_numeric_pin():
 
 def test_problems_reports_an_unpinned_environment(monkeypatch):
     import numeric_env
-    monkeypatch.setenv("OPENBLAS_CORETYPE", "Zen")
-    assert any("OPENBLAS_CORETYPE" in p for p in numeric_env.problems())
+    monkeypatch.setenv("NPY_DISABLE_CPU_FEATURES", "AVX512_SPR")
+    assert any("NPY_DISABLE_CPU_FEATURES" in p for p in numeric_env.problems())
 
     class FakeNumpy:
         pass
     probs = numeric_env.problems({"numpy": FakeNumpy()})
-    assert any("OPENBLAS_CORETYPE" in p for p in probs)
+    assert any("NPY_DISABLE_CPU_FEATURES" in p for p in probs)
 
 
 def test_verify_all_sets_the_pin_before_importing_numpy_and_checks_it():
@@ -347,3 +347,88 @@ def test_verify_all_fails_its_pin_step_on_a_problem():
     src = (ROOT / "scripts" / "verify_all.py").read_text()
     i = src.index('step("one numeric code path')
     assert src[i:i + 200].split("\n")[0].rstrip().endswith("not np_probs,")
+
+
+# CI: no BLAS or LAPACK in the pipeline (flightreplay/numeric.py instead) --------------------------
+
+BLAS_CALLS = re.compile(r"np\.polyfit\(|np\.linalg\.(?!LinAlgError)|savgol_filter|np\.dot\(|\.dot\(|\s@\s"
+                        r"|np\.correlate\(|np\.convolve\(|lstsq|scipy\.linalg|np\.einsum\(|np\.matmul\(")
+
+
+def _pipeline_sources():
+    files = sorted((ROOT / "flightreplay").rglob("*.py")) + sorted((ROOT / "crosscheck").glob("*.py"))
+    files += sorted((ROOT / "validation").glob("*.py"))
+    return [f for f in files if "__pycache__" not in f.parts]
+
+
+def test_the_pipeline_makes_no_blas_or_lapack_call():
+    found = []
+    for f in _pipeline_sources():
+        for k, line in enumerate(f.read_text().splitlines(), 1):
+            code = line.split("#", 1)[0]
+            if BLAS_CALLS.search(code) and not code.lstrip().startswith(('"', "'")):
+                found.append(f"{f.relative_to(ROOT)}:{k}: {line.strip()}")
+    assert found == []
+    assert len(_pipeline_sources()) > 20
+
+
+def test_the_blas_scan_catches_each_kind_of_call():
+    for s in ("c = np.polyfit(x, y, 2)", "sc = vec @ v", "n = np.linalg.norm(v)", "d = savgol_filter(y, 7, 2)",
+              "a = m.dot(v)", "z = np.convolve(a, b)"):
+        assert BLAS_CALLS.search(s), s
+    assert not BLAS_CALLS.search("raise np.linalg.LinAlgError('x')")
+
+
+@pytest.mark.parametrize("n,w,p", [(50, 7, 2), (7, 7, 2), (8, 7, 2), (60, 21, 2), (25, 21, 2), (5, 5, 2), (40, 9, 3)])
+def test_savgol_rate_matches_scipy(n, w, p):
+    from scipy.signal import savgol_filter
+    from flightreplay import numeric
+    y = np.cumsum(np.random.default_rng(n * w).normal(size=n)) * 7.0
+    want = savgol_filter(y, w, p, deriv=1, delta=1.0)
+    got = numeric.savgol_rate(y, w, p)
+    assert np.max(np.abs(got - want)) < 1e-11 * max(1.0, np.max(np.abs(want)))
+
+
+def test_savgol_weights_differentiate_polynomials_exactly():
+    from flightreplay import numeric
+    for w, p in ((7, 2), (21, 2), (9, 3)):
+        for pos in range(w):
+            wt = np.array(numeric.sg_weights(w, p, pos))
+            x = np.arange(w, dtype=float)
+            assert abs(wt.sum()) < 1e-12                               # constant
+            assert abs(wt @ x - 1.0) < 1e-12                          # line: slope 1
+            assert abs(wt @ (x ** 2) - 2 * pos) < 1e-9                # parabola: 2 x
+    with pytest.raises(ValueError):
+        numeric.sg_weights(5, 5, 0)
+
+
+@pytest.mark.parametrize("deg", [1, 2, 3])
+def test_polyfit_matches_numpy(deg):
+    from flightreplay import numeric
+    rng = np.random.default_rng(deg)
+    for shift in (0.0, 30.0, 400.0):
+        x = rng.uniform(-20, 20, 30) + shift
+        y = 0.3 * x ** 2 - x + rng.normal(size=30)
+        want, got = np.polyfit(x, y, deg), numeric.polyfit(x, y, deg)
+        assert np.allclose(got, want, rtol=1e-8, atol=1e-10)
+    with pytest.raises(np.linalg.LinAlgError):
+        numeric.polyfit([1.0, 1.0, 1.0], [1.0, 2.0, 3.0], 1)
+    with pytest.raises(ValueError):
+        numeric.polyfit([1.0, 2.0], [1.0, 2.0], 2)
+
+
+def test_glyph_dot_products_match_blas():
+    from flightreplay import glyphs, numeric
+    vec, lab = glyphs.load_lib(glyphs.DEFAULT_LIB)
+    v = np.asarray(vec[3], np.float32)
+    assert np.allclose(numeric.rows_dot(vec, v), np.asarray(vec, float) @ np.asarray(v, float), atol=1e-12)
+    assert abs(numeric.vec_norm(v) - float(np.linalg.norm(np.asarray(v, float)))) < 1e-12
+    assert glyphs.classify(v, (vec, lab))[0] == lab[3]
+
+
+def test_polyfit_gives_exact_coefficients_for_exact_data():
+    # orbit.alt_step switches at 100 km, so a flat 100 km must fit to 100.0, not 99.99999999999999
+    from flightreplay import numeric
+    x = np.arange(-4.0, 5.0)
+    assert numeric.polyfit(x, np.full(9, 100.0), 1)[1] == 100.0
+    assert list(numeric.polyfit(x, 3 * x + 100.0, 1)) == [3.0, 100.0]

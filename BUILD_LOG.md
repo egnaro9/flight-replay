@@ -1258,10 +1258,18 @@ Report: REPORT_round22.md (shared folder).
 0. CI: GitHub's own CI had failed on every branch (also master): its runners regenerated
    telemetry.csv with other last digits and some zeros as -0.0 (numpy picks SIMD code per processor,
    OpenBLAS picks kernels the same way), and drew the charts without this machine's fonts. Now
-   `scripts/numeric_env.py` pins one numeric code path (numpy's x86-64-v2 baseline, OpenBLAS Haswell
-   kernels, one thread), set by verify_all.py before numpy is imported, by tests/conftest.py and by
-   the CI workflow (a test compares the two); verify_all has a step that fails when the pin is not in
-   effect. telemetry.csv floats are written with fixed decimals and no output has a negative zero.
+   `scripts/numeric_env.py` pins numpy to its x86-64-v2 baseline (and one BLAS thread), set by
+   verify_all.py before numpy is imported, by tests/conftest.py and by the CI workflow (a test
+   compares the two); verify_all has a step that fails when the pin is not in effect. Forcing one
+   OpenBLAS kernel (OPENBLAS_CORETYPE=Haswell) crashed the tests on GitHub's AMD EPYC 9V74 and 9V45
+   runners (tried on a temporary branch, fix-r22-ci-diag), so the pipeline no longer calls BLAS or
+   LAPACK at all: `flightreplay/numeric.py` has the Savitzky-Golay derivative (exact rational
+   weights), polyfit (Householder QR in Python floats with math.fsum and one refinement step, so
+   exact data fit exactly; orbit.alt_step switches at exactly 100 km) and the glyph dot products
+   and norms (float64 numpy sums), and a test keeps np.polyfit, np.linalg, savgol_filter and @ out
+   of the pipeline code. Two values in runs/ng25/telemetry.csv changed in their last digit; no other
+   output changed. The frozen round 1 code in dev/freeze_r1 still calls BLAS (it is pinned by hash
+   and cannot change); its holdout totals were the same on every GitHub runner tried. telemetry.csv floats are written with fixed decimals and no output has a negative zero.
    The verify extra pins numpy, scipy, pandas and pillow too; the test extra installs gradecore (a
    test imports validation/mutation_suite.py). Reproduced locally by turning off numpy's AVX-512 and
    AVX2 paths: unpinned, telemetry.csv and a chart hash differed; pinned, every output is identical.
@@ -1279,5 +1287,5 @@ Report: REPORT_round22.md (shared folder).
 5. L3: chart event notes end with "inferred" for events whose basis is inferred.
 6. rt08: a test pins the typed GCAT orbit and recomputes orbit_check.json from the committed runs.
 
-Tests: `tests/test_r23_fixes.py`. Planted bugs: `dev/mut/mutants_r23.py` (24 plus base00); stale
+Tests: `tests/test_r23_fixes.py`. Planted bugs: `dev/mut/mutants_r23.py` (30 plus base00); stale
 snippets in mutants_r19 (r04, v02) moved to the new code.

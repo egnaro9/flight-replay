@@ -43,6 +43,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .. import numeric
+
 SECTION_NAME = "orbit_truth"
 TRUTH_REL = "data/orbit/gcat_launch_rows.tsv"
 RUN_TAG = {
@@ -582,7 +584,7 @@ def section(doc, ctx):
     fit = [p for p in alts if abs(p[0] - ts) <= GAMMA_WINDOW_S]
     if len({p[0] for p in fit}) < GAMMA_MIN_SAMPLES:
         return _stop(out, "fewer than %d read altitude samples within 5 s of SECO" % GAMMA_MIN_SAMPLES)
-    coef = np.polyfit(np.asarray([p[0] - ts for p in fit], dtype=float),
+    coef = numeric.polyfit(np.asarray([p[0] - ts for p in fit], dtype=float),
                       np.asarray([p[1] for p in fit], dtype=float), 1)
     slope, alt = float(coef[0]), float(coef[1])
     ratio = slope / (speed / 3600.0)
@@ -671,7 +673,7 @@ def _timing_check(tc, alts, ts, speed, lat, inc, hp, ha, spd_lo, spd_hi):
     if len({p[0] for p in fit}) < GAMMA_MIN_SAMPLES:
         tc["status"] = WITHHELD + "fewer than %d read altitude samples near the plateau" % GAMMA_MIN_SAMPLES
         return None
-    coef = np.polyfit(np.asarray([p[0] - tm for p in fit], dtype=float),
+    coef = numeric.polyfit(np.asarray([p[0] - tm for p in fit], dtype=float),
                       np.asarray([p[1] for p in fit], dtype=float), 1)
     slope, alt = float(coef[0]), float(coef[1])
     ratio = slope / (speed / 3600.0)

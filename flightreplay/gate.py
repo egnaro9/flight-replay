@@ -31,6 +31,7 @@ import math
 import numpy as np
 import pandas as pd
 
+from . import numeric
 from .physics import supported, EXCLUDED_STATUS, STILL_V_KMH, FLAT_RES_KMH, SLOPE_WIN_S
 
 
@@ -380,7 +381,7 @@ def _stall_reason(ev, d):
         k = (tv >= a - SLOPE_WIN_S) & (tv <= a)
         if k.sum() < 3 or np.ptp(tv[k]) < SLOPE_WIN_S - 1e-9:
             continue
-        r, c0 = np.polyfit(tv[k] - a, vv[k], 1)
+        r, c0 = numeric.polyfit(tv[k] - a, vv[k], 1)
         if r < THRUST_RATE_KMHS:
             continue
         j = (tv > b) & (tv <= t)
