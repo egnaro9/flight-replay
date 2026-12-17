@@ -1,11 +1,11 @@
 # README_NUMBERS.lock: written by scripts/readme_lock.py --write; see that script.
 # A line per hand-written README paragraph: sha256, then its start.
-outputs 6d6f30c7810ad65bb5e96eab9be202e429f8879d505fdac7a3ea73540ed253ef
+outputs 0d279b958caefc44d9d062913cd767d6df2d1a575e6fa5f2ecae766eca9d7a15
 1df86ec4f254113396690e0787e431627ad887789d23c1abc06f67694cd2b769 # flightreplay
 76620742836837f94b91312dfe321d148ed1905405ee4c2581dc0c68ba967327 **Turn a SpaceX launch webcast into telemetry and an interac
 f3b8afa25c16467f46ae9e03d961eb73e4cf772734f9b21be6944d8ccf943ccd The webcast overlay shows speed, altitude and (on newer stre
 72c227145760225767a10fe4d4bde567f17156bcb0835a10ca827f6414eecb9a ![Starship Flight 15 replayed from its webcast overlay](docs
-fe09402ae2fa13f4357f85b28026dc6ea8545237e525cc8d91239328f327aa85 *Starship Flight 15, replayed from numbers read off the webc
+dd3b6a9af6d8ddcc81d114fbdf015941fc86d28c949f17c6010fdf91fe4b25ac *Starship Flight 15, replayed from numbers read off the webc
 df255bfa570c217c3486b51c2ba69526b33e97116b8b4b87bd752d55d606adf2 ## Not SpaceX data
 ed4215c237674fdb293aa199fca9537050a994208e819a5b3278355aea8c5afd flightreplay analyzes public webcast overlays. Its output is
 38a3c182d7abf8efc7cd0fd23ca5d243ac943aef03b3342f3f646dfed13385bc ## How the numbers are checked
@@ -93,7 +93,7 @@ ba457f2abff203f32e3a9c0aa217ef4184595ca363d47532eb07778611ce6f8e - **Clock repea
 c420e60ab737d0020291535c4eae4d903dc4442b157f01000b0504aed8aafaf6 - Tested on nine SpaceX webcasts with the 2023 to 2026 overl
 7f3ef696d70ad1b5a9981a889c003e30b53858e93ae00182680eff1570502d48 | drift | worst event value error | worst Max Q error | |---
 82bfec33830c80a30d893a39effedf5df7832ec0fe36e6eaa60a0f5534b92cb8 Measured examples (red team, exit 0): `ss15__peak_speed_boos
-1005cafb7e937b72aa499611db205873da9a188aab5230bcc8999d451daac092 - v1 insights (`runs/<n>/insights.json`) are derived from `t
+69fee0ac12728d7e361a6de179b9b5e094fab31ab51b5ca9ebee75a9dabcc28d - v1 insights (`runs/<n>/insights.json`) are derived from `t
 e0b878e218330b9ff7876a4e3d7f5ded2c09f222ab952e2f65896f8f75436431 ## Repository layout
 6a17493797dc533b0b69d8014465b40c6d5b8e8222a60f06260d471f18e4b46a | path | purpose | |---|---| | `flightreplay/` | the package
 0b12478353ba5e2f088ce02fc660d3c3dacf07c2b03be8248a6baf8df4e5a5e0 ## How this was built

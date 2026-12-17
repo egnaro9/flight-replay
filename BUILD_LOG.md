@@ -1517,3 +1517,40 @@ Results on fix-c4 (before the push):
   checkout that is not a git tree; a direct test of the gauge rule and a tree_state test on a fresh
   git tree now catch them), c3 23/23, c2 23/23, r25 24/24, r24 27/27, r23 30/30, r22 30/30,
   r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
+
+## Cold critic 5 (Dec 17, on fix-c4 379cd70): NOT APPROVED (0 high, 1 medium, 5 low)
+
+Report: REPORT_critic5.md in the project's shared folder.
+- M1: the altitude gauge's MODEL marker (the tag, the `model` class and the CSS that shows it) was
+  not covered: removing the tag or the class toggle, or hiding the tag in CSS, passed every gate.
+- L1: the event panel rendering in app.js ran in no test; an inferred event's row showed a bare time.
+- L2: viewer tests skip when node is missing, and verify_all accepted skipped tests.
+- L3: the engine-out and throttle-bucket checks never run on ss13, ss14, ss15 or old23 (overlay G
+  never read), and their status said "data gap or excluded samples".
+- L4: the hero GIF and demo draw the booster's modelled boostback solid; the caption did not say so.
+- L5: a plateau apogee's offset against the baseline median was given to a tenth of a second.
+
+## Cold critic 5 fixes (Dec 17; Claude, at the owner's request; branch fix-c5)
+
+1. M1: a node test drives the HUD over every sample of every viewer flight and checks that the
+   altitude gauge has the `model` class exactly when the shown altitude's status is model, that only
+   the altitude gauge carries the MODEL tag, and that the stylesheet has only the two pinned rules
+   for the tag (hidden by default, shown on a model gauge).
+2. L1: `readout.js evPanelRows` builds the event panel (rows and the selected event's lines); app.js
+   only draws what it returns. A row adds "(inferred)", "(lower bound)" or "(derived)" to its time.
+3. L2: verify_all's pytest step fails when any test was skipped, unless `--allow-skips` is given.
+4. L3: a vehicle whose g_status is never read gets "not assessed: no overlay G on this vehicle
+   (g_status is never read)"; a generated README sentence (`eo_runs`) says where the checks run.
+5. L4: the hero caption says the recording draws the booster's boostback solid (not re-recorded:
+   that needs Chrome and the dev/rec npm install).
+6. L5: a Max Q or plateau-apogee offset is "about" a whole number of seconds and says the times are
+   window or plateau middles.
+
+Tests: `tests/test_c5_fixes.py`. Planted bugs: `dev/mut/mutants_c5.py`.
+
+Results on fix-c5 (before the push):
+- `verify_all.py --quick` (write mode), lock renewed and pinned, test count updated; pytest 1234
+  passed, then 1235 with the extra panel test.
+- Planted bugs: c5 25/25 (two first survived: a basis only in the insights file, and a lower bound
+  with no insights file; a direct evPanelRows test now catches both), c4 25/25, c3 23/23, c2 23/23,
+  r25 24/24, r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.

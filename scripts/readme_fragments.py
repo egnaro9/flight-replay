@@ -250,7 +250,8 @@ MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_r25", "for the round 25 fixes"),
                 ("mutants_c2", "for the cold critic 2 fixes"),
                 ("mutants_c3", "for the cold critic 3 fixes"),
-                ("mutants_c4", "for the cold critic 4 fixes"))
+                ("mutants_c4", "for the cold critic 4 fixes"),
+                ("mutants_c5", "for the cold critic 5 fixes"))
 
 
 def mutant_lists(root):
@@ -892,3 +893,29 @@ def booster_tail(root):
 
 
 RENDER.update({"sep_gaps": sep_gaps, "sep_gaps_s": sep_gaps_s, "booster_tail": booster_tail})
+
+
+def eo_runs(root):
+    """Round 28 (critic 5 L3): where the engine-out and throttle-bucket checks run. A run counts as
+    assessed when any engine-out item was assessed; as "no overlay G" when every item says so."""
+    import sys
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from flightreplay.insights.engine import NO_G_REASON
+    yes, no = [], []
+    for n, doc in _runs(root).items():
+        ei = doc.get("engine_inferred") or {}
+        items = list(ei.get("engine_out_candidates") or []) + [ei.get("throttle_bucket") or {}]
+        st = [x.get("status") for x in items]
+        if any(s == "assessed" for s in st):
+            yes.append(n)
+        elif st and all(s == NO_G_REASON for s in st):
+            no.append(n)
+        else:
+            raise ProseMismatch(f"{n}: engine checks neither assessed nor 'no overlay G' ({st})")
+    if not yes or not no:
+        raise ProseMismatch("expected runs on both sides")
+    return f"they run on {_join(yes)}, and on {_join(no)} they report \"no overlay G on this vehicle\""
+
+
+RENDER.update({"eo_runs": eo_runs})

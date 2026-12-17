@@ -2,7 +2,7 @@
 import { Globe } from './globe.js';
 import { Charts } from './charts.js';
 import { Hud, isNum, clamp, niceCeil } from './hud.js';
-import { eventInfo } from './readout.js';
+import { evPanelRows } from './readout.js';
 import { eventItems, acceptInsights } from './events.js';
 import { buildFlight, DISPLAY } from './flight.js';
 
@@ -73,27 +73,27 @@ function renderEvPanel() {
   head.textContent = 'EVENTS' + (F && !F.insights ? ' (no insights file)' : '');
   list.textContent = '';
   info.textContent = '';
-  const items = evItems();
-  items.forEach((it, i) => {
-    const d = eventInfo(it.ev, it.ins);
+  // round 28 (critic 5 L1): rows and lines come from readout.js evPanelRows (tested under node)
+  const rows = evPanelRows(evItems(), S.evSel, DISPLAY);
+  rows.forEach((r, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'ev-item' + (i === S.evSel ? ' sel' : '');
+    b.className = 'ev-item' + (r.sel ? ' sel' : '');
     const a = document.createElement('span');
-    a.style.color = it.color;
-    a.textContent = d.title + (it.ev.vehicle ? ' (' + (DISPLAY[it.ev.vehicle] || it.ev.vehicle) + ')' : '');
+    a.style.color = r.color;
+    a.textContent = r.title;
     const c = document.createElement('span');
-    c.textContent = d.lines[0];
+    c.textContent = r.row;
     b.appendChild(a);
     b.appendChild(c);
     b.addEventListener('click', () => { S.evSel = S.evSel === i ? -1 : i; renderEvPanel(); });
     list.appendChild(b);
-    if (i === S.evSel) {
+    if (r.detail) {
       const t = document.createElement('div');
       t.className = 'ev-title';
-      t.textContent = a.textContent;
+      t.textContent = r.title;
       info.appendChild(t);
-      for (const line of d.lines) {
+      for (const line of r.detail) {
         const l = document.createElement('div');
         l.textContent = line;
         info.appendChild(l);

@@ -161,7 +161,7 @@
     "certainty": "inferred",
     "label": "possible engine-out or throttle change",
     "source": "telemetry.json vehicles[booster].proper_g (speed_status read only)",
-    "status": "not assessed: data gap or excluded samples in window",
+    "status": "not assessed: no overlay G on this vehicle (g_status is never read)",
     "vehicle": "booster",
     "warnings": []
    },
@@ -172,7 +172,7 @@
     "certainty": "inferred",
     "label": "possible engine-out or throttle change",
     "source": "telemetry.json vehicles[ship].proper_g (speed_status read only)",
-    "status": "not assessed: data gap or excluded samples in window",
+    "status": "not assessed: no overlay G on this vehicle (g_status is never read)",
     "vehicle": "ship",
     "warnings": []
    }
@@ -201,7 +201,7 @@
    "range_g": null,
    "range_t_s": null,
    "source": "telemetry.json vehicles[booster].proper_g (speed_status read only)",
-   "status": "not assessed: data gap or excluded samples in window",
+   "status": "not assessed: no overlay G on this vehicle (g_status is never read)",
    "t_end": null,
    "t_min": null,
    "t_start": null,

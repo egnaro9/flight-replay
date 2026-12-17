@@ -215,7 +215,7 @@ STEPS = [
     ("f'mutation suite ({which})'", "rc == 0"),
     ("'mutation: current cleaning kills at least 95 percent of material mutants, no grader errors'", "mutation_ok(mc)"),
     ("'broken readers: control not detected, every other member has a status'", "broken_readers_ok(rc, br, BR_STATUS)"),
-    ("'pytest'", "pytest_ok(rc, out)"),
+    ("'pytest'", "pytest_ok(rc, out, a.allow_skips)"),
     ("'README results block matches the regenerated report'", "block_ok(new, readme)"),
     ("'README results block written'", "True"),
     ("'README has the results markers'", "False"),

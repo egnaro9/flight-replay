@@ -268,10 +268,18 @@ def pytest_passed(out):
     return int(m.group(1)) if m else 0
 
 
-def pytest_ok(rc, out):
-    """pytest: exit 0, at least one test passed, no "failed" anywhere and no "error" after the count."""
+def pytest_skipped(out):
+    m = re.search(r"(\d+) skipped", out)
+    return int(m.group(1)) if m else 0
+
+
+def pytest_ok(rc, out, allow_skips=False):
+    """pytest: exit 0, at least one test passed, no "failed" anywhere and no "error" after the count.
+    Round 28 (critic 5 L2): and no test skipped (the viewer tests skip when node is missing, and the
+    data tests when a committed file is gone), unless --allow-skips was given."""
     return (rc == 0 and pytest_passed(out) > 0 and "failed" not in out
-            and "error" not in out.lower().split("passed")[-1])
+            and "error" not in out.lower().split("passed")[-1]
+            and (allow_skips or pytest_skipped(out) == 0))
 
 
 def block_ok(new, readme):
@@ -352,6 +360,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="fail if README.md differs from the generated block")
     ap.add_argument("--quick", action="store_true", help="skip the mutation runs (use saved results)")
+    ap.add_argument("--allow-skips", action="store_true",
+                    help="let pytest pass with skipped tests (for a machine without node; the viewer "
+                         "tests then do not run)")
     ap.add_argument("--chart-tolerance", action="store_true",
                     help="compare charts within THUMB_TOL and BLOCK_MAX instead of pixel for pixel "
                          "(for a machine without the pinned libraries; a small change can then pass)")
@@ -493,8 +504,9 @@ def main():
 
     rc, out, dt = sh([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
     passed = pytest_passed(out)
-    step("pytest", pytest_ok(rc, out),
-         f"{passed} passed ({dt:.0f} s)")
+    step("pytest", pytest_ok(rc, out, a.allow_skips),
+         f"{passed} passed, {pytest_skipped(out)} skipped"
+         f"{' (allowed by --allow-skips)' if a.allow_skips and pytest_skipped(out) else ''} ({dt:.0f} s)")
 
     rc_rtc, out_rtc, _ = sh([os.path.join(BIN, "readme-test-count")])
     rc_dg, out_dg, _ = sh([os.path.join(BIN, "deadgate"), "."])

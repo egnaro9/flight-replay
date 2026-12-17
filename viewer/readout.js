@@ -260,7 +260,9 @@ function droppedText(past) {
     d.map((x) => String(x.name) + ' ' + String(x.why || 'not exact now')).join(', ') + ')';
 }
 
-function pastLine(past) {
+// round 28 (critic 5 L5): a Max Q or (non-bound) apogee time is the middle of a window or a flat
+// plateau, so its offset is given to the whole second, as "about", with that said
+function pastLine(past, approx) {
   const dropped = droppedText(past);
   if (!past || typeof past.status !== 'string' || past.status === 'no baseline' || !isNum(past.median_t)) {
     // round 27 (critic 4 L1): one baseline flight is not "no baseline flights"
@@ -277,6 +279,12 @@ function pastLine(past) {
   const tail2 = tail + (dropped ? '; ' + dropped : '');
   if (!isNum(past.offset_s)) return 'no offset: ' + tail + ' is ' + fmtT(past.median_t) + (dropped ? '; ' + dropped : '');
   const o = past.offset_s;
+  if (approx) {
+    const r = Math.round(Math.abs(o));
+    const what = approx === 'apogee' ? 'apogee times are the middles of flat plateaus'
+      : 'Max Q times are the middles of q windows';
+    return 'about ' + (r === 0 ? '' : o < 0 ? '-' : '+') + r + ' s vs ' + tail2 + '; ' + what;
+  }
   return (o < 0 ? '-' : '+') + Math.abs(o).toFixed(1) + ' s vs ' + tail2;
 }
 
@@ -319,8 +327,27 @@ export function eventInfo(ev, ins) {
     }
   }
   if ((isInferred(ev) || isInferred(ins)) && tag !== 'exact') lines.push('inferred from overlay speed, not engine telemetry');
-  lines.push(pastLine(ins ? ins.past : null));
+  lines.push(pastLine(ins ? ins.past : null, tag === 'exact' && approxTime(key, false) ? key : ''));
   return { title, lines };
+}
+
+// Round 28 (critic 5 L1): what the event panel shows, as a pure function (app.js only draws it).
+// A list row is the title, the vehicle and the first line, with a qualifier when the event is
+// inferred, derived or a bound; the selected row's detail is every line of eventInfo, in order.
+export function evPanelRows(items, sel, display) {
+  display = display || {};
+  return (Array.isArray(items) ? items : []).map((it, i) => {
+    const ev = (it && it.ev) || {};
+    const ins = it ? it.ins : null;
+    const d = eventInfo(ev, ins);
+    const title = d.title + (ev.vehicle ? ' (' + (display[ev.vehicle] || ev.vehicle) + ')' : '');
+    const tag = ins && typeof ins.tag === 'string' ? ins.tag : '';
+    const q = isInferred(ev) || isInferred(ins) ? 'inferred'
+      : tag === 'lower bound' || (!tag && ev.bound === 'lower') ? 'lower bound'
+        : isDerived(ev) || isDerived(ins) ? 'derived' : '';
+    const row = d.lines[0] + (q && d.lines[0] !== 'time withheld' ? ' (' + q + ')' : '');
+    return { title, row, color: it ? it.color : undefined, sel: i === sel, detail: i === sel ? d.lines.slice() : null };
+  });
 }
 
 // Round 20 (R19-3): the end card shows only gated events, with the same rule as the event panel.

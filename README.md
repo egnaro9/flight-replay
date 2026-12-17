@@ -9,7 +9,7 @@ the flight back on a 3D globe.
 
 ![Starship Flight 15 replayed from its webcast overlay](docs/hero.gif)
 
-*Starship Flight 15, replayed from numbers read off the webcast. Speed and the booster altitude are read; the ship altitude for <!-- gen:model_span -->273 s (T+2:20 to T+6:52)<!-- /gen:model_span --> is modelled because the overlay hides it (dotted), and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4). This recording dates from Dec 4 2026 (red team round 2), before the event gating added in rounds 7 to 21, so some of its labels are out of date: its globe labels and end card show MECO 5,845 km/h, SECO 26,508 km/h and peak altitude 193.0 km as exact values, and the booster apogee as an exact event, while the current outputs give MECO and both apogees only as lower bounds ("at least") and label MECO and SECO inferred. The viewer in this repository shows the current figures.*
+*Starship Flight 15, replayed from numbers read off the webcast. Speed and the booster altitude are read; the ship altitude for <!-- gen:model_span -->273 s (T+2:20 to T+6:52)<!-- /gen:model_span --> is modelled because the overlay hides it (dotted), and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4). This recording dates from Dec 4 2026 (red team round 2), before the event gating added in rounds 7 to 21, so some of its labels are out of date: its globe labels and end card show MECO 5,845 km/h, SECO 26,508 km/h and peak altitude 193.0 km as exact values, and the booster apogee as an exact event, while the current outputs give MECO and both apogees only as lower bounds ("at least") and label MECO and SECO inferred. It also draws the booster's boostback as a solid line, although its altitude was not read there and its ground track is modelled; the current globe dims that span and the info panel lists it. The viewer in this repository shows the current figures.*
 
 ## Not SpaceX data
 
@@ -72,7 +72,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1221 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1235 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
@@ -111,7 +111,7 @@ SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sh
   on readings from the same launches it was tuned on, so it says how well the known fault kinds are
   caught, not how the cleaning does on new faults or new launches.
 - **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
-  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py`, 24 for the round 25 fixes in `dev/mut/mutants_r25.py`, 23 for the cold critic 2 fixes in `dev/mut/mutants_c2.py`, 23 for the cold critic 3 fixes in `dev/mut/mutants_c3.py` and 25 for the cold critic 4 fixes in `dev/mut/mutants_c4.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py`, 24 for the round 25 fixes in `dev/mut/mutants_r25.py`, 23 for the cold critic 2 fixes in `dev/mut/mutants_c2.py`, 23 for the cold critic 3 fixes in `dev/mut/mutants_c3.py`, 25 for the cold critic 4 fixes in `dev/mut/mutants_c4.py` and 25 for the cold critic 5 fixes in `dev/mut/mutants_c5.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
   The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
   parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
@@ -659,7 +659,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1221 tests.
+Test suite: 1235 tests.
 
 <!-- verify_all:end -->
 
@@ -1183,7 +1183,8 @@ error; it is fixed in the current code.
   from a station, not the flight path, and winds are not modelled. No bound is given.
 - Engine inferences are not engine telemetry. `engine_inferred` is computed from overlay speed
   and altitude under stated assumptions. It is always labelled inferred and given as a range. It
-  says nothing measured about any engine.
+  says nothing measured about any engine. The engine-out and throttle-bucket checks need overlay G
+  read on the vehicle: <!-- gen:eo_runs -->they run on f9a, f9b, ng25, nrol and u432, and on old23, ss13, ss14 and ss15 they report "no overlay G on this vehicle"<!-- /gen:eo_runs -->.
 - Overlay checks never change values. `overlay_checks` only raises flags. A flagged reading keeps
   its value and status in `telemetry.csv` and `telemetry.json`, and a check without a flag is not
   proof that the reading is right.

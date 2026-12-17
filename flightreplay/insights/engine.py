@@ -33,6 +33,9 @@ ROUND_DIGITS = 3
 CERTAINTY = "inferred"
 SUMMARY = "inferred from overlay speed; not engine telemetry"
 GAP_REASON = "not assessed: data gap or excluded samples in window"
+# round 28 (critic 5 L3): a vehicle whose overlay G was never read (g_status "absent" on every
+# sample: every Starship run and old23) cannot be assessed at all; say that, not "data gap"
+NO_G_REASON = "not assessed: no overlay G on this vehicle (g_status is never read)"
 SOURCE = "telemetry.json vehicles[%s].proper_g (speed_status read only)"
 BUCKET_VEHICLES = ("stage1", "booster")
 GUARD_KEYS = ("meco", "seco", "stage_sep")
@@ -89,6 +92,13 @@ def _track(doc, name):
     return np.array(t, dtype=float), np.array(gg, dtype=float), np.array(ok, dtype=bool)
 
 
+def _no_g(doc, name):
+    """True when the vehicle has a g_status column and no sample of it is read (or null)."""
+    d = _vehicles(doc).get(name)
+    gs = d.get("g_status") if isinstance(d, dict) else None
+    return isinstance(gs, list) and bool(gs) and not any(x in ("read", None) for x in gs)
+
+
 def _window(tr, a, b):
     """Samples with a <= t <= b, or None if any is unusable or coverage has a gap."""
     if tr is None:
@@ -126,6 +136,9 @@ def _bucket(doc):
                 t_start=None, t_min=None, t_end=None, depth_g=None, range_g=None, range_t_s=None)
     if not vs:
         out["status"] = "not assessed: no stage1 or booster vehicle"
+        return out
+    if _no_g(doc, vs[0]):
+        out["status"] = NO_G_REASON
         return out
     w = _window(_track(doc, vs[0]), BUCKET_T0, BUCKET_T1)
     if w is None:
@@ -226,6 +239,9 @@ def _engine_out(doc, bucket):
     for v in sorted(_vehicles(doc)):
         item = _base(v, EO_LABEL, EO_BASIS, assessed_spans=[], candidates=[], warnings=warn)
         items.append(item)
+        if _no_g(doc, v):
+            item["status"] = NO_G_REASON
+            continue
         tr = _track(doc, v)
         if tr is not None and v in UPPER_VEHICLES:
             had = bool(_spans(tr))
