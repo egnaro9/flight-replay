@@ -1414,3 +1414,10 @@ caught) and tampered three ways (two not caught).
 5. L3: the three branches have tests.
 
 Tests: `tests/test_c2_fixes.py`. Planted bugs: `dev/mut/mutants_c2.py`.
+
+Results on fix-c2 (55ecdd4):
+- `verify_all.py --quick` (write mode), lock renewed, test count updated; pytest 1158 passed.
+- Planted bugs: c2 22/23 at first; the survivor (the panel ignoring the event's own basis when
+  its insights entry carries one) got a test, and it is now caught (1159 tests). r25 24/24,
+  r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
+- GitHub CI on 55ecdd4: all four jobs pass.
