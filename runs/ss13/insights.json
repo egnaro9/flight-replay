@@ -218,7 +218,7 @@
     "median_t": null,
     "n": 0,
     "names": [],
-    "note": "no past-flight statistics for this event",
+    "note": "no baseline-flight statistics for this event",
     "offset_s": null,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[liftoff|booster]",
     "status": "no baseline",

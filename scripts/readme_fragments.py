@@ -248,7 +248,8 @@ MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_r23", "for the round 23 fixes"),
                 ("mutants_r24", "for the round 24 fixes"),
                 ("mutants_r25", "for the round 25 fixes"),
-                ("mutants_c2", "for the cold critic 2 fixes"))
+                ("mutants_c2", "for the cold critic 2 fixes"),
+                ("mutants_c3", "for the cold critic 3 fixes"))
 
 
 def mutant_lists(root):
@@ -780,3 +781,52 @@ RENDER.update({
     "frozen_stale": frozen_stale, "ng25_frozen_cells": ng25_frozen_cells,
     "chart_gap": chart_gap, "maxq_half": maxq_half,
 })
+
+
+# Round 26 (cold critic 3 M2): the Max Q window is the contiguous run of samples around the peak; name
+# the samples that are within 1 percent of the peak but outside that run (q dips below 99 percent between).
+def _maxq_usable(v, i):
+    return (v["q_kpa"][i] is not None and 0 <= v["t"][i] <= 150
+            and v["speed_status"][i] in ("read", "filled") and v["alt_status"][i] in ("read", "filled"))
+
+
+def maxq_outside(root):
+    hits, far = [], 0
+    for n in RUN_NAMES:
+        doc = _tel(root, n)
+        e = next((x for x in doc["events"] if x["key"] == "max_q"), None)
+        if not e or not e.get("window"):
+            continue
+        v = doc["vehicles"][e["vehicle"]]
+        a, b = e["window"]
+        out = [v["t"][i] for i in range(len(v["t"]))
+               if _maxq_usable(v, i) and v["q_kpa"][i] >= 0.99 * e["value"] and not a <= v["t"][i] <= b]
+        if out:
+            hits.append(f"{n} {_join([_ts(t) for t in out])}")
+            far = max([far] + [a - t if t < a else t - b for t in out])
+    if not hits:
+        return "No usable sample outside a window is within 1 percent of the peak on the committed runs"
+    return (f"On the committed runs, {_join(hits)} are also within 1 percent of the peak but outside the window, "
+            f"up to {far:g} s from it, because q dips below 99 percent between them and the peak; a rule that "
+            f"kept every sample within 1 percent would move those Max Q times")
+
+
+# Round 26 (cold critic 3 M3): the stage 1 apogee plateau lengths are measured, not typed.
+def apogee_plateau(root):
+    lens = {}
+    for n in FALCON:
+        doc = _tel(root, n)
+        v = doc["vehicles"]["stage1"]
+        read = [(t, a) for t, a, s in zip(v["t"], v["alt_km"], v["alt_status"]) if s == "read" and a is not None]
+        top = max(a for _, a in read)
+        ts = [t for t, a in read if a == top]
+        if ts[-1] - ts[0] + 1 != len(ts):
+            raise ProseMismatch(f"{n}: the read samples at the top whole km are not one run")
+        lens[n] = len(ts)
+    lo, hi = min(lens.values()), max(lens.values())
+    return (f"{lo:g} to {hi:g} s (read samples at the highest whole km: "
+            f"{_join([f'{n} {k:g}' for n, k in lens.items()])} s); half a plateau is "
+            f"{lo / 2:g} to {hi / 2:g} s")
+
+
+RENDER.update({"maxq_outside": maxq_outside, "apogee_plateau": apogee_plateau})

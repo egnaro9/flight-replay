@@ -1,0 +1,14 @@
+{
+  "_note": "GCAT first-epoch orbit of the deployed payloads, typed in from the catalog (round 26, critic 3 L4: kept here and pinned in data/INPUTS.sha256 instead of in the code)",
+  "f9b": {
+    "inc_deg": 70.0,
+    "gcat": {
+      "perigee_km": 245,
+      "apogee_km": 256,
+      "inc_deg": 70.0,
+      "epoch": "2026 Nov 1 (GCAT orbit date ODate)",
+      "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)",
+      "provenance": "literal typed in from the GCAT satellite catalog; not in data/orbit (whose launch row for 2026-246 lists 135 x 271 km); used by no verdict"
+    }
+  }
+}

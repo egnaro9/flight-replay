@@ -72,7 +72,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1159 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1189 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
@@ -111,7 +111,7 @@ SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sh
   on readings from the same launches it was tuned on, so it says how well the known fault kinds are
   caught, not how the cleaning does on new faults or new launches.
 - **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
-  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py`, 24 for the round 25 fixes in `dev/mut/mutants_r25.py` and 23 for the cold critic 2 fixes in `dev/mut/mutants_c2.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py`, 24 for the round 25 fixes in `dev/mut/mutants_r25.py`, 23 for the cold critic 2 fixes in `dev/mut/mutants_c2.py` and 23 for the cold critic 3 fixes in `dev/mut/mutants_c3.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
   The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
   parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
@@ -175,7 +175,7 @@ section says so, and it is listed under the known limits below). Sections:
 
 | section | contents |
 |---|---|
-| `events` | each event as exact, bound or withheld (with the reason), beside the same event on past flights of the family: the baseline flights the frozen thresholds file names, each at its current exact time; a baseline flight whose event is now withheld or a lower bound is dropped and listed (`dropped`) |
+| `events` | each event as exact, bound or withheld (with the reason), beside the same event on the other baseline flights of the family (launched before or after this one): the flights the frozen thresholds file names, each at its current exact time; a baseline flight whose event is now withheld or a lower bound is dropped and listed (`dropped`) |
 | `overlay_checks` | consistency checks on the overlay readings; flags only, they never change a value |
 | `plan_vs_actual` | derived event times against the archived SpaceX nominal timeline |
 | `orbit_truth` | the state after SECO propagated to an orbit and compared with GCAT elements, only where SECO is exact; the result is a range from display rounding and a verdict of "not contradicted" or "not determinable" with the reason; otherwise not assessed |
@@ -185,8 +185,8 @@ section says so, and it is listed under the known limits below). Sections:
 
 The dynamic pressure in `telemetry.json` and `telemetry.csv` stays on USSA76, because the frozen
 anomaly thresholds and the gated events (Max Q) were computed with it. The sounding-based density
-appears only in `insights.json`. Its Max Q time is a window (`t_window`: the samples where the
-sounding q is within 1 percent of its peak) and the difference from the telemetry Max Q is a range
+appears only in `insights.json`. Its Max Q time is a window (`t_window`: around the peak of the
+sounding q, the contiguous run of samples within 1 percent of its peak) and the difference from the telemetry Max Q is a range
 (`t_delta_range_s`), because the q curve is flat near its peak (the windows span <!-- gen:maxq_window -->2 to 8 s<!-- /gen:maxq_window --> on the committed runs); the single highest
 sample `t` is not more precise than the window. The 1 percent level was set in the round 19 fixes,
 after the round 18 review had measured those plateaus.
@@ -194,7 +194,7 @@ after the round 18 review had measured those plateaus.
 Each `insights.json` records `telemetry_sha256`, the hash of the `telemetry.json` it was built
 from. Re-running the pipeline on a run deletes its old `insights.json`; `flightreplay bundle`
 copies insights only when the hash matches (otherwise it warns and leaves them out), and the viewer
-shows insights only when the hash matches the telemetry it loaded. `trends` and the past-flight
+shows insights only when the hash matches the telemetry it loaded. `trends` and the baseline-flight
 columns also depend on the other runs, so `flightreplay insights` should be run over all runs
 after any of them changes (verify_all.py does this). Known limits of the insights are listed under
 Limitations.
@@ -459,8 +459,9 @@ speed (Earth-relative, which is close to airspeed because the atmosphere turns w
 the overlay altitude and the US Standard Atmosphere 1976. The q curve is flat near its peak: at
 SpaceX's time the derived q is already <!-- gen:q_at_spacex -->96.9 to 98.7 percent<!-- /gen:q_at_spacex --> of its maximum, and shifting the
 altitude by 1 km up or down moves the highest q sample by <!-- gen:alt_shift -->0 to 8 s (the larger move of the two per run, highest q sample; ss14 and ss15 move 8 s, ss13 0 s)<!-- /gen:alt_shift -->. The plain argmax sat on the atmosphere model's 11 km
-kink, so after comparing with the references flightreplay switched to reporting the window where q
-is within 1 percent of its peak. That choice was made post hoc, after seeing the comparison. The
+kink, so after comparing with the references flightreplay switched to reporting a window around the
+peak: the contiguous run of samples within 1 percent of its peak. That choice was made post hoc, after
+seeing the comparison. <!-- gen:maxq_outside -->On the committed runs, f9b T+73, nrol T+64 and T+65 and ss14 T+61 are also within 1 percent of the peak but outside the window, up to 7 s from it, because q dips below 99 percent between them and the peak; a rule that kept every sample within 1 percent would move those Max Q times<!-- /gen:maxq_outside -->. The
 event time is the window midpoint rounded half up to a whole second (<!-- gen:maxq_half -->f9a, f9b, nrol, ng25 and ss14 have windows with an even number of samples, so their times are 0.5 s after the exact midpoint; on exact midpoints Falcon Max Q is 1.5 to 5.5 s late and Starship 4 to 10.5 s late<!-- /gen:maxq_half -->;
 the figures below and the anomaly flags use the rounded times), and its value is the maximum q inside the window (labelled
 "window maximum"), not q at the midpoint. Against the host callouts, which are upper bounds
@@ -656,7 +657,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1159 tests.
+Test suite: 1189 tests.
 
 <!-- verify_all:end -->
 
@@ -968,8 +969,7 @@ error; it is fixed in the current code.
   frozen, so their bounds now come from the gap that this leaves. Every Falcon stage 1 peak speed
   of the current outputs is an at least bound: <!-- gen:stage1_peaks -->f9a at least 8000 km/h at T+151 (gap of 12 s without read speed (T+359..371) could hide a higher value); f9b at least 8012 km/h at T+151 (gap of 30 s without read speed (T+361..391) could hide a higher value); nrol at least 6111 km/h at T+135 (gap of 12 s without read speed (T+120..132) within 10 s of the event); old23 at least 7996 km/h at T+149 (gap of 25 s without read speed (T+391..416) could hide a higher value); ng25 at least 6092 km/h at T+137 (gap of 26 s without read speed (T+350..376) could hide a higher value); u432 at least 7960 km/h at T+369 (a read value of 7956 at T+150 lies within 2 percent of the maximum but outside its window (T+358..T+373): the overlay can drift by that much, so the time of the maximum is not determined)<!-- /gen:stage1_peaks -->.
 - Apogee time on a flat plateau (round 10, N2, listed, not detected). The altitude is shown in
-  whole km on Falcon, so stage 1 apogee is a plateau of 10 to 16 s and its time is the middle
-  of the plateau. A full freeze of both gauges on that plateau that resumes smoothly cannot be
+  whole km on Falcon, so stage 1 apogee is a plateau of <!-- gen:apogee_plateau -->16 to 30 s (read samples at the highest whole km: f9a 20, f9b 16, nrol 23, old23 30, ng25 26 and u432 28 s); half a plateau is 8 to 15 s<!-- /gen:apogee_plateau -->, and its time is the middle of the plateau. A full freeze of both gauges on that plateau that resumes smoothly cannot be
   told from the real plateau: <!-- gen:f9b_plateau -->on f9b the real speed also stays within 1 km/h for 10 s there (7194 x2, 7193 x6, 7194 x2 at T+255 to 264) at 114 km; the reported apogee is 114 km at T+4:21<!-- /gen:f9b_plateau -->. Red team
   `f9b__apogee_stage1__freeze_k11_a-7` (11 s frozen at 7196 km/h and 113 km from T+253) moves
   the apogee time from T+261 to T+267 (value 114 km unchanged), at exit 0. Apogee times on a
@@ -1188,10 +1188,10 @@ error; it is fixed in the current code.
 - `plan_vs_actual` compares against SpaceX pre-launch nominal timelines. Differences of a few
   seconds are expected and are not errors of the flight or of the tool. Max Q is biased late
   (see above).
-- `trends` and the past-flight columns in `events` rest on the same thin baselines as the anomaly
+- `trends` and the baseline-flight columns in `events` rest on the same thin baselines as the anomaly
   check (Starship: 2 normal flights). Lower bounds and withheld events are shown as such and are
   not treated as exact points: a baseline flight whose event is now withheld or a lower bound is
-  left out of the past-flight median and named in `dropped`, so many events have no baseline.
+  left out of the baseline median and named in `dropped`, so many events have no baseline.
 
 ## Repository layout
 

@@ -24,7 +24,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = "data/INPUTS.sha256"
 # sha256 of data/INPUTS.sha256; edited by hand only (round 22), never by --write
-PINNED_SHA256 = "42f124a9d3f2ce044248f62dbcc508770a49a6c3028f944da4eee4ba10b08e49"
+PINNED_SHA256 = "7f376807654b8394967820b2477eef5abae0edec82809fcae0e5ec36bf495f4c"
 GLOBS = (
     "data/glyphs/*",               # the glyph readings of each webcast (pipeline input)
     "data/launches.json",          # titles, sites and azimuths of the launches
@@ -35,6 +35,7 @@ GLOBS = (
     "crosscheck/callouts.json",    # frozen caption callout snapshot
     "data/anomaly_thresholds.json",  # also pinned by its own hash in flightreplay/anomaly.py
     "data/MEDIA.json",             # round 25 (critic 2 L1): the media list and hashes media_check trusts
+    "crosscheck/gcat_orbits.json",  # round 26 (critic 3 L4): the GCAT orbit the orbit check compares with
 )
 
 

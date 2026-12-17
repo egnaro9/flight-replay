@@ -25,7 +25,8 @@ M = [
     ("h05_prose_silent", RF, '        raise ProseMismatch("the frozen holdout has no wrong values, but the README goes on to describe them")', '        return "no wrong values"'),
     ("h06_prose_error_swallowed", RF, "            unknown.append(f\"{name} ({e})\")", "            pass"),
     # rt08 typed GCAT orbit
-    ("o01_gcat_orbit", OC, '"gcat": {"perigee_km": 245, "apogee_km": 256,', '"gcat": {"perigee_km": 255, "apogee_km": 266,'),
+    # round 26 (critic 3 L4): the GCAT orbit moved to crosscheck/gcat_orbits.json
+    ("o01_gcat_orbit", "crosscheck/gcat_orbits.json", '"perigee_km": 245,\n      "apogee_km": 256,', '"perigee_km": 255,\n      "apogee_km": 266,'),
     # L2 pre-cutoff state
     ("o02_alt_read_fitted", OC, "        out[\"pre_cutoff_alt_read_km\"] = sorted({round(float(x), 1) for x in ra})", "        out[\"pre_cutoff_alt_read_km\"] = [round(hkm, 1)]"),
     ("o03_speed_range_median", OC, "        out[\"pre_cutoff_speed_range_kmh\"] = [round(float(post.speed_kmh.min()), 1), round(float(post.speed_kmh.max()), 1)]", "        out[\"pre_cutoff_speed_range_kmh\"] = [round(vE * 3600, 1)] * 2"),

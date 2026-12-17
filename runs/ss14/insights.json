@@ -194,7 +194,7 @@
     "median_t": null,
     "n": 0,
     "names": [],
-    "note": "no past-flight statistics for this event",
+    "note": "no baseline-flight statistics for this event",
     "offset_s": null,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[liftoff|booster]",
     "status": "no baseline",
@@ -221,7 +221,7 @@
      "ss13",
      "ss15"
     ],
-    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 baseline flights, treat as weak evidence",
     "offset_s": 6.0,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[max_q|booster]",
     "status": "thin baseline (n=2)",
@@ -321,7 +321,7 @@
      "ss13",
      "ss15"
     ],
-    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 baseline flights, treat as weak evidence",
     "offset_s": 3.5,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[stage_sep|ship]",
     "status": "thin baseline (n=2)",
@@ -386,7 +386,7 @@
      "ss13",
      "ss15"
     ],
-    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 past flights, treat as weak evidence",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; only 2 baseline flights, treat as weak evidence",
     "offset_s": 16.5,
     "source": "data/anomaly_thresholds.json families.starship.event_stats[seco|ship]",
     "status": "thin baseline (n=2)",

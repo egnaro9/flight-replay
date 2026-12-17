@@ -1727,8 +1727,9 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
     """Flight events from derived tracks: list of {key, label, t, value, vehicle, method}.
 
     value: max_q in kPa; meco, stage_sep, ses1, seco, peak_speed in km/h; apogee
-    in km. max_q also has "window": [t_start, t_end], the span where q is within 1
-    percent of the peak; its t is the window midpoint and its value is the maximum
+    in km. max_q also has "window": [t_start, t_end], the contiguous run of usable
+    samples around the peak where q is within 1 percent of the peak (a sample within
+    1 percent beyond a dip below 99 percent is outside it); its t is the window midpoint and its value is the maximum
     of q inside the window ("value_is": "window maximum"), which need not occur at
     t. A MECO time in attrs["meco_t"] of the first-stage track (set by the pipeline
     from the untrimmed stack readings) takes precedence over detection. Only events

@@ -293,12 +293,12 @@ def test_node_readout():
     assert lower["title"] == "Apogee" and lower["lines"][0] == "T+1:19"
     assert any("at least 120.4 km" in x for x in lower["lines"])
     assert any("window cut short" in x for x in lower["lines"])
-    assert "+3.5 s vs median of 2 past flights (ss13, ss15), thin baseline" in lower["lines"]
+    assert "+3.5 s vs median of 2 baseline flights (ss13, ss15), thin baseline" in lower["lines"]
     assert any("at least" in x for x in out["rawLower"]["lines"])
     assert out["exact"]["lines"][0] == "T+2:30"
     assert any(x.startswith("exact") for x in out["exact"]["lines"])
-    assert "no past-flight baseline" in out["exact"]["lines"]
+    assert "no baseline flights" in out["exact"]["lines"]
     wl = out["withheld"]["lines"]
     assert any(x.startswith("withheld") and "overlay frozen" in x for x in wl)
-    assert "no past-flight baseline" in wl
+    assert "no baseline flights" in wl
     assert not any("T+" in x for x in wl)

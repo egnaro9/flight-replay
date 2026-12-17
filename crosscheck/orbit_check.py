@@ -25,13 +25,11 @@ from flightreplay import numeric
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MU, OMEGA, RE_EQ = 398600.4418, 7.2921159e-5, 6378.137
+# round 26 (critic 3 L4): the catalogue orbit is read from a pinned data file (data/INPUTS.sha256)
+_GCAT = json.load(open(os.path.join(ROOT, "crosscheck", "gcat_orbits.json"), encoding="utf-8"))
 CASES = {
-    "f9b": {"mission": "Starlink 15-18", "cospar": "2026-246", "inc_deg": 70.00, "southbound": True,
-            "gcat": {"perigee_km": 245, "apogee_km": 256, "inc_deg": 70.00, "epoch": "2026 Nov 1 (GCAT orbit date ODate)",
-                     "source": "https://planet4589.org/space/gcat/tsv/cat/satcat100k.tsv (rows 2026-246A..)",
-                     # round 20 (R19-8): say what this is; the cached data/orbit rows are launch rows
-                     "provenance": "literal typed in from the GCAT satellite catalog; not in data/orbit (whose launch row for 2026-246 lists 135 x 271 km); used by no verdict"},
-            },
+    "f9b": {"mission": "Starlink 15-18", "cospar": "2026-246", "inc_deg": _GCAT["f9b"]["inc_deg"],
+            "southbound": True, "gcat": _GCAT["f9b"]["gcat"]},
 }
 SKIPPED = {
     "f9a": "USSF-627: military payload, stage 2 telemetry not shown in the webcast",

@@ -21,7 +21,7 @@ from . import trends
 
 SCHEMA = "flightreplay-insights/1"
 ROUND_DIGITS = 3
-MIN_BASELINE = 2          # fewer remaining past flights than this: "no baseline"
+MIN_BASELINE = 2          # fewer remaining baseline flights than this: "no baseline"
 THIN_BASELINE = 2         # exactly this many: "thin baseline (n=2)"
 THRESHOLDS_REL = "data/anomaly_thresholds.json"
 TAG_EXACT = "exact"
@@ -136,7 +136,7 @@ def _past(ctx, key, vehicle, t, tag):
     }
     st = ctx["event_stats"].get("%s|%s" % (key, vehicle))
     if not isinstance(st, dict):
-        out["note"] = ctx["baseline_note"] or "no past-flight statistics for this event"
+        out["note"] = ctx["baseline_note"] or "no baseline-flight statistics for this event"
         return out
     names = st.get("names") if isinstance(st.get("names"), list) else []
     times = st.get("times") if isinstance(st.get("times"), list) else []
@@ -187,7 +187,7 @@ def _past(ctx, key, vehicle, t, tag):
     else:
         notes.append("event time withheld, no offset")
     if len(pairs) == THIN_BASELINE:
-        notes.append("only 2 past flights, treat as weak evidence")
+        notes.append("only 2 baseline flights, treat as weak evidence")
     out["note"] = "; ".join(notes)
     return out
 

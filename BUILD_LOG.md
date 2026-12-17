@@ -1421,3 +1421,53 @@ Results on fix-c2 (55ecdd4):
   its insights entry carries one) got a test, and it is now caught (1159 tests). r25 24/24,
   r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
 - GitHub CI on 55ecdd4: all four jobs pass.
+
+## Cold critic 3 (Dec 17, on fix-c2 03a94ac): NOT APPROVED (0 high, 3 medium, 4 low)
+
+A fresh critic with only the goal, the risks and the files. It reran `--check --quick` (32/32),
+pytest (1159 passed), the full CI run (34/34) and the c2, r22, r24 and r25 planted bugs (all
+caught), planted 11 viewer bugs of its own (3 caught) and tampered five ways (two not caught: an
+edit to the viewer badge, and a README number edited together with a renewed lock).
+- M1: hud.js, globe.js and the flight model in app.js were only text-tested; hiding the "not fully
+  assessed" or "unavailable" badge, dropping "LOW CONF", bare keys in toasts and globe labels, raw
+  values on the end card and a speed gauge reading the raw array all survived.
+- M2: the Max Q window is the contiguous run around the peak, but the README and a docstring said
+  "the samples within 1 percent of the peak"; nrol T+64 and 65, f9b T+73 and ss14 T+61 are within
+  1 percent and outside the window.
+- M3: the README said the stage 1 apogee plateau is 10 to 16 s; the committed runs show 16 to 30 s.
+- L1: "past flights" in the viewer and README include baseline flights launched later.
+- L2: whole-km altitudes were printed as "114.0 km", and a derived Max Q was labelled "exact".
+- L3: data/README_NUMBERS.lock had no second pin.
+- L4: the GCAT orbit compared by crosscheck/orbit_check.py was a literal in the code, not pinned.
+
+## Cold critic 3 fixes (Dec 17; Claude, at the owner's request; branch fix-c3)
+
+1. M1: the flight model moved from app.js to `viewer/flight.js`. `tests/test_c3_fixes.py` runs
+   hud.js, globe.js and flight.js under node with a small DOM stand-in (`tests/viewer_shim`) on
+   every viewer data file, with the real anomaly result and five made-up ones, and checks the text
+   a viewer user sees against values computed from the data file: the badge in every state, the
+   low-confidence and "unavailable" lines of the info panel, the timeline flags, every toast and
+   globe label, the end card cells and both gauges at every whole second (blank where a status
+   withholds the value, and the upper stage blank before staging).
+2. M2: the README, the physics docstring and the viewer comment say "the contiguous run of samples
+   within 1 percent of its peak"; a generated README sentence (`maxq_outside`) lists the samples
+   within 1 percent outside the window.
+3. M3: the plateau figure is generated (`apogee_plateau`) from the read samples at the highest whole
+   km of each Falcon stage 1.
+4. L1: the viewer, the insights notes and the README say "baseline flights".
+5. L2: an altitude read as whole km is printed without a decimal (event labels, toasts, end card,
+   event panel); the panel says "gated, derived from overlay speed and altitude (USSA76)" for Max Q.
+6. L3: a test pins the sha256 of data/README_NUMBERS.lock.
+7. L4: the GCAT orbit is in `crosscheck/gcat_orbits.json`, which is in the inputs manifest;
+   INPUTS.sha256 and its pin are renewed. orbit_check.json is unchanged.
+
+Tests: `tests/test_c3_fixes.py`. Planted bugs: `dev/mut/mutants_c3.py`.
+
+Results on fix-c3 (before the commit):
+- `verify_all.py --quick` (write mode), lock renewed and pinned, test count updated; pytest 1189 passed.
+  `--check --quick` on a copy of the tree: 31 of 32 steps pass; the other is the clean-tree step,
+  which needs the commit.
+- Planted bugs: c3 23/23 (all of the critic's surviving viewer bugs reproduced and caught), c2 23/23,
+  r25 24/24, r24 27/27, r22 30/30, r20 25/25, r19 21/21; base00 passes in each. Two older planted
+  bugs pointed at code that moved (r23 o01 at the GCAT orbit, now in crosscheck/gcat_orbits.json;
+  r21 n04 at the end card number); both were repointed and are caught.

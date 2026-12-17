@@ -93,13 +93,13 @@ def test_end_card_on_every_committed_flight():
 
 
 def test_end_card_peak_altitude_on_f9b_and_ss15():
-    """f9b has an exact stage 1 apogee (114.0 km) before a higher stage 2 bound; ss15 a booster bound
+    """f9b has an exact stage 1 apogee (114 km) before a higher stage 2 bound; ss15 a booster bound
     before the ship's. The card must show the higher, bounded one."""
     out = _node(NODE_END_ALL % json.dumps(["data/f9b.json", "data/ss15.json"]))
     ap = {run[5:-5]: next(c for c in out[run] if c["key"] == "apogee") for run in out}
-    assert ap["f9b"]["vehicle"] == "stage2" and ap["f9b"]["text"]["value"] == "at least 151.0"
+    assert ap["f9b"]["vehicle"] == "stage2" and ap["f9b"]["text"]["value"] == "at least 151"
     assert "largest read sample at" in ap["f9b"]["text"]["sub"]
-    assert ap["ss15"]["vehicle"] == "ship" and ap["ss15"]["text"]["value"] == "at least 193.0"
+    assert ap["ss15"]["vehicle"] == "ship" and ap["ss15"]["text"]["value"] == "at least 193"
 
 
 # Reviewer's x08, x09: the results table, rebuilt from the committed results, without running verify_all
@@ -430,7 +430,7 @@ def test_event_value_text_says_inferred():
 
 
 def test_globe_labels_and_toasts_use_the_event_value_text():
-    app = (ROOT / "viewer" / "app.js").read_text()
+    app = (ROOT / "viewer" / "flight.js").read_text()   # round 26: buildFlight moved to flight.js
     evs = (ROOT / "viewer" / "events.js").read_text()   # round 25: the event list moved to events.js
     assert "ev.valueText = eventValueText(ev);" in evs and "buildEvents(raw, family, tStart, tEnd)" in app
     assert "function eventValueText" not in app + evs    # one definition, in readout.js

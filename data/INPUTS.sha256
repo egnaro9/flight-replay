@@ -1,5 +1,6 @@
 # sha256 of every pipeline input and outside reference file (scripts/inputs_manifest.py)
 1a1a5814ca1267464ab3e5d2d7e2fcbea2561746a3b1e68dbdb047d3535dcc9c  crosscheck/callouts.json
+87e911f4eef88c8a60809b57e09a272de2ba463e85cfc5ddc84d1598c0c114dd  crosscheck/gcat_orbits.json
 67bbaadec3573567991b08194e5b5d6f19783b813e1cc13e288b460a2dde96e6  crosscheck/spacex/f9a.json
 6662dd2893b865a11db06eb927fb903a978b600a9e5d9a27c24757e255f2cf0c  crosscheck/spacex/f9b.json
 eee56a485b7be13f9445dba297e9bb4e4182a99bdb0d2ccd96657ee6b7de0119  crosscheck/spacex/ng25.json

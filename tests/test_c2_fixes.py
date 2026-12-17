@@ -169,7 +169,10 @@ def test_event_panel_says_inferred(viewer_events):
 def test_app_uses_events_module():
     app = (ROOT / "viewer" / "app.js").read_text()
     assert "from './events.js'" in app
-    assert "buildEvents(raw, family, tStart, tEnd)" in app
+    # round 26 (critic 3 M1): the flight model moved to flight.js, which app.js imports
+    flight = (ROOT / "viewer" / "flight.js").read_text()
+    assert "from './events.js'" in flight and "buildEvents(raw, family, tStart, tEnd)" in flight
+    assert "from './flight.js'" in app
     assert "eventItems(F.events, F.insights" in app
     assert "acceptInsights(doc, await sha256Hex(" in app
     assert "insightsMatch" not in app and "INSIGHTS_SCHEMA" not in app
@@ -286,10 +289,10 @@ console.log(JSON.stringify(out));
 
 def test_past_line_names_dropped_peers():
     r = _node(NODE_PAST)
-    assert r["none"] == ("no past-flight baseline: 2 baseline flights left out "
+    assert r["none"] == ("no baseline flights: 2 baseline flights left out "
                          "(nrol now withheld, ng25 now a lower bound (T+149 s))")
-    assert r["cmp"] == "+2.0 s vs median of 3 past flights (a, b, c); 1 baseline flight left out (nrol now withheld)"
-    assert r["plain"] == "+2.0 s vs median of 3 past flights (a, b, c)"
+    assert r["cmp"] == "+2.0 s vs median of 3 baseline flights (a, b, c); 1 baseline flight left out (nrol now withheld)"
+    assert r["plain"] == "+2.0 s vs median of 3 baseline flights (a, b, c)"
 
 
 # L1: MEDIA.json is pinned; L2: the Flight 14 commit times ---------------------------------------------

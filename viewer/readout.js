@@ -153,7 +153,7 @@ function clockShort(t) {
 const VALUE_BOUND = new Set(['peak_speed', 'apogee']);
 
 // Round 25 (R24 L7): two event times are less exact than a whole second suggests. Max Q is the
-// middle of the window where q is within 1 percent of its peak, and it is biased late (README, "Max
+// middle of the contiguous run around the peak where q is within 1 percent of it, and it is biased late (README, "Max
 // Q is late"); an apogee that is not a bound is the middle of a flat plateau of whole-km readings.
 // Every place that prints such a time says "about" and names why (timingNote).
 const APPROX_TIME = new Set(['max_q', 'apogee']);
@@ -166,9 +166,13 @@ export function timingNote(key, bound, win) {
   return w + 'biased late';
 }
 
+// Round 26 (critic 3 L2): an altitude read as a whole number of km is printed without a decimal
+// ("114 km", not "114.0 km", which claims a tenth the overlay never showed).
+function kmText(x) { return Number.isInteger(x) ? fmtThousands(x) : x.toFixed(1); }
+
 export function endCardText(c, vehicleLabel) {
   if (!c || c.withheld) return { value: 'withheld', unit: '', sub: 'not reported, see warnings' };
-  const num = c.digits === 0 ? fmtThousands(c.value) : c.value.toFixed(c.digits);
+  const num = c.digits === 0 ? fmtThousands(c.value) : c.key === 'apogee' ? kmText(c.value) : c.value.toFixed(c.digits);
   const value = (c.bound ? 'at least ' : '') + num;
   let when = clockShort(c.t);
   if (c.bound) when = (VALUE_BOUND.has(c.key) ? 'largest read sample at ' : 'at or after ') + when;
@@ -190,7 +194,7 @@ export function eventValueText(ev) {
     switch (ev.key) {
       case 'max_q': v = ev.value.toFixed(1) + ' kPa'; break;
       case 'meco': case 'seco': case 'peak_speed': v = fmtThousands(ev.value) + ' km/h'; break;
-      case 'apogee': v = ev.value.toFixed(1) + ' km'; break;
+      case 'apogee': v = kmText(ev.value) + ' km'; break;
       default: v = '';
     }
   }
@@ -206,6 +210,7 @@ export function eventValueText(ev) {
 // says it in words.
 function isBound(ev) { return !!ev && ev.bound != null; }
 function isInferred(ev) { return !!ev && typeof ev.basis === 'string' && ev.basis.indexOf('inferred') === 0; }
+function isDerived(ev) { return !!ev && typeof ev.basis === 'string' && ev.basis.indexOf('derived') === 0; }
 
 export function flagText(ev) {
   if (!ev) return '';
@@ -242,6 +247,7 @@ export function fmtT(t) {
 function valueText(key, value) {
   const u = EVENT_UNITS[key];
   if (!u || !isNum(value)) return '';
+  if (key === 'apogee') return kmText(value) + ' ' + u[0];      // round 26 (critic 3 L2)
   return value.toFixed(u[1]) + ' ' + u[0];
 }
 
@@ -257,12 +263,12 @@ function droppedText(past) {
 function pastLine(past) {
   const dropped = droppedText(past);
   if (!past || typeof past.status !== 'string' || past.status === 'no baseline' || !isNum(past.median_t)) {
-    return 'no past-flight baseline' + (dropped ? ': ' + dropped : '');
+    return 'no baseline flights' + (dropped ? ': ' + dropped : '');
   }
   const n = isNum(past.n) ? past.n : 0;
   const names = Array.isArray(past.names) ? ' (' + past.names.join(', ') + ')' : '';
   const thin = past.status.indexOf('thin') === 0 ? ', thin baseline' : '';
-  const tail = 'median of ' + n + ' past flights' + names + thin;
+  const tail = 'median of ' + n + ' baseline flights' + names + thin;
   const tail2 = tail + (dropped ? '; ' + dropped : '');
   if (!isNum(past.offset_s)) return 'no offset: ' + tail + ' is ' + fmtT(past.median_t) + (dropped ? '; ' + dropped : '');
   const o = past.offset_s;
@@ -295,7 +301,10 @@ export function eventInfo(ev, ins) {
       lines.push('lower bound: at least ' + (vt || fmtT(t)));
       if (reason) lines.push('reason: ' + reason);
     } else if (tag === 'exact') {
-      const head = inferred ? 'gated, inferred from overlay speed' : 'exact';
+      // round 26 (critic 3 L2): a derived value (Max Q) is not a reading; say what it is computed from
+      const derivedV = !inferred && (isDerived(ev) || isDerived(ins));
+      const head = inferred ? 'gated, inferred from overlay speed'
+        : derivedV ? 'gated, derived from overlay speed and altitude (USSA76)' : 'exact';
       lines.push(vt ? head + ': ' + vt : head);
       // round 25 (R24 L7): "exact" is about the gate, not the time; say how loose the time is
       const note = timingNote(key, false, ev.window);

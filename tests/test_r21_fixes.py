@@ -102,7 +102,7 @@ def test_viewer_sampling_holds_and_never_bridges():
 
 
 def test_app_and_charts_use_the_evidence_sampling():
-    app = (ROOT / "viewer" / "app.js").read_text()
+    app = (ROOT / "viewer" / "flight.js").read_text()   # round 26: the flight model moved to flight.js
     assert "v.sample = (key, tt) => interpAt(d, key, v.fidx(tt));" in app
     assert "evidenceMax(d, 'speed_kmh')" in app and "evidenceMax(d, 'alt_km')" in app
     assert "evidenceMax(d, 'q_kpa')" in app
