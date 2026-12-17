@@ -253,7 +253,8 @@ MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_c3", "for the cold critic 3 fixes"),
                 ("mutants_c4", "for the cold critic 4 fixes"),
                 ("mutants_c5", "for the cold critic 5 fixes"),
-                ("mutants_c6", "for the cold critic 6 fixes"))
+                ("mutants_c6", "for the cold critic 6 fixes"),
+                ("mutants_c7", "for the cold critic 7 fixes"))
 
 
 def mutant_lists(root):

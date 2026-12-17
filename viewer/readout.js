@@ -42,7 +42,9 @@ function withheld(def, why) {
   return { key: def.key, label: def.label, unit: def.unit, value: null, status: why, text: 'withheld (' + why + ')' };
 }
 function shown(def, value, status) {
-  return { key: def.key, label: def.label, unit: def.unit, value, status, text: value.toFixed(def.digits) + ' ' + def.unit };
+  // round 30 (critic 7 L1): an altitude read as a whole number of km is printed without a decimal
+  const text = def.key === 'alt_km' ? kmText(value) : value.toFixed(def.digits);
+  return { key: def.key, label: def.label, unit: def.unit, value, status, text: text + ' ' + def.unit };
 }
 
 function direct(def, d, i, statusKey) {
@@ -235,6 +237,28 @@ export function nextCaption(ev) {
   if (!ev) return '';
   return 'NEXT: ' + [String(ev.short || ''), whenText(ev), isInferred(ev) ? 'inferred' : '']
     .filter(Boolean).join(' ');
+}
+
+// Round 30 (critic 7 L2): the "now" caption and the pop-up notices carry the same qualifiers as the
+// flags and the NEXT caption: a bound, "inferred" for engine events, and "about" with its reason for
+// the two event times that are less exact than a whole second suggests.
+function titleSaysBound(ev) { return /\bAT (LEAST|OR AFTER)\b/i.test(String(ev.title || '')); }
+function qualifiers(ev) {
+  const q = [];
+  if (isBound(ev) && !titleSaysBound(ev)) q.push(VALUE_BOUND.has(ev.key) ? 'lower bound' : 'time is a lower bound');
+  if (isInferred(ev)) q.push('inferred');
+  if (approxTime(ev.key, isBound(ev))) q.push('time approximate');
+  return q;
+}
+
+export function nowCaption(ev) {
+  if (!ev) return '';
+  return [String(ev.title || '')].concat(qualifiers(ev)).filter(Boolean).join(', ');
+}
+
+export function toastWhen(ev) {
+  if (!ev || !isNum(ev.t)) return '';
+  return [whenText(ev), timingNote(ev.key, isBound(ev), ev.window)].filter(Boolean).join(', ');
 }
 
 export function fmtT(t) {

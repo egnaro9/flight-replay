@@ -1,6 +1,6 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
 
-import { endCardText, flagText, flagTitle, nextCaption } from './readout.js';
+import { endCardText, flagText, flagTitle, nextCaption, nowCaption, toastWhen } from './readout.js';
 import { modelSpans } from './track.js';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
@@ -516,7 +516,8 @@ export class Hud {
       }
       else if (!ev.quiet && !next) next = ev;
     }
-    let capNow = now ? now.title : (t < 0 ? 'COUNTDOWN' : '');
+    // round 30 (critic 7 L2): the caption carries the event's qualifiers, as the NEXT caption does
+    let capNow = now ? nowCaption(now) : (t < 0 ? 'COUNTDOWN' : '');
     if (now && now.key === 'liftoff' && t < 0) capNow = 'COUNTDOWN';
     this._text('capNow', $('cap-now'), capNow);
     this._text('capNext', $('cap-next'), next ? nextCaption(next) : '');
@@ -637,7 +638,7 @@ export class Hud {
     el.className = 'toast glass';
     el.style.setProperty('--c', ev.color || '#54c7ff');
     el.innerHTML = '<b>' + esc(ev.title) + '</b>' + (ev.valueText ? '<span>' + esc(ev.valueText) + '</span>' : '') +
-      '<em>' + fmtClock(ev.t, false) + '</em>';
+      '<em>' + esc(toastWhen(ev) || fmtClock(ev.t, false)) + '</em>';   // round 30 (critic 7 L2)
     box.appendChild(el);
     this.toasts.push({ el, born: isNum(wall) ? wall : this.wall, key: '' });
   }

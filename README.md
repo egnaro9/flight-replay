@@ -72,7 +72,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1267 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1291 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
@@ -111,7 +111,7 @@ SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sh
   on readings from the same launches it was tuned on, so it says how well the known fault kinds are
   caught, not how the cleaning does on new faults or new launches.
 - **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
-  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py`, 24 for the round 25 fixes in `dev/mut/mutants_r25.py`, 23 for the cold critic 2 fixes in `dev/mut/mutants_c2.py`, 23 for the cold critic 3 fixes in `dev/mut/mutants_c3.py`, 25 for the cold critic 4 fixes in `dev/mut/mutants_c4.py`, 25 for the cold critic 5 fixes in `dev/mut/mutants_c5.py` and 29 for the cold critic 6 fixes in `dev/mut/mutants_c6.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py`, 24 for the round 25 fixes in `dev/mut/mutants_r25.py`, 23 for the cold critic 2 fixes in `dev/mut/mutants_c2.py`, 23 for the cold critic 3 fixes in `dev/mut/mutants_c3.py`, 25 for the cold critic 4 fixes in `dev/mut/mutants_c4.py`, 25 for the cold critic 5 fixes in `dev/mut/mutants_c5.py`, 29 for the cold critic 6 fixes in `dev/mut/mutants_c6.py` and 19 for the cold critic 7 fixes in `dev/mut/mutants_c7.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
   The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
   parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
@@ -662,7 +662,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1267 tests.
+Test suite: 1291 tests.
 
 <!-- verify_all:end -->
 

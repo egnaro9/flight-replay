@@ -117,7 +117,7 @@ def test_flags_and_next_caption_on_every_viewer_file():
 
 def test_hud_uses_the_qualified_texts():
     hud = (ROOT / "viewer" / "hud.js").read_text()
-    assert "import { endCardText, flagText, flagTitle, nextCaption } from './readout.js';" in hud
+    assert "import { endCardText, flagText, flagTitle, nextCaption, nowCaption, toastWhen } from './readout.js';" in hud   # round 30 adds two
     assert "s.textContent = flagText(ev);" in hud and "el.title = flagTitle(ev);" in hud
     assert "this._text('capNext', $('cap-next'), next ? nextCaption(next) : '');" in hud
     assert "el.className = 'tl-flag' + (ev.bound != null ? ' bound' : '');" in hud

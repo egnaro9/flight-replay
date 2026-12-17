@@ -30,8 +30,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCK = os.path.join("data", "README_NUMBERS.lock")
 BLOCK = re.compile(r"<!-- verify_all:begin -->.*?<!-- verify_all:end -->", re.S)
 GEN = re.compile(r"<!-- gen:([a-z0-9_]+) -->(.*?)<!-- /gen:\1 -->", re.S)
+# round 30 (critic 7 L3): the per-row csv files too, so a quick check notices an edited mutation row
 OUTPUT_GLOBS = ("runs/*/telemetry.json", "runs/*/telemetry.csv", "runs/*/insights.json",
-                "crosscheck/*.json", "validation/results/*.json")
+                "crosscheck/*.json", "validation/results/*.json", "validation/results/*.csv")
 
 
 def paragraphs(text):

@@ -24,7 +24,7 @@ M = [
     ("k12_caption", RM, " Its meter titled G shows the derived acceleration, not a G read from the overlay (this overlay shows none); the current viewer titles it ACCEL and shows any overlay G under it.", ""),
     # L1: media by first bytes, pinned hiding rules
     ("m01_png_magic_gone", MC, "(b\"\\x89PNG\\r\\n\\x1a\\n\", ", "("),
-    ("m02_magic_unused", MC, "            return magic_media(fh.read(256))", "            return False"),
+    ("m02_magic_unused", MC, "            if magic_media(fh.read(256)):\n                return True", "            if False:\n                return True"),
     ("m03_ftyp_gone", MC, "            or head[4:8] == b\"ftyp\"\n", ""),
     ("m04_svg_gone", MC, "            or b\"<svg\" in head[:256].lower())", "            )"),
     ("c01_css_hide_ec_s", CSS, ".gauge.model .g-tag { opacity: 1; }", ".gauge.model .g-tag { opacity: 1; }\n.ec-s { display: none; }"),

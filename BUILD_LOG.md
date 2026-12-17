@@ -1598,3 +1598,38 @@ Results on fix-c6 (before the push):
   committed sample has a numeric overlay G with another status; the new test catches it), c5 25/25,
   c4 25/25, c3 23/23, c2 23/23, r25 24/24, r24 27/27 (m03 rewritten for the new media_files line),
   r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
+
+## Cold critic 7 (Dec 17, on fix-c6 640dd99): APPROVED (0 high, 0 medium, 6 low)
+
+A fresh critic approved fix-c6 on its first look: `--check --quick` 32/32, 1267 tests with 0 skipped,
+CI green with the full check (34/34), planted bugs c6 29/29, c5 25/25, c4 25/25, c3 23/23, 13 of its
+own 14 caught, and more than 30 README figures recomputed. Its six low findings were fixed at the
+owner's request (next section), so a fresh critic reviews the result.
+
+1. L1: the chart header and the hover readout printed whole-km altitudes with a decimal ("162.0 km").
+2. L2: the "now" caption and the pop-up notices left out "inferred", "about" and its reason.
+3. L3: `--check --quick` did not cover `validation/results/*.csv` (an edited mutation row passed).
+4. L4: media_check did not see a picture embedded in a text file as a data: URI.
+5. L5: the viewer's "[threshold at the 3 s floor]" note had no test (its planted bug x02 survived).
+6. L6: the planted-bug snapshot was not a git checkout, so base00 ran 1266 tests and skipped one.
+
+## Cold critic 7 fixes (Dec 17; Claude, at the owner's request; branch fix-c7)
+
+1. L1: the hover readout prints an altitude read as a whole number of km without a decimal (as the
+   end card does), and the chart header uses the gauge's whole-km rule (`wholeKmAt`).
+2. L2: the "now" caption is the event title with its qualifiers (`nowCaption`: "inferred", "time
+   approximate", and "lower bound" where the title does not say "at least" already), and a pop-up
+   notice gives the time as the flags do (`toastWhen`: "about T+01:04, q window ..., biased late",
+   "at or after ...", "lower bound, largest read sample at ...").
+3. L3: the README lock's output hash covers `validation/results/*.csv`; a test checks that the csv
+   rows add up to the json summaries. The two mutation logs in `validation/results/` were deleted:
+   nothing had written them since an early commit and their counts (1531/1589) were stale.
+4. L4: a text file that holds a picture or video as a data: URI (a base64 payload or an inline SVG)
+   counts as a media file and must be listed in data/MEDIA.json; no tracked file holds one.
+5. L5: a node test of the info panel with made-up flags checks that only a floor-bound flag names the
+   3 s floor.
+6. L6: `run_mutants.py` makes its snapshot a git checkout (git init and add), so base00 runs the whole
+   suite; a base00 run that skips a test is reported SKIPS and the list fails.
+
+Tests: `tests/test_c7_fixes.py`. Planted bugs: `dev/mut/mutants_c7.py` (mutants_c6 m02 rewritten for
+the new media check line).

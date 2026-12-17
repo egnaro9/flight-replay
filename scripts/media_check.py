@@ -13,11 +13,15 @@ figures of results outside docs/ (dev/gate/plots, Dec 4) were deleted; every oth
 must be listed with its sha256 and, outside docs/, with "current": true and a "what" note, since
 nothing there carries a caption.
 
+Round 30 (critic 7 L4): a text file that holds a picture or video as a data: URI counts as a media
+file too (EMBEDDED), so a picture cannot escape the list by being pasted into a page.
+
     python scripts/media_check.py    # exit 1 on any problem
 """
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -43,12 +47,31 @@ def magic_media(head):
             or b"<svg" in head[:256].lower())
 
 
+# Round 30 (critic 7 L4): a picture or video can also sit inside a text file (HTML, Markdown, CSS, JS)
+# as a data: URI. A file that holds one counts as a media file: it must be listed like any other.
+# The pattern needs the payload itself (32 or more base64 characters, or an inline SVG), so code
+# that only names the scheme is not a media file.
+EMBEDDED = re.compile(rb"data:(?:image|video)/[a-z0-9.+-]+(?:;[a-z0-9=._-]+)*"
+                      rb"(?:;base64,[A-Za-z0-9+/]{32}|,\s*(?:%3Csvg|<svg))", re.I)
+EMBED_SCAN_MAX = 64 * 1024 * 1024
+
+
+def embedded_media(data):
+    return EMBEDDED.search(data) is not None
+
+
 def _is_media(root, rel):
     if rel.lower().endswith(MEDIA_EXT):
         return True
+    path = os.path.join(root, rel)
     try:
-        with open(os.path.join(root, rel), "rb") as fh:
-            return magic_media(fh.read(256))
+        with open(path, "rb") as fh:
+            if magic_media(fh.read(256)):
+                return True
+            if os.path.getsize(path) > EMBED_SCAN_MAX:
+                return False
+            fh.seek(0)
+            return embedded_media(fh.read())
     except OSError:
         return False
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pytest_cache"}

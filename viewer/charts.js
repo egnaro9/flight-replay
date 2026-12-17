@@ -1,10 +1,11 @@
 // flightreplay viewer - 2D canvas sparkline charts (static layer cached, playhead layer per frame).
-import { isNum, clamp, fmtInt, niceCeil } from './hud.js';
+import { isNum, clamp, fmtInt, niceCeil, wholeKmAt } from './hud.js';
 import { readout, fmtT, isEvidence } from './readout.js';
 
-const DEFS = [
+export const DEFS = [   // exported for the tests (round 30)
   { key: 'speed_kmh', title: 'SPEED', unit: 'km/h', fmt: (v) => fmtInt(v) },
-  { key: 'alt_km', title: 'ALTITUDE', unit: 'km', fmt: (v) => v.toFixed(1), model: true },
+  // round 30 (critic 7 L1): a whole-km reading (and a value between two) shows no decimal, as on the gauge
+  { key: 'alt_km', title: 'ALTITUDE', unit: 'km', fmt: (x, v, t) => (wholeKmAt(v, t) ? fmtInt(x) : x.toFixed(1)), model: true },
   { key: 'proper_g', title: 'ACCELERATION', unit: 'g', fmt: (v) => v.toFixed(2), dots: 'g_overlay' },
   { key: 'q_kpa', title: 'DYNAMIC PRESSURE', unit: 'kPa', fmt: (v) => v.toFixed(1) },
 ];
@@ -237,7 +238,7 @@ export class Charts {
       const val = hidden ? null : v.sample(def.key, t);
       let txt = '--';
       if (val != null) {
-        txt = def.fmt(val);
+        txt = def.fmt(val, v, t);
         const y = this._y(c, val);
         ctx.fillStyle = v.color;
         ctx.globalAlpha = 0.25;
