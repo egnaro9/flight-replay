@@ -282,6 +282,9 @@ def assess(doc, name, docs_or_thresholds, peers=None):
     # events the pipeline kept only as a lower bound (data hole next to them) are not compared
     bound = {(e.get("key"), e.get("vehicle")) for e in (doc.get("events") or [])
              if isinstance(e, dict) and e.get("bound")}
+    # round 27 (critic 4 M1): an event flag says how its time was obtained (inferred, derived)
+    basis = {(e.get("key"), e.get("vehicle")): e.get("basis") for e in (doc.get("events") or [])
+             if isinstance(e, dict)}
     seen = set()
     for (key, vehicle), t in sorted(flight_events.items(),
                                     key=lambda kv: (kv[1], str(kv[0]))):
@@ -321,6 +324,7 @@ def assess(doc, name, docs_or_thresholds, peers=None):
                 "baseline_spread": st["spread"], "threshold": st["threshold"],
                 "deviation": dev, "baseline_names": list(st["names"]),
                 "baseline_times": list(st["times"]),
+                "basis": basis_tag(basis.get((key, vehicle))),
                 "n": st["n"],
                 "floor_bound": floor_bound,
                 "confidence": ("low" if st["n"] <= LOW_CONF_MAX_N or floor_bound
@@ -458,11 +462,23 @@ def flag_warning(flag):
     return line
 
 
+def basis_tag(basis):
+    """Short form of an event's basis for flag text (round 27, critic 4 M1): 'inferred from
+    speed' or 'derived from speed and altitude'; None for a read or clock time."""
+    b = str(basis or "")
+    if b.startswith("inferred"):
+        return "inferred from speed"
+    if b.startswith("derived"):
+        return "derived from speed and altitude"
+    return None
+
+
 def _flag_line(flag):
     if flag.get("kind") == "event":
-        return ("anomaly: %s (%s) at %s is %+.1f s from the baseline median %.1f s "
+        how = " (%s)" % flag["basis"] if flag.get("basis") else ""
+        return ("anomaly: %s (%s) at %s%s is %+.1f s from the baseline median %.1f s "
                 "(%s; threshold %.1f s)"
-                % (flag["key"], flag["vehicle"], _fmt_t(flag["t"]), flag["deviation"],
+                % (flag["key"], flag["vehicle"], _fmt_t(flag["t"]), how, flag["deviation"],
                    flag["baseline_median"], ", ".join(flag["baseline_names"]),
                    flag["threshold"]))
     return ("anomaly: %s %s %s to %s deviates by %.1f at %s (baseline median %.1f, "

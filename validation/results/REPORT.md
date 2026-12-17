@@ -102,7 +102,7 @@ Engine events (MECO, hot staging, SES-1, SECO, boostback) are inferred from the 
 | Starship Flight 14 | stage_sep | T+2:29 | inferred from speed | T+2:22 | - |  |
 | Starship Flight 14 | boostback_start | - | - | T+2:27 | - | booster readout hidden during boostback (overlay shows only the ship) |
 | Starship Flight 14 | boostback_end | - | - | T+3:07 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 14 | seco | T+8:26 | inferred from speed | T+8:11 | - | Flight 14: measured cutoff is 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo |
+| Starship Flight 14 | seco | T+8:26 | inferred from speed | T+8:11 | - | Flight 14: inferred cutoff (from the speed trend) is 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo |
 | Starship Flight 15 | max_q | T+1:04 | derived q | T+0:58 | T+1:03 | derived q at the SpaceX time is 96.9 percent of its peak |
 | Starship Flight 15 | meco | at or after T+2:19 | inferred from speed | T+2:19 | - | lower bound: the displayed cutoff can only be delayed by an overlay hold, so no difference from the plan is given |
 | Starship Flight 15 | stage_sep | T+2:25 | inferred from speed | T+2:21 | T+2:31 |  |
@@ -171,5 +171,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1189 tests.
+Test suite: 1221 tests.
 

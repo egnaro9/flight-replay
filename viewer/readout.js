@@ -263,7 +263,12 @@ function droppedText(past) {
 function pastLine(past) {
   const dropped = droppedText(past);
   if (!past || typeof past.status !== 'string' || past.status === 'no baseline' || !isNum(past.median_t)) {
-    return 'no baseline flights' + (dropped ? ': ' + dropped : '');
+    // round 27 (critic 4 L1): one baseline flight is not "no baseline flights"
+    const k = past && isNum(past.n) ? past.n : 0;
+    const nm = past && Array.isArray(past.names) && past.names.length ? ' (' + past.names.join(', ') + ')' : '';
+    const head = k === 1 ? '1 baseline flight' + nm + ', too few to compare'
+      : k > 1 ? k + ' baseline flights' + nm + ', no comparison made' : 'no baseline flights';
+    return head + (dropped ? (k > 0 ? '; ' : ': ') + dropped : '');
   }
   const n = isNum(past.n) ? past.n : 0;
   const names = Array.isArray(past.names) ? ' (' + past.names.join(', ') + ')' : '';

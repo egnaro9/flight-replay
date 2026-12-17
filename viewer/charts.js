@@ -1,6 +1,6 @@
 // flightreplay viewer - 2D canvas sparkline charts (static layer cached, playhead layer per frame).
 import { isNum, clamp, fmtInt, niceCeil } from './hud.js';
-import { readout, fmtT } from './readout.js';
+import { readout, fmtT, isEvidence } from './readout.js';
 
 const DEFS = [
   { key: 'speed_kmh', title: 'SPEED', unit: 'km/h', fmt: (v) => fmtInt(v) },
@@ -209,7 +209,9 @@ export class Charts {
         ctx.globalAlpha = 0.55;
         let k = 0;
         for (let i = 0; i < v.n; i++) {
-          if (!isNum(o[i]) || v.t[i] < from) continue;
+          // round 27 (critic 4 L2): overlay G only where its status is evidence and read
+          if (!isNum(o[i]) || v.t[i] < from || !isEvidence(v.d, def.dots, i) ||
+              (Array.isArray(v.d.g_status) && v.d.g_status[i] !== 'read')) continue;
           if ((k++ % 4) !== 0) continue;
           ctx.beginPath();
           ctx.arc(this._x(c, v.t[i]), this._y(c, o[i]), 1.1, 0, Math.PI * 2);

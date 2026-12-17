@@ -1,6 +1,7 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
 
 import { endCardText, flagText, flagTitle, nextCaption } from './readout.js';
+import { modelSpans } from './track.js';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -11,6 +12,16 @@ export function fmtInt(x) {
   const r = Math.round(x);
   const s = String(Math.abs(r)).replace(/\B(?=(\d{3})+$)/g, ',');
   return (r < 0 ? '-' : '') + s;
+}
+
+// True when the altitude at mission time tt rests only on whole-km readings (round 27, critic 4 L3):
+// the sample at or before tt and, between samples, the one after it.
+export function wholeKmAt(v, tt) {
+  const a = v && v.d && Array.isArray(v.d.alt_km) ? v.d.alt_km : null;
+  const f = v ? v.fidx(tt) : -1;
+  if (!a || f < 0) return false;
+  const i = Math.min(v.n - 1, Math.floor(f)), j = Math.min(v.n - 1, i + 1);
+  return Number.isInteger(a[i]) && (f - i <= 1e-9 || Number.isInteger(a[j]));
 }
 
 export function niceCeil(x) {
@@ -333,8 +344,9 @@ export class Hud {
           }
           if (f.kind === 'event') {
             if (f.floor_bound) tail += ' [threshold at the 3 s floor]';
+            // round 27 (critic 4 M1): say when the flagged time is inferred or derived, not read
             h += '<li>' + esc(String(f.key || '')) + ' (' + esc(String(f.vehicle || '')) + ') at T+' +
-              esc(String(f.t)) + ' s is ' + (f.deviation > 0 ? '+' : '') + esc(String(f.deviation)) +
+              esc(String(f.t)) + ' s' + (f.basis ? ' (' + esc(String(f.basis)) + ')' : '') + ' is ' + (f.deviation > 0 ? '+' : '') + esc(String(f.deviation)) +
               ' s from the baseline median ' + esc(String(f.baseline_median)) + ' s (threshold ' +
               esc(String(f.threshold)) + ' s; ' + esc((f.baseline_names || []).join(', ')) + ')' +
               tail + '</li>';
@@ -379,9 +391,30 @@ export class Hud {
       for (const f of F.fills) {
         if (!f) continue;
         const v = F.byId[f.vehicle];
+        // round 27 (critic 4 L4): t_a and t_b are the read samples on both sides; the modelled
+        // samples are the ones between them (the README's span), so both are shown
+        let inner = null;
+        if (v && isNum(f.t_a) && isNum(f.t_b)) {
+          const st = Array.isArray(v.d.alt_status) ? v.d.alt_status : [];
+          const ts = v.t.filter((tt, i) => tt > f.t_a && tt < f.t_b && st[i] === 'model');
+          if (ts.length) inner = [ts[0], ts[ts.length - 1]];
+        }
+        const ends = (isNum(f.t_a) ? fmtClock(f.t_a, false) : '?') + ' and ' + (isNum(f.t_b) ? fmtClock(f.t_b, false) : '?');
         h += '<li>' + esc(v ? v.label : String(f.vehicle || '?')) + ': ' +
-          (isNum(f.t_a) ? fmtClock(f.t_a, false) : '?') + ' to ' + (isNum(f.t_b) ? fmtClock(f.t_b, false) : '?') +
+          (inner ? fmtClock(inner[0], false) + ' to ' + fmtClock(inner[1], false) + ', between the read samples at ' + ends
+            : 'between the read samples at ' + ends) +
           (f.kind ? ' (' + esc(f.kind) + ')' : '') + '</li>';
+      }
+      h += '</ul>';
+    }
+    // round 27 (critic 4 M2): every span the globe draws dimmed as a model, with why
+    const mspans = [];
+    for (const v of F.vehicles) for (const sp of modelSpans(v)) mspans.push([v, sp]);
+    if (mspans.length) {
+      h += '<h3>DIMMED ON THE GLOBE</h3><p>Not read from the overlay; an altitude gap is drawn as a straight line.</p><ul>';
+      for (const [v, sp] of mspans) {
+        h += '<li>' + esc(v.label) + ': ' + fmtClock(sp.t_a, false) + ' to ' + fmtClock(sp.t_b, false) +
+          ' (' + esc(sp.why.join(', ')) + ')</li>';
       }
       h += '</ul>';
     }
@@ -493,7 +526,8 @@ export class Hud {
       const sp = shown ? v.sample('speed_kmh', t) : null;
       const al = shown ? v.sample('alt_km', t) : null;
       setGauge(p.sp, sp, F.speedMax, sp == null ? '' : fmtInt(sp));
-      setGauge(p.al, al, F.altMax, al == null ? '' : (al >= 1000 ? fmtInt(al) : al.toFixed(1)));
+      // round 27 (critic 4 L3): a whole-km reading (and a value between two) shows no decimal
+      setGauge(p.al, al, F.altMax, al == null ? '' : (al >= 1000 || wholeKmAt(v, t) ? fmtInt(al) : al.toFixed(1)));
       const model = al != null && v.status('alt_status', t) === 'model';
       if (p.al.model !== model) { p.al.el.classList.toggle('model', model); p.al.model = model; }
 

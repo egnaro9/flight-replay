@@ -1,12 +1,13 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { modelMask, bridgeGaps } from './track.js';
 
 const R_KM = 6371;
 const DEG = Math.PI / 180;
 const TRAIL_N = 30;          // trail length in mission seconds
 const SMOOTH_HALF = 4;       // render-only altitude smoothing: centred 9 s window, applied twice
-const MODEL_DIM = 0.45;      // relative opacity of modelled-altitude spans
+const MODEL_DIM = 0.45;      // relative opacity of modelled spans (altitude or ground track, or altitude not read)
 const R_COAST = 1.0008, R_GROUND = 1.0016;
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
@@ -467,8 +468,8 @@ export class Globe {
   _makeTV(v) {
     const n = v.n, d = v.d;
     const lat = Array.isArray(d.lat) ? d.lat : [], lon = Array.isArray(d.lon) ? d.lon : [];
-    const altA = Array.isArray(d.alt_km) ? d.alt_km : [], st = Array.isArray(d.alt_status) ? d.alt_status : [];
-    const dirs = new Float32Array(n * 3), alt = new Float32Array(n), arc = new Float32Array(n), model = new Uint8Array(n);
+    const altA = Array.isArray(d.alt_km) ? d.alt_km : [];
+    const dirs = new Float32Array(n * 3), arc = new Float32Array(n);
 
     // Render-only altitude: the overlay reads integer km above 100 km, which
     // shows as a staircase once exaggerated. Smooth per contiguous run; the
@@ -476,8 +477,11 @@ export class Globe {
     const raw = new Float32Array(n);
     for (let i = 0; i < n; i++) raw[i] = isNum(altA[i]) ? Math.max(0, altA[i]) : NaN;
     const sm = smoothRuns(smoothRuns(raw, SMOOTH_HALF), SMOOTH_HALF);
+    // round 27 (critic 4 M2): straight across an altitude gap, not held; gaps and modelled
+    // altitude or ground track are dimmed (track.js, tested in tests/test_c4_fixes.py)
+    const alt = bridgeGaps(sm), model = modelMask(d, n);
 
-    let lastAlt = 0, acc = 0, havePrev = false;
+    let acc = 0, havePrev = false;
     for (let i = 0; i < n; i++) {
       if (isNum(lat[i]) && isNum(lon[i])) {
         llToVec(lat[i], lon[i], _a);
@@ -488,9 +492,6 @@ export class Globe {
         dirs[3 * i] = dirs[3 * i + 1] = dirs[3 * i + 2] = NaN;
       }
       arc[i] = acc;
-      if (sm[i] === sm[i]) lastAlt = Math.max(0, sm[i]);
-      alt[i] = lastAlt;
-      model[i] = st[i] === 'model' ? 1 : 0;
     }
     const segs = Math.max(1, n - 1);
     const colV = hexVec(v.color);

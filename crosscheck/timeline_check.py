@@ -50,7 +50,10 @@ def note(n, key, d, fam, p=None):
         return "derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound"
     if n == "ss14" and key == "seco" and d and p:
         # round 20 (R19-1): the difference and the planned time come from the files, not a literal
-        return (f"Flight 14: measured cutoff is {round(d['t'] - p[0])} s later than the planned "
+        # round 27 (critic 4 M1): the cutoff is inferred from the speed trend, not measured
+        how = ("inferred cutoff (from the speed trend)" if str(d.get("basis", "")).startswith("inferred")
+               else "measured cutoff")
+        return (f"Flight 14: {how} is {round(d['t'] - p[0])} s later than the planned "
                 f"{fmt(p[0])} in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the "
                 "cause is not in this repo")
     if d is None and n.startswith("ss") and key.startswith("boostback"):

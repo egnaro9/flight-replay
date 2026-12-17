@@ -249,7 +249,8 @@ MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_r24", "for the round 24 fixes"),
                 ("mutants_r25", "for the round 25 fixes"),
                 ("mutants_c2", "for the cold critic 2 fixes"),
-                ("mutants_c3", "for the cold critic 3 fixes"))
+                ("mutants_c3", "for the cold critic 3 fixes"),
+                ("mutants_c4", "for the cold critic 4 fixes"))
 
 
 def mutant_lists(root):
@@ -378,9 +379,13 @@ def ss14_seco(root):
     plan = _spacex_t(root, "ss14", ["starship engine cutoff"])
     names = ", ".join(f"{n} at {t:g} s" for n, t in zip(f["baseline_names"], f["baseline_times"]))
     kmax = f["deviation"] / max(1.0, f["baseline_spread"])
-    return (f"Ship SECO at {_clk(f['t'])} ({f['t']:g} s) is {f['deviation']:g} s after the baseline median "
+    # round 27 (critic 4 M1): the flagged time is inferred from the speed trend, not a measured cutoff
+    inf = str(f.get("basis") or "").startswith("inferred")
+    how = ", inferred from the speed trend, not engine telemetry" if inf else ""
+    cut = "inferred cutoff" if inf else "measured cutoff"
+    return (f"Ship SECO at {_clk(f['t'])} ({f['t']:g} s{how}) is {f['deviation']:g} s after the baseline median "
             f"{f['baseline_median']:g} s ({names}; threshold {f['threshold']:g} s). SpaceX's archived timeline "
-            f"(`crosscheck/spacex/ss14.json`) planned the cutoff at {_clk(plan)}, so the measured cutoff is "
+            f"(`crosscheck/spacex/ss14.json`) planned the cutoff at {_clk(plan)}, so the {cut} is "
             f"about {f['t'] - plan:g} s later than Flight 14's own plan as well as the baseline. The deviation "
             f"is {f['deviation'] / f['threshold']:.1f} times the threshold and the flag holds for any K below "
             f"{kmax:g}")
@@ -830,3 +835,60 @@ def apogee_plateau(root):
 
 
 RENDER.update({"maxq_outside": maxq_outside, "apogee_plateau": apogee_plateau})
+
+
+# Round 27 (cold critic 4 L4): clock spans and the booster tail after MECO come from the runs.
+def _none_runs(doc, vehicle, name):
+    """Contiguous runs (t0, t1) of samples whose column `name` is null (1 s steps)."""
+    t, x = _col(doc, vehicle, name)
+    out = []
+    for ti, xi in zip(t, x):
+        if xi is None:
+            if out and ti - out[-1][1] <= 1:
+                out[-1][1] = ti
+            else:
+                out.append([ti, ti])
+    return [tuple(r) for r in out]
+
+
+def sep_gaps(root):
+    """The first stage 2 gap without read speed on f9b and ng25, as clock spans."""
+    parts = []
+    for n in ("f9b", "ng25"):
+        runs = _none_runs(_tel(root, n), "stage2", "speed_kmh")
+        if not runs:
+            raise ProseMismatch(f"{n}: stage 2 has no gap without read speed")
+        parts.append(_span(*runs[0]))
+    return " and ".join(parts)
+
+
+def sep_gaps_s(root):
+    parts = []
+    for n in ("f9b", "ng25"):
+        a, b = _none_runs(_tel(root, n), "stage2", "speed_kmh")[0]
+        parts.append(f"T+{a:g} to T+{b:g}")
+    return " and ".join(parts)
+
+
+def booster_tail(root):
+    """Seconds from the Starship booster MECO (exact or lower bound) to its last read speed before
+    the first gap after it."""
+    tails = {}
+    for n in STARSHIP:
+        doc = _tel(root, n)
+        e = _ev(doc, "meco", "booster") or _ev(doc, "meco", "booster", withheld=True)
+        if e is None or e.get("t") is None:
+            raise ProseMismatch(f"{n}: no booster MECO time")
+        t, x = _col(doc, "booster", "speed_kmh")
+        after = [ti for ti, xi in zip(t, x) if ti > e["t"] and xi is None]
+        if not after:
+            raise ProseMismatch(f"{n}: booster speed has no gap after MECO")
+        last = max(ti for ti, xi in zip(t, x) if ti < after[0] and xi is not None)
+        tails[n] = last - e["t"]
+    vals = sorted(set(tails.values()))
+    span = f"{vals[0]:g} s" if len(vals) == 1 else f"{vals[0]:g} to {vals[-1]:g} s"
+    every = " on every run" if len(vals) == 1 else ""
+    return f"{span} after MECO{every} ({_join([f'{n} {k:g} s' for n, k in tails.items()])})"
+
+
+RENDER.update({"sep_gaps": sep_gaps, "sep_gaps_s": sep_gaps_s, "booster_tail": booster_tail})

@@ -1471,3 +1471,49 @@ Results on fix-c3 (before the commit):
   r25 24/24, r24 27/27, r22 30/30, r20 25/25, r19 21/21; base00 passes in each. Two older planted
   bugs pointed at code that moved (r23 o01 at the GCAT orbit, now in crosscheck/gcat_orbits.json;
   r21 n04 at the end card number); both were repointed and are caught.
+
+## Cold critic 4 (Dec 17, on fix-c3 172f87b): NOT APPROVED (0 high, 2 medium, 5 low)
+
+Report: REPORT_critic4.md in the owner's shared folder (not in the repository).
+- M1: Flight 14's SECO is inferred from the speed trend, but the README sentence and the timeline
+  note called it the "measured cutoff", and the anomaly warnings and viewer flag lines did not say
+  inferred.
+- M2: the globe held the last altitude across a missing span and dimmed only alt_status 'model': the
+  ss15 booster boostback (altitude not read T+140 to 189, track_status 'model' T+143 to 190) was
+  drawn flat at 56.4 km at full brightness, then jumped to 87.5 km; the info panel listed only the
+  ship fill.
+- L1: the viewer said "no baseline flights" when there was one (ss15 Max Q, staging and SECO).
+- L2: chart labels gave Max Q and the stage 1 apogee as exact times; overlay G was plotted without
+  its status.
+- L3: the altitude gauge showed whole-km readings with a decimal ("114.0").
+- L4: hand-written README spans did not match the data (separation gaps one second off at each
+  end, "3 to 4 s" booster tail that is 3 s on every run, the ship fill span shown with its read end
+  samples in the panel).
+- L5: a planted bug that makes compare_trees skip viewer/data survived.
+
+## Cold critic 4 fixes (Dec 17; Claude, at the owner's request; branch fix-c4)
+
+1. M1: event anomaly flags carry a `basis` ("inferred from speed", "derived from speed and
+   altitude"), and the warning line and the viewer flag line show it. The timeline note and the
+   generated ss14_seco sentence say "inferred cutoff" when the event basis is inferred.
+2. M2: `viewer/track.js` (pure) gives the globe its mask and altitude: a sample is drawn dimmed when
+   its altitude or ground track is modelled or its altitude was not read, and an internal altitude
+   gap is drawn as a straight line between the samples on both sides. The info panel lists every
+   dimmed span with the reason (DIMMED ON THE GLOBE).
+3. L1: one baseline flight reads "1 baseline flight (ss13), too few to compare".
+4. L2: chart notes give "Max Q window T+a to b" and "Apogee (stage1) about T+m:ss"; overlay G is
+   drawn only where its status is read (charts.py and viewer/charts.js).
+5. L3: the altitude gauge shows a whole-km reading, and a value between two, without a decimal.
+6. L4: generated README fragments `sep_gaps`, `sep_gaps_s` and `booster_tail`; the panel shows the
+   ship fill as the modelled samples between the read samples on both sides (the README's span).
+7. L5: tests that compare_trees reports a changed, new or missing viewer/data or runs file, and
+   that tree_state hashes every viewer/data file.
+
+Tests: `tests/test_c4_fixes.py`. Planted bugs: `dev/mut/mutants_c4.py`.
+
+Results on fix-c4 (before the push):
+- `verify_all.py --quick` (write mode), lock renewed and pinned, test count updated; pytest 1221 passed.
+- Planted bugs: c4 25/25 (two first survived: the gauge rule between samples, and tree_state on a
+  checkout that is not a git tree; a direct test of the gauge rule and a tree_state test on a fresh
+  git tree now catch them), c3 23/23, c2 23/23, r25 24/24, r24 27/27, r23 30/30, r22 30/30,
+  r21 30/30, r20 25/25, r19 21/21; base00 passes in each.

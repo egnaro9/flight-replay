@@ -19,7 +19,7 @@ M = [
     ("h07_flag_bare_short", HU, "      s.textContent = flagText(ev);", "      s.textContent = ev.short;"),
     ("h08_end_card_raw_value", HU, "      g += cell(esc(c.label), esc(x.value), esc(x.unit), esc(x.sub));", "      g += cell(esc(c.label), esc(String(c.value)), esc(x.unit), esc(x.sub));"),
     ("h09_speed_gauge_raw", HU, "      const sp = shown ? v.sample('speed_kmh', t) : null;", "      const sp = shown ? (v.d.speed_kmh[Math.round(t - v.t0)] ?? null) : null;"),
-    ("h10_alt_gauge_no_decimal", HU, "(al >= 1000 ? fmtInt(al) : al.toFixed(1))", "fmtInt(al)"),
+    ("h10_alt_gauge_no_decimal", HU, "(al >= 1000 || wholeKmAt(v, t) ? fmtInt(al) : al.toFixed(1))", "fmtInt(al)"),
     ("h11_upper_always_shown", HU, "      const shown = p.role === 'first' || !F.first || t >= v.showFrom - 1e-6;", "      const shown = true;"),
     ("h12_unavailable_reason_lost", HU, "        esc(String(anom.reason || 'no anomaly result in this file')) + '</p>';", "        '</p>';"),
     ("h13_flag_count_lost", HU, "      ab.textContent = 'ANOMALY' + (nFlag > 1 ? ' x' + nFlag : '') +", "      ab.textContent = 'ANOMALY' +"),

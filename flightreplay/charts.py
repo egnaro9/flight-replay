@@ -43,6 +43,9 @@ def _status_cols(d, col):
     # round 22 (R21 M2): proper g is computed from speed and altitude, like q and accel
     if col in ("proper_g", "q_kpa", "accel_g"):
         return ["speed_status", "alt_status"]
+    # round 27 (critic 4 L2): overlay G rests on its own status, as in the viewer
+    if col == "g_overlay":
+        return ["g_status"]
     return []
 
 
@@ -58,8 +61,14 @@ def evidence(d, col):
 
 def event_note(e):
     """The text written beside an event line on the speed panel. round 23 (R22 L3): events found
-    from proper g (MECO, SECO, stage separation) say "inferred", as the viewer's labels do."""
-    note = f"{e['label']} {fmt_t(e['t'])}"
+    from proper g (MECO, SECO, stage separation) say "inferred", as the viewer's labels do.
+    Round 27 (critic 4 L2): Max Q gives its window and a read apogee says "about" (its time is the
+    middle of a plateau of whole-km readings), so neither reads as an exact time."""
+    w = e.get("window")
+    if e.get("key") == "max_q" and isinstance(w, (list, tuple)) and len(w) == 2:
+        return f"Max Q window {window_text(w)}"
+    about = " about" if e.get("key") == "apogee" and not e.get("bound") else ""
+    note = f"{e['label']}{about} {fmt_t(e['t'])}"
     if str(e.get("basis") or "").startswith("inferred"):
         note += " inferred"
     return note
@@ -97,6 +106,12 @@ def png_text(path, key=DATA_KEY):
             break
         i += 12 + n
     return None
+
+
+def window_text(w):
+    """A Max Q window as "T+1:10 to 1:11" (one time when both ends are the same second)."""
+    a, b = fmt_t(w[0]), fmt_t(w[1])
+    return a if a == b else f"{a} to {b[2:]}"
 
 
 def fmt_t(x, _=None):
@@ -145,7 +160,7 @@ def _proof_chart(tracks, events, title, out_png):
         axes[2].plot(t, evidence(d, "proper_g"), color=col, lw=1.2, alpha=0.9, label=f"{name} proper")
         axes[2].plot(t, evidence(d, "accel_g"), ":", color=col, lw=1.0, alpha=0.9, label=f"{name} kinematic")
         if not overlay_done and "g_overlay" in d and d["g_overlay"].notna().any():
-            axes[2].plot(t, d["g_overlay"], ".", color="k", ms=3, label="overlay G")
+            axes[2].plot(t, evidence(d, "g_overlay"), ".", color="k", ms=3, label="overlay G")
             overlay_done = True
         axes[3].plot(t, evidence(d, "q_kpa"), color=col, lw=1.3, alpha=0.9, label=name)
     for k, e in enumerate(sorted(events, key=lambda x: x["t"])):
@@ -157,7 +172,7 @@ def _proof_chart(tracks, events, title, out_png):
                          textcoords="offset points", fontsize=7, va="top", color=col)
         if e["key"] == "max_q" and e.get("value") is not None:
             axes[3].plot([e["t"]], [e["value"]], "o", color="k", ms=5)
-            axes[3].annotate(f"Max Q {fmt_t(e['t'])}, {e['value']:.1f} kPa", (e["t"], e["value"]),
+            axes[3].annotate(f"{event_note(e)}, peak {e['value']:.1f} kPa", (e["t"], e["value"]),
                              xytext=(8, -4), textcoords="offset points", fontsize=9, va="top")
     axes[2].axhline(0, color="0.6", lw=0.6)
     for ax, lab in zip(axes, ("Speed (km/h)", "Altitude (km)", "Acceleration (g)",
