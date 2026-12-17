@@ -714,7 +714,7 @@ def render(acc, hold, tl, orb, mg, mc, br, passed, names):
                  f"(the {orb['pre_cutoff_speed_n']} read samples run from {lo:.0f} to {hi:.0f} km/h) at {alt_txt} "
                  f"(a line fit through the window gives {orb['alt_km']:.1f} km). Published first orbit of the payloads (GCAT satellite catalog): {orb['published']['perigee_km']} x "
                  f"{orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg; these figures are typed into "
-                 "crosscheck/orbit_check.py from the GCAT satellite catalog, are not in the cached launch rows, and no verdict uses them.\n")
+                 "crosscheck/gcat_orbits.json from the GCAT satellite catalog, are not in the cached launch rows, and no verdict uses them.\n")
     else:
         L.append(f"State after SECO from the overlay: {orb['speed_after_seco_kmh']:.0f} km/h at {orb['alt_km']:.1f} km, flight path angle {orb['gamma_deg']} deg. "
                  f"Published first orbit of the payloads (GCAT): {orb['published']['perigee_km']} x {orb['published']['apogee_km']} km at {orb['published']['inc_deg']} deg.\n")

@@ -73,11 +73,17 @@ function gaugeHTML(label, unit, tag) {
     '<span class="g-unit">' + unit + '</span>' + (tag ? '<span class="g-tag">MODEL</span>' : '') + '</div></div>';
 }
 
-function gmeterHTML() {
-  return '<div class="gmeter"><span class="gm-title">G</span><div class="gm-body">' +
+export const IN_SAMPLE = 'This flight is one of the flights the frozen baseline was fitted on, so this check is in-sample, not an independent test.';
+
+export const GM_TITLE = 'Acceleration in g derived from speed and altitude. The white mark and OVL are the G read from the webcast overlay, where it was read.';
+
+export function gmeterHTML() {
+  // round 29 (critic 6 M1): the bar and its number are the DERIVED acceleration (proper_g), so the
+  // meter is titled ACCEL, not G; the white mark and the OVL line are the G read from the overlay
+  return '<div class="gmeter" title="' + GM_TITLE + '"><span class="gm-title">ACCEL</span><div class="gm-body">' +
     '<div class="gm-scale"><span>6</span><span>4</span><span>2</span><span>0</span></div>' +
     '<div class="gm-bar"><div class="gm-fill"></div><div class="gm-ovl"></div></div></div>' +
-    '<span class="gm-num">--</span></div>';
+    '<span class="gm-num">--</span><span class="gm-ovn">OVL --</span></div>';
 }
 
 function gaugeRefs(el) {
@@ -361,6 +367,8 @@ export class Hud {
       } else {
         h += '<p>No flags against the frozen baseline.</p>';
       }
+      // round 29 (critic 6 L4): a flight that the baseline was fitted on is not an independent test
+      if (anom.in_baseline === true) h += '<p>' + IN_SAMPLE + '</p>';
       if (ainc.length) {
         h += '<p>Not assessed (' + ainc.length + '):</p><ul>';
         for (const it of ainc.slice(0, 20)) {
@@ -444,7 +452,7 @@ export class Hud {
     this.panels.push({
       v, el, role,
       sp: gaugeRefs(gs[0]), al: gaugeRefs(gs[1]),
-      gmFill: el.querySelector('.gm-fill'), gmOvl: el.querySelector('.gm-ovl'), gmNum: el.querySelector('.gm-num'),
+      gmFill: el.querySelector('.gm-fill'), gmOvl: el.querySelector('.gm-ovl'), gmNum: el.querySelector('.gm-num'), gmOvn: el.querySelector('.gm-ovn'),
       chipEm: chip.querySelector('em'),
       off: true, active: false, gTxt: null, gFrac: null, ovl: null, follow: null,
     });
@@ -536,7 +544,10 @@ export class Hud {
       if (p.gTxt !== gTxt) { p.gmNum.textContent = gTxt; p.gTxt = gTxt; }
       const gFrac = g == null ? '0.000' : clamp(g / G_MAX, 0, 1).toFixed(3);
       if (p.gFrac !== gFrac) { p.gmFill.style.transform = 'scaleY(' + gFrac + ')'; p.gFrac = gFrac; }
-      const go = shown ? v.sample('g_overlay', t) : null;
+      // the overlay G only where it was read (round 27, critic 4 L2, as in the charts)
+      const go = shown && v.status('g_status', t) === 'read' ? v.sample('g_overlay', t) : null;
+      const ovn = 'OVL ' + (go == null ? '--' : go.toFixed(1));
+      if (p.ovn !== ovn) { p.gmOvn.textContent = ovn; p.ovn = ovn; }
       const ovl = go == null ? '' : (clamp(go / G_MAX, 0, 1) * 100).toFixed(1);
       if (p.ovl !== ovl) {
         if (ovl === '') p.gmOvl.style.opacity = '0';

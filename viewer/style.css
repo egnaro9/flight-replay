@@ -223,6 +223,7 @@ select.btn option { background: #0b111d; color: var(--ink); }
 .gm-fill { position: absolute; inset: 0; border-radius: 2px; transform-origin: 50% 100%; transform: scaleY(0); background: linear-gradient(to top, var(--vc), #ffffff 160%); box-shadow: 0 0 10px var(--vc); }
 .gm-ovl { position: absolute; left: -4px; right: -4px; height: 2px; margin-bottom: -1px; bottom: 0; background: #fff; opacity: 0; transition: opacity 0.2s; }
 .gm-num { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gm-ovn { font-size: 8px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .chip {
   pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;

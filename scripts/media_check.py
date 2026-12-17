@@ -28,7 +28,29 @@ STALE_CAPTION = ("This recording dates from Dec 4 2026 (red team round 2), befor
 
 
 MEDIA_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".tif", ".tiff", ".svg",
-             ".mp4", ".webm", ".mov", ".mkv", ".avi")
+             ".mp4", ".webm", ".mov", ".mkv", ".avi", ".apng", ".pdf", ".m4v", ".ogv", ".ogg",
+             ".heic", ".heif", ".jxl", ".eps", ".ps", ".mpg", ".mpeg", ".wmv", ".flv", ".3gp")
+
+
+def magic_media(head):
+    """Round 29 (critic 6 L1): a picture, video or PDF known by its first bytes, whatever its name."""
+    return (head.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF87a", b"GIF89a", b"%PDF-",
+                             b"II*\x00", b"MM\x00*", b"\x1aE\xdf\xa3", b"OggS", b"\xff\x0a",
+                             b"\x00\x00\x00\x0cJXL ", b"%!PS"))
+            or (head[:4] == b"RIFF" and head[8:12] in (b"WEBP", b"AVI "))
+            or head[4:8] == b"ftyp"
+            or (head[:2] == b"BM" and len(head) >= 14 and int.from_bytes(head[10:14], "little") in (26, 54, 70, 122, 138))
+            or b"<svg" in head[:256].lower())
+
+
+def _is_media(root, rel):
+    if rel.lower().endswith(MEDIA_EXT):
+        return True
+    try:
+        with open(os.path.join(root, rel), "rb") as fh:
+            return magic_media(fh.read(256))
+    except OSError:
+        return False
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
 
 
@@ -43,8 +65,8 @@ def media_files(root=ROOT):
         for d, dirs, files in os.walk(root):
             dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not x.startswith(("venv", ".venv"))]
             rels += [os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/") for f in files]
-    return sorted(r for r in rels if r.lower().endswith(MEDIA_EXT) and not r.startswith("runs/")
-                  and os.path.isfile(os.path.join(root, r)))
+    return sorted(r for r in rels if not r.startswith("runs/") and os.path.isfile(os.path.join(root, r))
+                  and _is_media(root, r))
 
 
 def problems(root=ROOT):

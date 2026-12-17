@@ -4,6 +4,7 @@ Round 19 (R18 N1): each such sentence sits between <!-- gen:NAME --> and <!-- /g
 is rendered here from the committed outputs, so `verify_all.py --check` and the test suite fail
 when the README and the outputs disagree. verify_all.py (write mode) rewrites them.
 """
+import math
 import json
 import re
 from pathlib import Path
@@ -251,7 +252,8 @@ MUTANT_LISTS = (("mutants_r9", "single-line mutants of the package"),
                 ("mutants_c2", "for the cold critic 2 fixes"),
                 ("mutants_c3", "for the cold critic 3 fixes"),
                 ("mutants_c4", "for the cold critic 4 fixes"),
-                ("mutants_c5", "for the cold critic 5 fixes"))
+                ("mutants_c5", "for the cold critic 5 fixes"),
+                ("mutants_c6", "for the cold critic 6 fixes"))
 
 
 def mutant_lists(root):
@@ -768,6 +770,8 @@ def chart_gap(root):
              for b in RUN_NAMES[i + 1:] if th[a].shape == th[b].shape]
     d, a, b = min(pairs)
     inks = [100 * ink(x) for x in px.values()]
+    # round 29 (critic 6 L5): "or more" needs the closest distance rounded DOWN (0.0105 is 0.010)
+    d = math.floor(d * 1000 + 1e-9) / 1000
     return (f"differ from each other by {d:.3f} or more (closest pair: {a} and {b}); they have "
             f"{min(inks):.1f} to {max(inks):.1f} percent of pixels off the background")
 

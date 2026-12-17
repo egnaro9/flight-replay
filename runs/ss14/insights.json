@@ -432,7 +432,7 @@
     "times": [],
     "unchecked": []
    },
-   "reason": "data ends at 190.0 km; an unpowered fall from there could reach 27301 km/h",
+   "reason": "data ends at 190 km; an unpowered fall from there could reach 27301 km/h",
    "source": "telemetry.json events",
    "t": 508.0,
    "tag": "lower bound",
@@ -781,7 +781,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "b9b31abac68131f2039874177298981d1ea86bb115066a387ac128355c331ba1",
+ "telemetry_sha256": "2803dfedf57d32a8f1318c39913affff5f2e0a70d6ca7698fd71e1a2333a4348",
  "trends": {
   "family": "starship",
   "flights": [

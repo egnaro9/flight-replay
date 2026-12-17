@@ -32,7 +32,7 @@ M = [
     # L2 media outside docs/
     ("m01_outside_unscanned", MC, '    other = [p for p in media_files(root) if not p.startswith("docs/")]', '    other = []'),
     ("m02_stale_outside_ok", MC, '                out.append((p, "not current outside docs/, where no caption is shown: delete it"))', '                pass'),
-    ("m03_runs_scanned", MC, ' and not r.startswith("runs/")\n', '\n'),
+    ("m03_runs_scanned", MC, 'if not r.startswith("runs/") and os.path.isfile', 'if os.path.isfile'),
     # L3 what "removed" counts
     ("r01_no_removed_note", VA, '    L.append(removed_note(acc.get("removed_rows", [])))\n', ''),
     # L4 upper stage engine check

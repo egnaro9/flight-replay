@@ -1554,3 +1554,47 @@ Results on fix-c5 (before the push):
 - Planted bugs: c5 25/25 (two first survived: a basis only in the insights file, and a lower bound
   with no insights file; a direct evPanelRows test now catches both), c4 25/25, c3 23/23, c2 23/23,
   r25 24/24, r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
+
+## Cold critic 6 (Dec 17, on fix-c5 8387044): NOT APPROVED (0 high, 1 medium, 5 low)
+
+Report: REPORT_critic6.md in the project's shared folder.
+- M1: the HUD meter titled "G" showed the derived proper_g, not the overlay G (nrol T+370: "-5.0"
+  while the overlay reads 5.1; ss15 shows a G with no overlay G at all). Its number, its overlay
+  mark and the q read-out ran in no test: feeding accel_g, a 5 s late or 1.1x q, or proper_g as the
+  mark passed every gate.
+- L1: CSS that hid `.ec-s` or `.tl-flag span`, and a stale `.apng` outside docs/, passed the checks.
+- L2: the README and the generated results said the GCAT orbit is typed into
+  crosscheck/orbit_check.py; it is in crosscheck/gcat_orbits.json.
+- L3: the README counts the Starship Max Q threshold (spread 1.0 s, equal to the floor) as at the
+  floor, but `floor_bound` used spread < floor.
+- L4: the viewer said "No flags against the frozen baseline" for ss15, f9b and nrol, which the
+  baseline was fitted on.
+- L5: a hand-written nrol span (T+2:00 to 2:12 against T+121 to 131), the chart distance "0.011 or
+  more" for 0.0105, "+6.0 s" in a flag line and "193.0 km" in a reason.
+
+## Cold critic 6 fixes (Dec 17; Claude, at the owner's request; branch fix-c6)
+
+1. M1: the meter is titled ACCEL (with a tooltip that says derived) and shows the overlay G on an
+   "OVL" line; the white mark and the OVL line use the overlay G only where g_status is read. The q
+   label says DYNAMIC PRESSURE (DERIVED). The README says which HUD figures are derived, and the hero
+   caption says the recording's meter titled G shows derived acceleration (Flight 15 has no overlay
+   G). A node test checks the meter number, the OVL line, the mark and the active vehicle's q on
+   every sample of every viewer flight, with the active vehicle alternating.
+2. L1: media_check also knows a picture, video or PDF by its first bytes, whatever its name, and
+   more extensions; the stylesheets' hiding rules are pinned in a test, so a new one fails.
+3. L2: both texts name crosscheck/gcat_orbits.json (pinned in data/INPUTS.sha256).
+4. L3: `floor_bound` is spread <= floor; the ss14 Max Q flag now says "threshold at the floor".
+5. L4: the anomaly result has `in_baseline`; the info panel says a baseline flight's check is
+   in-sample, not an independent test.
+6. L5: the nrol sentence refers to the generated gap; the chart distance is rounded down ("0.010 or
+   more"); flag lines give "+6 s", "63 s", "+16.5 s"; a whole-km end altitude prints "193 km".
+
+Tests: `tests/test_c6_fixes.py`. Planted bugs: `dev/mut/mutants_c6.py`.
+
+Results on fix-c6 (before the push):
+- `verify_all.py --quick` (write mode), lock renewed and pinned, test count updated; pytest 1266
+  passed, then 1267 with a test that a numeric overlay G whose status is not "read" is not shown.
+- Planted bugs: c6 29/29 (k05, showing the overlay G whatever its status, first survived because no
+  committed sample has a numeric overlay G with another status; the new test catches it), c5 25/25,
+  c4 25/25, c3 23/23, c2 23/23, r25 24/24, r24 27/27 (m03 rewritten for the new media_files line),
+  r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.

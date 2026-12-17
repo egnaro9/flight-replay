@@ -566,8 +566,10 @@ def _fall_reason(m, speeds, alts):
     v_e, h_e = speeds[-1], max(alts[-1], 0.0)
     v_max = 3.6 * math.sqrt((v_e / 3.6) ** 2 + 2.0 * G_MAX * 1000.0 * h_e)
     if v_max > m:
-        return ("data ends at %.1f km; an unpowered fall from there could reach "
-                "%.0f km/h" % (h_e, v_max))
+        # round 29 (critic 6 L5): a whole-km reading is printed as whole km ("190 km", not "190.0")
+        h_txt = ("%d" % round(h_e)) if abs(h_e - round(h_e)) < 1e-6 else ("%.1f" % h_e)
+        return ("data ends at %s km; an unpowered fall from there could reach "
+                "%.0f km/h" % (h_txt, v_max))
     return None
 
 
