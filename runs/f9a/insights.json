@@ -560,10 +560,18 @@
   "rows": [
    {
     "actual_t": 71.0,
-    "actual_tag": "exact",
+    "actual_tag": "window midpoint",
+    "actual_window": [
+     70.0,
+     71.0
+    ],
     "event": "max_q",
-    "note": "planned time is from the published sequence (approximate), not a measurement",
+    "note": "planned time is from the published sequence (approximate), not a measurement; window T+70.0..71.0 s (flat plateau midpoint, biased late)",
     "offset_s": 4.0,
+    "offset_window_s": [
+     3.0,
+     4.0
+    ],
     "planned_t": 67,
     "planned_text": "Max Q (moment of peak mechanical stress on the rocket)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/f9a.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -573,9 +581,11 @@
    {
     "actual_t": 150.0,
     "actual_tag": "exact",
+    "actual_window": null,
     "event": "meco",
     "note": "planned time is from the published sequence (approximate), not a measurement",
     "offset_s": 5.0,
+    "offset_window_s": null,
     "planned_t": 145,
     "planned_text": "1st stage main engine cutoff (MECO)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/f9a.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -585,9 +595,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "stage_sep",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 149,
     "planned_text": "1st and 2nd stages separate",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/f9a.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -597,9 +609,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "ses1",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 156,
     "planned_text": "2nd stage engine starts (SES-1)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/f9a.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -611,7 +625,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "0599099f183b3eddba4d3620bd557db4a45ef8aafcf760fa53f4a21306a492f6",
+ "telemetry_sha256": "bcf861243a0ec6fc3afd327454f2aa0bfcbb63c29ba4b7ce2fea98639ca5c42c",
  "trends": {
   "family": "falcon",
   "flights": [

@@ -538,10 +538,18 @@
   "rows": [
    {
     "actual_t": 70.0,
-    "actual_tag": "exact",
+    "actual_tag": "window midpoint",
+    "actual_window": [
+     69.0,
+     71.0
+    ],
     "event": "max_q",
-    "note": "planned time is from the published sequence (approximate), not a measurement",
+    "note": "planned time is from the published sequence (approximate), not a measurement; window T+69.0..71.0 s (flat plateau midpoint, biased late)",
     "offset_s": 3.0,
+    "offset_window_s": [
+     2.0,
+     4.0
+    ],
     "planned_t": 67,
     "planned_text": "Max Q (moment of peak mechanical stress on the rocket)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/u432.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -551,9 +559,11 @@
    {
     "actual_t": 149.0,
     "actual_tag": "exact",
+    "actual_window": null,
     "event": "meco",
     "note": "planned time is from the published sequence (approximate), not a measurement",
     "offset_s": 4.0,
+    "offset_window_s": null,
     "planned_t": 145,
     "planned_text": "1st stage main engine cutoff (MECO)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/u432.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -563,9 +573,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "stage_sep",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 148,
     "planned_text": "1st and 2nd stages separate",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/u432.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -575,9 +587,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "ses1",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 155,
     "planned_text": "2nd stage engine starts (SES-1)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/u432.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -589,7 +603,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "7df490441c5698a1eb03b2bd765b859b99688e80fffb84d829fbaec019bba128",
+ "telemetry_sha256": "c717db4816d7499f0fccb4fa43d691d4749d58ea20b6c0a7c371cab6e1ee20de",
  "trends": {
   "family": "falcon",
   "flights": [

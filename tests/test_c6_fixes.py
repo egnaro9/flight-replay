@@ -171,8 +171,7 @@ def test_q_label_and_readme_say_derived():
             "derived as well.") in FLAT
     cap = FLAT[FLAT.index("*Starship Flight 15, replayed"):]
     cap = cap[:cap.index("*", 1)]
-    assert ("Its meter titled G shows the derived acceleration, not a G read from the overlay "
-            "(this overlay shows none)") in cap
+    assert "recorded Dec 17, 2026" in cap and "docs/demo.mp4" in cap
     # the Flight 15 data has no overlay G at all, as the caption says
     for vid, v in _raw("ss15")["vehicles"].items():
         assert set(v["g_status"]) == {"absent"}, vid

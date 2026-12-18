@@ -370,7 +370,7 @@ def test_media_check_passes_on_the_tree():
     mc = _load(ROOT / "scripts" / "media_check.py", "mc_r22")
     assert mc.problems() == []
     listed = json.loads((ROOT / "data" / "MEDIA.json").read_text())
-    assert not any(v.get("current") for k, v in listed.items() if k.startswith("docs/"))   # re-record pending
+    assert all(v.get("current") is True for k, v in listed.items() if k.startswith("docs/"))
 
 
 def test_media_check_catches_an_unlisted_file(tmp_path):
@@ -383,9 +383,11 @@ def test_media_check_catches_an_unlisted_file(tmp_path):
 def test_media_check_catches_a_missing_caption(tmp_path):
     mc = _load(ROOT / "scripts" / "media_check.py", "mc_r22c")
     root = _media_tree(tmp_path)
-    r = (root / "README.md").read_text()
-    assert mc.STALE_CAPTION in r
-    (root / "README.md").write_text(r.replace(mc.STALE_CAPTION, "This recording is current"))
+    mp = root / "data" / "MEDIA.json"
+    listed = json.loads(mp.read_text())
+    for k in ("docs/hero.gif", "docs/demo.mp4"):
+        listed[k]["current"] = False
+    mp.write_text(json.dumps(listed, indent=2))
     pr = mc.problems(str(root))
     assert {p for p, _ in pr} == {"docs/hero.gif", "docs/demo.mp4"}
 

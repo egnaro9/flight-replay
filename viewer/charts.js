@@ -3,11 +3,11 @@ import { isNum, clamp, fmtInt, niceCeil, wholeKmAt } from './hud.js';
 import { readout, fmtT, isEvidence } from './readout.js';
 
 export const DEFS = [   // exported for the tests (round 30)
-  { key: 'speed_kmh', title: 'SPEED', unit: 'km/h', fmt: (v) => fmtInt(v) },
+  { key: 'speed_kmh', title: 'SPEED', unit: 'km/h', src: 'overlay', fmt: (v) => fmtInt(v) },
   // round 30 (critic 7 L1): a whole-km reading (and a value between two) shows no decimal, as on the gauge
-  { key: 'alt_km', title: 'ALTITUDE', unit: 'km', fmt: (x, v, t) => (wholeKmAt(v, t) ? fmtInt(x) : x.toFixed(1)), model: true },
-  { key: 'proper_g', title: 'ACCELERATION', unit: 'g', fmt: (v) => v.toFixed(2), dots: 'g_overlay' },
-  { key: 'q_kpa', title: 'DYNAMIC PRESSURE', unit: 'kPa', fmt: (v) => v.toFixed(1) },
+  { key: 'alt_km', title: 'ALTITUDE', unit: 'km', src: 'overlay', fmt: (x, v, t) => (wholeKmAt(v, t) ? fmtInt(x) : x.toFixed(1)), model: true },
+  { key: 'proper_g', title: 'ACCELERATION', unit: 'g', src: 'derived', fmt: (v) => v.toFixed(2), dots: 'g_overlay' },
+  { key: 'q_kpa', title: 'DYNAMIC PRESSURE', unit: 'kPa', src: 'derived', fmt: (v) => v.toFixed(1) },
 ];
 const ML = 36, MR = 5, MT = 5, MB = 3;
 
@@ -26,7 +26,7 @@ export class Charts {
     this.charts = DEFS.map((def) => {
       const el = document.createElement('div');
       el.className = 'chart';
-      el.innerHTML = '<div class="ch-head"><span class="ch-title">' + def.title + '<i>' + def.unit + '</i></span>' +
+      el.innerHTML = '<div class="ch-head"><span class="ch-title">' + def.title + '<i>' + def.unit + '</i><span class="ch-src">' + (def.src || '') + '</span></span>' +
         '<span class="ch-vals"></span></div><div class="ch-plot"><canvas></canvas><canvas></canvas></div>';
       root.appendChild(el);
       const cv = el.querySelectorAll('canvas');
@@ -237,8 +237,13 @@ export class Charts {
       const hidden = v.role === 'upper' && F.first && t < v.showFrom - 1e-6;
       const val = hidden ? null : v.sample(def.key, t);
       let txt = '--';
+      let isModel = false;
       if (val != null) {
         txt = def.fmt(val, v, t);
+        if (def.model && v.status('alt_status', t) === 'model') {
+          isModel = true;
+          txt += ' (model)';
+        }
         const y = this._y(c, val);
         ctx.fillStyle = v.color;
         ctx.globalAlpha = 0.25;
@@ -249,6 +254,7 @@ export class Charts {
         ctx.stroke();
       }
       if (s.txt !== txt) { s.el.textContent = txt; s.txt = txt; }
+      if (s.model !== isModel) { s.el.classList.toggle('ch-model', isModel); s.model = isModel; }
     }
   }
 

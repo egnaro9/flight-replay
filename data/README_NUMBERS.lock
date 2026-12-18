@@ -1,11 +1,11 @@
 # README_NUMBERS.lock: written by scripts/readme_lock.py --write; see that script.
 # A line per hand-written README paragraph: sha256, then its start.
-outputs 938acd1a570bb8444b97f35b1c47c8988af91c197bf43b29509b13894a760257
+outputs cca00787030820bbaa0f22b46e29f095d8c746929995371fe3eba205d0b8f723
 1df86ec4f254113396690e0787e431627ad887789d23c1abc06f67694cd2b769 # flightreplay
 76620742836837f94b91312dfe321d148ed1905405ee4c2581dc0c68ba967327 **Turn a SpaceX launch webcast into telemetry and an interac
 f3b8afa25c16467f46ae9e03d961eb73e4cf772734f9b21be6944d8ccf943ccd The webcast overlay shows speed, altitude and (on newer stre
 72c227145760225767a10fe4d4bde567f17156bcb0835a10ca827f6414eecb9a ![Starship Flight 15 replayed from its webcast overlay](docs
-64bade7c9cf2c9942f0bc226e4cb8a0c097c083814656d508836b1ebf1b66c2a *Starship Flight 15, replayed from numbers read off the webc
+625898d6b384b6ad9672d79e9a5d9bdfcbdc70ba66e461fb5175f595359191d5 *Starship Flight 15, replayed from numbers read off the webc
 df255bfa570c217c3486b51c2ba69526b33e97116b8b4b87bd752d55d606adf2 ## Not SpaceX data
 ed4215c237674fdb293aa199fca9537050a994208e819a5b3278355aea8c5afd flightreplay analyzes public webcast overlays. Its output is
 38a3c182d7abf8efc7cd0fd23ca5d243ac943aef03b3342f3f646dfed13385bc ## How the numbers are checked
@@ -90,9 +90,9 @@ b61919e7f65615c80cdb3d7665c56ca0bbf18f05d2368a3b4ea55d770e0b9038 Mutants the cur
 ba457f2abff203f32e3a9c0aa217ef4184595ca363d47532eb07778611ce6f8e - **Clock repeats and skips**: a repeated or skipped clock s
 2a263e599ce833d3944b5a0d5f52711f133681a9d9b2f4454a37c7579101b569 The broken-reader table shows the same pattern on full pipel
 639d5ea4c0ebc26cff8d87ece75a70c8e899a2690feafaa3debe78c91fccbe9e ## Limitations
-c420e60ab737d0020291535c4eae4d903dc4442b157f01000b0504aed8aafaf6 - Tested on nine SpaceX webcasts with the 2023 to 2026 overl
+e57add4b70156a64d1a6ae4aa7a62ac59990994f934e2ff6b65237112398ab47 - Tested on nine SpaceX webcasts with the 2023 to 2026 overl
 7f3ef696d70ad1b5a9981a889c003e30b53858e93ae00182680eff1570502d48 | drift | worst event value error | worst Max Q error | |---
-29f0e09fe38deabc90c278676b35a820c7c40cf70cc579558777c5e86d39dfa9 Measured examples (red team, exit 0): `ss15__peak_speed_boos
+21f749cbcb57400177b30281fe8770780af53b0117039b2b08d067ff94ce506e Measured examples (red team, exit 0): `ss15__peak_speed_boos
 69fee0ac12728d7e361a6de179b9b5e094fab31ab51b5ca9ebee75a9dabcc28d - v1 insights (`runs/<n>/insights.json`) are derived from `t
 e0b878e218330b9ff7876a4e3d7f5ded2c09f222ab952e2f65896f8f75436431 ## Repository layout
 6a17493797dc533b0b69d8014465b40c6d5b8e8222a60f06260d471f18e4b46a | path | purpose | |---|---| | `flightreplay/` | the package

@@ -31,7 +31,7 @@ M = [
     ("f02_sample_raw", FL, "  v.sample = (key, tt) => interpAt(d, key, v.fidx(tt));", "  v.sample = (key, tt) => { const f = v.fidx(tt); return f < 0 ? null : d[key][Math.floor(f)]; };"),
     # L1, L2: viewer/readout.js
     ("l01_past_flights", RO, "  const tail = 'median of ' + n + ' baseline flights' + names + thin;", "  const tail = 'median of ' + n + ' past flights' + names + thin;"),
-    ("l02_km_decimal", RO, "function kmText(x) { return Number.isInteger(x) ? fmtThousands(x) : x.toFixed(1); }", "function kmText(x) { return x.toFixed(1); }"),
+    ("l02_km_decimal", RO, "function kmText(x) { return x >= 100 && Number.isInteger(x) ? fmtThousands(x) : x.toFixed(1); }", "function kmText(x) { return x.toFixed(1); }"),
     ("l03_derived_called_exact", RO, "        : derivedV ? 'gated, derived from overlay speed and altitude (USSA76)' : 'exact';", "        : 'exact';"),
     # M2, M3: README fragments
     ("r01_outside_threshold", RF, "and v[\"q_kpa\"][i] >= 0.99 * e[\"value\"] and not a <= v[\"t\"][i] <= b]", "and v[\"q_kpa\"][i] >= 0.995 * e[\"value\"] and not a <= v[\"t\"][i] <= b]"),

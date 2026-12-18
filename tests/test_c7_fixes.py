@@ -129,7 +129,7 @@ def test_hover_readout_prints_whole_km_without_a_decimal(view):
     n_whole = 0
     for n in VIEWER_DATA:
         for role, t, value, text in view[n]["readout"]:
-            if float(value).is_integer():
+            if value >= 100 and float(value).is_integer():
                 n_whole += 1
                 assert text == f"{int(value):,} km", (n, role, t, text)
             else:

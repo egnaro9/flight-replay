@@ -555,10 +555,18 @@
   "rows": [
    {
     "actual_t": 68.0,
-    "actual_tag": "exact",
+    "actual_tag": "window midpoint",
+    "actual_window": [
+     67.0,
+     68.0
+    ],
     "event": "max_q",
-    "note": "planned time is from the published sequence (approximate), not a measurement",
+    "note": "planned time is from the published sequence (approximate), not a measurement; window T+67.0..68.0 s (flat plateau midpoint, biased late)",
     "offset_s": 6.0,
+    "offset_window_s": [
+     5.0,
+     6.0
+    ],
     "planned_t": 62,
     "planned_text": "Max Q (moment of peak mechanical stress on the rocket)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/nrol.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -568,9 +576,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "meco",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 130,
     "planned_text": "1st stage main engine cutoff (MECO)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/nrol.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -580,9 +590,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "stage_sep",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 134,
     "planned_text": "1st and 2nd stages separate",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/nrol.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -592,9 +604,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "ses1",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 142,
     "planned_text": "2nd stage engine starts (SES-1)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/nrol.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -604,9 +618,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "boostback_start",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 147,
     "planned_text": "Boostback burn begins",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/nrol.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -616,9 +632,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "boostback_end",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 202,
     "planned_text": "Boostback burn ends",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/nrol.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -630,7 +648,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "22e1cc6ca9cb7e97ddb507028f14f9cabd674001eda770ced92033bcdeca12a1",
+ "telemetry_sha256": "f485080578f75f1b1f4c8ad735d1e7b093bad86b8dcb93cb7d84e2b14ad9752f",
  "trends": {
   "family": "falcon",
   "flights": [

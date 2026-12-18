@@ -320,7 +320,7 @@ def _gauge_expect(raw, n, out):
             ws = want("speed_kmh", "speed_status", _thousands)
             # critic 4 L3: a whole-km reading shows no decimal
             wa = want("alt_km", "alt_status",
-                      lambda a: _thousands(a) if a >= 1000 or float(a).is_integer() else _fixed1(a))
+                      lambda a: _thousands(a) if a >= 1000 or (a >= 100 and float(a).is_integer()) else _fixed1(a))
             if shown and i >= 0 and (d.get("speed_status") or [None] * len(ts))[i] in WITHHELD:
                 withheld_seen += 1
             assert (sp_txt, al_txt) == (ws, wa), (n, vid, t)
@@ -422,7 +422,7 @@ def test_baseline_is_not_called_past_flights():
 
 # L3: the README lock is pinned a second time -------------------------------------------------------
 
-LOCK_SHA256 = "94e4f9c46a475db52da5e519f3fbf16d71681f23df363c28e52a7ea3cd8e3797"
+LOCK_SHA256 = "a4ccf8af90385241e4edcdc8e0ed66f4274b69a8b08889fee5d41f0a1a0bd55c"
 
 
 def test_readme_lock_is_pinned():

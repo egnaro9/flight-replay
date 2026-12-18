@@ -33,7 +33,7 @@ STALE_CAPTION = ("This recording dates from Dec 4 2026 (red team round 2), befor
 
 MEDIA_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".tif", ".tiff", ".svg",
              ".mp4", ".webm", ".mov", ".mkv", ".avi", ".apng", ".pdf", ".m4v", ".ogv", ".ogg",
-             ".heic", ".heif", ".jxl", ".eps", ".ps", ".mpg", ".mpeg", ".wmv", ".flv", ".3gp")
+             ".heic", ".heif", ".jxl", ".eps", ".ps", ".mpg", ".mpeg", ".wmv", ".flv", ".3gp", ".ico")
 
 
 def magic_media(head):
@@ -56,8 +56,40 @@ EMBEDDED = re.compile(rb"data:(?:image|video)/[a-z0-9.+-]+(?:;[a-z0-9=._-]+)*"
 EMBED_SCAN_MAX = 64 * 1024 * 1024
 
 
+# Polish-v1 (critic 8 L1): Jupyter notebooks (.ipynb) embed images under MIME keys such as
+# "image/png": "<base64>" (string or list of strings) without a data: URI prefix.
+IPYNB_EMBEDDED = re.compile(
+    rb'"(?:image|video)/[a-z0-9.+-]+"\s*:\s*(?:\[\s*)?"(?:[A-Za-z0-9+/]{32}|[^"]*<svg)',
+    re.I,
+)
+
+
+def _ipynb_has_media(obj):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(k, str) and k.lower().startswith(("image/", "video/")):
+                joined = "".join(v) if isinstance(v, list) and all(isinstance(x, str) for x in v) else (v if isinstance(v, str) else "")
+                compact = re.sub(r"\s+", "", joined)
+                if "<svg" in joined.lower() or (len(compact) >= 32 and re.fullmatch(r"[A-Za-z0-9+/=]+", compact)):
+                    return True
+            if _ipynb_has_media(v):
+                return True
+    elif isinstance(obj, list):
+        for item in obj:
+            if _ipynb_has_media(item):
+                return True
+    return False
+
+
 def embedded_media(data):
-    return EMBEDDED.search(data) is not None
+    if EMBEDDED.search(data) is not None or IPYNB_EMBEDDED.search(data) is not None:
+        return True
+    if data.lstrip()[:1] == b"{" and (b"image/" in data or b"video/" in data):
+        try:
+            return _ipynb_has_media(json.loads(data.decode("utf-8")))
+        except (UnicodeDecodeError, ValueError):
+            return False
+    return False
 
 
 def _is_media(root, rel):

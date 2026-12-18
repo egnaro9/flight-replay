@@ -327,10 +327,11 @@ def test_readme_says_where_the_engine_checks_run():
 
 # L4: the hero caption -----------------------------------------------------------------------------
 
-def test_hero_caption_names_the_solid_boostback():
+def test_hero_caption_describes_current_recording():
     cap = README.split("![Starship Flight 15 replayed from its webcast overlay](docs/hero.gif)")[1].split("\n\n")[1]
-    assert "It also draws the booster's boostback as a solid line, although its altitude was not read there " \
-           "and its ground track is modelled; the current globe dims that span and the info panel lists it." in cap
+    assert "recorded Dec 17, 2026" in cap
+    assert "dimmed where altitude is not read" in cap
+    assert "This recording dates from Dec 4 2026" not in cap
 
 
 # L5: plateau offsets ------------------------------------------------------------------------------

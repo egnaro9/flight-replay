@@ -9,7 +9,7 @@ the flight back on a 3D globe.
 
 ![Starship Flight 15 replayed from its webcast overlay](docs/hero.gif)
 
-*Starship Flight 15, replayed from numbers read off the webcast. Speed and the booster altitude are read; the ship altitude for <!-- gen:model_span -->273 s (T+2:20 to T+6:52)<!-- /gen:model_span --> is modelled because the overlay hides it (dotted), and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4). This recording dates from Dec 4 2026 (red team round 2), before the event gating added in rounds 7 to 21, so some of its labels are out of date: its globe labels and end card show MECO 5,845 km/h, SECO 26,508 km/h and peak altitude 193.0 km as exact values, and the booster apogee as an exact event, while the current outputs give MECO and both apogees only as lower bounds ("at least") and label MECO and SECO inferred. It also draws the booster's boostback as a solid line, although its altitude was not read there and its ground track is modelled; the current globe dims that span and the info panel lists it. Its meter titled G shows the derived acceleration, not a G read from the overlay (this overlay shows none); the current viewer titles it ACCEL and shows any overlay G under it. The viewer in this repository shows the current figures.*
+*Starship Flight 15, replayed from numbers read off the webcast in the Flight Replay viewer (recorded Dec 17, 2026). Speed and the booster altitude are read; the ship altitude for <!-- gen:model_span -->273 s (T+2:20 to T+6:52)<!-- /gen:model_span --> is modelled because the overlay hides it (dashed), the booster boostback span is dimmed where altitude is not read, and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4) | [Hero still (JPG)](docs/hero.jpg).*
 
 ## Not SpaceX data
 
@@ -72,7 +72,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1291 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1296 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
@@ -662,7 +662,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1291 tests.
+Test suite: 1296 tests.
 
 <!-- verify_all:end -->
 
@@ -750,8 +750,9 @@ error; it is fixed in the current code.
   4 strips ending at the separation. The first jump is 45 km/h against a tolerance of about 83,
   and the swapped values that are accepted then shape the history, so no continuity rule can
   catch it in general (tightening it would lock out normal flights, see the lockout below).
-  Result: exit 0, no wrong event, 2 stage 1 samples (T+163 and T+164) 93 and 120 km/h too high
-  (1.2 and 1.5 percent). Round 8 flags the exposure instead: when both sides show an integer
+  Result: exit 0, no wrong event (stage 1 MECO, stage separation and SES-1 are withheld or
+  bounded, and stage 1 speed samples T+151 to T+164 are marked frozen), with 2 stage 1 samples
+  (T+163 and T+164) 93 and 120 km/h too high (1.2 and 1.5 percent). Round 8 flags the exposure instead: when both sides show an integer
   speed around separation the run warns "N frames around separation (T+a to T+b) show an
   integer speed on both sides (stage 1 or stack, and stage 2), up to X km/h apart; a swap of the
   two speeds there cannot be detected ...", where X is the largest difference in those frames.
@@ -953,7 +954,9 @@ error; it is fixed in the current code.
   snap-back at the end of the ramp is a step the acceleration trend cannot explain, so the ship
   speeds from T+148 on are marked offset and hot staging and MECO are withheld;
   `ss14__stage_sep_ship__drift1.5_T40_R1`: booster MECO 6039 came out 6149 km/h at T+142 against
-  T+141 (an exact wrong value that only the anomaly check flags); hot staging T+149 came out
+  T+141 (reported as a lower bound, "at or after T+142, at least 6149 km/h", which the anomaly
+  check marks `bound_only` rather than flagging, while flagging the booster and ship speed
+  profiles); hot staging T+149 came out
   T+157 (+8 s) up to round 12 and is withheld since round 13 (the 75 km/h snap-back at T+155
   marks the ship speeds T+155 to 196 offset);
   `old23__meco_stage1__drift-1.5_T20_L1`: MECO 7989 came out 7869 km/h (-1.5 percent) up to
@@ -1068,11 +1071,12 @@ error; it is fixed in the current code.
   booster speed held with a 3 km/h two-value flicker for 4 to 12 strips starting 2 s after to
   10 s before the clean MECO, then 4 strips 40 km/h low; Flights 13, 14 and 15, 195 runs):
   175 booster MECOs withheld, 20 exact and wrong by up to 4 s early and 2.4 percent low; hot
-  staging 189 withheld, 6 wrong by up to 1 s and 0.95 percent. The red team repro
-  `ss14__peak_speed_booster__flat3_two_k8_jump-_a-4` gives booster MECO T+137 5902 (clean T+141
+  staging 189 withheld, 6 wrong by up to 1 s and 0.95 percent. Earlier, the red team repro
+  `ss14__peak_speed_booster__flat3_two_k8_jump-_a-4` gave booster MECO T+137 5902 (clean T+141
   6039, -4 s, -2.3 percent) and hot staging T+145 5973 (clean T+149 6118, -4 s, -2.4 percent),
   outside the grid's hot staging range, so the listed bound for this case is 4 s and 2.5
-  percent for both. Freezes of 5 s or more are handled by the frozen rule above; before round 9
+  percent for both; on rerun with the current code both booster MECO and hot staging are
+  withheld (exit 0). Freezes of 5 s or more are handled by the frozen rule above; before round 9
   they moved events by 3 to 12 s. Repeated frames that erase the
   true peak sample can move a stage 1 peak time (u432 `dup_k4`: T+369 to T+150, value within 0.05
   percent).

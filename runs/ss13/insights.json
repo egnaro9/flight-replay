@@ -696,10 +696,18 @@
   "rows": [
    {
     "actual_t": 62.0,
-    "actual_tag": "exact",
+    "actual_tag": "window midpoint",
+    "actual_window": [
+     60.0,
+     64.0
+    ],
     "event": "max_q",
-    "note": "planned time is from the published sequence (approximate), not a measurement",
+    "note": "planned time is from the published sequence (approximate), not a measurement; window T+60.0..64.0 s (flat plateau midpoint, biased late)",
     "offset_s": 4.0,
+    "offset_window_s": [
+     2.0,
+     6.0
+    ],
     "planned_t": 58,
     "planned_text": "Max Q (moment of peak aerodynamic stress on the rocket)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/ss13.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -709,9 +717,11 @@
    {
     "actual_t": 139.0,
     "actual_tag": "lower bound",
+    "actual_window": null,
     "event": "meco",
     "note": "hot staging: booster cutoff not separable from an overlay hold by speed alone; a hold can only delay the displayed cutoff",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 138,
     "planned_text": "Super Heavy MECO (most engines cut off)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/ss13.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -721,9 +731,11 @@
    {
     "actual_t": 146.0,
     "actual_tag": "exact",
+    "actual_window": null,
     "event": "stage_sep",
     "note": "planned time is from the published sequence (approximate), not a measurement",
     "offset_s": 5.0,
+    "offset_window_s": null,
     "planned_t": 141,
     "planned_text": "Hot-staging (Starship Raptor ignition and stage separation)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/ss13.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -733,9 +745,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "boostback_start",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 145,
     "planned_text": "Super Heavy boostback burn start",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/ss13.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -745,9 +759,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "boostback_end",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 183,
     "planned_text": "Super Heavy boostback burn shutdown",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/ss13.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -757,9 +773,11 @@
    {
     "actual_t": 488.0,
     "actual_tag": "exact",
+    "actual_window": null,
     "event": "seco",
     "note": "planned time is from the published sequence (approximate), not a measurement",
     "offset_s": 3.0,
+    "offset_window_s": null,
     "planned_t": 485,
     "planned_text": "Starship engine cutoff",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/ss13.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -771,7 +789,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
- "telemetry_sha256": "d0089a55f7f6498da11cc20fb1aae0b26817162aed23bb3213f0067ff7c64b87",
+ "telemetry_sha256": "b44b68ae5aa681a3b79bb7babd923e45c1a529e498a65337518cf3a182c3bda9",
  "trends": {
   "family": "starship",
   "flights": [

@@ -21,7 +21,8 @@ export function wholeKmAt(v, tt) {
   const f = v ? v.fidx(tt) : -1;
   if (!a || f < 0) return false;
   const i = Math.min(v.n - 1, Math.floor(f)), j = Math.min(v.n - 1, i + 1);
-  return Number.isInteger(a[i]) && (f - i <= 1e-9 || Number.isInteger(a[j]));
+  const whole = (x) => isNum(x) && x >= 100 && Number.isInteger(x);
+  return whole(a[i]) && (f - i <= 1e-9 || whole(a[j]));
 }
 
 export function niceCeil(x) {

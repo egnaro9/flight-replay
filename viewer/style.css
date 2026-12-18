@@ -149,6 +149,8 @@ select.btn option { background: #0b111d; color: var(--ink); }
 .chart { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 6px; border-top: 1px solid rgba(150, 185, 255, 0.09); }
 .ch-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; letter-spacing: 0.14em; color: var(--dim); }
 .ch-title i { font-style: normal; color: var(--faint); margin-left: 6px; letter-spacing: 0.04em; }
+.ch-src { color: var(--faint); font-size: 9px; margin-left: 6px; letter-spacing: 0.06em; text-transform: lowercase; opacity: 0.85; }
+.ch-model { opacity: 0.85; font-style: italic; }
 .ch-vals { display: flex; gap: 10px; font-weight: 600; font-size: 12px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .ch-plot { position: relative; flex: 1; min-height: 0; margin-top: 2px; }
 .ch-plot canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }

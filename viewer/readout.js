@@ -170,7 +170,7 @@ export function timingNote(key, bound, win) {
 
 // Round 26 (critic 3 L2): an altitude read as a whole number of km is printed without a decimal
 // ("114 km", not "114.0 km", which claims a tenth the overlay never showed).
-function kmText(x) { return Number.isInteger(x) ? fmtThousands(x) : x.toFixed(1); }
+function kmText(x) { return x >= 100 && Number.isInteger(x) ? fmtThousands(x) : x.toFixed(1); }
 
 export function endCardText(c, vehicleLabel) {
   if (!c || c.withheld) return { value: 'withheld', unit: '', sub: 'not reported, see warnings' };
