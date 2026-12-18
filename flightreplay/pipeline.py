@@ -117,11 +117,44 @@ def probe_size(video):
     return int(m.group(1)), int(m.group(2))
 
 
-def make_strips(video, strips_dir, t0=None, t1=None):
-    """Extract the bottom 19.4 percent of each frame at 1 fps as NNNNN.png
-    (NNNNN = video second). Returns the number of strips written."""
+def _locate_video_overlay(video, t0=None, t1=None, n_samples=5):
+    """Sample up to n_samples full frames from video and run the whole-frame overlay locator."""
+    import cv2
+    from .locator import locate_overlay_video
+    p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "default=noprint_wrappers=1:nokey=1", str(video)],
+                       capture_output=True, text=True)
+    dur = float(p.stdout.strip().splitlines()[0]) if p.returncode == 0 and p.stdout.strip() else 0.0
+    start = float(t0 or 0)
+    end = float(t1) if t1 is not None else max(start + 1.0, dur)
+    span = max(1.0, end - start)
+    ts = [start + span * (i + 0.5) / n_samples for i in range(max(1, n_samples))]
+    frames = []
+    with tempfile.TemporaryDirectory(prefix="locate_") as td:
+        for i, sec in enumerate(ts):
+            fp = Path(td) / f"f{i}.png"
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
+                            "-ss", f"{sec:.2f}", "-i", str(video), "-frames:v", "1", str(fp)],
+                           capture_output=True, text=True)
+            if fp.is_file():
+                img = cv2.imread(str(fp), cv2.IMREAD_COLOR)
+                if img is not None:
+                    frames.append(img)
+    if not frames:
+        raise RuntimeError(f"could not sample frames from {video} for overlay location")
+    return locate_overlay_video(frames)
+
+
+def make_strips(video, strips_dir, t0=None, t1=None, crop_bbox=None):
+    """Extract the bottom 19.4 percent of each frame (or crop_bbox = (x, y, w, h))
+    at 1 fps as NNNNN.png (NNNNN = video second). Returns the number of strips written."""
     w, h = probe_size(video)
-    ch = round(h * 210 / 1080)
+    if crop_bbox is not None:
+        cx, cy, cw, ch = (int(v) for v in crop_bbox)
+    else:
+        cx, cw = 0, w
+        ch = round(h * 210 / 1080)
+        cy = h - ch
     t0 = int(t0 or 0)
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-ss", str(t0)]
     if t1 is not None:
@@ -129,7 +162,7 @@ def make_strips(video, strips_dir, t0=None, t1=None):
             raise ValueError("t1 must be greater than t0")
         cmd += ["-t", str(int(t1) - t0)]
     Path(strips_dir).mkdir(parents=True, exist_ok=True)
-    cmd += ["-i", str(video), "-vf", f"fps=1,crop={w}:{ch}:0:{h - ch}",
+    cmd += ["-i", str(video), "-vf", f"fps=1,crop={cw}:{ch}:{cx}:{cy}",
             "-start_number", str(t0), str(Path(strips_dir) / "%05d.png")]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:
@@ -316,7 +349,8 @@ def _reason_counts(frame):
 
 
 def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto", name=None,
-        title=None, site=None, azimuth=None, keep_strips=False, glyphs_csv=None):
+        title=None, site=None, azimuth=None, keep_strips=False, glyphs_csv=None,
+        locate_overlay=False, pixel_freeze=False, pass2_recovery=False):
     """Run the full pipeline and return the telemetry.json dict.
 
     Give exactly one of video, strips_dir or glyphs_csv (a glyphs.csv written by an
@@ -337,34 +371,48 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     name = name or (Path(src).stem if video is not None or glyphs_csv is not None else Path(src).name)
     title = title or name
     tmp = None
+    bar_dir = None
+    locator_res = None
+    pass2_res = None
+    pf_res = None
     try:
         if glyphs_csv is not None:
             groups = read_glyphs_csv(glyphs_csv)
             n_strips = int(groups["t"].nunique()) if len(groups) else 0
         elif video is not None:
             tmp = Path(tempfile.mkdtemp(prefix="strips_", dir=out))
-            make_strips(video, tmp, t0, t1)
+            crop_bbox = None
+            if locate_overlay:
+                locator_res = _locate_video_overlay(video, t0=t0, t1=t1)
+                crop_bbox = locator_res.strip_bbox
+            make_strips(video, tmp, t0, t1, crop_bbox=crop_bbox)
             bar_dir = tmp
         else:
             bar_dir = Path(strips_dir)
         if glyphs_csv is None:
             n_strips = len(list(bar_dir.glob("*.png")))
             groups = read_strips(str(bar_dir))
+        if groups is None or len(groups) == 0:
+            raise RuntimeError(f"no glyph groups read from {n_strips} strips")
+        if glyphs_csv is None:
+            groups.to_csv(out / "glyphs.csv", index=False)
+        readings = assemble(groups)
+        if t0 is not None:
+            readings = readings[readings["t"] >= int(t0)]
+        if t1 is not None:
+            readings = readings[readings["t"] <= int(t1)]
+        if pass2_recovery and bar_dir is not None:
+            from .pass2 import recover_transition_frames
+            readings, pass2_res = recover_transition_frames(readings, str(bar_dir))
+        segments, tb = fit_segments(readings)
+        offset = segments[0]["offset"]
+        r = apply_segments(readings, segments)
+        if pixel_freeze and bar_dir is not None:
+            from .pixel_freeze import detect_pixel_freeze
+            pf_res = detect_pixel_freeze(str(bar_dir), r)
     finally:
         if tmp is not None and not keep_strips:
             shutil.rmtree(tmp, ignore_errors=True)
-    if groups is None or len(groups) == 0:
-        raise RuntimeError(f"no glyph groups read from {n_strips} strips")
-    if glyphs_csv is None:
-        groups.to_csv(out / "glyphs.csv", index=False)
-    readings = assemble(groups)
-    if t0 is not None:
-        readings = readings[readings["t"] >= int(t0)]
-    if t1 is not None:
-        readings = readings[readings["t"] <= int(t1)]
-    segments, tb = fit_segments(readings)
-    offset = segments[0]["offset"]
-    r = apply_segments(readings, segments)
     r.to_csv(out / "readings.csv", index=False)
     flight = r[r["mt"] >= 0]
     n_mismatch = int((~flight["clock_ok"]).sum())
@@ -380,6 +428,10 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     # director glue (round 7): frames whose readings went to no stage, or were reassigned, are
     # tainted; no event within the support window of a tainted second is reported as exact
     taint = set()
+    if pass2_res is not None and pass2_res.recoveries:
+        rec_t = pass2_res.recovered_times()
+        rec_mt = r.loc[r["t"].isin(rec_t), "mt"].to_numpy(float)
+        taint.update(int(round(x)) for x in rec_mt if np.isfinite(x))
     unassigned = set()
     for tr in raw.values():
         at = getattr(tr, "attrs", {}) or {}
@@ -429,6 +481,16 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
             severity = "warn"
     if not vehicles:
         raise RuntimeError("no vehicle track could be built from the readings")
+    if pf_res is not None and pf_res.any_frozen:
+        from .pixel_freeze import apply_pixel_freeze
+        for vname, d in vehicles.items():
+            before_f = frozen_of(d).copy()
+            apply_pixel_freeze(d, pf_res)
+            if not np.array_equal(before_f, frozen_of(d)):
+                vehicles[vname] = derived(d)
+        warns.extend(pf_res.warnings)
+        if severity == "ok":
+            severity = "warn"
     for vname, d in vehicles.items():           # round 9: frozen or flickering overlay (implausibly still)
         st = frozen_of(d)
         if st.any():
@@ -559,6 +621,12 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
              "clean_stats": info["clean_stats"], "boostback": info.get("boostback"),
              "falcon_ambiguous_left_frames": int(n_ambiguous),
              "falcon_swapped_frames": int(n_swapped)}
+    if locator_res is not None:
+        debug["overlay_locator"] = locator_res.to_dict()
+    if pass2_res is not None:
+        debug["pass2_recovery"] = pass2_res.to_debug_dict()
+    if pf_res is not None:
+        debug["pixel_freeze"] = pf_res.to_debug_dict()
     with open(out / "debug.json", "w", encoding="ascii") as f:
         json.dump(debug, f, indent=2)
     return doc

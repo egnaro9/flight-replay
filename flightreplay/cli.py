@@ -276,9 +276,19 @@ def main(argv=None):
     p = sub.add_parser("extract", help="video file to telemetry", epilog=EPILOG)
     p.add_argument("video")
     _add_common(p)
+    p.add_argument("--locate-overlay", action="store_true",
+                   help="dynamically locate telemetry overlay strip in video frames")
+    p.add_argument("--pixel-freeze", action="store_true",
+                   help="flag pixel-identical gauge ROIs while mission clock advances")
+    p.add_argument("--pass2", action="store_true",
+                   help="run bounded second-pass OCR recovery on bracketed skipped transitions")
     p = sub.add_parser("from-strips", help="directory of strip images to telemetry", epilog=EPILOG)
     p.add_argument("strips_dir")
     _add_common(p)
+    p.add_argument("--pixel-freeze", action="store_true",
+                   help="flag pixel-identical gauge ROIs while mission clock advances")
+    p.add_argument("--pass2", action="store_true",
+                   help="run bounded second-pass OCR recovery on bracketed skipped transitions")
     p = sub.add_parser("from-glyphs", help="glyphs.csv from an earlier run to telemetry (no footage needed)",
                        epilog=EPILOG)
     p.add_argument("glyphs_csv")
@@ -310,7 +320,10 @@ def main(argv=None):
                   glyphs_csv=a.glyphs_csv if a.cmd == "from-glyphs" else None,
                   strips_dir=a.strips_dir if a.cmd == "from-strips" else None,
                   out_dir=a.out, t0=a.t0, t1=a.t1, family=a.family, name=a.name, title=a.title,
-                  site=a.site, azimuth=a.azimuth, keep_strips=a.keep_strips)
+                  site=a.site, azimuth=a.azimuth, keep_strips=a.keep_strips,
+                  locate_overlay=bool(getattr(a, "locate_overlay", False)),
+                  pixel_freeze=bool(getattr(a, "pixel_freeze", False)),
+                  pass2_recovery=bool(getattr(a, "pass2", False)))
     except (_UserError, ValueError, RuntimeError) as e:
         print(f"flightreplay: error: {e}", file=sys.stderr)
         return 2
