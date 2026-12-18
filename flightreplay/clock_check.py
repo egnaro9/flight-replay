@@ -114,11 +114,13 @@ def audit_mission_clock(readings, *,
     t_raw = pd.to_numeric(df[t_col], errors="coerce").to_numpy(dtype=float)
     frame_s = t_raw / float(fps)
 
-    # Prefer clock_signed when finite; fall back to clock_abs if clock_signed is absent.
+    # Prefer clock_signed when finite; fall back to signed clock_abs (negated before T+0 countdown).
     c_signed = _to_float_array(df, "clock_signed")
     c_abs = _to_float_array(df, "clock_abs")
-    clock_val = np.where(np.isfinite(c_signed), c_signed, c_abs)
-    mt_arr = _to_float_array(df, "mt") if "mt" in df.columns else clock_val.copy()
+    mt_raw = _to_float_array(df, "mt") if "mt" in df.columns else np.full(n, np.nan, dtype=float)
+    c_abs_signed = np.where(np.isfinite(mt_raw) & (mt_raw < 0), -c_abs, c_abs)
+    clock_val = np.where(np.isfinite(c_signed), c_signed, c_abs_signed)
+    mt_arr = np.where(np.isfinite(mt_raw), mt_raw, clock_val)
 
     gauge_mat = np.column_stack([_to_float_array(df, s) for s in SLOTS]) if n > 0 else np.zeros((0, 4))
 

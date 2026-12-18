@@ -319,3 +319,20 @@ def test_cli_dual_check_subcommand_clean_and_conflict(tmp_path):
     assert rc_bad == 3
     data_bad = json.loads(rep_bad.read_text(encoding="utf-8"))
     assert data_bad["n_conflicts"] == 1
+
+
+def test_clock_check_pre_liftoff_unsigned_countdown_not_flagged_backward():
+    # Real-world case from held-out Starship Flight 10: '-' sign missed during T- countdown
+    rows = []
+    for i in range(10):
+        mt = -100 + i
+        rows.append({
+            "t": i,
+            "mt": float(mt),
+            "clock_signed": np.nan,
+            "clock_abs": float(abs(mt)),
+            "L1": None, "L2": None, "R1": None, "R2": None,
+        })
+    res = clock_check.audit_mission_clock(pd.DataFrame(rows))
+    assert clock_check.REASON_BACKWARD not in res.reason_counts
+    assert res.n_distrusted == 0

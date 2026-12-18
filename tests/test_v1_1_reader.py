@@ -513,3 +513,43 @@ def test_pipeline_run_with_pixel_freeze_and_pass2(lib, tmp_path):
     frozen_rows = csv[csv["t"].between(76, 80)]
     assert len(frozen_rows) > 0
     assert (frozen_rows["speed_status"] == "frozen").all()
+
+
+def test_locator_clock_only_frame_passes_confidence(lib):
+    # Kills loc_drop_clock_score_bonus: a valid center clock alone with 1 gauge still scores >= 0.55
+    strip = _make_strip(lib, clock="000145", l1="1200", l2=None, r1=None, r2=None)
+    frame = _embed_strip_in_frame(strip)
+    res = locator.locate_overlay(frame, lib=lib)
+    assert res.mode == "dynamic"
+    assert res.confidence >= 0.65
+
+
+def test_pass2_max_gap_frames_enforced_independently_of_bracket_s(lib):
+    # Kills p2_disable_max_gap_limit: 4-frame gap inside max_bracket_s=10 must still be skipped
+    s_dim = _make_strip(lib, clock="000112", l1="1080", l2="12.0", l1_intensity=0.65)
+    rows = [_make_readings_row(10, l1="1000")]
+    rows += [_make_readings_row(t, l1=None) for t in range(11, 15)]  # 4 missing frames
+    rows += [_make_readings_row(15, l1="1200")]
+    rdf = pd.DataFrame(rows)
+    strips = {t: s_dim for t in range(10, 16)}
+    out, res = pass2.recover_transition_frames(
+        rdf, strips, lib=lib, max_gap_frames=3, max_bracket_s=10
+    )
+    assert len(res.recoveries) == 0
+
+
+def test_pass2_continuity_tol_and_accel_guard_independently():
+    # Kills p2_disable_continuity_tol: implied accel ~5.7 g (< 12 g) but deviates 160 km/h from interp (1040)
+    ok_tol, _vi, why_tol = pass2.check_continuity(
+        11, 1200.0, "1200", 10, 1000.0, "1000", 12, 1080.0, "1080", max_accel_g=12.0
+    )
+    assert ok_tol is False
+    assert "deviation" in why_tol
+
+    # Kills p2_disable_accel_rate_guard: value near v_interp=2000 (within tol) between 1000 and 3000 over 2s
+    # has implied accel 1000 km/h/s (~28.3 g > 12 g)
+    ok_acc, _vi2, why_acc = pass2.check_continuity(
+        11, 2000.0, "2000", 10, 1000.0, "1000", 12, 3000.0, "3000", max_accel_g=12.0
+    )
+    assert ok_acc is False
+    assert "accel" in why_acc
