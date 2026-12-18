@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from . import glyphs
+from . import glyphs, numeric
 from .readings import BINS
 
 SLOTS = tuple(BINS.keys())
@@ -84,7 +84,7 @@ def classify_with_margin(v, lib, *, min_score=PASS2_MIN_SCORE, min_margin=PASS2_
     Returns (char_or_q, best_score, margin).
     """
     vec, lab = lib
-    sc = vec @ v
+    sc = numeric.rows_dot(vec, v)
     order = np.argsort(-sc)
     i1 = int(order[0])
     c1 = lab[i1]

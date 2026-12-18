@@ -199,10 +199,10 @@ def audit_mission_clock(readings, *,
                 continue
             # Ordinary least-squares slope of clock vs frame_s.
             xm = xs - xs.mean()
-            denom = float(np.dot(xm, xm))
+            denom = float((xm * xm).sum())  # elementwise, no BLAS (round 23)
             if denom <= 1e-9:
                 continue
-            slope = float(np.dot(xm, ys - ys.mean()) / denom)
+            slope = float((xm * (ys - ys.mean())).sum() / denom)
             if abs(slope - 1.0) > rate_tol:
                 for idx in win:
                     reasons[idx].add(REASON_RATE_SKEW)

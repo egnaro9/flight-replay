@@ -6,6 +6,11 @@ outputs c6f1603d85a3e6f5d50ddf156a89c666fb616aa443ca2936a14d340a0b9aa68b
 f3b8afa25c16467f46ae9e03d961eb73e4cf772734f9b21be6944d8ccf943ccd The webcast overlay shows speed, altitude and (on newer stre
 72c227145760225767a10fe4d4bde567f17156bcb0835a10ca827f6414eecb9a ![Starship Flight 15 replayed from its webcast overlay](docs
 625898d6b384b6ad9672d79e9a5d9bdfcbdc70ba66e461fb5175f595359191d5 *Starship Flight 15, replayed from numbers read off the webc
+1dbfd465e45c1c156ba83c9e51a4fcf610087ff708bb21258112fc9c0882fb84 ## Web app and study materials
+caaaca14da2dacdbed31ea5507177e5474abc5c29eb19279403d50e85ebf8b40 Live web app (reads public webcast overlays; not SpaceX data
+436c4a6637779132d1f301f1467bfff107d338c2650d0b246ad2fa50daed4f69 - [Live 3D Replay and Flight Simulator](https://flight-repla
+7b7e81da62cde9596a8a1fafaa159432313a17435f036e7eea0874d6d1e563ea For students and researchers studying launch ascent profiles
+3e70bd79e20f2e96322152f5c764811794ae17d005be47c6cbe51dc942d38adf - `notebooks/`: two starter Jupyter notebooks that also run 
 df255bfa570c217c3486b51c2ba69526b33e97116b8b4b87bd752d55d606adf2 ## Not SpaceX data
 ed4215c237674fdb293aa199fca9537050a994208e819a5b3278355aea8c5afd flightreplay analyzes public webcast overlays. Its output is
 38a3c182d7abf8efc7cd0fd23ca5d243ac943aef03b3342f3f646dfed13385bc ## How the numbers are checked
@@ -95,7 +100,7 @@ e57add4b70156a64d1a6ae4aa7a62ac59990994f934e2ff6b65237112398ab47 - Tested on nin
 21f749cbcb57400177b30281fe8770780af53b0117039b2b08d067ff94ce506e Measured examples (red team, exit 0): `ss15__peak_speed_boos
 69fee0ac12728d7e361a6de179b9b5e094fab31ab51b5ca9ebee75a9dabcc28d - v1 insights (`runs/<n>/insights.json`) are derived from `t
 e0b878e218330b9ff7876a4e3d7f5ded2c09f222ab952e2f65896f8f75436431 ## Repository layout
-6a17493797dc533b0b69d8014465b40c6d5b8e8222a60f06260d471f18e4b46a | path | purpose | |---|---| | `flightreplay/` | the package
+dc5f175e63ca591e95125ad78d3365d9f9adf99bc3165a842521073263cc0131 | path | purpose | |---|---| | `flightreplay/` | the package
 0b12478353ba5e2f088ce02fc660d3c3dacf07c2b03be8248a6baf8df4e5a5e0 ## How this was built
 3d53f7a51a991f1ae9bf2279195cf69c241a17c5d61894c80fff6094df682455 flightreplay was built from Dec 3, 2026 (11:50 PM ET) to Dec
 3ad058c27747e7c43e2df3d43bd0e43c1a3703b4b3c8b15d100db02258e06309 ## Credits
