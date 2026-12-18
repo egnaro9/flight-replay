@@ -11,6 +11,28 @@ the flight back on a 3D globe.
 
 *Starship Flight 15, replayed from numbers read off the webcast in the Flight Replay viewer (recorded Dec 17, 2026). Speed and the booster altitude are read; the ship altitude for <!-- gen:model_span -->273 s (T+2:20 to T+6:52)<!-- /gen:model_span --> is modelled because the overlay hides it (dashed), the booster boostback span is dimmed where altitude is not read, and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4) | [Hero still (JPG)](docs/hero.jpg).*
 
+## Web app and study materials
+
+Live web app (reads public webcast overlays; not SpaceX data, not affiliated with or endorsed by SpaceX):
+
+- [Live 3D Replay and Flight Simulator](https://flight-replay.pages.dev)
+- [Static Flight Catalog and CSV Exports](https://flight-replay.pages.dev/flights/)
+- [Side-by-Side Flight Comparison](https://flight-replay.pages.dev/compare/)
+- Source code: [github.com/egnaro9/flight-replay](https://github.com/egnaro9/flight-replay)
+
+For students and researchers studying launch ascent profiles:
+
+- `notebooks/`: two starter Jupyter notebooks that also run in Google Colab,
+  [01 Falcon 9 delta-v losses](notebooks/01_falcon9_deltav_losses.ipynb) and
+  [02 Starship ascent comparison](notebooks/02_starship_ascent_comparison.ipynb).
+- `benchmarks/`: an independent physics benchmark against public NASA reference tables
+  (U.S. Standard Atmosphere 1976 and the Apollo 11 ascent table in NASA SP-4029). See
+  [benchmarks/README.md](benchmarks/README.md).
+- `examples/`: a fail-closed validation example for student-rocketry flight-computer CSV logs. See
+  [examples/README.md](examples/README.md).
+- [CITATION.cff](CITATION.cff) and [.zenodo.json](.zenodo.json): citation metadata for citing
+  Flight Replay and its exported telemetry.
+
 ## Not SpaceX data
 
 flightreplay analyzes public webcast overlays. Its output is not SpaceX data: it is what a
@@ -1214,6 +1236,8 @@ error; it is fixed in the current code.
 | `validation/` | accuracy, mutation suite, broken readers and their results |
 | `crosscheck/` | SpaceX timelines, caption callouts, orbit check |
 | `scripts/verify_all.py` | the one command behind every number above |
+| `notebooks/`, `benchmarks/`, `examples/` | starter Colab notebooks, NASA reference physics benchmark, student-rocketry CSV example |
+| `CITATION.cff`, `.zenodo.json` | citation metadata |
 | `dev/` | build history: gate-era scripts, every prompt and raw model output, recording tools, and `dev/freeze_r1/` (the frozen cleaning scored on the true holdout) |
 
 ## How this was built

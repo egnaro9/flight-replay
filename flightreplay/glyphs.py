@@ -452,10 +452,16 @@ DEFAULT_LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "template
 
 def read_strips(bar_dir, lib_path=DEFAULT_LIB, workers=WORKERS):
     """Read every strip in bar_dir. Returns a pandas DataFrame with COLUMNS (text/value None if unreadable)."""
+    import multiprocessing
     import pandas as pd
     paths = list_strips(bar_dir)
-    with ProcessPoolExecutor(workers, initializer=_init, initargs=(lib_path,)) as ex:
-        results = list(ex.map(_extract_one, paths, chunksize=16))
+    if workers <= 1 or len(paths) <= 32:
+        _init(lib_path)
+        results = [_extract_one(p) for p in paths]
+    else:
+        ctx = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(workers, mp_context=ctx, initializer=_init, initargs=(lib_path,)) as ex:
+            results = list(ex.map(_extract_one, paths, chunksize=16))
     rows = [r for rs in results for r in rs]
     d = pd.DataFrame(rows, columns=COLUMNS)
     for c in ("cx", "cy", "min_score"):
