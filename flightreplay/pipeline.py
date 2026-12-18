@@ -351,7 +351,9 @@ def _reason_counts(frame):
 def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto", name=None,
         title=None, site=None, azimuth=None, keep_strips=False, glyphs_csv=None,
         locate_overlay=False, pixel_freeze=False, pass2_recovery=False,
-        clock_check=False, secondary_readings=None):
+        clock_check=False, secondary_readings=None,
+        gcat_check=False, gcat_path=None, launch_tag=None, launch_utc=None,
+        faa_records=None, faa_license=None):
     """Run the full pipeline and return the telemetry.json dict.
 
     Give exactly one of video, strips_dir or glyphs_csv (a glyphs.csv written by an
@@ -632,6 +634,23 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
            "fills": fills}
     from . import anomaly as _anomaly
     _anomaly.attach(doc, name, warns=warns)
+    ext_res = None
+    if gcat_check or gcat_path is not None or faa_records is not None:
+        from .external_records import AMBIGUOUS, MISMATCH, cross_check_external_records
+        ext_res = cross_check_external_records(
+            doc,
+            enable_gcat=bool(gcat_check),
+            gcat_path=gcat_path,
+            launch_tag=launch_tag,
+            launch_utc=launch_utc,
+            faa_records_path=faa_records,
+            faa_license=faa_license,
+        )
+        if ext_res.warnings:
+            warns.extend(ext_res.warnings)
+        if ext_res.overall_status in (MISMATCH, AMBIGUOUS) and severity == "ok":
+            severity = "warn"
+            doc["meta"]["timebase"]["severity"] = severity
     doc["warnings"] = warns
     with open(out / "telemetry.json", "w", encoding="ascii") as f:
         json.dump(doc, f, allow_nan=False)
@@ -659,6 +678,8 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         debug["clock_check"] = cc_res.to_debug_dict()
     if ds_res is not None:
         debug["dual_stream"] = ds_res.to_debug_dict()
+    if ext_res is not None:
+        debug["external_records"] = ext_res.to_dict()
     with open(out / "debug.json", "w", encoding="ascii") as f:
         json.dump(debug, f, indent=2)
     return doc

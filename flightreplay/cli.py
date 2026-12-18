@@ -61,6 +61,14 @@ def _add_common(p):
                    help="run independent T+ mission clock audit and taint distrusted frames")
     p.add_argument("--secondary-readings", default=None,
                    help="secondary rebroadcast readings.csv or glyphs.csv for dual-stream cross-check")
+    p.add_argument("--gcat-check", action="store_true",
+                   help="cross-check extracted flight against local McDowell GCAT launch catalog")
+    p.add_argument("--gcat-path", default=None,
+                   help="path to local GCAT TSV/JSON launch catalog (defaults to bundled data/orbit/gcat_launch_rows.tsv)")
+    p.add_argument("--launch-tag", default=None, help="GCAT Launch_Tag (e.g. 2026-246) for external cross-check")
+    p.add_argument("--launch-utc", default=None, help="expected launch UTC timestamp or YYYY-MM-DD date")
+    p.add_argument("--faa-records", default=None, help="path to local FAA commercial launch records JSON/CSV")
+    p.add_argument("--faa-license", default=None, help="FAA license number for disambiguated lookup")
 
 
 def _check_glyphs(path):
@@ -303,6 +311,16 @@ def main(argv=None):
     p.add_argument("secondary", help="secondary rebroadcast readings.csv or glyphs.csv")
     p.add_argument("-o", "--out", default=None, help="optional path to write JSON report")
     p.add_argument("--merged-csv", default=None, help="optional path to write merged readings CSV")
+    p = sub.add_parser("external-check",
+                       help="cross-check telemetry.json (or run dir) against GCAT and/or FAA launch records")
+    p.add_argument("target", help="telemetry.json path or run output directory")
+    p.add_argument("--gcat-check", action="store_true", help="enable McDowell GCAT cross-check")
+    p.add_argument("--gcat-path", default=None, help="local GCAT TSV/JSON path")
+    p.add_argument("--launch-tag", default=None, help="GCAT Launch_Tag (e.g. 2026-246)")
+    p.add_argument("--launch-utc", default=None, help="expected launch UTC timestamp or YYYY-MM-DD")
+    p.add_argument("--faa-records", default=None, help="local FAA launch records JSON/CSV")
+    p.add_argument("--faa-license", default=None, help="FAA license number")
+    p.add_argument("-o", "--out", default=None, help="optional path to write JSON report")
     p = sub.add_parser("insights", help="write insights.json (derived checks, never edits telemetry)")
     p.add_argument("outs", nargs="+")
     p = sub.add_parser("bundle", help="collect telemetry.json files for the viewer")
@@ -333,6 +351,37 @@ def main(argv=None):
         for w in ds.warnings:
             print(f"warning: {w}", file=sys.stderr)
         return 3 if ds.conflicts else 0
+    if a.cmd == "external-check":
+        from flightreplay.external_records import AMBIGUOUS, MISMATCH, cross_check_external_records
+        tp = Path(a.target)
+        if tp.is_dir():
+            tp = tp / "telemetry.json"
+        if not tp.is_file():
+            print(f"flightreplay: error: telemetry.json not found: {tp}", file=sys.stderr)
+            return 2
+        doc = json.loads(tp.read_text(encoding="utf-8"))
+        enable_gcat = bool(a.gcat_check or a.gcat_path or a.faa_records is None)
+        res = cross_check_external_records(
+            doc,
+            enable_gcat=enable_gcat,
+            gcat_path=a.gcat_path,
+            launch_tag=a.launch_tag,
+            launch_utc=a.launch_utc,
+            faa_records_path=a.faa_records,
+            faa_license=a.faa_license,
+        )
+        rep = res.to_dict()
+        if a.out:
+            Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+            with open(a.out, "w", encoding="ascii") as f:
+                json.dump(rep, f, indent=2)
+        sc = rep["status_counts"]
+        print(f"external-check: overall={rep['overall_status']} "
+              f"(MATCH={sc['MATCH']}, MISMATCH={sc['MISMATCH']}, "
+              f"AMBIGUOUS={sc['AMBIGUOUS']}, UNAVAILABLE={sc['UNAVAILABLE']})")
+        for w in res.warnings:
+            print(f"warning: {w}", file=sys.stderr)
+        return 3 if res.overall_status in (MISMATCH, AMBIGUOUS) else 0
     if a.cmd == "view":
         return _view(a.outs, a.port, not a.no_open)
     if a.cmd == "insights":
@@ -355,7 +404,13 @@ def main(argv=None):
                   pixel_freeze=bool(getattr(a, "pixel_freeze", False)),
                   pass2_recovery=bool(getattr(a, "pass2", False)),
                   clock_check=bool(getattr(a, "clock_check", False)),
-                  secondary_readings=getattr(a, "secondary_readings", None))
+                  secondary_readings=getattr(a, "secondary_readings", None),
+                  gcat_check=bool(getattr(a, "gcat_check", False)),
+                  gcat_path=getattr(a, "gcat_path", None),
+                  launch_tag=getattr(a, "launch_tag", None),
+                  launch_utc=getattr(a, "launch_utc", None),
+                  faa_records=getattr(a, "faa_records", None),
+                  faa_license=getattr(a, "faa_license", None))
     except (_UserError, ValueError, RuntimeError) as e:
         print(f"flightreplay: error: {e}", file=sys.stderr)
         return 2
