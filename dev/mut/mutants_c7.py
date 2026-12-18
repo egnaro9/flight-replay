@@ -30,7 +30,7 @@ M = [
     # L4: embedded pictures
     ("d01_embedded_ignored", MC, "            return embedded_media(fh.read())", "            return False"),
     ("d02_inline_svg_ignored", MC, '|,\\s*(?:%3Csvg|<svg))"', ')"'),
-    ("d03_long_payload_only", MC, "[A-Za-z0-9+/]{32}", "[A-Za-z0-9+/]{3200}"),
+    ("d03_long_payload_only", MC, ";base64,[A-Za-z0-9+/]{32}", ";base64,[A-Za-z0-9+/]{3200}"),
     ("d04_scan_nothing", MC, "EMBED_SCAN_MAX = 64 * 1024 * 1024", "EMBED_SCAN_MAX = 0"),
     # L5: the floor note (critic 7's x02)
     ("e01_floor_note_gone", HU, "if (f.floor_bound) tail += ' [threshold at the 3 s floor]';",
