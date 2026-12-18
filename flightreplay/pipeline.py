@@ -428,6 +428,11 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
             )
             r["clock_distrust"] = r["clock_distrust"].fillna(False)
             r["clock_reasons"] = r["clock_reasons"].fillna("")
+    pass2_taint_mt = set()
+    if pass2_res is not None and pass2_res.recoveries:
+        rec_t = pass2_res.recovered_times()
+        rec_mt = r.loc[r["t"].isin(rec_t), "mt"].to_numpy(float)
+        pass2_taint_mt.update(int(round(x)) for x in rec_mt if np.isfinite(x))
     if secondary_readings is not None:
         from .dual_stream import cross_check_streams
         ds_res = cross_check_streams(r, secondary_readings)
@@ -447,10 +452,8 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     # director glue (round 7): frames whose readings went to no stage, or were reassigned, are
     # tainted; no event within the support window of a tainted second is reported as exact
     taint = set()
-    if pass2_res is not None and pass2_res.recoveries:
-        rec_t = pass2_res.recovered_times()
-        rec_mt = r.loc[r["t"].isin(rec_t), "mt"].to_numpy(float)
-        taint.update(int(round(x)) for x in rec_mt if np.isfinite(x))
+    if pass2_taint_mt:
+        taint.update(pass2_taint_mt)
     if cc_res is not None and cc_res.n_distrusted > 0:
         taint.update(cc_res.distrusted_mission_times())
         warns.extend(cc_res.warnings)
@@ -648,9 +651,7 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         )
         if ext_res.warnings:
             warns.extend(ext_res.warnings)
-        if ext_res.overall_status in (MISMATCH, AMBIGUOUS) and severity == "ok":
-            severity = "warn"
-            doc["meta"]["timebase"]["severity"] = severity
+        # Keep doc["meta"]["timebase"]["severity"] strictly from core pipeline (external records never alter core telemetry metadata).
     doc["warnings"] = warns
     with open(out / "telemetry.json", "w", encoding="ascii") as f:
         json.dump(doc, f, allow_nan=False)

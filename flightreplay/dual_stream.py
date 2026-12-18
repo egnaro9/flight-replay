@@ -108,9 +108,12 @@ class DualStreamResult:
     def filled_mission_times(self):
         return set(int(f.mt) for f in self.fills)
 
-    def tainted_mission_times(self):
+    def tainted_mission_times(self, include_fills=True):
         """Mission times that must be tainted for fail-closed event gating."""
-        return self.conflict_mission_times()
+        out = set(self.conflict_mission_times())
+        if include_fills:
+            out |= self.filled_mission_times()
+        return out
 
     def to_debug_dict(self):
         return {
@@ -206,7 +209,8 @@ def _index_by_mt(df):
             if n_new <= n_old:
                 continue
         out[k] = {s: row.get(s) for s in SLOTS}
-        out[k]["t"] = int(row["t"]) if np.isfinite(_to_float(row.get("t")) or np.nan) else k
+        t_val = _to_float(row.get("t"))
+        out[k]["t"] = int(round(t_val)) if t_val is not None else k
     return out
 
 

@@ -227,6 +227,8 @@ def audit_mission_clock(readings, *,
     for code in sorted(counts.keys()):
         mask = np.array([code in rs for rs in reasons], dtype=bool)
         ts_hit = out_df.loc[mask, "t"].to_numpy(int)
+        if len(ts_hit) == 0:
+            continue
         warns.append(
             f"clock_check ({code}): {counts[code]} frame(s) flagged to distrust "
             f"(video t={int(ts_hit.min())}..{int(ts_hit.max())}); added to event-gating taint"

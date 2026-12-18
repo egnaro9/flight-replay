@@ -336,3 +336,10 @@ def test_clock_check_pre_liftoff_unsigned_countdown_not_flagged_backward():
     res = clock_check.audit_mission_clock(pd.DataFrame(rows))
     assert clock_check.REASON_BACKWARD not in res.reason_counts
     assert res.n_distrusted == 0
+
+
+def test_dual_stream_preserves_video_time_zero():
+    # Cold-critic regression test: t=0 must not be replaced with mission time k
+    df = _make_series(5, mt0=60, t0=0)
+    idx = dual_stream._index_by_mt(df)
+    assert idx[60]["t"] == 0

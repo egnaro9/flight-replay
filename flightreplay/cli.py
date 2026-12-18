@@ -360,7 +360,10 @@ def main(argv=None):
             print(f"flightreplay: error: telemetry.json not found: {tp}", file=sys.stderr)
             return 2
         doc = json.loads(tp.read_text(encoding="utf-8"))
-        enable_gcat = bool(a.gcat_check or a.gcat_path or a.faa_records is None)
+        enable_gcat = bool(a.gcat_check or a.gcat_path)
+        if not enable_gcat and a.faa_records is None:
+            print("flightreplay: error: external-check requires --gcat-check, --gcat-path, or --faa-records", file=sys.stderr)
+            return 2
         res = cross_check_external_records(
             doc,
             enable_gcat=enable_gcat,
