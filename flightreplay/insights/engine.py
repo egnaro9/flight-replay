@@ -33,9 +33,18 @@ ROUND_DIGITS = 3
 CERTAINTY = "inferred"
 SUMMARY = "inferred from overlay speed; not engine telemetry"
 GAP_REASON = "not assessed: data gap or excluded samples in window"
+# round 28 (critic 5 L3): a vehicle whose overlay G was never read (g_status "absent" on every
+# sample: every Starship run and old23) cannot be assessed at all; say that, not "data gap"
+NO_G_REASON = "not assessed: no overlay G on this vehicle (g_status is never read)"
 SOURCE = "telemetry.json vehicles[%s].proper_g (speed_status read only)"
 BUCKET_VEHICLES = ("stage1", "booster")
 GUARD_KEYS = ("meco", "seco", "stage_sep")
+UPPER_VEHICLES = ("stage2", "ship")
+STACK_TAIL_S = 3.0   # the Falcon stage 2 track keeps copied stack rows up to MECO + 3 s (pipeline)
+STACK_REASON = ("not assessed: the only usable samples are combined-stack readings from before "
+                "separation (T+%g s), whose proper_g is the first stage's thrust, not this vehicle's")
+STACK_UNKNOWN = ("not assessed: no separation or MECO time, so this vehicle's own samples cannot be "
+                 "told from the combined-stack readings")
 EO_LABEL = "possible engine-out or throttle change"
 BUCKET_BASIS = ("5 s median of proper_g, T+30 to T+100: dip below the max of the prior 15 s "
                 "that recovers within 25 s. Mass loss makes proper_g rise, so a dip is "
@@ -83,6 +92,13 @@ def _track(doc, name):
     return np.array(t, dtype=float), np.array(gg, dtype=float), np.array(ok, dtype=bool)
 
 
+def _no_g(doc, name):
+    """True when the vehicle has a g_status column and no sample of it is read (or null)."""
+    d = _vehicles(doc).get(name)
+    gs = d.get("g_status") if isinstance(d, dict) else None
+    return isinstance(gs, list) and bool(gs) and not any(x in ("read", None) for x in gs)
+
+
 def _window(tr, a, b):
     """Samples with a <= t <= b, or None if any is unusable or coverage has a gap."""
     if tr is None:
@@ -121,6 +137,9 @@ def _bucket(doc):
     if not vs:
         out["status"] = "not assessed: no stage1 or booster vehicle"
         return out
+    if _no_g(doc, vs[0]):
+        out["status"] = NO_G_REASON
+        return out
     w = _window(_track(doc, vs[0]), BUCKET_T0, BUCKET_T1)
     if w is None:
         return out
@@ -158,11 +177,13 @@ def _hot(doc):
         return e.get("key") == "meco" and e.get("vehicle") == "booster"
 
     ev = [e for e in _dicts(doc, "events") if is_meco(e)]
+    # round 19 (R18 N9): a bound is reported as a bound, before the withheld-or-missing case
+    if len(ev) == 1 and ev[0].get("bound") is not None:
+        out["status"] = ("not assessed: booster MECO is a %s bound (%s), not an exact time"
+                         % (ev[0].get("bound"), "T+%g" % ev[0]["t"] if _fin(ev[0].get("t")) else "no time"))
+        return out
     if any(is_meco(w) for w in _dicts(doc, "events_withheld")) or len(ev) != 1 or not _fin(ev[0].get("t")):
         out["status"] = "not assessed: booster MECO withheld or missing"
-        return out
-    if ev[0].get("bound") is not None:
-        out["status"] = "not assessed: booster MECO is a bound"
         return out
     meco = float(ev[0]["t"])
     w = _window(_track(doc, "ship"), meco - HOT_WINDOW_S, meco + HOT_WINDOW_S)
@@ -193,15 +214,45 @@ def _is_guard(key):
     return any(k in str(key) for k in GUARD_KEYS)
 
 
+def _stack_end(doc):
+    """Round 24 (R23 L4): end of the combined-stack phase of an upper vehicle's track: the stage
+    separation time (an event, a bound or a withheld entry with a time), else MECO + 3 s, else
+    None. Before it the upper track holds the stack's readings, so its proper_g is the first
+    stage's engines, not its own."""
+    ev = _dicts(doc, "events") + _dicts(doc, "events_withheld")
+    sep = [float(e["t"]) for e in ev if e.get("key") == "stage_sep" and _fin(e.get("t"))]
+    if sep:
+        return max(sep)
+    meco = [float(e["t"]) for e in ev if e.get("key") == "meco" and _fin(e.get("t"))]
+    return max(meco) + STACK_TAIL_S if meco else None
+
+
 def _engine_out(doc, bucket):
     guards = [float(e["t"]) for e in _dicts(doc, "events") if _fin(e.get("t")) and _is_guard(e.get("key"))]
-    lost = sorted({str(w.get("key")) for w in _dicts(doc, "events_withheld") if _is_guard(w.get("key"))})
+    # round 20 (R19-10): a lower bound keeps its time among the events and is used as a guard;
+    # only entries withheld with no time cannot be guarded
+    lost = sorted({str(w.get("key")) for w in _dicts(doc, "events_withheld")
+                   if _is_guard(w.get("key")) and not _fin(w.get("t"))})
     warn = ["withheld event with no time, cannot be guarded: " + k for k in lost]
     items = []
+    stack_end = _stack_end(doc)
     for v in sorted(_vehicles(doc)):
         item = _base(v, EO_LABEL, EO_BASIS, assessed_spans=[], candidates=[], warnings=warn)
         items.append(item)
+        if _no_g(doc, v):
+            item["status"] = NO_G_REASON
+            continue
         tr = _track(doc, v)
+        if tr is not None and v in UPPER_VEHICLES:
+            had = bool(_spans(tr))
+            if stack_end is None:
+                tr = (tr[0], tr[1], np.zeros_like(tr[2]))
+                if had:
+                    item["status"] = STACK_UNKNOWN
+            else:
+                tr = (tr[0], tr[1], tr[2] & (tr[0] > stack_end))
+                if had and not _spans(tr):
+                    item["status"] = STACK_REASON % stack_end
         spans = _spans(tr) if tr is not None else []
         if not spans:
             continue

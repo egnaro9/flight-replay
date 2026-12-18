@@ -14,6 +14,8 @@ import re
 import numpy as np
 import pandas as pd
 
+from . import numeric
+
 TOL_S = 1.5
 BRACKET_S = 300             # clockless strip needs on-path clocks of its run within this, both sides
 UNUSABLE_FRAC = 0.10
@@ -159,7 +161,7 @@ def _trend(x, y):
         return None
     deg = 2 if (len(x) > 3 or float(np.ptp(x)) >= 3.0) else 1
     deg = min(deg, nu - 1)
-    c = np.polyfit(x, y, deg)
+    c = numeric.polyfit(x, y, deg)
     return float(c[-1]), float(c[-2])
 
 

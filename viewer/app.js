@@ -1,25 +1,14 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
 import { Globe } from './globe.js';
 import { Charts } from './charts.js';
-import { Hud, isNum, clamp, fmtInt, niceCeil } from './hud.js';
-import { eventInfo } from './readout.js';
+import { Hud, isNum, clamp, niceCeil } from './hud.js';
+import { evPanelRows } from './readout.js';
+import { eventItems, acceptInsights } from './events.js';
+import { buildFlight, DISPLAY } from './flight.js';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
 const INTRO_DUR = 2.5;       // seconds of frame-clock time for the ?intro=1 camera descent
-const FIRST = new Set(['stage1', 'booster']);
-const UPPER = new Set(['stage2', 'ship']);
-const DISPLAY = { stage1: 'Booster', stage2: 'Second stage', booster: 'Super Heavy', ship: 'Starship' };
-const COLORS = {
-  falcon: { first: '#ff9838', upper: '#38bdff' },
-  starship: { first: '#ffb03a', upper: '#d4f2ff' },
-};
-const SHORT = {
-  liftoff: 'LIFTOFF', max_q: 'MAX Q', meco: 'MECO', stage_sep: 'STAGING', ses1: 'SES-1',
-  boostback_start: 'BB START', boostback_end: 'BB END', apogee: 'APOGEE', seco: 'SECO', peak_speed: 'V MAX',
-};
-const INSIGHTS_SCHEMA = 'flightreplay-insights/1';
-
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const qNum = (k, def) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? v : def; };
@@ -42,177 +31,13 @@ let evPanel = null;
 
 // ---------------------------------------------------------------- data model
 
-function makeVehicle(id, d, role, color) {
-  const t = d.t, n = t.length, t0 = t[0], t1 = t[n - 1];
-  const uniform = Math.abs((t1 - t0) - (n - 1)) < 1e-6;
-  const v = { id, role, color, label: DISPLAY[id] || id, d, t, n, t0, t1, showFrom: t0 };
-
-  // Fractional sample index for mission time tt, or -1 when outside the data.
-  v.fidx = (tt) => {
-    if (tt < t0) return (t0 <= 1 && tt >= t0 - 120) ? 0 : -1;
-    if (tt > t1) return -1;
-    if (uniform) return tt - t0;
-    let lo = 0, hi = n - 1;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t[m] <= tt) lo = m; else hi = m; }
-    const span = t[hi] - t[lo];
-    return lo + (span > 0 ? (tt - t[lo]) / span : 0);
-  };
-  // Linear interpolation between 1 s samples; null is held, never bridged.
-  v.sample = (key, tt) => {
-    const a = d[key];
-    if (!Array.isArray(a)) return null;
-    const f = v.fidx(tt);
-    if (f < 0) return null;
-    const i = Math.min(n - 1, Math.floor(f));
-    const x = a[i];
-    if (!isNum(x)) return null;
-    const y = a[i + 1];
-    if (!isNum(y)) return x;
-    return x + (y - x) * (f - i);
-  };
-  v.status = (key, tt) => {
-    const a = d[key];
-    if (!Array.isArray(a)) return null;
-    const f = v.fidx(tt);
-    if (f < 0) return null;
-    const s = a[Math.min(n - 1, Math.floor(f))];
-    return s == null ? null : s;
-  };
-
-  v.firstT = t1; v.maxSpeed = 0; v.maxAlt = 0; v.maxAltT = t0; v.maxAltModel = false; v.maxQ = 0;
-  const sp = d.speed_kmh || [], al = d.alt_km || [], qq = d.q_kpa || [], st = d.alt_status || [];
-  let seen = false;
-  for (let i = 0; i < n; i++) {
-    const hasS = isNum(sp[i]), hasA = isNum(al[i]);
-    if (!seen && (hasS || hasA)) { seen = true; v.firstT = t[i]; }
-    if (hasS && sp[i] > v.maxSpeed) v.maxSpeed = sp[i];
-    if (hasA && al[i] > v.maxAlt) { v.maxAlt = al[i]; v.maxAltT = t[i]; v.maxAltModel = st[i] === 'model'; }
-    if (isNum(qq[i]) && qq[i] > v.maxQ) v.maxQ = qq[i];
-  }
-  return v;
-}
-
-function eventValueText(ev) {
-  if (!isNum(ev.value)) return '';
-  switch (ev.key) {
-    case 'max_q': return ev.value.toFixed(1) + ' kPa';
-    case 'meco': case 'seco': case 'peak_speed': return fmtInt(ev.value) + ' km/h';
-    case 'apogee': return ev.value.toFixed(1) + ' km';
-    default: return '';
-  }
-}
-
-function buildFlight(raw, entry) {
-  if (!raw || typeof raw !== 'object' || !raw.vehicles || typeof raw.vehicles !== 'object') {
-    throw new Error('Unexpected data format (no vehicles).');
-  }
-  const meta = raw.meta || {};
-  const family = (meta.family || entry.family) === 'starship' ? 'starship' : 'falcon';
-  const pal = COLORS[family];
-  const vehicles = [];
-  Object.keys(raw.vehicles).forEach((id, k) => {
-    const d = raw.vehicles[id];
-    if (!d || !Array.isArray(d.t) || d.t.length < 2 || !isNum(d.t[0])) return;
-    const role = FIRST.has(id) ? 'first' : UPPER.has(id) ? 'upper' : (k === 0 ? 'first' : 'upper');
-    vehicles.push(makeVehicle(id, d, role, pal[role]));
-  });
-  if (!vehicles.length) throw new Error('Flight has no vehicle telemetry.');
-  vehicles.sort((a, b) => (a.role === 'first' ? 0 : 1) - (b.role === 'first' ? 0 : 1));
-
-  const byId = {};
-  for (const v of vehicles) byId[v.id] = v;
-  const first = vehicles.find((v) => v.role === 'first') || null;
-  const upper = vehicles.find((v) => v.role === 'upper') || null;
-  const tMin = Math.min(...vehicles.map((v) => v.t0));
-  const tEnd = Math.max(...vehicles.map((v) => v.t1));
-  const tStart = Math.min(-5, tMin);
-
-  const events = (Array.isArray(raw.events) ? raw.events : [])
-    .filter((e) => e && isNum(e.t) && e.t >= tStart && e.t <= tEnd)
-    .map((e) => {
-      const veh = byId[e.vehicle] || null;
-      const ev = { key: String(e.key || ''), label: String(e.label || e.key || 'Event'), t: e.t, value: e.value, veh };
-      ev.vid = e.vehicle == null ? null : e.vehicle;      // raw vehicle id, for the insights lookup
-      ev.bound = e.bound == null ? null : e.bound;
-      ev.title = ev.label.toUpperCase();
-      ev.short = SHORT[ev.key] || ev.title.slice(0, 10);
-      // director edit (red team L3): on Falcon this event is the overlay switch to the stage 2 view
-      if (ev.key === 'stage_sep' && family === 'falcon') { ev.short = 'S2 VIEW'; ev.title = 'STAGE 2 VIEW'; }
-      ev.color = veh ? veh.color : '#a9bbd6';
-      ev.valueText = eventValueText(ev);
-      ev.quiet = false;
-      return ev;
-    })
-    .sort((a, b) => a.t - b.t);
-  for (const ev of events) {
-    if (ev.key === 'peak_speed') ev.quiet = events.some((o) => o !== ev && o.key !== 'peak_speed' && Math.abs(o.t - ev.t) <= 10);
-  }
-  // director edit (red team L3): on Falcon the derived SES-1 is the same overlay switch; show one globe label
-  const s2v = events.find((e) => e.key === 'stage_sep' && family === 'falcon');
-  const ses = events.find((e) => e.key === 'ses1');
-  if (s2v && ses && ses.t === s2v.t) { ses.quiet = true; s2v.title = 'STAGE 2 VIEW, SES-1'; }
-  const find = (k) => events.find((e) => e.key === k) || null;
-
-  const sep = find('stage_sep') || find('meco');
-  const stagingT = sep ? sep.t : Infinity;
-  if (first && upper && isFinite(stagingT) && first.t0 <= stagingT) {
-    upper.showFrom = clamp(stagingT, upper.t0, upper.t1);
-  }
-
-  let peakAltV = vehicles[0], peakSpV = vehicles[0];
-  for (const v of vehicles) {
-    if (v.maxAlt > peakAltV.maxAlt) peakAltV = v;
-    if (v.maxSpeed > peakSpV.maxSpeed) peakSpV = v;
-  }
-  const site = meta.site && isNum(meta.site.lat) && isNum(meta.site.lon)
-    ? { name: String(meta.site.name || 'Launch site'), lat: meta.site.lat, lon: meta.site.lon }
-    : { name: 'Launch site', lat: firstNum(vehicles[0].d.lat, 0), lon: firstNum(vehicles[0].d.lon, 0) };
-
-  return {
-    name: meta.name || entry.name, title: meta.title || entry.title || entry.name, family, meta, site,
-    azimuth: isNum(meta.azimuth_deg) ? meta.azimuth_deg : 90,
-    assumptions: Array.isArray(meta.assumptions) ? meta.assumptions.map(String) : [],
-    fills: Array.isArray(raw.fills) ? raw.fills : [],
-    schema: raw.schema || '',
-    anomalies: raw.anomalies || {status: 'unavailable', flags: [], incomplete: [], ok: false},
-    raw,
-    insights: null,
-    vehicles, byId, first, upper, events, stagingT, tStart, tEnd,
-    speedMax: niceCeil(Math.max(1000, peakSpV.maxSpeed) * 1.02),
-    altMax: niceCeil(Math.max(50, peakAltV.maxAlt) * 1.02),
-    qPeak: Math.max(...vehicles.map((v) => v.maxQ)),
-    stats: {
-      maxQ: find('max_q'), meco: find('meco'), seco: find('seco'),
-      peakSpeed: { value: peakSpV.maxSpeed, veh: peakSpV },
-      peakAlt: { value: peakAltV.maxAlt, veh: peakAltV, t: peakAltV.maxAltT, model: peakAltV.maxAltModel },
-      duration: tEnd,
-    },
-  };
-}
-
-function firstNum(a, def) {
-  if (Array.isArray(a)) for (const x of a) if (isNum(x)) return x;
-  return def;
-}
-
 // ---------------------------------------------------------------- event panel
 
 function evItems() {
   const F = S.flight;
   if (!F) return [];
-  const list = F.insights && Array.isArray(F.insights.events) ? F.insights.events : [];
-  const same = (a, b) => (a == null ? null : a) === (b == null ? null : b);
-  const items = F.events.map((ev) => ({
-    ev: { key: ev.key, label: ev.label, t: ev.t, value: ev.value, vehicle: ev.vid, bound: ev.bound },
-    ins: list.find((x) => x && x.key === ev.key && same(x.vehicle, ev.vid)),
-    color: ev.color,
-  }));
-  for (const x of list) {
-    if (x && x.tag === 'withheld') {
-      items.push({ ev: { key: x.key, label: x.label, t: null, value: null, vehicle: x.vehicle }, ins: x, color: '#8696b0' });
-    }
-  }
-  return items;
+  // round 25 (critic 2 M1, M2): events.js passes bound, basis and window on, and is tested
+  return eventItems(F.events, F.insights, (ev) => ev.color);
 }
 
 function ensureEvPanel() {
@@ -248,27 +73,27 @@ function renderEvPanel() {
   head.textContent = 'EVENTS' + (F && !F.insights ? ' (no insights file)' : '');
   list.textContent = '';
   info.textContent = '';
-  const items = evItems();
-  items.forEach((it, i) => {
-    const d = eventInfo(it.ev, it.ins);
+  // round 28 (critic 5 L1): rows and lines come from readout.js evPanelRows (tested under node)
+  const rows = evPanelRows(evItems(), S.evSel, DISPLAY);
+  rows.forEach((r, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'ev-item' + (i === S.evSel ? ' sel' : '');
+    b.className = 'ev-item' + (r.sel ? ' sel' : '');
     const a = document.createElement('span');
-    a.style.color = it.color;
-    a.textContent = d.title + (it.ev.vehicle ? ' (' + (DISPLAY[it.ev.vehicle] || it.ev.vehicle) + ')' : '');
+    a.style.color = r.color;
+    a.textContent = r.title;
     const c = document.createElement('span');
-    c.textContent = d.lines[0];
+    c.textContent = r.row;
     b.appendChild(a);
     b.appendChild(c);
     b.addEventListener('click', () => { S.evSel = S.evSel === i ? -1 : i; renderEvPanel(); });
     list.appendChild(b);
-    if (i === S.evSel) {
+    if (r.detail) {
       const t = document.createElement('div');
       t.className = 'ev-title';
-      t.textContent = a.textContent;
+      t.textContent = r.title;
       info.appendChild(t);
-      for (const line of d.lines) {
+      for (const line of r.detail) {
         const l = document.createElement('div');
         l.textContent = line;
         info.appendChild(l);
@@ -277,12 +102,21 @@ function renderEvPanel() {
   });
 }
 
+async function sha256Hex(url) {
+  if (!(globalThis.crypto && crypto.subtle)) return null;
+  const buf = await (await fetch(url)).arrayBuffer();
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)))
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 async function loadInsights(entry, F, token) {
   let ins = null;
   try {
     const stem = String(entry.file).replace(/\.json$/, '');
     const doc = await fetchJSON('data/' + stem + '.insights.json');
-    if (doc && doc.schema === INSIGHTS_SCHEMA && Array.isArray(doc.events)) ins = doc;
+    // round 19 (R18 N2): show insights only when they were built from this telemetry file;
+    // round 25 (critic 2 M2): the rule is events.acceptInsights, which is tested
+    ins = acceptInsights(doc, await sha256Hex('data/' + entry.file));
   } catch (e) { ins = null; }      // optional sidecar: keep going without it
   if (token !== S.loadToken || S.flight !== F) return;
   F.insights = ins;

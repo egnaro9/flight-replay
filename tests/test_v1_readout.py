@@ -28,6 +28,25 @@ def test_constants_pinned():
     assert [n for n, _ in ib.SECTIONS][0] == "events"
 
 
+def _current_peers(st, own, key, vehicle):
+    """Critic 2 M3: the frozen baseline flights, each at its event's current exact time in
+    runs/<name>/telemetry.json; a peer whose event is now a bound, withheld or gone is dropped."""
+    if st is None:
+        return [], []
+    keep, dropped = [], []
+    for n, _ in zip(st["names"], st["times"]):
+        if n in own:
+            continue
+        doc = json.loads((ROOT / "runs" / n / "telemetry.json").read_text(encoding="utf-8"))
+        hit = [e for e in doc.get("events", []) if e.get("key") == key and e.get("vehicle") == vehicle
+               and isinstance(e.get("t"), (int, float)) and not isinstance(e.get("t"), bool)]
+        if hit and hit[0].get("bound") is None:
+            keep.append(float(hit[0]["t"]))
+        else:
+            dropped.append(n)
+    return keep, dropped
+
+
 def _expected_tags(doc):
     exp, seen = [], set()
     for e in doc.get("events", []):
@@ -81,7 +100,9 @@ def test_real_run(name, tmp_path):
         if e["tag"] == "withheld":
             assert e["t"] is None and e["value"] is None and past["offset_s"] is None
         st = stats.get("%s|%s" % (e["key"], e["vehicle"]))
-        others = [] if st is None else [float(x) for n, x in zip(st["names"], st["times"]) if n not in own]
+        others, dropped = _current_peers(st, own, e["key"], e["vehicle"])
+        assert [d["name"] for d in past["dropped"]] == dropped
+        assert past["unchecked"] == []
         assert past["n"] == len(others)
         assert past["times"] == pytest.approx(others, abs=1e-3)
         if len(others) < 2:
@@ -217,6 +238,8 @@ console.log(JSON.stringify(out));
 def test_node_readout():
     node = shutil.which("node")
     if node is None:
+        if __import__("os").environ.get("CI"):  # round 22: in CI the viewer tests must run
+            pytest.fail("node not on PATH in CI")
         pytest.skip("node not on PATH")
     url = (ROOT / "viewer" / "readout.js").resolve().as_uri()
     r = subprocess.run([node, "--input-type=module", "-e", NODE_SCRIPT % json.dumps(url)],
@@ -228,7 +251,7 @@ def test_node_readout():
         return next(x for x in row["fields"] if x["key"] == key)
 
     rows = out["rows"]
-    assert [x["key"] for x in rows[0]["fields"]] == ["speed_kmh", "alt_km", "proper_g", "q_kpa", "accel_g"]
+    assert [x["key"] for x in rows[0]["fields"]] == ["speed_kmh", "alt_km", "proper_g", "q_kpa", "accel_g", "g_overlay"]
     s0 = f(rows[0], "speed_kmh")
     assert s0["value"] == 10 and s0["status"] == "read" and s0["text"] == "10 km/h"
     assert f(rows[0], "q_kpa")["status"] == "derived" and f(rows[0], "q_kpa")["value"] == 5
@@ -237,7 +260,9 @@ def test_node_readout():
     s1 = f(rows[1], "speed_kmh")
     assert s1["value"] == 20 and s1["status"] == "filled"
     assert f(rows[1], "q_kpa")["status"] == "derived from filled" and f(rows[1], "q_kpa")["value"] == 6
-    assert f(rows[1], "proper_g")["status"] == "filled"
+    # round 22 (R21 M2): proper g is derived from speed and altitude, not tagged with a reading status
+    assert f(rows[1], "proper_g")["status"] == "derived from filled"
+    assert f(rows[0], "g_overlay")["text"] == "withheld (not on this overlay)"
 
     for i, st in ((2, "frozen"), (3, "offset"), (4, "recovering"), (5, "dropped")):
         for key in ("speed_kmh", "proper_g", "q_kpa", "accel_g"):
@@ -252,11 +277,12 @@ def test_node_readout():
     assert f(rows[6], "q_kpa")["status"] == "derived from model"
 
     r2 = out["rows2"]
-    assert f(r2[0], "proper_g")["value"] is None and f(r2[0], "proper_g")["text"] == "withheld (frozen)"
+    assert f(r2[0], "proper_g")["value"] == 1 and f(r2[0], "proper_g")["status"] == "derived"
+    assert f(r2[0], "g_overlay")["value"] is None and f(r2[0], "g_overlay")["text"] == "withheld (frozen)"
     assert f(r2[0], "speed_kmh")["value"] == 10
     assert f(r2[1], "speed_kmh")["value"] is None and f(r2[1], "speed_kmh")["text"].startswith("withheld")
     assert f(r2[1], "q_kpa")["value"] is None and f(r2[1], "q_kpa")["text"].startswith("withheld")
-    assert f(r2[1], "proper_g")["value"] == 1
+    assert f(r2[1], "proper_g")["value"] is None and f(r2[1], "g_overlay")["text"] == "withheld (read, no value)"
     assert f(r2[2], "speed_kmh")["value"] is None and f(r2[2], "q_kpa")["value"] is None
 
     assert out["idx"] == [0, 1, 6, -1, -1, -1, -1]
@@ -267,12 +293,12 @@ def test_node_readout():
     assert lower["title"] == "Apogee" and lower["lines"][0] == "T+1:19"
     assert any("at least 120.4 km" in x for x in lower["lines"])
     assert any("window cut short" in x for x in lower["lines"])
-    assert "+3.5 s vs median of 2 past flights (ss13, ss15), thin baseline" in lower["lines"]
+    assert "+3.5 s vs median of 2 baseline flights (ss13, ss15), thin baseline" in lower["lines"]
     assert any("at least" in x for x in out["rawLower"]["lines"])
     assert out["exact"]["lines"][0] == "T+2:30"
     assert any(x.startswith("exact") for x in out["exact"]["lines"])
-    assert "no past-flight baseline" in out["exact"]["lines"]
+    assert "no baseline flights" in out["exact"]["lines"]
     wl = out["withheld"]["lines"]
     assert any(x.startswith("withheld") and "overlay frozen" in x for x in wl)
-    assert "no past-flight baseline" in wl
+    assert "no baseline flights" in wl
     assert not any("T+" in x for x in wl)

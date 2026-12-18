@@ -10,8 +10,8 @@ import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 from scipy.interpolate import PchipInterpolator
 from scipy.optimize import brentq
-from scipy.signal import savgol_filter
 
+from . import numeric
 from .vehicles import FAMILY_TRACKS
 
 G0 = 9.80665
@@ -148,7 +148,7 @@ def _sg_rate(y, win, shrink=False):
         n = j - i
         w = win if n >= win else ((n if n % 2 else n - 1) if shrink else 0)
         if w >= 5:
-            d[i:j] = savgol_filter(y[i:j], w, SG_POLY, deriv=1, delta=1.0)
+            d[i:j] = numeric.savgol_rate(y[i:j], w, SG_POLY, delta=1.0)
         elif n >= 2:
             d[i:j] = np.gradient(y[i:j])
     return d
@@ -298,7 +298,7 @@ def _loo_filter(c, y, ok, abs_tol, rel_tol, step_fn, kink):
                 continue
             sel = np.r_[a:p, p + 1:b]
             x, w = t[sel] - t[p], yy[sel]
-            coef = np.polyfit(x, w, 2)
+            coef = numeric.polyfit(x, w, 2)
             scale = 1.4826 * float(np.median(np.abs(w - np.polyval(coef, x))))
             tol = max(abs_tol, rel_tol * abs(yy[p])) + 3.0 * scale
             tol = max(tol, 1.05 * step_fn(yy[p], *w))   # one display step is never a misread
@@ -430,7 +430,7 @@ def _gamma_fit(c, h, v, idx, ref):
     vm = v[idx].mean() / 3600.0
     if vm < 0.01:
         return np.nan
-    slope = np.polyfit(c[idx] - c[ref], h[idx], 1)[0]
+    slope = numeric.polyfit(c[idx] - c[ref], h[idx], 1)[0]
     return float(np.arcsin(np.clip(slope / vm, -1.0, 1.0)))
 
 
@@ -1727,8 +1727,9 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
     """Flight events from derived tracks: list of {key, label, t, value, vehicle, method}.
 
     value: max_q in kPa; meco, stage_sep, ses1, seco, peak_speed in km/h; apogee
-    in km. max_q also has "window": [t_start, t_end], the span where q is within 1
-    percent of the peak; its t is the window midpoint and its value is the maximum
+    in km. max_q also has "window": [t_start, t_end], the contiguous run of usable
+    samples around the peak where q is within 1 percent of the peak (a sample within
+    1 percent beyond a dip below 99 percent is outside it); its t is the window midpoint and its value is the maximum
     of q inside the window ("value_is": "window maximum"), which need not occur at
     t. A MECO time in attrs["meco_t"] of the first-stage track (set by the pipeline
     from the untrimmed stack readings) takes precedence over detection. Only events
@@ -1771,7 +1772,8 @@ def events(tracks, family, notes=None, taint=(), undecided=None):
     if why is None:
         t_mid = int(np.floor(0.5 * (mt[a] + mt[b]) + 0.5))
         e = _event("max_q", "Max Q (window midpoint)", t_mid, q[i], lead,
-                   "midpoint of the contiguous window around the q_kpa peak where q is at "
+                   "midpoint (rounded half up to a whole second) of the contiguous window "
+                   "around the q_kpa peak where q is at "
                    "least 99 percent of the peak, in T+0..150 s where speed and altitude are "
                    "both read or filled (USSA76, no wind); q is flat near its peak so the "
                    "argmax time is ill-defined; value is the peak in kPa (the maximum inside "

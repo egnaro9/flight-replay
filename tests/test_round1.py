@@ -346,7 +346,7 @@ def test_telemetry_csv_g_status(f9b_csv):
 
 
 def test_telemetry_csv_track_status(f9b_csv):
-    assert set(f9b_csv["track_status"]) <= {"derived", "model"}
+    assert set(f9b_csv["track_status"]) <= {"derived", "interpolated", "model"}
     assert (f9b_csv.loc[f9b_csv["alt_status"] == "model", "track_status"] == "model").all()
 
 

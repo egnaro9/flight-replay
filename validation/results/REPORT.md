@@ -51,6 +51,8 @@ After cleaning, per vehicle value, by final status:
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
+Removed counts the values whose final status is neither read nor filled, so they are not scored; it does not mean they are gone from telemetry.csv: 24 of the 27 keep a value there under their status (frozen 19, recovering 5) and 3 have none (missing 3). A frozen or recovering value is shown with its status and is not used for events or derived values.
+
 Independent clock time check (the run's mission time minus the clock the truth transcription read, 12 launch and truth set pairs, 810 strips): median difference 0 s, 10 strips off by 1 s or more, all checks pass.
 
 G-force (Falcon stage 1 overlay readout): 329 truth values, read correct 329, read wrong 0, removed 0.
@@ -74,54 +76,56 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 
 ### Event times against SpaceX and the webcast
 
-| launch | event | flightreplay | SpaceX timeline | webcast callout | note |
-|---|---|---|---|---|---|
-| Falcon 9 USSF-627 | max_q | T+1:11 | T+1:07 | T+1:08 | derived q at the SpaceX time is 97.2 percent of its peak |
-| Falcon 9 USSF-627 | meco | T+2:30 | T+2:25 | T+2:30 | overlay G-FORCE below 1 g at T+2:29 |
-| Falcon 9 USSF-627 | stage_sep | - | T+2:29 | - | no stage 2 telemetry in this webcast |
-| Falcon 9 USSF-627 | ses1 | - | T+2:36 | - | no stage 2 telemetry in this webcast |
-| Falcon 9 Starlink 15-18 | max_q | T+1:11 | T+1:08 | - | derived q at the SpaceX time is 97.8 percent of its peak |
-| Falcon 9 Starlink 15-18 | meco | T+2:30 | T+2:26 | - | overlay G-FORCE below 1 g at T+2:30 |
-| Falcon 9 Starlink 15-18 | stage_sep | - | T+2:29 | - |  |
-| Falcon 9 Starlink 15-18 | ses1 | - | T+2:36 | - |  |
-| Falcon 9 Starlink 15-18 | seco | - | T+8:39 | - |  |
-| Falcon 9 NROL-136 | max_q | T+1:08 | T+1:02 | - | derived q at the SpaceX time is 98.1 percent of its peak |
-| Falcon 9 NROL-136 | meco | - | T+2:10 | T+2:14 | overlay G-FORCE below 1 g at T+2:14 |
-| Falcon 9 NROL-136 | stage_sep | - | T+2:14 | - | no stage 2 telemetry in this webcast |
-| Falcon 9 NROL-136 | ses1 | - | T+2:22 | - | no stage 2 telemetry in this webcast |
-| Falcon 9 NROL-136 | boostback_start | - | T+2:27 | - |  |
-| Falcon 9 NROL-136 | boostback_end | - | T+3:22 | - |  |
-| Falcon 9 Starlink 6-13 | max_q | T+1:06 | - | - |  |
-| Falcon 9 Starlink 6-13 | meco | T+2:28 | - | - |  |
-| Starship Flight 14 | max_q | T+1:09 | T+0:58 | - | derived q at the SpaceX time is 96.9 percent of its peak |
-| Starship Flight 14 | meco | T+2:21 | T+2:20 | - |  |
-| Starship Flight 14 | stage_sep | T+2:29 | T+2:22 | - |  |
-| Starship Flight 14 | boostback_start | - | T+2:27 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 14 | boostback_end | - | T+3:07 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 14 | seco | T+8:26 | T+8:11 | - | Flight 14: measured cutoff is about 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo |
-| Starship Flight 15 | max_q | T+1:04 | T+0:58 | T+1:03 | derived q at the SpaceX time is 96.9 percent of its peak |
-| Starship Flight 15 | meco | T+2:19 | T+2:19 | - |  |
-| Starship Flight 15 | stage_sep | T+2:25 | T+2:21 | T+2:31 |  |
-| Starship Flight 15 | boostback_start | - | T+2:26 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 15 | boostback_end | - | T+3:02 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 15 | seco | T+8:11 | T+8:09 | - |  |
-| Starship Flight 13 | max_q | T+1:02 | T+0:58 | - | derived q at the SpaceX time is 97.9 percent of its peak |
-| Starship Flight 13 | meco | T+2:19 | T+2:18 | - |  |
-| Starship Flight 13 | stage_sep | T+2:26 | T+2:21 | - |  |
-| Starship Flight 13 | boostback_start | - | T+2:25 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 13 | boostback_end | - | T+3:03 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 13 | seco | T+8:08 | T+8:05 | - |  |
-| Falcon 9 NG-25 | max_q | T+1:11 | T+1:09 | - | derived q at the SpaceX time is 98.5 percent of its peak |
-| Falcon 9 NG-25 | meco | T+2:17 | T+2:13 | - | overlay G-FORCE below 1 g at T+2:16 |
-| Falcon 9 NG-25 | stage_sep | - | T+2:17 | - |  |
-| Falcon 9 NG-25 | ses1 | - | T+2:25 | - |  |
-| Falcon 9 NG-25 | boostback_start | T+2:37 | T+2:30 | - |  |
-| Falcon 9 NG-25 | boostback_end | T+3:23 | T+3:21 | - |  |
-| Falcon 9 NG-25 | seco | - | T+8:33 | - |  |
-| Falcon 9 USSF-432 | max_q | T+1:10 | T+1:07 | - | derived q at the SpaceX time is 98.7 percent of its peak |
-| Falcon 9 USSF-432 | meco | T+2:29 | T+2:25 | - | overlay G-FORCE below 1 g at T+2:29 |
-| Falcon 9 USSF-432 | stage_sep | - | T+2:28 | - |  |
-| Falcon 9 USSF-432 | ses1 | - | T+2:35 | - |  |
+Engine events (MECO, hot staging, SES-1, SECO, boostback) are inferred from the overlay speed: the time is where the proper g derived from read speed and altitude crosses the detector's level. Nothing in a webcast measures an engine. A lower bound is shown as "at or after" its time and is not compared with the plan.
+
+| launch | event | flightreplay | basis | SpaceX timeline | webcast callout | note |
+|---|---|---|---|---|---|---|
+| Falcon 9 USSF-627 | max_q | T+1:11 | derived q | T+1:07 | T+1:08 | derived q at the SpaceX time is 97.2 percent of its peak |
+| Falcon 9 USSF-627 | meco | T+2:30 | inferred from speed | T+2:25 | T+2:30 | overlay G-FORCE below 1 g at T+2:29 |
+| Falcon 9 USSF-627 | stage_sep | - | - | T+2:29 | - | no stage 2 telemetry in this webcast |
+| Falcon 9 USSF-627 | ses1 | - | - | T+2:36 | - | no stage 2 telemetry in this webcast |
+| Falcon 9 Starlink 15-18 | max_q | T+1:11 | derived q | T+1:08 | - | derived q at the SpaceX time is 97.8 percent of its peak |
+| Falcon 9 Starlink 15-18 | meco | T+2:30 | inferred from speed | T+2:26 | - | overlay G-FORCE below 1 g at T+2:30 |
+| Falcon 9 Starlink 15-18 | stage_sep | - | - | T+2:29 | - |  |
+| Falcon 9 Starlink 15-18 | ses1 | - | - | T+2:36 | - |  |
+| Falcon 9 Starlink 15-18 | seco | - | - | T+8:39 | - |  |
+| Falcon 9 NROL-136 | max_q | T+1:08 | derived q | T+1:02 | - | derived q at the SpaceX time is 98.1 percent of its peak |
+| Falcon 9 NROL-136 | meco | - | - | T+2:10 | T+2:14 | overlay G-FORCE below 1 g at T+2:14 |
+| Falcon 9 NROL-136 | stage_sep | - | - | T+2:14 | - | no stage 2 telemetry in this webcast |
+| Falcon 9 NROL-136 | ses1 | - | - | T+2:22 | - | no stage 2 telemetry in this webcast |
+| Falcon 9 NROL-136 | boostback_start | - | - | T+2:27 | - |  |
+| Falcon 9 NROL-136 | boostback_end | - | - | T+3:22 | - |  |
+| Falcon 9 Starlink 6-13 | max_q | T+1:06 | derived q | - | - |  |
+| Falcon 9 Starlink 6-13 | meco | T+2:28 | inferred from speed | - | - |  |
+| Starship Flight 14 | max_q | T+1:09 | derived q | T+0:58 | - | derived q at the SpaceX time is 96.9 percent of its peak |
+| Starship Flight 14 | meco | at or after T+2:21 | inferred from speed | T+2:20 | - | lower bound: the displayed cutoff can only be delayed by an overlay hold, so no difference from the plan is given |
+| Starship Flight 14 | stage_sep | T+2:29 | inferred from speed | T+2:22 | - |  |
+| Starship Flight 14 | boostback_start | - | - | T+2:27 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 14 | boostback_end | - | - | T+3:07 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 14 | seco | T+8:26 | inferred from speed | T+8:11 | - | Flight 14: inferred cutoff (from the speed trend) is 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo |
+| Starship Flight 15 | max_q | T+1:04 | derived q | T+0:58 | T+1:03 | derived q at the SpaceX time is 96.9 percent of its peak |
+| Starship Flight 15 | meco | at or after T+2:19 | inferred from speed | T+2:19 | - | lower bound: the displayed cutoff can only be delayed by an overlay hold, so no difference from the plan is given |
+| Starship Flight 15 | stage_sep | T+2:25 | inferred from speed | T+2:21 | T+2:31 |  |
+| Starship Flight 15 | boostback_start | - | - | T+2:26 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 15 | boostback_end | - | - | T+3:02 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 15 | seco | T+8:11 | inferred from speed | T+8:09 | - |  |
+| Starship Flight 13 | max_q | T+1:02 | derived q | T+0:58 | - | derived q at the SpaceX time is 97.9 percent of its peak |
+| Starship Flight 13 | meco | at or after T+2:19 | inferred from speed | T+2:18 | - | lower bound: the displayed cutoff can only be delayed by an overlay hold, so no difference from the plan is given |
+| Starship Flight 13 | stage_sep | T+2:26 | inferred from speed | T+2:21 | - |  |
+| Starship Flight 13 | boostback_start | - | - | T+2:25 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 13 | boostback_end | - | - | T+3:03 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 13 | seco | T+8:08 | inferred from speed | T+8:05 | - |  |
+| Falcon 9 NG-25 | max_q | T+1:11 | derived q | T+1:09 | - | derived q at the SpaceX time is 98.5 percent of its peak |
+| Falcon 9 NG-25 | meco | T+2:17 | inferred from speed | T+2:13 | - | overlay G-FORCE below 1 g at T+2:16 |
+| Falcon 9 NG-25 | stage_sep | - | - | T+2:17 | - |  |
+| Falcon 9 NG-25 | ses1 | - | - | T+2:25 | - |  |
+| Falcon 9 NG-25 | boostback_start | T+2:37 | inferred from speed | T+2:30 | - |  |
+| Falcon 9 NG-25 | boostback_end | T+3:23 | inferred from speed | T+3:21 | - |  |
+| Falcon 9 NG-25 | seco | - | - | T+8:33 | - |  |
+| Falcon 9 USSF-432 | max_q | T+1:10 | derived q | T+1:07 | - | derived q at the SpaceX time is 98.7 percent of its peak |
+| Falcon 9 USSF-432 | meco | T+2:29 | inferred from speed | T+2:25 | - | overlay G-FORCE below 1 g at T+2:29 |
+| Falcon 9 USSF-432 | stage_sep | - | - | T+2:28 | - |  |
+| Falcon 9 USSF-432 | ses1 | - | - | T+2:35 | - |  |
 
 ### Orbit check (Starlink 15-18, SECO-1)
 
@@ -129,7 +133,7 @@ This is a consistency check on one launch, not an accuracy measurement: it decid
 
 **Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made: SECO withheld; figure from the last 6 read stage 2 samples (T+518 to 523), which precede the cutoff; pre-cutoff, not a validation.
 
-Pre-cutoff state from the overlay (not a validation): 27370 km/h at 137.9 km. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
+Pre-cutoff state from the overlay (not a validation): median 27370 km/h (the 6 read samples run from 27036 to 27682 km/h) at 138 km as read (a line fit through the window gives 137.9 km). Published first orbit of the payloads (GCAT satellite catalog): 245 x 256 km at 70.0 deg; these figures are typed into crosscheck/gcat_orbits.json from the GCAT satellite catalog, are not in the cached launch rows, and no verdict uses them.
 
 ### Mutation testing of the cleaning layer (evalmut)
 
@@ -167,5 +171,5 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 934 tests.
+Test suite: 1296 tests.
 

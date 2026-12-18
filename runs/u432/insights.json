@@ -18,7 +18,7 @@
    "status": "assessed",
    "top_km": 32.15
   },
-  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example, 4.4 percent at 12 km between two Vandenberg soundings 12 h apart, and no bound is given",
+  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example measured during the build, about 4 percent at 12 km between two Vandenberg soundings 12 h apart (one of them is not in this repository), and no bound is given",
   "ratios": [
    {
     "alt_km": 5.0,
@@ -58,6 +58,10 @@
      "q_ratio_sounding_over_telemetry": 1.037,
      "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
      "status": "assessed",
+     "t_delta_range_s": [
+      1.0,
+      4.0
+     ],
      "t_delta_s": 3.0
     },
     "max_q_sounding": {
@@ -72,7 +76,12 @@
      "speed_kmh": 1719.0,
      "speed_status": "read",
      "status": "assessed",
-     "t": 73.0
+     "t": 73.0,
+     "t_window": [
+      71.0,
+      74.0
+     ],
+     "t_window_rule": "contiguous samples with q within 1 percent of the peak; t is the single highest sample inside it and is not more precise than the window"
     },
     "max_q_telemetry": {
      "q_kpa": 36.0,
@@ -152,18 +161,21 @@
  },
  "events": [
   {
+   "basis": "mission clock",
    "key": "liftoff",
    "label": "Liftoff",
    "past": {
+    "dropped": [],
     "median_t": null,
     "n": 0,
     "names": [],
-    "note": "no past-flight statistics for this event",
+    "note": "no baseline-flight statistics for this event",
     "offset_s": null,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[liftoff|stage1]",
     "status": "no baseline",
     "threshold": null,
-    "times": []
+    "times": [],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -173,9 +185,11 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "derived from overlay speed and altitude (USSA76)",
    "key": "max_q",
    "label": "Max Q (window midpoint)",
    "past": {
+    "dropped": [],
     "median_t": 71.0,
     "n": 5,
     "names": [
@@ -185,7 +199,7 @@
      "nrol",
      "old23"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
     "offset_s": -1.0,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[max_q|stage1]",
     "status": "compared",
@@ -196,7 +210,8 @@
      71.0,
      68.0,
      66.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -206,20 +221,27 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
    "key": "meco",
    "label": "MECO",
    "past": {
-    "median_t": 148.0,
-    "n": 5,
+    "dropped": [
+     {
+      "frozen_t": 134.0,
+      "name": "nrol",
+      "why": "now withheld"
+     }
+    ],
+    "median_t": 149.0,
+    "n": 4,
     "names": [
      "f9a",
      "f9b",
      "ng25",
-     "nrol",
      "old23"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
-    "offset_s": 1.0,
+    "note": "1 baseline flight(s) dropped: nrol now withheld; median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "offset_s": 0.0,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[meco|stage1]",
     "status": "compared",
     "threshold": 43.5,
@@ -227,9 +249,9 @@
      150.0,
      150.0,
      137.0,
-     134.0,
      148.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -239,9 +261,11 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "apogee",
    "label": "Apogee (stage1)",
    "past": {
+    "dropped": [],
     "median_t": 260.0,
     "n": 5,
     "names": [
@@ -251,7 +275,7 @@
      "nrol",
      "old23"
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
     "offset_s": 1.0,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[apogee|stage1]",
     "status": "compared",
@@ -262,7 +286,8 @@
      238.0,
      242.0,
      260.0
-    ]
+    ],
+    "unchecked": []
    },
    "reason": null,
    "source": "telemetry.json events",
@@ -272,30 +297,47 @@
    "vehicle": "stage1"
   },
   {
+   "basis": "read from the overlay",
    "key": "peak_speed",
    "label": "Peak speed (stage1), at least",
    "past": {
-    "median_t": 149.0,
-    "n": 5,
-    "names": [
-     "f9a",
-     "f9b",
-     "ng25",
-     "nrol",
-     "old23"
+    "dropped": [
+     {
+      "frozen_t": 151.0,
+      "name": "f9a",
+      "why": "now a lower bound (T+151 s)"
+     },
+     {
+      "frozen_t": 151.0,
+      "name": "f9b",
+      "why": "now a lower bound (T+151 s)"
+     },
+     {
+      "frozen_t": 137.0,
+      "name": "ng25",
+      "why": "now a lower bound (T+137 s)"
+     },
+     {
+      "frozen_t": 135.0,
+      "name": "nrol",
+      "why": "now a lower bound (T+135 s)"
+     },
+     {
+      "frozen_t": 149.0,
+      "name": "old23",
+      "why": "now a lower bound (T+149 s)"
+     }
     ],
-    "note": "median recomputed over other flights only (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json; event is a lower bound, offset is indicative only",
-    "offset_s": 220.0,
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "5 baseline flight(s) dropped: f9a now a lower bound (T+151 s), f9b now a lower bound (T+151 s), ng25 now a lower bound (T+137 s), nrol now a lower bound (T+135 s), old23 now a lower bound (T+149 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
     "source": "data/anomaly_thresholds.json families.falcon.event_stats[peak_speed|stage1]",
-    "status": "compared",
+    "status": "no baseline",
     "threshold": 657.0,
-    "times": [
-     151.0,
-     151.0,
-     137.0,
-     135.0,
-     149.0
-    ]
+    "times": [],
+    "unchecked": []
    },
    "reason": "a read value of 7956 at T+150 lies within 2 percent of the maximum but outside its window (T+358..T+373): the overlay can drift by that much, so the time of the maximum is not determined",
    "source": "telemetry.json events",
@@ -378,6 +420,15 @@
    "status": "not assessed: no SECO event for stage2 or ship in telemetry.json"
   },
   "status": "not assessed: no SECO event for stage2 or ship in telemetry.json",
+  "timing_check": {
+   "alt_km": null,
+   "best_miss_km": null,
+   "gamma_deg": null,
+   "reachable": null,
+   "source": "round 19 (R18 N6): altitude and flight path angle refitted on the read altitudes within GAMMA_WINDOW_S of the plateau middle (event + 4 s), the time of the speed; same display rounding box and joint search as joint",
+   "status": "not assessed: no SECO event for stage2 or ship in telemetry.json",
+   "t_s": null
+  },
   "uncertainty": {
    "alt_km": null,
    "apogee_diff_km": null,
@@ -487,10 +538,18 @@
   "rows": [
    {
     "actual_t": 70.0,
-    "actual_tag": "exact",
+    "actual_tag": "window midpoint",
+    "actual_window": [
+     69.0,
+     71.0
+    ],
     "event": "max_q",
-    "note": "planned time is from the published sequence (approximate), not a measurement",
+    "note": "planned time is from the published sequence (approximate), not a measurement; window T+69.0..71.0 s (flat plateau midpoint, biased late)",
     "offset_s": 3.0,
+    "offset_window_s": [
+     2.0,
+     4.0
+    ],
     "planned_t": 67,
     "planned_text": "Max Q (moment of peak mechanical stress on the rocket)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/u432.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -500,9 +559,11 @@
    {
     "actual_t": 149.0,
     "actual_tag": "exact",
+    "actual_window": null,
     "event": "meco",
     "note": "planned time is from the published sequence (approximate), not a measurement",
     "offset_s": 4.0,
+    "offset_window_s": null,
     "planned_t": 145,
     "planned_text": "1st stage main engine cutoff (MECO)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/u432.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -512,9 +573,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "stage_sep",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 148,
     "planned_text": "1st and 2nd stages separate",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/u432.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -524,9 +587,11 @@
    {
     "actual_t": null,
     "actual_tag": "withheld",
+    "actual_window": null,
     "event": "ses1",
     "note": "",
     "offset_s": null,
+    "offset_window_s": null,
     "planned_t": 155,
     "planned_text": "2nd stage engine starts (SES-1)",
     "source": "telemetry.json events and events_withheld; crosscheck/spacex/u432.json (retrieved 2026-12-04; SpaceX disclaimer: All Times Approximate)",
@@ -538,6 +603,7 @@
   "status": "assessed"
  },
  "schema": "flightreplay-insights/1",
+ "telemetry_sha256": "7df490441c5698a1eb03b2bd765b859b99688e80fffb84d829fbaec019bba128",
  "trends": {
   "family": "falcon",
   "flights": [

@@ -149,6 +149,8 @@ select.btn option { background: #0b111d; color: var(--ink); }
 .chart { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 6px; border-top: 1px solid rgba(150, 185, 255, 0.09); }
 .ch-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; letter-spacing: 0.14em; color: var(--dim); }
 .ch-title i { font-style: normal; color: var(--faint); margin-left: 6px; letter-spacing: 0.04em; }
+.ch-src { color: var(--faint); font-size: 9px; margin-left: 6px; letter-spacing: 0.06em; text-transform: lowercase; opacity: 0.85; }
+.ch-model { opacity: 0.85; font-style: italic; }
 .ch-vals { display: flex; gap: 10px; font-weight: 600; font-size: 12px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .ch-plot { position: relative; flex: 1; min-height: 0; margin-top: 2px; }
 .ch-plot canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -223,6 +225,7 @@ select.btn option { background: #0b111d; color: var(--ink); }
 .gm-fill { position: absolute; inset: 0; border-radius: 2px; transform-origin: 50% 100%; transform: scaleY(0); background: linear-gradient(to top, var(--vc), #ffffff 160%); box-shadow: 0 0 10px var(--vc); }
 .gm-ovl { position: absolute; left: -4px; right: -4px; height: 2px; margin-bottom: -1px; bottom: 0; background: #fff; opacity: 0; transition: opacity 0.2s; }
 .gm-num { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gm-ovn { font-size: 8px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .chip {
   pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
@@ -281,6 +284,7 @@ select.btn option { background: #0b111d; color: var(--ink); }
 .tl-flag.flip span { left: auto; right: 5px; }
 .tl-flag.nolabel span { visibility: hidden; }
 .tl-flag.past { opacity: 1; }
+.tl-flag.bound { border-left-style: dashed; }  /* round 24 (R23 M1): a lower bound, not an exact time */
 #tl-ends { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--faint); }
 
 /* ---------- end card (fade driven per frame: opacity and --ec-y are set inline) ---------- */

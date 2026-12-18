@@ -1,7 +1,7 @@
 # Flight Replay build log
 
 Honest log. Director: Grok Bot (spec, review, run, verify, glue code). Code writer: claude-fable-5-2 via the Anthropic API. The API key was never printed or written to any file.
-All times are America/New_York (ET), Dec 3 to Dec 4, 2026.
+All times are America/New_York (ET). The build ran from Dec 3, 2026 (11:50 PM ET) to Dec 12 (rounds 1 to 17); rounds 18 and 19 followed on Dec 14. The header above describes rounds 1 to 15; the sections from "v1 insights" on say who did each later step.
 
 ## Human input from Erik (running count)
 - Before this run: 1 go-ahead exchange (Dec 3, about 11:49 PM ET) to use Erik's Anthropic API access.
@@ -1016,3 +1016,620 @@ c2 end 00:42 hash 6cae7bc113ab7307 runs-content 16247d1e213a771b  23/23 steps pa
 ```
 
 The RC rebuild, tests, fresh-clone test, two more --check passes, full mutants, holdout and the six repros are recorded in the final summary written by the final script.
+
+## v1 insights (Dec 12, 2:18 AM to 3:32 AM ET; Grok Bot directing on its own computer)
+
+Written in round 19 from the git history and the review files on the build machine, because the
+v1 work and rounds 16 and 17 were not logged here when they happened. Their prompts, raw outputs,
+token use and spend were not recorded in this repository and are not reconstructed.
+
+Commits: 0c1ce22 (viewer hover readout and event panel, insights sidecar, overlay checks, cached
+GCAT rows and soundings), aacacd3 (plan versus actual, verify_all insights step), ba80116 (orbit
+truth from GCAT, sounding density with a labelled USSA76 fallback, trends), 78b7485 (engine
+inferences, README), 833121e (README test count), 1628ead (verify write).
+
+## Round 16 (red team on the v1 tree, NOT APPROVED; Dec 12)
+
+Run by Grok Bot on the same computer as the fixes, with one Claude Opus call that scored 7 claims
+as a second opinion. Findings: R16-1 high, the orbit flight path angle carries a display
+uncertainty worth about 80 km of apogee against a 25 km tolerance; R16-2 medium, the nrol density
+used a sounding 11.6 h after launch although a 12Z sounding near launch existed; R16-3 low, a
+build machine path in this log.
+
+Fixes: 7beedc4 (orbit range from display quantization at the extremes, verdict from the range,
+no tolerance), 12dbe84 (closest sounding, frozen 6 h limit, offset class and caution; nrol and
+ng25 12Z cached), 96616aa (README limits, path redacted), f8b2b08 (mutants), 7c7c8b9 (verify
+write).
+
+## Round 17 (red team, NOT APPROVED; Dec 12)
+
+Run by Grok Bot on the same computer as the fixes, with the red team's mutants running there at
+the same time as the fix work. Findings: R17-1 medium and R17-2 medium (the orbit verdict and the
+speed taken at the cutoff instant), R17-3 low (density uncertainty wording), plus notes.
+
+Fixes: d34e0a7 (speed from the post cutoff plateau with a frozen window; joint perigee and apogee
+reachability; "not determinable" with the miss instead of an apogee-only verdict), cfe2ace
+(density ratio uncertainty stated as not quantified, offset message decimals, sounding selection
+script shipped, rule test over the data files), 728c656 (README limits), 341b93d (insights
+regenerated), 36c550e (mutants), af7418e (README test count 934), f21fe56 (verify write).
+
+## Round 18 (red team, fresh independent reviewer, NOT APPROVED; Dec 14)
+
+Run by Claude at Erik's request, from a fresh clone of f21fe56 by a reviewer with no history and
+no access to earlier notes. R17-1, R17-2 and R17-3 resolved. Findings:
+- N1 high: `verify_all.py --check` compared only the README results block; it rewrote runs,
+  insights and viewer data in place without comparing them, and numbers in the Limitations section
+  were not guarded. A faked ss15 orbit verdict and a faked README sentence both passed.
+- N2 medium: a stale `insights.json` (built from an earlier `telemetry.json`) was bundled and the
+  viewer preferred its event times.
+- N3 medium: the density section gave the sounding Max Q time as a single argmax although q is
+  within 1 percent of its peak for 4 to 8 s.
+- N4 medium: this log ended at round 15, and the README said the build was one overnight session.
+- N5 medium: ss14 used the next-day 00Z sounding (11.2 h after launch) while the same-day 12Z one
+  is 0.8 h away, and the selection test checked "nearest" only within 6 h.
+- N6 to N10 low: orbit speed and altitude taken at different times, stale orbit docstring and an
+  unused apogee-only helper, the unreproducible 4.4 percent example, the ss15 hot staging status
+  calling a lower bound "withheld or missing", and the README's 18 parameter mutants against a
+  harness of 215.
+
+## Round 19 fixes (Dec 14; Claude, at Erik's request; local branch fix-r18, not pushed)
+
+One principle per finding:
+1. N1: `verify_all.py --check` needs a clean git tree and fails if any file in the tree differs
+   after the run (chart.png images compared by image size only, because matplotlib output differs
+   between versions). README sentences outside the results block that carry pipeline numbers sit
+   between `<!-- gen:NAME -->` markers and are rendered by `scripts/readme_fragments.py`; --check
+   and a test compare them.
+2. N2: `insights.json` records `telemetry_sha256`; the pipeline deletes an old `insights.json`
+   when it rewrites `telemetry.json`; bundle copies insights only when the hash matches and removes
+   an older copy; the viewer checks the hash before showing insights.
+3. N3: the sounding Max Q time is a window (`t_window`, q within 1 percent of the peak) and the
+   difference from the telemetry Max Q a range (`t_delta_range_s`); a window that reaches the edge
+   of the usable samples is withheld. The 1 percent level was set here, after the round 18 review.
+4. N5: a sounding file that lists a closer synoptic sounding it did not use is refused. ss14.json
+   lists the same-day 12Z one; why it was not used was not recorded, and the archive was not
+   reachable from this machine. The selection test checks "nearest" for every file.
+5. N4: this log gained the sections above; README "How this was built" corrected.
+6. N6: `timing_check` repeats the joint orbit search with altitude and angle fitted at the
+   plateau middle; "not contradicted" needs both timings.
+7. N7 to N10: orbit docstring and later-burn note corrected, `apogee_in_range` removed; the 4 percent
+   example labelled as not reproducible from this repository; a lower bound booster MECO reported
+   as a bound; README mutant text corrected.
+
+
+Verification of the round 19 fixes (Dec 14, local tree before this note was added):
+- `verify_all.py` write pass: 23 of 23 steps, pytest 951 passed.
+- `verify_all.py --check --quick` on a clean tree: 25 of 25 steps passed; every regenerated file
+  equals the committed file (628 files; the 9 chart images differ in bytes only).
+- Tamper run: a copy with a faked ss15 orbit verdict ("not contradicted") committed in
+  `runs/ss15/insights.json` failed --check on "every regenerated file equals the committed file"
+  (24 of 25), naming that file.
+- Planted bugs `dev/mut/mutants_r19.py`: 21 of 21 caught, base00 passes.
+- Not rerun: the full `mutants_r9` list (215 entries, several hours); the round 17 results stand
+  for the code it covers. The --check mutation step (cleaning, 1538 of 1597) passed.
+
+## Round 19 (red team, fresh independent reviewer on fix-r18, NOT APPROVED; Dec 15)
+
+Report: REPORT_round19.md, kept with the project's notes outside the repository. 1 high, 4 medium,
+6 low:
+- R19-1 high: README numbers outside the generated sentences were neither generated nor checked,
+  and several were stale (f9b apogee time and g, the f9b plateau count, frozen spans, the "3 to 8 s"
+  altitude shift, Flight 14 flag counts).
+- R19-2 medium: Starship booster MECO is a lower bound but the timeline check compared it with the
+  plan and the callout as an exact time.
+- R19-3 medium: the viewer's end card showed bounds and frozen or withheld values as plain numbers.
+- R19-4 medium: outside data (GCAT rows, SpaceX timelines, callouts, soundings, truth files) was not
+  pinned, so a changed input file changed outputs without any check failing.
+- R19-5 medium: engine events (MECO, SES-1, SECO, boostback, Starship hot staging) read as measured
+  though they are inferred from overlay speed.
+- R19-6 to R19-11 low: the leave-one-out run was not a verify step; charts compared by size only; the
+  245 x 256 km orbit typed in with no source label; the "3 to 8 s" claim (0 to 8 s); the engine-out
+  warning listing lower-bound guards as lost; missing notes on shallow clones and on --quick.
+
+## Round 20 fixes (Dec 15; Claude, at Erik's request; branch fix-r19)
+
+One principle per finding:
+1. R19-1: each README number is one of three kinds. Generated: the results block and `gen:` fragments
+   (41 of them, rendered by `scripts/readme_fragments.py`). Locked: every other paragraph with a
+   digit is listed by sha256 in `data/README_NUMBERS.lock` (`scripts/readme_lock.py`), together with a
+   hash of the outputs; `verify_all.py` fails on an edited, new or removed locked paragraph and on
+   changed outputs, and never renews the lock. Inputs: pinned by `data/INPUTS.sha256`. The stale
+   numbers the reviewer found are now generated.
+2. R19-2: `timeline_check` records `derived_bound` and `derived_basis` and gives no difference from the
+   plan or the callout for a bound; the README table says "at or after".
+3. R19-3: the end card is built from the gated events only (`readout.endSummary`): a bound says "at
+   least" and "at or after", a withheld event says withheld, an engine event says inferred.
+4. R19-4: `scripts/inputs_manifest.py` and `data/INPUTS.sha256` pin every input file; a verify step
+   fails on a changed, missing or unlisted file.
+5. R19-5: every event has a `basis`; engine events say "inferred from overlay speed ..., not engine
+   telemetry", in telemetry.json, insights.json, the README table and the viewer.
+6. R19-6 to R19-11: leave-one-out is a verify step; charts carry the sha256 of the plotted data in a
+   PNG text chunk and are compared by that hash, size and a non-blank check; the 245 x 256 km orbit is
+   labelled as typed in from GCAT; the altitude shift is generated (0 to 8 s); the engine-out warning
+   lists only guards withheld with no time; README notes on shallow clones and --quick.
+
+Tests: `tests/test_r20_fixes.py`, `tests/test_r20_inputs_manifest.py`. Planted bugs:
+`dev/mut/mutants_r20.py` (25 plus base00). `dev/mut/run_mutants.py` now copies `dev/mut/` into its
+snapshot, because a README sentence counts the mutant lists. `crosscheck/timeline_check.py` gained
+`build()` so a test can recompute the committed file.
+
+## Round 20 (red team, fresh independent reviewer on fix-r19, NOT APPROVED; Dec 15)
+
+0 high, 3 medium, 6 low. The reviewer reran `verify_all --check` (30/30), the planted bugs (21/21 and
+25/25) and recomputed 23 numbers (all matched). Its own tampering and planted bugs found:
+- F1 medium: the viewer gauges and chart lines (and chart.png) showed frozen readings as values, for
+  example f9b stage 2 T+524 to 530 (up to 27,757 km/h) and nrol stage 1 T+375 to 395.
+- F2 medium: `--check` never looked at the committed chart pixels; the hash label could be copied onto
+  another or a near-blank chart, and the blank check ran on the regenerated file.
+- F3 medium: the hud.js end-card words were not tested.
+- F4 low: the nrol end card said "at or after" for a peak-speed bound whose gap lies earlier.
+- F5 low: README paragraphs without a digit were not locked.
+- F6 low: the README named only peak speed and apogee as bounds, not the Starship booster MECO.
+- F7 low: orbit_check.json carried an unpinned CelesTrak figure while the README said it was not used.
+- F8 low: a locked paragraph quoted ng25 accel values at T+517 to 519 that the CSV now leaves empty.
+- F9 low: the frozen thresholds use baseline times that the current gate withholds, undisclosed.
+
+## Round 21 fixes (Dec 15; Claude, at Erik's request; branch fix-r20)
+
+One principle per finding:
+1. F1: one rule for every place that draws a value. `readout.isEvidence` (viewer) and
+   `charts.evidence` (chart.png) drop a sample when a status it rests on is frozen, offset, recovering
+   or dropped (q and accel rest on speed and altitude, proper g on g status or speed). Gauges, chart
+   lines, hover and maxima use it; a gap or "--" shows instead. The chart hash covers the masked data.
+2. F2: `--check` compares the committed chart with the regenerated one in pixels (10 x 10 block means
+   within 0.004, size and hash equal) and fails on any blank or near-blank chart (under 1 percent ink),
+   changed or not. A README fragment states the measured distance between the real charts.
+3. F3, F4: the end card's words come from `readout.endCardText` and are tested: "at least" for a
+   bound, "largest read sample at" for peak speed and apogee, "at or after" for other bounds.
+4. F5: the lock covers every hand-written paragraph.
+5. F6 to F9: README text corrected (MECO named as a bound; CelesTrak figure removed from orbit_check;
+   ng25 cells and the stale frozen baseline times are generated fragments).
+
+Tests: `tests/test_r21_fixes.py`. Planted bugs: `dev/mut/mutants_r21.py` (30 plus base00); stale
+snippets in mutants_r19 (v01, v02) and mutants_r20 (l01, c01, c02) moved to the new code.
+
+## Round 21 (red team, fresh independent reviewer on fix-r20, NOT APPROVED; Dec 16)
+
+0 high, 3 medium, 7 low. The reviewer reran `verify_all --check` (30/30), the planted bugs (30/30,
+25/25, 21/21) and recomputed the README numbers. Of its own 9 planted bugs, 5 survived pytest (x01,
+x02, x03, x08, x09); two tamperings passed `--check` (A: unmasked charts with a copied label; D: an
+edited archived timeline with the manifest and lock renewed).
+- M1 medium: the hero GIF and demo video (Dec 4, round 2) show MECO, SECO and peak altitude as exact
+  values and the booster apogee as an exact event; `docs/f9b_seco.jpg` shows the withheld f9b SECO.
+  Nothing checked docs/.
+- M2 medium: the hover tagged the derived proper g "[read]" from the overlay G status.
+- M3 medium: an end card that picks the first apogee survived; no check ran the viewer code on the data.
+- L1: the pixel check passed charts that draw frozen samples (mean within tolerance).
+- L2: the lock compared paragraphs as a set (order and duplicates unchecked).
+- L3: the frozen_falcon spans included read stretches.
+- L4: Max Q midpoints round half up, undisclosed (5 of 9 times 0.5 s late).
+- L5: track_status said "derived" over frozen and recovering spans where downrange is interpolated.
+- L6: outside reference data had no second pin besides the renewable manifest.
+- L7: globe labels and toasts left out "inferred"; gradecore and matplotlib were unpinned.
+
+## Round 22 fixes (Dec 16; Claude, at Erik's request; branch fix-r21)
+
+1. M1: the two unlinked stale stills (`docs/f9b_seco.jpg`, `docs/hero.jpg`) are removed. The hero
+   GIF and demo video stay with a README caption that says they date from Dec 4 (round 2) and which
+   of their labels the current outputs give only as bounds or as inferred. `data/MEDIA.json` lists
+   every docs/ file with its sha256 and whether it is current; `scripts/media_check.py` (a verify
+   step and tests) fails on an unlisted or changed file and on a stale recording without the caption.
+   Re-recording from the current viewer needs Chrome and the recording tools in `dev/rec`; it is left
+   for the polish step.
+2. M2: proper g, q and accel rest on the speed and altitude status in the viewer and in chart.png;
+   the overlay G is its own hover field (`g_overlay`) on `g_status`.
+3. M3: tests run `endSummary`/`endCardText` on every committed flight (viewer bundles and every
+   run's telemetry.json) against an independent pick, and rebuild the results report from the
+   committed results (x08, x09). x03 has a test on every withheld status. The end card's "first"
+   events (Max Q, MECO, SECO) are now the earliest in time, not the first in the list.
+4. L1: `same_chart` also bounds every 10 x 10 block (BLOCK_MAX 0.03; unmasked charts measured 0.079
+   to 0.255). L2: the lock is an ordered list. L3: frozen_falcon comes from the CSV runs. L4: the
+   README says Max Q times round half up and gives the lateness on exact midpoints.
+5. L5: track_status is "interpolated" where the speed or altitude at a sample is not evidence and the
+   downrange integration bridges it ("model" still wins).
+6. L6: `scripts/inputs_manifest.py` pins the manifest's own sha256 (PINNED_SHA256, never changed by
+   `--write`); tests pin the archived timeline times and labels, the caption callouts and the GCAT rows.
+7. L7: globe labels and toasts use `readout.eventValueText`, which ends engine events with
+   "inferred". The verify extra pins gradecore 0.10.3 and matplotlib 3.11.2.
+
+   The input and media verdicts are functions of verify_all (`inputs_verdict`, `media_verdict`) so
+   they are tested; three planted bugs of the first pass (a last-in-time end card, merged frozen
+   runs, a verify step that ignored the pin) survived it and got tests.
+
+Tests: `tests/test_r22_fixes.py`. Planted bugs: `dev/mut/mutants_r22.py` (30 plus base00); stale
+snippets in mutants_r21 (e02, e06, p02, c03) and mutants_r20 (j04) moved to the new code.
+
+## Round 22 (red team, fresh independent reviewer on fix-r21, NOT APPROVED; Dec 16)
+
+Reviewed 8be43ce. Full `verify_all.py --check` 31/31, 1062 tests, all repository planted bugs
+caught (r19 21/21, r20 25/25, r21 30/30, r22 30/30). 0 high, 2 medium, 3 low:
+- M1: the chart check compared grey levels only, so a stage 1 / stage 2 legend colour swap that keeps
+  each pixel's grey level passed `--check`; the tolerance only ever let changed charts through.
+- M2: the frozen holdout code was pinned only by `dev/freeze_r1/SHA256`, which can be regenerated;
+  no test touched `check_sha` (the reviewer's planted bugs rt01, rt02 survived) and the README prose
+  around the holdout figure would read wrongly with no wrong values.
+- L1: the committed charts depended on this machine's matplotlibrc (Inter, no hinting).
+- L2: the pre-cutoff altitude (137.9 km) was a line fit given as read; the speed was a bare median.
+- L3: chart.png labelled inferred engine events without "inferred".
+Report: REPORT_round22.md (shared folder).
+
+## Round 23 fixes (Dec 16; Claude, at Erik's request; branch fix-r22)
+
+0. CI: GitHub's own CI had failed on every branch (also master): its runners regenerated
+   telemetry.csv with other last digits and some zeros as -0.0 (numpy picks SIMD code per processor,
+   OpenBLAS picks kernels the same way), and drew the charts without this machine's fonts. Now
+   `scripts/numeric_env.py` pins numpy to its x86-64-v2 baseline (and one BLAS thread), set by
+   verify_all.py before numpy is imported, by tests/conftest.py and by the CI workflow (a test
+   compares the two); verify_all has a step that fails when the pin is not in effect. Forcing one
+   OpenBLAS kernel (OPENBLAS_CORETYPE=Haswell) crashed the tests on GitHub's AMD EPYC 9V74 and 9V45
+   runners (tried on a temporary branch, fix-r22-ci-diag), so the pipeline no longer calls BLAS or
+   LAPACK at all: `flightreplay/numeric.py` has the Savitzky-Golay derivative (exact rational
+   weights), polyfit (Householder QR in Python floats with math.fsum and one refinement step, so
+   exact data fit exactly; orbit.alt_step switches at exactly 100 km) and the glyph dot products
+   and norms (float64 numpy sums), and a test keeps np.polyfit, np.linalg, savgol_filter and @ out
+   of the pipeline code. Two values in runs/ng25/telemetry.csv changed in their last digit; no other
+   output changed. The frozen round 1 code in dev/freeze_r1 still calls BLAS (it is pinned by hash
+   and cannot change); its holdout totals were the same on every GitHub runner tried. telemetry.csv floats are written with fixed decimals and no output has a negative zero.
+   The verify extra pins numpy, scipy, pandas and pillow too; the test extra installs evalmut and
+   gradecore (a test imports validation/mutation_suite.py; CI's test jobs failed on it). Reproduced locally by turning off numpy's AVX-512 and
+   AVX2 paths: unpinned, telemetry.csv and a chart hash differed; pinned, every output is identical.
+1. M1: charts are compared in colour and, by default, pixel for pixel (`same_chart`); the block
+   tolerance is opt-in (`verify_all.py --chart-tolerance`) and also per colour channel.
+2. L1: `charts.proof_chart` draws inside matplotlib's default style with DejaVu Sans, whatever
+   matplotlibrc the machine has; all nine charts were redrawn.
+3. M2: `validation/holdout_r1.py` pins the sha256 of `dev/freeze_r1/SHA256` (SHA256_PIN, edited only
+   by hand); tests cover a changed, an unlisted and a missing frozen file, a renewed list, the pin
+   itself and the frozen totals (704 values; 687, 4, 6, 0, 7). The holdout_wrong fragment fails the
+   generated-sentence step (ProseMismatch) if the frozen run ever has no wrong values, since the
+   README prose around it describes them.
+4. L2: the orbit block gives the pre-cutoff speed as a median with the range of the read samples,
+   and the altitude as read (138 km), with the line fit labelled.
+5. L3: chart event notes end with "inferred" for events whose basis is inferred.
+6. rt08: a test pins the typed GCAT orbit and recomputes orbit_check.json from the committed runs.
+
+Tests: `tests/test_r23_fixes.py`. Planted bugs: `dev/mut/mutants_r23.py` (30 plus base00); stale
+snippets in mutants_r19 (r04, v02) moved to the new code.
+
+## Round 23 (red team, fresh independent reviewer on fix-r22, NOT APPROVED; Dec 16)
+
+0 high, 2 medium, 4 low. Full check 32/32 and every planted bug list killed; GitHub CI green on all
+four jobs; outputs identical under seven OpenBLAS kernels and numpy's x86-64-v2 path.
+- M1: the viewer's timeline flags and its "NEXT:" caption showed lower-bound events as exact times
+  and dropped "inferred" (e.g. ss15 "NEXT: MECO T+02:19", "APOGEE T+03:41").
+- M2: four verify_all criteria survived one-line edits with every test passing (accuracy wrong
+  counts, README results block, pytest exit code, deadgate).
+- L1: runs/*/glyphs.csv was checked by nothing (ss13's copied over ss15's passed).
+- L2: dev/gate/plots/*_proof.png (Dec 4) showed old figures with no caption; media_check covered
+  docs/ only.
+- L3: the accuracy class "removed" includes frozen and recovering values that stay in telemetry.csv.
+- L4: f9b stage 2's engine check said "assessed" on the combined-stack phase only.
+Report: REPORT_round23.md (shared folder).
+
+## Round 24 fixes (Dec 16; Claude, at Erik's request; branch fix-r23)
+
+1. M1: `viewer/readout.js` has flagText, flagTitle and nextCaption. A flag reads e.g.
+   "MECO ≥ INFERRED" with a dashed line and a tooltip in words; the caption reads "NEXT: MECO at
+   or after T+02:19 inferred", or for peak speed and apogee "lower bound, largest read sample at
+   T+03:41" (the end card's wording). hud.js prints only these. A test builds the event list as
+   app.js does on every viewer/data file and checks every flag and caption.
+2. M2: every compound verify_all criterion is a function (accuracy_ok, holdout_ok, timeline_ok,
+   orbit_ok, mutation_ok, broken_readers_ok, pytest_ok, block_ok, tool_ok) with unit tests, and a
+   test pins each step of main() in order with its condition and the assignments it reads, so a
+   one-line edit of any condition fails.
+3. L1: a new step checks every runs/<n>/glyphs.csv byte for byte against data/glyphs/<n>.glyphs.csv
+   (and that each run has one).
+4. L2: the Dec 4 proof plots are deleted. media_check covers every image and video outside runs/;
+   outside docs/ each is listed with its sha256, current true and a note on what it shows (the four
+   glyph cluster sheets of the font bootstrap).
+5. L3: the report says what "removed" counts, with the count by status from accuracy.json (frozen
+   and recovering values stay in telemetry.csv under their status); accuracy.py's docstring too.
+6. L4: an upper stage (Falcon stage 2, Starship ship) is checked for engine changes only after
+   separation (stage_sep time, else MECO + 3 s; unknown: not assessed). f9b stage 2 is now "not
+   assessed" and says why; ng25 stage 2 keeps only its own span (T+502 to 516).
+
+Tests: `tests/test_r24_fixes.py`; the f9 fixture of test_v1_engine.py has a separation event, and
+the round 22 media fixture copies the newly listed files. Planted bugs: `dev/mut/mutants_r24.py`
+(27 plus base00).
+
+Results on fix-r23 (head 9c08859, which also moved three planted-bug snippets to the refactored
+code: r9 d13 and r22 m01 and m02):
+- `verify_all.py --quick` (write mode) then `--check`: pass; pytest 1132 passed.
+- Planted bugs, every list rerun after the refactor: r24 27/27, r23 30/30, r22 30/30, r21 30/30,
+  r20 25/25, r19 21/21, r9 d13 1/1; base00 passes in each.
+- GitHub CI on f34a3ee and 9c08859: all four jobs pass (full verify 33/33 on the CI machine).
+
+## Round 24 (red team, fresh independent reviewer on fix-r23, APPROVED; Dec 16)
+
+Report: REPORT_round24.md (kept outside the repository with the other round reports). Verdict:
+APPROVED, 0 high, 0 medium, 8 low, 1 informational. The reviewer reran `--check --quick` (31/31),
+every planted-bug list r19 to r24 (all caught), four tamper runs (stale chart and picture under
+runs/ not caught: L2; an edited mutation results file with a renewed lock not caught in quick
+mode: L3, caught by CI's full run; a swapped chart, an edited locked number and a removed bound
+flag caught) and recomputed about 60 README numbers. The low findings: L1 README said runs list
+the Falcon stage 1 peak-speed check under `uninformative` (they list it as `bound_only`); L2
+nothing checked extra files under runs/; L3 quick mode trusts the committed mutation results; L4
+the mutation score is in-sample and the README did not say so; L5 README said the orbit check
+outputs only the pre-cutoff speed (the JSON keeps labelled hypotheses); L6 these results were not
+in this log; L7 the viewer showed Max Q and plateau apogee times without their caveats; L8 three
+checker behaviours had no test (untracked files in the tree compare, .svg in the media check, the
+chart byte restore after --check).
+
+## Round 25 fixes (Dec 16; Claude, at Erik's request; branch fix-r24)
+
+The low findings are fixed before the cold critic rounds, so the critic reviews the tidied tree.
+1. L1: the README sentence says what the outputs show: every Falcon stage 1 peak speed is a lower
+   bound, listed in `incomplete` as `bound_only`, and never reaches the `uninformative` test.
+2. L2: a new verify_all step: runs/ holds only runs/<launch>/<one of the six files a pipeline run
+   writes> (tracked or untracked, not ignored). A stale picture or a copied chart there fails.
+3. L3: unchanged and disclosed (quick mode reuses the committed mutation results; CI runs the full
+   check).
+4. L4: the README says the 96.3 percent mutation score is in-sample.
+5. L5: the README says orbit_check.json keeps the pre-cutoff speed and the labelled perigee,
+   apogee and sensitivity hypotheses.
+6. L6: the round 24 results are recorded above.
+7. L7: the viewer says "about" for Max Q and for an apogee that is not a bound, and why: "q window
+   T+01:00 to T+01:08, biased late" or "middle of a flat plateau", in the end card, the event
+   panel, the flag tooltip and the "NEXT:" caption (`readout.timingNote`).
+8. L8: tree_state, restore_charts and the .svg media extension have tests.
+
+Tests: `tests/test_r25_fixes.py`. Planted bugs: `dev/mut/mutants_r25.py`.
+
+Results on fix-r24 (186f308):
+- `verify_all.py --quick` (write mode), lock renewed, test count updated; pytest 1143 passed.
+- Planted bugs: r25 24/24, r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21;
+  base00 passes in each.
+- GitHub CI on 186f308: all four jobs pass.
+
+## Cold critic 2 (Dec 16, on fix-r24 54f86d2): NOT APPROVED (0 high, 3 medium, 3 low)
+
+A fresh critic with only the goal, the risks and the files. It reran `--check --quick` (32/32),
+pytest (1143 passed) and the r23 to r25 planted bugs (all caught), planted 17 bugs of its own (9
+caught) and tampered three ways (two not caught).
+- M1: the viewer's event panel showed engine events inferred from the overlay speed as "exact":
+  app.js dropped each event's basis when it built the panel rows.
+- M2: the app.js event list, panel rows and insights check had no tests (dropping basis or bound,
+  matching insights by key only and skipping the hash check all survived).
+- M3: the insights past-flight medians came from the frozen thresholds file, so 21 comparisons
+  leaned on baseline events that are now withheld, lower bounds or at another time.
+- L1: data/MEDIA.json was not in data/INPUTS.sha256.
+- L2: the README gave 1:47 AM for Flight 14's SpaceX timeline; that commit is 2:38 AM ET.
+- L3: three latent branches untested: a callout difference for a lower-bound event, the end card
+  taking the last MECO, the "indicative only" note on a lower-bound offset.
+
+## Cold critic 2 fixes (Dec 16; Claude, at the owner's request; branch fix-c2)
+
+1. M1 and M2: the event list, the panel rows and the insights check are now pure functions in
+   `viewer/events.js` (`buildEvents`, `eventItems`, `acceptInsights`); app.js calls them. Each
+   panel row carries bound, basis and window, and matches its insights entry by key and vehicle.
+   The panel says "gated, inferred from overlay speed" for an inferred engine event. The tests run
+   these functions on every viewer data file.
+2. M3: the baseline flights are still the ones the frozen file names, but each one's time is its
+   event's current exact time in runs/<name>/telemetry.json. A baseline flight whose event is now a
+   lower bound, withheld or missing is left out and listed in `past.dropped` with the reason; one
+   with no run keeps its frozen time and is listed in `past.unchecked` (none in the committed runs).
+   The viewer's past line names the flights left out.
+3. L1: data/MEDIA.json is in the inputs manifest; INPUTS.sha256 and its pin are renewed.
+4. L2: the README gives both commit times (readings 1:47 AM ET, d0535f0; timeline 2:38 AM ET,
+   e22be16).
+5. L3: the three branches have tests.
+
+Tests: `tests/test_c2_fixes.py`. Planted bugs: `dev/mut/mutants_c2.py`.
+
+Results on fix-c2 (55ecdd4):
+- `verify_all.py --quick` (write mode), lock renewed, test count updated; pytest 1158 passed.
+- Planted bugs: c2 22/23 at first; the survivor (the panel ignoring the event's own basis when
+  its insights entry carries one) got a test, and it is now caught (1159 tests). r25 24/24,
+  r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
+- GitHub CI on 55ecdd4: all four jobs pass.
+
+## Cold critic 3 (Dec 17, on fix-c2 03a94ac): NOT APPROVED (0 high, 3 medium, 4 low)
+
+A fresh critic with only the goal, the risks and the files. It reran `--check --quick` (32/32),
+pytest (1159 passed), the full CI run (34/34) and the c2, r22, r24 and r25 planted bugs (all
+caught), planted 11 viewer bugs of its own (3 caught) and tampered five ways (two not caught: an
+edit to the viewer badge, and a README number edited together with a renewed lock).
+- M1: hud.js, globe.js and the flight model in app.js were only text-tested; hiding the "not fully
+  assessed" or "unavailable" badge, dropping "LOW CONF", bare keys in toasts and globe labels, raw
+  values on the end card and a speed gauge reading the raw array all survived.
+- M2: the Max Q window is the contiguous run around the peak, but the README and a docstring said
+  "the samples within 1 percent of the peak"; nrol T+64 and 65, f9b T+73 and ss14 T+61 are within
+  1 percent and outside the window.
+- M3: the README said the stage 1 apogee plateau is 10 to 16 s; the committed runs show 16 to 30 s.
+- L1: "past flights" in the viewer and README include baseline flights launched later.
+- L2: whole-km altitudes were printed as "114.0 km", and a derived Max Q was labelled "exact".
+- L3: data/README_NUMBERS.lock had no second pin.
+- L4: the GCAT orbit compared by crosscheck/orbit_check.py was a literal in the code, not pinned.
+
+## Cold critic 3 fixes (Dec 17; Claude, at the owner's request; branch fix-c3)
+
+1. M1: the flight model moved from app.js to `viewer/flight.js`. `tests/test_c3_fixes.py` runs
+   hud.js, globe.js and flight.js under node with a small DOM stand-in (`tests/viewer_shim`) on
+   every viewer data file, with the real anomaly result and five made-up ones, and checks the text
+   a viewer user sees against values computed from the data file: the badge in every state, the
+   low-confidence and "unavailable" lines of the info panel, the timeline flags, every toast and
+   globe label, the end card cells and both gauges at every whole second (blank where a status
+   withholds the value, and the upper stage blank before staging).
+2. M2: the README, the physics docstring and the viewer comment say "the contiguous run of samples
+   within 1 percent of its peak"; a generated README sentence (`maxq_outside`) lists the samples
+   within 1 percent outside the window.
+3. M3: the plateau figure is generated (`apogee_plateau`) from the read samples at the highest whole
+   km of each Falcon stage 1.
+4. L1: the viewer, the insights notes and the README say "baseline flights".
+5. L2: an altitude read as whole km is printed without a decimal (event labels, toasts, end card,
+   event panel); the panel says "gated, derived from overlay speed and altitude (USSA76)" for Max Q.
+6. L3: a test pins the sha256 of data/README_NUMBERS.lock.
+7. L4: the GCAT orbit is in `crosscheck/gcat_orbits.json`, which is in the inputs manifest;
+   INPUTS.sha256 and its pin are renewed. orbit_check.json is unchanged.
+
+Tests: `tests/test_c3_fixes.py`. Planted bugs: `dev/mut/mutants_c3.py`.
+
+Results on fix-c3 (before the commit):
+- `verify_all.py --quick` (write mode), lock renewed and pinned, test count updated; pytest 1189 passed.
+  `--check --quick` on a copy of the tree: 31 of 32 steps pass; the other is the clean-tree step,
+  which needs the commit.
+- Planted bugs: c3 23/23 (all of the critic's surviving viewer bugs reproduced and caught), c2 23/23,
+  r25 24/24, r24 27/27, r22 30/30, r20 25/25, r19 21/21; base00 passes in each. Two older planted
+  bugs pointed at code that moved (r23 o01 at the GCAT orbit, now in crosscheck/gcat_orbits.json;
+  r21 n04 at the end card number); both were repointed and are caught.
+
+## Cold critic 4 (Dec 17, on fix-c3 172f87b): NOT APPROVED (0 high, 2 medium, 5 low)
+
+Report: REPORT_critic4.md in the owner's shared folder (not in the repository).
+- M1: Flight 14's SECO is inferred from the speed trend, but the README sentence and the timeline
+  note called it the "measured cutoff", and the anomaly warnings and viewer flag lines did not say
+  inferred.
+- M2: the globe held the last altitude across a missing span and dimmed only alt_status 'model': the
+  ss15 booster boostback (altitude not read T+140 to 189, track_status 'model' T+143 to 190) was
+  drawn flat at 56.4 km at full brightness, then jumped to 87.5 km; the info panel listed only the
+  ship fill.
+- L1: the viewer said "no baseline flights" when there was one (ss15 Max Q, staging and SECO).
+- L2: chart labels gave Max Q and the stage 1 apogee as exact times; overlay G was plotted without
+  its status.
+- L3: the altitude gauge showed whole-km readings with a decimal ("114.0").
+- L4: hand-written README spans did not match the data (separation gaps one second off at each
+  end, "3 to 4 s" booster tail that is 3 s on every run, the ship fill span shown with its read end
+  samples in the panel).
+- L5: a planted bug that makes compare_trees skip viewer/data survived.
+
+## Cold critic 4 fixes (Dec 17; Claude, at the owner's request; branch fix-c4)
+
+1. M1: event anomaly flags carry a `basis` ("inferred from speed", "derived from speed and
+   altitude"), and the warning line and the viewer flag line show it. The timeline note and the
+   generated ss14_seco sentence say "inferred cutoff" when the event basis is inferred.
+2. M2: `viewer/track.js` (pure) gives the globe its mask and altitude: a sample is drawn dimmed when
+   its altitude or ground track is modelled or its altitude was not read, and an internal altitude
+   gap is drawn as a straight line between the samples on both sides. The info panel lists every
+   dimmed span with the reason (DIMMED ON THE GLOBE).
+3. L1: one baseline flight reads "1 baseline flight (ss13), too few to compare".
+4. L2: chart notes give "Max Q window T+a to b" and "Apogee (stage1) about T+m:ss"; overlay G is
+   drawn only where its status is read (charts.py and viewer/charts.js).
+5. L3: the altitude gauge shows a whole-km reading, and a value between two, without a decimal.
+6. L4: generated README fragments `sep_gaps`, `sep_gaps_s` and `booster_tail`; the panel shows the
+   ship fill as the modelled samples between the read samples on both sides (the README's span).
+7. L5: tests that compare_trees reports a changed, new or missing viewer/data or runs file, and
+   that tree_state hashes every viewer/data file.
+
+Tests: `tests/test_c4_fixes.py`. Planted bugs: `dev/mut/mutants_c4.py`.
+
+Results on fix-c4 (before the push):
+- `verify_all.py --quick` (write mode), lock renewed and pinned, test count updated; pytest 1221 passed.
+- Planted bugs: c4 25/25 (two first survived: the gauge rule between samples, and tree_state on a
+  checkout that is not a git tree; a direct test of the gauge rule and a tree_state test on a fresh
+  git tree now catch them), c3 23/23, c2 23/23, r25 24/24, r24 27/27, r23 30/30, r22 30/30,
+  r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
+
+## Cold critic 5 (Dec 17, on fix-c4 379cd70): NOT APPROVED (0 high, 1 medium, 5 low)
+
+Report: REPORT_critic5.md in the project's shared folder.
+- M1: the altitude gauge's MODEL marker (the tag, the `model` class and the CSS that shows it) was
+  not covered: removing the tag or the class toggle, or hiding the tag in CSS, passed every gate.
+- L1: the event panel rendering in app.js ran in no test; an inferred event's row showed a bare time.
+- L2: viewer tests skip when node is missing, and verify_all accepted skipped tests.
+- L3: the engine-out and throttle-bucket checks never run on ss13, ss14, ss15 or old23 (overlay G
+  never read), and their status said "data gap or excluded samples".
+- L4: the hero GIF and demo draw the booster's modelled boostback solid; the caption did not say so.
+- L5: a plateau apogee's offset against the baseline median was given to a tenth of a second.
+
+## Cold critic 5 fixes (Dec 17; Claude, at the owner's request; branch fix-c5)
+
+1. M1: a node test drives the HUD over every sample of every viewer flight and checks that the
+   altitude gauge has the `model` class exactly when the shown altitude's status is model, that only
+   the altitude gauge carries the MODEL tag, and that the stylesheet has only the two pinned rules
+   for the tag (hidden by default, shown on a model gauge).
+2. L1: `readout.js evPanelRows` builds the event panel (rows and the selected event's lines); app.js
+   only draws what it returns. A row adds "(inferred)", "(lower bound)" or "(derived)" to its time.
+3. L2: verify_all's pytest step fails when any test was skipped, unless `--allow-skips` is given.
+4. L3: a vehicle whose g_status is never read gets "not assessed: no overlay G on this vehicle
+   (g_status is never read)"; a generated README sentence (`eo_runs`) says where the checks run.
+5. L4: the hero caption says the recording draws the booster's boostback solid (not re-recorded:
+   that needs Chrome and the dev/rec npm install).
+6. L5: a Max Q or plateau-apogee offset is "about" a whole number of seconds and says the times are
+   window or plateau middles.
+
+Tests: `tests/test_c5_fixes.py`. Planted bugs: `dev/mut/mutants_c5.py`.
+
+Results on fix-c5 (before the push):
+- `verify_all.py --quick` (write mode), lock renewed and pinned, test count updated; pytest 1234
+  passed, then 1235 with the extra panel test.
+- Planted bugs: c5 25/25 (two first survived: a basis only in the insights file, and a lower bound
+  with no insights file; a direct evPanelRows test now catches both), c4 25/25, c3 23/23, c2 23/23,
+  r25 24/24, r24 27/27, r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
+
+## Cold critic 6 (Dec 17, on fix-c5 8387044): NOT APPROVED (0 high, 1 medium, 5 low)
+
+Report: REPORT_critic6.md in the project's shared folder.
+- M1: the HUD meter titled "G" showed the derived proper_g, not the overlay G (nrol T+370: "-5.0"
+  while the overlay reads 5.1; ss15 shows a G with no overlay G at all). Its number, its overlay
+  mark and the q read-out ran in no test: feeding accel_g, a 5 s late or 1.1x q, or proper_g as the
+  mark passed every gate.
+- L1: CSS that hid `.ec-s` or `.tl-flag span`, and a stale `.apng` outside docs/, passed the checks.
+- L2: the README and the generated results said the GCAT orbit is typed into
+  crosscheck/orbit_check.py; it is in crosscheck/gcat_orbits.json.
+- L3: the README counts the Starship Max Q threshold (spread 1.0 s, equal to the floor) as at the
+  floor, but `floor_bound` used spread < floor.
+- L4: the viewer said "No flags against the frozen baseline" for ss15, f9b and nrol, which the
+  baseline was fitted on.
+- L5: a hand-written nrol span (T+2:00 to 2:12 against T+121 to 131), the chart distance "0.011 or
+  more" for 0.0105, "+6.0 s" in a flag line and "193.0 km" in a reason.
+
+## Cold critic 6 fixes (Dec 17; Claude, at the owner's request; branch fix-c6)
+
+1. M1: the meter is titled ACCEL (with a tooltip that says derived) and shows the overlay G on an
+   "OVL" line; the white mark and the OVL line use the overlay G only where g_status is read. The q
+   label says DYNAMIC PRESSURE (DERIVED). The README says which HUD figures are derived, and the hero
+   caption says the recording's meter titled G shows derived acceleration (Flight 15 has no overlay
+   G). A node test checks the meter number, the OVL line, the mark and the active vehicle's q on
+   every sample of every viewer flight, with the active vehicle alternating.
+2. L1: media_check also knows a picture, video or PDF by its first bytes, whatever its name, and
+   more extensions; the stylesheets' hiding rules are pinned in a test, so a new one fails.
+3. L2: both texts name crosscheck/gcat_orbits.json (pinned in data/INPUTS.sha256).
+4. L3: `floor_bound` is spread <= floor; the ss14 Max Q flag now says "threshold at the floor".
+5. L4: the anomaly result has `in_baseline`; the info panel says a baseline flight's check is
+   in-sample, not an independent test.
+6. L5: the nrol sentence refers to the generated gap; the chart distance is rounded down ("0.010 or
+   more"); flag lines give "+6 s", "63 s", "+16.5 s"; a whole-km end altitude prints "193 km".
+
+Tests: `tests/test_c6_fixes.py`. Planted bugs: `dev/mut/mutants_c6.py`.
+
+Results on fix-c6 (before the push):
+- `verify_all.py --quick` (write mode), lock renewed and pinned, test count updated; pytest 1266
+  passed, then 1267 with a test that a numeric overlay G whose status is not "read" is not shown.
+- Planted bugs: c6 29/29 (k05, showing the overlay G whatever its status, first survived because no
+  committed sample has a numeric overlay G with another status; the new test catches it), c5 25/25,
+  c4 25/25, c3 23/23, c2 23/23, r25 24/24, r24 27/27 (m03 rewritten for the new media_files line),
+  r23 30/30, r22 30/30, r21 30/30, r20 25/25, r19 21/21; base00 passes in each.
+
+## Cold critic 7 (Dec 17, on fix-c6 640dd99): APPROVED (0 high, 0 medium, 6 low)
+
+A fresh critic approved fix-c6 on its first look: `--check --quick` 32/32, 1267 tests with 0 skipped,
+CI green with the full check (34/34), planted bugs c6 29/29, c5 25/25, c4 25/25, c3 23/23, 13 of its
+own 14 caught, and more than 30 README figures recomputed. Its six low findings were fixed at the
+owner's request (next section), so a fresh critic reviews the result.
+
+1. L1: the chart header and the hover readout printed whole-km altitudes with a decimal ("162.0 km").
+2. L2: the "now" caption and the pop-up notices left out "inferred", "about" and its reason.
+3. L3: `--check --quick` did not cover `validation/results/*.csv` (an edited mutation row passed).
+4. L4: media_check did not see a picture embedded in a text file as a data: URI.
+5. L5: the viewer's "[threshold at the 3 s floor]" note had no test (its planted bug x02 survived).
+6. L6: the planted-bug snapshot was not a git checkout, so base00 ran 1266 tests and skipped one.
+
+## Cold critic 7 fixes (Dec 17; Claude, at the owner's request; branch fix-c7)
+
+1. L1: the hover readout prints an altitude read as a whole number of km without a decimal (as the
+   end card does), and the chart header uses the gauge's whole-km rule (`wholeKmAt`).
+2. L2: the "now" caption is the event title with its qualifiers (`nowCaption`: "inferred", "time
+   approximate", and "lower bound" where the title does not say "at least" already), and a pop-up
+   notice gives the time as the flags do (`toastWhen`: "about T+01:04, q window ..., biased late",
+   "at or after ...", "lower bound, largest read sample at ...").
+3. L3: the README lock's output hash covers `validation/results/*.csv`; a test checks that the csv
+   rows add up to the json summaries. The two mutation logs in `validation/results/` were deleted:
+   nothing had written them since an early commit and their counts (1531/1589) were stale.
+4. L4: a text file that holds a picture or video as a data: URI (a base64 payload or an inline SVG)
+   counts as a media file and must be listed in data/MEDIA.json; no tracked file holds one.
+5. L5: a node test of the info panel with made-up flags checks that only a floor-bound flag names the
+   3 s floor.
+6. L6: `run_mutants.py` makes its snapshot a git checkout (git init and add), so base00 runs the whole
+   suite; a base00 run that skips a test is reported SKIPS and the list fails.
+
+Tests: `tests/test_c7_fixes.py`. Planted bugs: `dev/mut/mutants_c7.py` (mutants_c6 m02 rewritten for
+the new media check line).

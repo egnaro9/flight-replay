@@ -9,7 +9,7 @@ the flight back on a 3D globe.
 
 ![Starship Flight 15 replayed from its webcast overlay](docs/hero.gif)
 
-*Starship Flight 15, replayed from numbers read off the webcast. Speed and the booster altitude are read; the ship altitude for 273 s (T+2:20 to T+6:52) is modelled because the overlay hides it (dotted), and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4).*
+*Starship Flight 15, replayed from numbers read off the webcast in the Flight Replay viewer (recorded Dec 17, 2026). Speed and the booster altitude are read; the ship altitude for <!-- gen:model_span -->273 s (T+2:20 to T+6:52)<!-- /gen:model_span --> is modelled because the overlay hides it (dashed), the booster boostback span is dimmed where altitude is not read, and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4) | [Hero still (JPG)](docs/hero.jpg).*
 
 ## Not SpaceX data
 
@@ -30,7 +30,7 @@ not affiliated with or endorsed by SpaceX. No webcast footage ships with this re
   shown, or show a clock that disagrees with the gauges.
 - **Stage mix-ups.** After separation the overlay shows two vehicles, the gauge pairs can swap
   sides, and a G value can sit where a speed is expected.
-- **Hidden readouts.** Starship hides the ship altitude for several minutes (273 s on Flight 15)
+- **Hidden readouts.** Starship hides the ship altitude for several minutes (<!-- gen:model_span_s -->273 s<!-- /gen:model_span_s --> on Flight 15)
   and the booster readout during boostback. Those spans are modelled and marked `model`.
 - **Truncated data.** A webcast that ends early can hide a later peak, apogee or cutoff.
 - **Offsets, slow drift and display lag.** A step the acceleration trend cannot explain is marked
@@ -44,10 +44,18 @@ Every event is one of three things:
 - **exact**: read samples of the event's own signal and stage cover the window around it, no
   frame in that window was given to no stage or assigned on swapped sides, the detector decided
   without falling back to another candidate, and the events it depends on are kept;
-- **a lower bound** (peak speed and apogee only, label ", at least", `bound: "lower"`): taken from
-  read samples only, with a warning, and not compared by the anomaly check;
+- **a lower bound** (`bound: "lower"`): peak speed and apogee (label ", at least"), and the
+  Starship booster MECO (label ", at or after T+..., at least ...", because an overlay hold at hot
+  staging can only delay the displayed cutoff). A bound is taken from read samples only, comes
+  with a warning, and is not compared by the anomaly check, though it counts as a baseline peer;
 - **withheld**: listed in `events_withheld` with the reason, and printed as a "not reported"
   warning.
+
+Engine events (MECO, hot staging and stage separation on Starship, SES-1, SECO, boostback start and
+end) are inferred from the overlay speed and altitude (proper g), not taken from engine telemetry.
+Every event carries a `basis` in `telemetry.json` and `insights.json`, the event table below has a
+basis column, and the viewer labels these events inferred. "Exact" means that the gate's rules hold
+for the inference, not that an engine was observed.
 
 Samples that are implausibly still are marked `frozen`, and samples after an unexplained step are
 marked `offset`. They keep their value in `telemetry.csv` but are not evidence for any event. The
@@ -64,19 +72,48 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (934 tests). It then rewrites the results block in "How
-well it works". CI runs it with `--check`, which fails if this README no longer matches byte for
-byte.
+broken-reader fleet and the test suite (<!-- gen:test_count -->1296 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
+the results block or a generated sentence differs from what the outputs give, if any file the run
+writes differs from the committed one, if an input or outside reference file differs from
+`data/INPUTS.sha256`, or if hand-written README text changed (see "Numbers in this README" below).
+Charts are the one exception to byte equality, because the PNG encoding can vary: a chart whose
+bytes changed must keep its size and the hash of the data it plots (stored in the PNG), and every
+pixel, in colour, must equal the committed image. That holds on any x86-64 machine with the pinned
+libraries, because the charts are drawn with matplotlib's own default settings and every number is
+computed on one numeric code path (`scripts/numeric_env.py`). No chart may be blank (under 1 percent
+of pixels off the background). `--chart-tolerance`, for a machine without the pinned libraries,
+instead accepts pixels within 0.004 of the committed image when averaged over 10 by 10 blocks, and
+within 0.03 in every block; the nine charts here <!-- gen:chart_gap -->differ from each other by 0.010 or more (closest pair: f9b and old23); they have 2.8 to 3.3 percent of pixels off the background<!-- /gen:chart_gap -->, so a wrong flight's chart fails that
+comparison too, but a small change, such as one wrong label, can pass it. The committed bytes are restored after the comparison.
+`--quick` skips the two mutation runs (about 10 minutes each) and checks the committed mutation
+results instead, so a quick run does not re-measure the mutation scores.
+
+**Numbers in this README.** Each number is one of three kinds. (1) Generated: the results block
+and every sentence between `<!-- gen:NAME -->` markers (`scripts/readme_fragments.py`) are
+rendered from the committed outputs; `--check` fails when they disagree. (2) Locked: every other
+paragraph (history of earlier rounds, constants and design choices, red team repro measurements,
+figures typed in from outside sources, and since round 21 also paragraphs without a digit, so that
+the words around the numbers, such as a stated exception, cannot change unnoticed) is listed with its sha256 in
+`data/README_NUMBERS.lock`, together with a hash of the outputs (`scripts/readme_lock.py`).
+`--check` fails if any such paragraph is edited, added or removed, or if the outputs change, until
+the lock is renewed on purpose with `python scripts/readme_lock.py --write`. A locked number is
+not recomputed: the lock shows that it was not changed after the last review, not that it is right.
+(3) Inputs: figures that come straight from committed input files (the GCAT rows, soundings,
+SpaceX timelines, callouts, the frozen thresholds) are pinned by `data/INPUTS.sha256`.
 
 ### Mutation testing
 
-- **Of the cleaning layer.** 240 trusted readings get planted reader faults (digit swaps, dropped
+- **Of the cleaning layer.** <!-- gen:mut_cases -->240<!-- /gen:mut_cases --> trusted readings get planted reader faults (digit swaps, dropped
   digits, decimal shifts, frozen frames, clock skips, junk runs). The current cleaning catches
-  1538 of 1597 material mutants (96.3 percent). The gate-era cleaning caught 1083 of 1597 (67.8
-  percent). The 59 survivors are described under "What survives".
-- **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`. The suite was checked
-  against 18 single-line parameter mutants of the package, and `tests/test_round1.py` holds the
-  targeted tests.
+  <!-- gen:mut_current -->1538 of 1597 material mutants (96.3 percent)<!-- /gen:mut_current -->. The gate-era cleaning caught <!-- gen:mut_gate -->1083 of 1597 (67.8 percent)<!-- /gen:mut_gate -->. The <!-- gen:mut_survivors -->59 survivors<!-- /gen:mut_survivors --> are described under "What survives".
+  This score is in-sample: the planted faults are of the kinds the cleaning was written to catch,
+  on readings from the same launches it was tuned on, so it says how well the known fault kinds are
+  caught, not how the cleaning does on new faults or new launches.
+- **Of the test suite.** The committed harness is `dev/mut/run_mutants.py`, with
+  <!-- gen:mutant_lists -->214 single-line mutants of the package in `dev/mut/mutants_r9.py`, 21 for the round 19 fixes in `dev/mut/mutants_r19.py`, 25 for the round 20 fixes in `dev/mut/mutants_r20.py`, 30 for the round 21 fixes in `dev/mut/mutants_r21.py`, 30 for the round 22 fixes in `dev/mut/mutants_r22.py`, 30 for the round 23 fixes in `dev/mut/mutants_r23.py`, 27 for the round 24 fixes in `dev/mut/mutants_r24.py`, 24 for the round 25 fixes in `dev/mut/mutants_r25.py`, 23 for the cold critic 2 fixes in `dev/mut/mutants_c2.py`, 23 for the cold critic 3 fixes in `dev/mut/mutants_c3.py`, 25 for the cold critic 4 fixes in `dev/mut/mutants_c4.py`, 25 for the cold critic 5 fixes in `dev/mut/mutants_c5.py`, 29 for the cold critic 6 fixes in `dev/mut/mutants_c6.py` and 19 for the cold critic 7 fixes in `dev/mut/mutants_c7.py`<!-- /gen:mutant_lists --> (each list also has an unchanged control, `base00`, that must pass).
+  The result of each run is recorded in BUILD_LOG.md. The first check, in round 1, used 18
+  parameter mutants; `tests/test_round1.py` holds those targeted tests.
 - **Broken readers.** Six deliberately faulty readers and one control rerun the full pipeline.
   The control must come out not detected, and it does. Two members (glyph-8-as-6 and stale-frame)
   are also not detected, and the table says so.
@@ -85,28 +122,28 @@ byte.
 
 After red team round 1 the cleaning was frozen (`dev/freeze_r1/`, with SHA-256 hashes). Only then
 were three new launches (Starship Flight 13, Falcon 9 NG-25, Falcon 9 USSF-432) and a fresh seed
-drawn. `validation/holdout_r1.py` scores the frozen copy on them. The frozen-code result on 704
-values:
+drawn. `validation/holdout_r1.py` scores the frozen copy on them. The frozen-code result on
+<!-- gen:holdout_n -->704 values<!-- /gen:holdout_n -->:
 
 | read correct | read wrong | filled correct | filled wrong | removed |
 |---|---|---|---|---|
-| 687 | 4 | 6 | 0 | 7 |
+<!-- gen:holdout_row -->| 687 | 4 | 6 | 0 | 7 |<!-- /gen:holdout_row -->
 
-The 4 wrong values all come from one new NG-25 overlay layout, where a G reading was taken as a
-stage 2 speed. The current code was changed after seeing them, so its rows for these launches are
+The <!-- gen:holdout_wrong -->4 wrong values, all from Falcon 9 NG-25<!-- /gen:holdout_wrong -->, come from one new overlay layout, where a G reading
+was taken as a stage 2 speed. The current code was changed after seeing them, so its rows for these launches are
 labelled in-sample. The truth is a transcription by a vision model with an AI spot check of 36
 strips; no human checked it.
 
 ### Frozen anomaly thresholds
 
-`data/anomaly_thresholds.json` was fitted on eight normal flights and then frozen (sha256
-`aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`, commit 76424d5). A missing or
+`data/anomaly_thresholds.json` was fitted on eight normal flights and then frozen (sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`, commit 76424d5; a
+shallow clone may not contain that commit, the full history does). A missing or
 unreadable file, or one with any other hash, gives anomaly status `unavailable`, never a pass. The
 "Anomaly flags" section states what is not validated:
 
 - the freeze was not a blind test;
 - Starship has 2 normal flights and no out-of-sample check;
-- leave-one-out on the Falcon flights raises 1 false flag in 17 comparisons.
+- leave-one-out on the Falcon flights raises <!-- gen:loo_count -->1 false flag in 17 comparisons<!-- /gen:loo_count --> (`scripts/anomaly_loo.py`, a step of `verify_all.py`).
 
 ### Independent review
 
@@ -116,8 +153,10 @@ withheld and the ones that still pass undetected. Fixtures are under `tests/fixt
 
 ### Outside ground truth
 
-- **GCAT orbital elements**: data from GCAT (J. McDowell, planet4589.org/space/gcat), released under CC-BY-4.0, McDowell, Jonathan C., 2020, General Catalog of Artificial Space Objects, https://planet4589.org/space/gcat. Cached rows and notice: `data/orbit/`. Published orbit: the published orbit of the Starlink 15-18
-  payloads is 245 x 256 km at 70.0 deg. The orbit comparison runs only where SECO is exact. For
+- **GCAT orbital elements**: data from GCAT (J. McDowell, planet4589.org/space/gcat), released under CC-BY-4.0, McDowell, Jonathan C., 2020, General Catalog of Artificial Space Objects, https://planet4589.org/space/gcat. Cached rows and notice: `data/orbit/`. Published orbit: the first orbit of the Starlink 15-18
+  payloads, 245 x 256 km at 70.0 deg, is typed into `crosscheck/gcat_orbits.json` from the GCAT
+  satellite catalog (pinned in `data/INPUTS.sha256`); it is not in the cached rows in `data/orbit/` (whose launch row lists 135 x
+  271 km) and no verdict uses it. The orbit comparison runs only where SECO is exact. For
   Starlink 15-18 the SECO is withheld, so the check reports "not assessed", with no pass or fail.
 - **NOAA/NWS radiosonde soundings**, taken from the University of Wyoming archive: used by the
   v1 insights to compare air density with the US Standard Atmosphere 1976 (see "v1 insights").
@@ -136,7 +175,7 @@ section says so, and it is listed under the known limits below). Sections:
 
 | section | contents |
 |---|---|
-| `events` | each event as exact, bound or withheld (with the reason), beside the same event on past flights of the family |
+| `events` | each event as exact, bound or withheld (with the reason), beside the same event on the other baseline flights of the family (launched before or after this one): the flights the frozen thresholds file names, each at its current exact time; a baseline flight whose event is now withheld or a lower bound is dropped and listed (`dropped`) |
 | `overlay_checks` | consistency checks on the overlay readings; flags only, they never change a value |
 | `plan_vs_actual` | derived event times against the archived SpaceX nominal timeline |
 | `orbit_truth` | the state after SECO propagated to an orbit and compared with GCAT elements, only where SECO is exact; the result is a range from display rounding and a verdict of "not contradicted" or "not determinable" with the reason; otherwise not assessed |
@@ -146,7 +185,19 @@ section says so, and it is listed under the known limits below). Sections:
 
 The dynamic pressure in `telemetry.json` and `telemetry.csv` stays on USSA76, because the frozen
 anomaly thresholds and the gated events (Max Q) were computed with it. The sounding-based density
-appears only in `insights.json`. Known limits of the insights are listed under Limitations.
+appears only in `insights.json`. Its Max Q time is a window (`t_window`: around the peak of the
+sounding q, the contiguous run of samples within 1 percent of its peak) and the difference from the telemetry Max Q is a range
+(`t_delta_range_s`), because the q curve is flat near its peak (the windows span <!-- gen:maxq_window -->2 to 8 s<!-- /gen:maxq_window --> on the committed runs); the single highest
+sample `t` is not more precise than the window. The 1 percent level was set in the round 19 fixes,
+after the round 18 review had measured those plateaus.
+
+Each `insights.json` records `telemetry_sha256`, the hash of the `telemetry.json` it was built
+from. Re-running the pipeline on a run deletes its old `insights.json`; `flightreplay bundle`
+copies insights only when the hash matches (otherwise it warns and leaves them out), and the viewer
+shows insights only when the hash matches the telemetry it loaded. `trends` and the baseline-flight
+columns also depend on the other runs, so `flightreplay insights` should be run over all runs
+after any of them changes (verify_all.py does this). Known limits of the insights are listed under
+Limitations.
 
 ## Prior work
 
@@ -186,6 +237,12 @@ ships with this repository.
 Viewer controls: space plays or pauses, the arrow keys seek 10 s, `1` to `5` set the playback
 speed, `R` restarts, `C` returns to the cinematic camera, `X` cycles the altitude exaggeration,
 and the timeline is scrubbable. Drag to orbit the camera. URL options: `?flight=f9b&speed=20&t=120&ui=clean&intro=1`.
+
+The gauges, the chart lines and the hover readout show a value only when its status is evidence
+(read, filled or model); frozen, offset, recovering and dropped samples show as "--" or a gap, as in
+`chart.png`. The end card shows only gated events: a bound reads "at least", a bound on a peak
+speed or apogee gives the time of its largest read sample (the true peak may lie in missing data),
+a bound on MECO reads "at or after", and engine events read "inferred".
 
 ## Your own launch
 
@@ -266,7 +323,7 @@ warning is also stored in `telemetry.json` (`warnings`, `meta.timebase`) and eve
 
 ## Anomaly flags
 
-Each completed run is compared with the other flights of the same family in `data/anomaly_thresholds.json`. That file was fitted on eight normal flights (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15) and then frozen (sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`, commit 76424d5). Flight 14 data was not an input to the fit. This was not a blind test: Flight 14's SECO at 506 s and its timeline had been in the repository since 1:47 AM ET, 13 hours before the freeze at 2:47 PM ET, and the method choices (K, floors, Starship-only profiles) were made with that known.
+Each completed run is compared with the other flights of the same family in `data/anomaly_thresholds.json`. That file was fitted on eight normal flights (f9a, f9b, nrol, old23, ng25, u432, ss13, ss15) and then frozen (sha256 `aaec8948bee1c131d6d52a749c411d2d5796a20f2f9b7e251a2613642cd5a192`, commit 76424d5). Flight 14 data was not an input to the fit. This was not a blind test: Flight 14's readings (SECO at 506 s) had been in the repository since 1:47 AM ET (commit d0535f0) and its SpaceX timeline since 2:38 AM ET (commit e22be16), 12 to 13 hours before the freeze at 2:47 PM ET, and the method choices (K, floors, Starship-only profiles) were made with that known.
 
 For each event the baseline is the median time on the flights that have that event on the same vehicle. The threshold is 3 times the larger of 1 s and the maximum absolute deviation of those times from the median. A flag is raised when the flight is outside that threshold in either direction, and the warning names the event, the deviation, the median, the threshold, and the baseline flights. Speed and altitude profiles are compared the same way, but only for Starship (Falcon missions in the set are too mixed for a single envelope), and only on samples read or filled from the overlay (modelled and dropped samples are not compared).
 
@@ -282,18 +339,19 @@ A run with anything not assessed and no flag has status `incomplete` and the vie
 
 How good is it? The honest answer is: not validated out of sample for Starship.
 
-- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`: refit the thresholds on the other normals, assess the one left out) makes 17 event comparisons, all on Falcon, and raises 1 false flag: ng25 MECO (T+2:17, 12.5 s before its peers, threshold 4.5 s). Round 10 (rule 7f) made the stage 1 peak speeds of f9a, old23 and u432 at least bounds, which are not compared, so u432's false flag on its peak speed (+220 s) is gone with the comparison: fewer comparisons, not a better false alarm rate. Rounds 7 to 10 had 20 comparisons and 2 false flags. Round 5 had 30 comparisons and 4 false flags, round 6 had 23 and 2 (f9b stage 2 peak speed instead of ng25 MECO). In round 7 the f9b and ng25 stage separation and SES-1 and the nrol MECO are withheld, so those events have fewer peers or none, and f9b stage 2 peak speed is an at-least bound. The count falls and the flag moves: that is fewer comparisons, not a better false alarm rate. Lower-bound event times (peak speed and apogee) count as baseline peers in the frozen thresholds and in this leave-one-out; excluding them everywhere gives the same 20 comparisons and the same 2 flags (u432's threshold then falls to the 3 s floor, deviation 219 s). The frozen thresholds file is not changed. Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
+- True leave-one-out on the eight normals (`scripts/anomaly_loo.py`, `anomaly.leave_one_out`: refit the thresholds on the other normals, assess the one left out) <!-- gen:loo_detail -->makes 17 event comparisons, all on Falcon, and raises 1 false flag: ng25 MECO (T+2:17, 12.5 s before its peers, threshold 4.5 s)<!-- /gen:loo_detail -->. Round 10 (rule 7f) made the stage 1 peak speeds of f9a, old23 and u432 at least bounds, which are not compared, so u432's false flag on its peak speed (+220 s) is gone with the comparison: fewer comparisons, not a better false alarm rate. Rounds 7 to 10 had 20 comparisons and 2 false flags. Round 5 had 30 comparisons and 4 false flags, round 6 had 23 and 2 (f9b stage 2 peak speed instead of ng25 MECO). In round 7 the f9b and ng25 stage separation and SES-1 and the nrol MECO are withheld, so those events have fewer peers or none, and f9b stage 2 peak speed is an at-least bound. The count falls and the flag moves: that is fewer comparisons, not a better false alarm rate. Lower-bound event times (peak speed, apogee and the Starship booster MECO) count as baseline peers in the frozen thresholds and in this leave-one-out; excluding them everywhere gives the same 20 comparisons and the same 2 flags (u432's threshold then falls to the 3 s floor, deviation 219 s). The frozen thresholds file is not changed, so it is out of step with the current outputs: <!-- gen:frozen_stale -->11 of its baseline times are events that the current pipeline withholds: nrol boostback end (T+204), nrol boostback start (T+155), nrol MECO (T+134), f9b SECO (T+525), ng25 SECO (T+518), f9b SES-1 (T+165), ng25 SES-1 (T+152), old23 SES-1 (T+165), f9b stage separation (T+165), ng25 stage separation (T+152) and old23 stage separation (T+165). 3 more have moved since it was frozen: f9b stage2 peak speed (T+529, now a lower bound at T+523), ng25 stage2 peak speed (T+521, now a lower bound at T+516) and ss13 ship apogee (T+383, now a lower bound at T+425)<!-- /gen:frozen_stale -->. A future flight's events of these kinds would be compared with those values. No flag in this repository rests on them (Flight 14 is compared with the Starship baselines, and bounds are not compared). Before the round 5 event coverage rule it was 33 comparisons and the same 4 flags.
 - Starship has 2 normal flights, so leaving one out leaves a single peer: 0 comparisons. The rule that flags Flight 14 has no out-of-sample validation.
 - Against the frozen file itself no normal flight is flagged. That is in sample by construction (each normal is part of its own threshold) and is not evidence of a low false alarm rate. The test `test_frozen_threshold_other_flight_median_check_in_sample` recomputes only the median on the other flights with the frozen threshold; it is not leave-one-out.
 
-Thin baselines. Every Starship event has 2 baseline flights (ship apogee 1); Falcon boostback, SECO and stage 2 apogee have 2, stage separation, SES-1 and stage 2 peak speed 3, the rest 6. With 2 flights the threshold is 3 times half their difference, floored at 3 s; four of the seven Starship event thresholds sit at that floor (ship apogee has none), and the profile bands are nearly as tight (shifting all of ss15 by 3 s, a plausible normal variation, gives 9 flags on the current code, 10 before the round 5 status fix). Every flag from a baseline of 2 flights, or with the threshold at the floor, is labelled low confidence in `telemetry.json` (`confidence`, `n`, `floor_bound`), with the text "[low confidence: baseline of N flights]" at the end of the warning line, and in the viewer; this is presentation only, the thresholds are unchanged. The Falcon stage 1 peak-speed check has a 657 s threshold (u432's peak is a descent sample at T+6:09) and cannot flag anything; runs list it under `uninformative`.
+Thin baselines. Every Starship event has 2 baseline flights (ship apogee 1); Falcon boostback, SECO and stage 2 apogee have 2, stage separation, SES-1 and stage 2 peak speed 3, the rest 6. With 2 flights the threshold is 3 times half their difference, floored at 3 s; four of the seven Starship event thresholds sit at that floor (ship apogee has none), and the profile bands are nearly as tight (shifting all of ss15 by 3 s later, a plausible normal variation, gives <!-- gen:ss15_shift -->9 flags (9 when shifted 3 s earlier)<!-- /gen:ss15_shift --> on the current code; 10 before the round 5 status fix). Every flag from a baseline of 2 flights, or with the threshold at the floor, is labelled low confidence in `telemetry.json` (`confidence`, `n`, `floor_bound`), with the text "[low confidence: baseline of N flights]" at the end of the warning line, and in the viewer; this is presentation only, the thresholds are unchanged. The Falcon stage 1 peak-speed check has a <!-- gen:u432_peak -->657 s threshold (u432's peak is a descent sample at T+6:09)<!-- /gen:u432_peak -->, but it is never used: every Falcon stage 1 peak speed in the current outputs is a lower bound, and bounds are not compared, so each run lists it in `incomplete` as `bound_only` and it never reaches the `uninformative` test (every run's `uninformative` list is empty).
 
-Flight 14, assessed after the freeze: 13 flags, all low confidence by that rule (n = 2).
+Flight 14, assessed after the freeze: <!-- gen:ss14_count -->12 flags (3 on event times, 9 on speed or altitude profiles), all low confidence by that rule (n = 2)<!-- /gen:ss14_count -->.
 
-- Ship SECO at T+8:26 (506 s) is 16.5 s after the baseline median 489.5 s (ss13 at 488 s, ss15 at 491 s; threshold 4.5 s). SpaceX's archived timeline (`crosscheck/spacex/ss14.json`) planned the cutoff at T+8:11, so the measured cutoff is about 15 s later than Flight 14's own plan as well as the baseline. The deviation is 3.7 times the threshold and the flag holds for any K below 11; this is the one flag the data supports strongly. The cause is not documented in this repository.
-- Ship peak-speed time (which follows SECO) and ship speed profile stretches during the longer burn.
-- Max Q window 6 s late and stage separation 3.5 s late (threshold 3.0 s, at the floor): SpaceX's nominal timelines give Max Q 0:58 for Flights 13, 14 and 15 and hot staging 2:21, 2:22 and 2:21, and Max Q from the overlay is loosely defined, so these two flags cannot be told apart from noise with this baseline.
-- Round 5 changes: 14 flags became 13. The removed flag (ship altitude T+212 to 400 s) compared modelled altitudes: the status lookup read a column name that does not exist, so modelled and dropped samples entered the profiles. That is fixed for assessment. The frozen file was fitted with the same defect (its Starship ship altitude bands include modelled seconds) and is kept unchanged rather than refitted after seeing Flight 14; a refit with the fix would have sha256 `4e5f00e83fa6...` and is not used. The booster peak speed is now a lower bound (data hole after it) and is not compared.
+- <!-- gen:ss14_seco -->Ship SECO at T+8:26 (506 s, inferred from the speed trend, not engine telemetry) is 16.5 s after the baseline median 489.5 s (ss13 at 488 s, ss15 at 491 s; threshold 4.5 s). SpaceX's archived timeline (`crosscheck/spacex/ss14.json`) planned the cutoff at T+8:11, so the inferred cutoff is about 15 s later than Flight 14's own plan as well as the baseline. The deviation is 3.7 times the threshold and the flag holds for any K below 11<!-- /gen:ss14_seco -->; this is the one flag the data supports strongly. The cause is not documented in this repository.
+- <!-- gen:ss14_maxq_sep -->Max Q window 6 s late (threshold 3 s, at the floor) and stage separation 3.5 s late (threshold 3 s, at the floor): SpaceX's nominal timelines give Max Q 0:58 for Flights 13, 14 and 15 and hot staging 2:21, 2:22 and 2:21<!-- /gen:ss14_maxq_sep -->, and Max Q from the overlay is loosely defined, so these two flags cannot be told apart from noise with this baseline.
+- Profile flags (speed or altitude outside the band of the two baseline flights): <!-- gen:ss14_profiles -->booster speed T+2:14 to 2:18; booster altitude T+1:40 to 1:51, T+3:23 to 3:39 and T+6:14 to 6:44; ship speed T+2:14 to 2:18, T+2:22 to 2:30, T+3:31 to 4:03 and T+6:53 to 8:23; ship altitude T+1:40 to 1:51<!-- /gen:ss14_profiles -->. Before staging the booster and ship share one readout, so the same span can be flagged on both. The last ship speed span covers the longer burn before the later SECO.
+- Not compared because they are lower bounds: <!-- gen:ss14_not_compared -->booster MECO, booster peak speed, booster apogee, ship peak speed and ship apogee<!-- /gen:ss14_not_compared -->.
+- History (round 5): 14 flags became 13. The removed flag (ship altitude T+212 to 400 s) compared modelled altitudes: the status lookup read a column name that does not exist, so modelled and dropped samples entered the profiles. That is fixed for assessment. The frozen file was fitted with the same defect (its Starship ship altitude bands include modelled seconds) and is kept unchanged rather than refitted after seeing Flight 14; a refit with the fix would have sha256 `4e5f00e83fa6...` and is not used. The booster peak speed was then made a lower bound (data hole after it) and is not compared. Rounds 5 to 18 printed 13 flags here; the count above is generated from the current outputs (12 since the ship peak speed became a lower bound in round 7 and stopped being compared).
 
 The thresholds were not changed after seeing these results.
 
@@ -315,17 +373,25 @@ The thresholds were not changed after seeing these results.
    span is filled by integrating the measured speed along a smooth flight path angle that matches
    the altitudes on both sides of the gap. It is marked `model` everywhere (dotted in the viewer,
    `alt_status = model` in the data). Starship also hides the booster readout during boostback;
-   that reversal is drawn as a straight line across the gap and is equally a model.
+   that reversal is drawn as a straight line across the gap and is equally a model: the globe dims
+   it like the ship fill (and any other span whose altitude was not read), and the viewer's info
+   panel lists each dimmed span with the reason.
 
 **Measured versus modelled.** Speed, altitude and G are what the overlay shows. Everything else
 (acceleration, q, Max Q, downrange, the ground track, model spans) is derived and only as good
 as its assumptions: the azimuth is assumed for some flights, and downrange assumes a constant
 heading. In `telemetry.csv`, `g_status` says whether G was read, dropped or absent, and
-`track_status` is `derived` where downrange, lat and lon come from read values and `model` where
-they rest on a modelled altitude or the boostback model. The overlay speed is Earth-relative (it reads 0 on the pad; the orbit check below is
+`track_status` is `derived` where downrange, lat and lon come from read values, `interpolated`
+where the speed or altitude at that sample is frozen, offset, recovering, dropped or missing and the
+integration bridges it, and `model` where they rest on a modelled altitude or the boostback model. The overlay speed is Earth-relative (it reads 0 on the pad; the orbit check below is
 not assessed while the f9b SECO is withheld (round 12): it gives no pass or fail, verify_all
-treats that as fail closed, not as a gate failure, and since round 13 it outputs only the
-labelled pre-cutoff speed, no after-SECO speed and no orbit error figure), and its G value is proper acceleration (about 1 g on the pad).
+treats that as fail closed, not as a gate failure, and since round 13 it gives no after-SECO speed
+and no orbit error figure; `crosscheck/orbit_check.json` still keeps the pre-cutoff speed and the
+perigee, apogee and sensitivity figures computed from that state under thrust, labelled as
+hypotheses that validate nothing), and its G value is proper acceleration (about 1 g on the pad). In the
+viewer, the meter titled ACCEL beside each vehicle's gauges shows the derived acceleration in g
+(from speed and altitude), its white mark and the OVL figure under it show the G read from the
+overlay where it was read, and the dynamic pressure bar is derived as well.
 
 ## How well it works
 
@@ -396,27 +462,25 @@ comes after the actual separation; it is labelled that way in the viewer and the
 **Max Q is late, and the method was chosen after looking.** Dynamic pressure uses the overlay
 speed (Earth-relative, which is close to airspeed because the atmosphere turns with the Earth),
 the overlay altitude and the US Standard Atmosphere 1976. The q curve is flat near its peak: at
-SpaceX's time the derived q is already 96.9 to 98.7 percent of its maximum, and shifting the
-altitude by 1 km moves the peak by 3 to 8 s. The plain argmax sat on the atmosphere model's 11 km
-kink, so after comparing with the references flightreplay switched to reporting the window where q
-is within 1 percent of its peak. That choice was made post hoc, after seeing the comparison. The
-event time is the window midpoint, and its value is the maximum q inside the window (labelled
+SpaceX's time the derived q is already <!-- gen:q_at_spacex -->96.9 to 98.7 percent<!-- /gen:q_at_spacex --> of its maximum, and shifting the
+altitude by 1 km up or down moves the highest q sample by <!-- gen:alt_shift -->0 to 8 s (the larger move of the two per run, highest q sample; ss14 and ss15 move 8 s, ss13 0 s)<!-- /gen:alt_shift -->. The plain argmax sat on the atmosphere model's 11 km
+kink, so after comparing with the references flightreplay switched to reporting a window around the
+peak: the contiguous run of samples within 1 percent of its peak. That choice was made post hoc, after
+seeing the comparison. <!-- gen:maxq_outside -->On the committed runs, f9b T+73, nrol T+64 and T+65 and ss14 T+61 are also within 1 percent of the peak but outside the window, up to 7 s from it, because q dips below 99 percent between them and the peak; a rule that kept every sample within 1 percent would move those Max Q times<!-- /gen:maxq_outside -->. The
+event time is the window midpoint rounded half up to a whole second (<!-- gen:maxq_half -->f9a, f9b, nrol, ng25 and ss14 have windows with an even number of samples, so their times are 0.5 s after the exact midpoint; on exact midpoints Falcon Max Q is 1.5 to 5.5 s late and Starship 4 to 10.5 s late<!-- /gen:maxq_half -->;
+the figures below and the anomaly flags use the rounded times), and its value is the maximum q inside the window (labelled
 "window maximum"), not q at the midpoint. Against the host callouts, which are upper bounds
-(caption cue times come at or after the words): USSF-627's window T+1:10 to 1:11 is entirely after
-the T+1:08 callout (T+68.4 s), so it is at least 1.6 s late; Starship Flight 15's window T+1:00 to 1:08 contains
-the T+1:03 callout, but its midpoint T+1:04 is after it. Against SpaceX's nominal timelines Falcon
-Max Q is 2 to 6 s late and Starship 3 to 11 s late. Part of the Falcon difference may be a common
-offset to the nominal timeline (MECO is also 4 to 5 s later than nominal), but USSF-627 shows it is
-not only that: its derived MECO equals the host callout while Max Q is still late. Treat Max Q as
+(caption cue times come at or after the words): <!-- gen:maxq_callouts -->USSF-627's window T+1:10 to 1:11 is entirely after the T+1:08 callout (T+68.4 s), so it is at least 1.6 s late; Starship Flight 15's window T+1:00 to 1:08 contains the T+1:03 callout, but its midpoint T+1:04 is after it<!-- /gen:maxq_callouts -->. Against SpaceX's nominal timelines <!-- gen:maxq_late -->Falcon Max Q is 2 to 6 s late and Starship 4 to 11 s late. Part of the Falcon difference may be a common offset to the nominal timeline (Falcon MECO is also 4 to 5 s later than nominal)<!-- /gen:maxq_late -->, but USSF-627 shows it is
+not only that: <!-- gen:f627_meco -->its derived MECO (T+2:30) is 0.3 s from the host callout (T+149.7 s)<!-- /gen:f627_meco --> while its Max Q window is after its callout. Treat Max Q as
 biased late by a few seconds on Falcon and up to about 10 s on Starship.
 
-**Mutation testing** ([evalmut](https://github.com/egnaro9/evalmut)): 240 trusted readings get
+**Mutation testing** ([evalmut](https://github.com/egnaro9/evalmut)): <!-- gen:mut_cases -->240<!-- /gen:mut_cases --> trusted readings get
 planted reader faults (digit swaps, dropped digits, decimal shifts, frozen frames, clock skips,
 junk runs and more). A mutant is *caught* when the cleaning no longer reports the planted value as
 read. Only material faults count (at least 50 km/h or 1 percent of speed, 0.5 km or 1 percent of
 altitude). The *gate-era* column is the original cleaning, frozen before stage 2. Separately, the
-test suite was checked against 18 single-line parameter mutants of the package (the red team's
-harness); `tests/test_round1.py` holds the targeted tests.
+test suite is checked with the planted-bug harness described above (`dev/mut/run_mutants.py`;
+results in BUILD_LOG.md).
 
 **Broken readers** (the reference-fleet method): six deliberately faulty readers, each modelled on
 a real failure seen during development, rerun the full pipeline on three launches with seeded
@@ -478,6 +542,8 @@ After cleaning, per vehicle value, by final status:
 
 A read value must equal truth exactly; a filled value counts as correct if it is within max(1 percent of truth, one display step) of truth; one display step is 1 km/h for speed, 1 km for altitude of 100 km or more, 0.1 km below that.
 
+Removed counts the values whose final status is neither read nor filled, so they are not scored; it does not mean they are gone from telemetry.csv: 24 of the 27 keep a value there under their status (frozen 19, recovering 5) and 3 have none (missing 3). A frozen or recovering value is shown with its status and is not used for events or derived values.
+
 Independent clock time check (the run's mission time minus the clock the truth transcription read, 12 launch and truth set pairs, 810 strips): median difference 0 s, 10 strips off by 1 s or more, all checks pass.
 
 G-force (Falcon stage 1 overlay readout): 329 truth values, read correct 329, read wrong 0, removed 0.
@@ -501,54 +567,56 @@ Frozen copy: dev/freeze_r1/flightreplay (hash check ok). Launches: Starship Flig
 
 ### Event times against SpaceX and the webcast
 
-| launch | event | flightreplay | SpaceX timeline | webcast callout | note |
-|---|---|---|---|---|---|
-| Falcon 9 USSF-627 | max_q | T+1:11 | T+1:07 | T+1:08 | derived q at the SpaceX time is 97.2 percent of its peak |
-| Falcon 9 USSF-627 | meco | T+2:30 | T+2:25 | T+2:30 | overlay G-FORCE below 1 g at T+2:29 |
-| Falcon 9 USSF-627 | stage_sep | - | T+2:29 | - | no stage 2 telemetry in this webcast |
-| Falcon 9 USSF-627 | ses1 | - | T+2:36 | - | no stage 2 telemetry in this webcast |
-| Falcon 9 Starlink 15-18 | max_q | T+1:11 | T+1:08 | - | derived q at the SpaceX time is 97.8 percent of its peak |
-| Falcon 9 Starlink 15-18 | meco | T+2:30 | T+2:26 | - | overlay G-FORCE below 1 g at T+2:30 |
-| Falcon 9 Starlink 15-18 | stage_sep | - | T+2:29 | - |  |
-| Falcon 9 Starlink 15-18 | ses1 | - | T+2:36 | - |  |
-| Falcon 9 Starlink 15-18 | seco | - | T+8:39 | - |  |
-| Falcon 9 NROL-136 | max_q | T+1:08 | T+1:02 | - | derived q at the SpaceX time is 98.1 percent of its peak |
-| Falcon 9 NROL-136 | meco | - | T+2:10 | T+2:14 | overlay G-FORCE below 1 g at T+2:14 |
-| Falcon 9 NROL-136 | stage_sep | - | T+2:14 | - | no stage 2 telemetry in this webcast |
-| Falcon 9 NROL-136 | ses1 | - | T+2:22 | - | no stage 2 telemetry in this webcast |
-| Falcon 9 NROL-136 | boostback_start | - | T+2:27 | - |  |
-| Falcon 9 NROL-136 | boostback_end | - | T+3:22 | - |  |
-| Falcon 9 Starlink 6-13 | max_q | T+1:06 | - | - |  |
-| Falcon 9 Starlink 6-13 | meco | T+2:28 | - | - |  |
-| Starship Flight 14 | max_q | T+1:09 | T+0:58 | - | derived q at the SpaceX time is 96.9 percent of its peak |
-| Starship Flight 14 | meco | T+2:21 | T+2:20 | - |  |
-| Starship Flight 14 | stage_sep | T+2:29 | T+2:22 | - |  |
-| Starship Flight 14 | boostback_start | - | T+2:27 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 14 | boostback_end | - | T+3:07 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 14 | seco | T+8:26 | T+8:11 | - | Flight 14: measured cutoff is about 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo |
-| Starship Flight 15 | max_q | T+1:04 | T+0:58 | T+1:03 | derived q at the SpaceX time is 96.9 percent of its peak |
-| Starship Flight 15 | meco | T+2:19 | T+2:19 | - |  |
-| Starship Flight 15 | stage_sep | T+2:25 | T+2:21 | T+2:31 |  |
-| Starship Flight 15 | boostback_start | - | T+2:26 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 15 | boostback_end | - | T+3:02 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 15 | seco | T+8:11 | T+8:09 | - |  |
-| Starship Flight 13 | max_q | T+1:02 | T+0:58 | - | derived q at the SpaceX time is 97.9 percent of its peak |
-| Starship Flight 13 | meco | T+2:19 | T+2:18 | - |  |
-| Starship Flight 13 | stage_sep | T+2:26 | T+2:21 | - |  |
-| Starship Flight 13 | boostback_start | - | T+2:25 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 13 | boostback_end | - | T+3:03 | - | booster readout hidden during boostback (overlay shows only the ship) |
-| Starship Flight 13 | seco | T+8:08 | T+8:05 | - |  |
-| Falcon 9 NG-25 | max_q | T+1:11 | T+1:09 | - | derived q at the SpaceX time is 98.5 percent of its peak |
-| Falcon 9 NG-25 | meco | T+2:17 | T+2:13 | - | overlay G-FORCE below 1 g at T+2:16 |
-| Falcon 9 NG-25 | stage_sep | - | T+2:17 | - |  |
-| Falcon 9 NG-25 | ses1 | - | T+2:25 | - |  |
-| Falcon 9 NG-25 | boostback_start | T+2:37 | T+2:30 | - |  |
-| Falcon 9 NG-25 | boostback_end | T+3:23 | T+3:21 | - |  |
-| Falcon 9 NG-25 | seco | - | T+8:33 | - |  |
-| Falcon 9 USSF-432 | max_q | T+1:10 | T+1:07 | - | derived q at the SpaceX time is 98.7 percent of its peak |
-| Falcon 9 USSF-432 | meco | T+2:29 | T+2:25 | - | overlay G-FORCE below 1 g at T+2:29 |
-| Falcon 9 USSF-432 | stage_sep | - | T+2:28 | - |  |
-| Falcon 9 USSF-432 | ses1 | - | T+2:35 | - |  |
+Engine events (MECO, hot staging, SES-1, SECO, boostback) are inferred from the overlay speed: the time is where the proper g derived from read speed and altitude crosses the detector's level. Nothing in a webcast measures an engine. A lower bound is shown as "at or after" its time and is not compared with the plan.
+
+| launch | event | flightreplay | basis | SpaceX timeline | webcast callout | note |
+|---|---|---|---|---|---|---|
+| Falcon 9 USSF-627 | max_q | T+1:11 | derived q | T+1:07 | T+1:08 | derived q at the SpaceX time is 97.2 percent of its peak |
+| Falcon 9 USSF-627 | meco | T+2:30 | inferred from speed | T+2:25 | T+2:30 | overlay G-FORCE below 1 g at T+2:29 |
+| Falcon 9 USSF-627 | stage_sep | - | - | T+2:29 | - | no stage 2 telemetry in this webcast |
+| Falcon 9 USSF-627 | ses1 | - | - | T+2:36 | - | no stage 2 telemetry in this webcast |
+| Falcon 9 Starlink 15-18 | max_q | T+1:11 | derived q | T+1:08 | - | derived q at the SpaceX time is 97.8 percent of its peak |
+| Falcon 9 Starlink 15-18 | meco | T+2:30 | inferred from speed | T+2:26 | - | overlay G-FORCE below 1 g at T+2:30 |
+| Falcon 9 Starlink 15-18 | stage_sep | - | - | T+2:29 | - |  |
+| Falcon 9 Starlink 15-18 | ses1 | - | - | T+2:36 | - |  |
+| Falcon 9 Starlink 15-18 | seco | - | - | T+8:39 | - |  |
+| Falcon 9 NROL-136 | max_q | T+1:08 | derived q | T+1:02 | - | derived q at the SpaceX time is 98.1 percent of its peak |
+| Falcon 9 NROL-136 | meco | - | - | T+2:10 | T+2:14 | overlay G-FORCE below 1 g at T+2:14 |
+| Falcon 9 NROL-136 | stage_sep | - | - | T+2:14 | - | no stage 2 telemetry in this webcast |
+| Falcon 9 NROL-136 | ses1 | - | - | T+2:22 | - | no stage 2 telemetry in this webcast |
+| Falcon 9 NROL-136 | boostback_start | - | - | T+2:27 | - |  |
+| Falcon 9 NROL-136 | boostback_end | - | - | T+3:22 | - |  |
+| Falcon 9 Starlink 6-13 | max_q | T+1:06 | derived q | - | - |  |
+| Falcon 9 Starlink 6-13 | meco | T+2:28 | inferred from speed | - | - |  |
+| Starship Flight 14 | max_q | T+1:09 | derived q | T+0:58 | - | derived q at the SpaceX time is 96.9 percent of its peak |
+| Starship Flight 14 | meco | at or after T+2:21 | inferred from speed | T+2:20 | - | lower bound: the displayed cutoff can only be delayed by an overlay hold, so no difference from the plan is given |
+| Starship Flight 14 | stage_sep | T+2:29 | inferred from speed | T+2:22 | - |  |
+| Starship Flight 14 | boostback_start | - | - | T+2:27 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 14 | boostback_end | - | - | T+3:07 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 14 | seco | T+8:26 | inferred from speed | T+8:11 | - | Flight 14: inferred cutoff (from the speed trend) is 15 s later than the planned T+8:11 in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo |
+| Starship Flight 15 | max_q | T+1:04 | derived q | T+0:58 | T+1:03 | derived q at the SpaceX time is 96.9 percent of its peak |
+| Starship Flight 15 | meco | at or after T+2:19 | inferred from speed | T+2:19 | - | lower bound: the displayed cutoff can only be delayed by an overlay hold, so no difference from the plan is given |
+| Starship Flight 15 | stage_sep | T+2:25 | inferred from speed | T+2:21 | T+2:31 |  |
+| Starship Flight 15 | boostback_start | - | - | T+2:26 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 15 | boostback_end | - | - | T+3:02 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 15 | seco | T+8:11 | inferred from speed | T+8:09 | - |  |
+| Starship Flight 13 | max_q | T+1:02 | derived q | T+0:58 | - | derived q at the SpaceX time is 97.9 percent of its peak |
+| Starship Flight 13 | meco | at or after T+2:19 | inferred from speed | T+2:18 | - | lower bound: the displayed cutoff can only be delayed by an overlay hold, so no difference from the plan is given |
+| Starship Flight 13 | stage_sep | T+2:26 | inferred from speed | T+2:21 | - |  |
+| Starship Flight 13 | boostback_start | - | - | T+2:25 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 13 | boostback_end | - | - | T+3:03 | - | booster readout hidden during boostback (overlay shows only the ship) |
+| Starship Flight 13 | seco | T+8:08 | inferred from speed | T+8:05 | - |  |
+| Falcon 9 NG-25 | max_q | T+1:11 | derived q | T+1:09 | - | derived q at the SpaceX time is 98.5 percent of its peak |
+| Falcon 9 NG-25 | meco | T+2:17 | inferred from speed | T+2:13 | - | overlay G-FORCE below 1 g at T+2:16 |
+| Falcon 9 NG-25 | stage_sep | - | - | T+2:17 | - |  |
+| Falcon 9 NG-25 | ses1 | - | - | T+2:25 | - |  |
+| Falcon 9 NG-25 | boostback_start | T+2:37 | inferred from speed | T+2:30 | - |  |
+| Falcon 9 NG-25 | boostback_end | T+3:23 | inferred from speed | T+3:21 | - |  |
+| Falcon 9 NG-25 | seco | - | - | T+8:33 | - |  |
+| Falcon 9 USSF-432 | max_q | T+1:10 | derived q | T+1:07 | - | derived q at the SpaceX time is 98.7 percent of its peak |
+| Falcon 9 USSF-432 | meco | T+2:29 | inferred from speed | T+2:25 | - | overlay G-FORCE below 1 g at T+2:29 |
+| Falcon 9 USSF-432 | stage_sep | - | - | T+2:28 | - |  |
+| Falcon 9 USSF-432 | ses1 | - | - | T+2:35 | - |  |
 
 ### Orbit check (Starlink 15-18, SECO-1)
 
@@ -556,7 +624,7 @@ This is a consistency check on one launch, not an accuracy measurement: it decid
 
 **Not assessed (SECO withheld).** No pass or fail is given and no orbit claim is made: SECO withheld; figure from the last 6 read stage 2 samples (T+518 to 523), which precede the cutoff; pre-cutoff, not a validation.
 
-Pre-cutoff state from the overlay (not a validation): 27370 km/h at 137.9 km. Published first orbit of the payloads (GCAT): 245 x 256 km at 70.0 deg.
+Pre-cutoff state from the overlay (not a validation): median 27370 km/h (the 6 read samples run from 27036 to 27682 km/h) at 138 km as read (a line fit through the window gives 137.9 km). Published first orbit of the payloads (GCAT satellite catalog): 245 x 256 km at 70.0 deg; these figures are typed into crosscheck/gcat_orbits.json from the GCAT satellite catalog, are not in the cached launch rows, and no verdict uses them.
 
 ### Mutation testing of the cleaning layer (evalmut)
 
@@ -594,7 +662,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 934 tests.
+Test suite: 1296 tests.
 
 <!-- verify_all:end -->
 
@@ -612,8 +680,8 @@ Mutants the current cleaning misses (counts in the table above), and why:
 
 The broken-reader table shows the same pattern on full pipelines: the 8-as-6 and stale-frame
 readers are not detected, because some of their faults are small enough to pass every check. On
-the true holdout the frozen cleaning left 4 wrong values, all from one new NG-25 overlay layout
-(a G reading taken as stage 2 speed), which is a vehicle-assignment error rather than a reading
+the true holdout the frozen cleaning left <!-- gen:holdout_wrong -->4 wrong values, all from Falcon 9 NG-25<!-- /gen:holdout_wrong -->, from one new overlay
+layout (a G reading taken as stage 2 speed), which is a vehicle-assignment error rather than a reading
 error; it is fixed in the current code.
 
 ## Limitations
@@ -630,8 +698,8 @@ error; it is fixed in the current code.
 - The truth is an AI transcription with an AI spot check, not a human-checked reference.
 - One gate for every event (round 7, `flightreplay/gate.py`, rule R*). An event is reported
   as exact only if all of these hold, otherwise it is withheld (warning "not reported", listed in
-  `events_withheld` with the reason) or, for peak speed and apogee, reported as an "at least"
-  bound from READ samples only (label ", at least", `bound: "lower"`, a warning, not compared by
+  `events_withheld` with the reason) or, for peak speed, apogee and the Starship booster MECO,
+  reported as an "at least" bound from READ samples only (label ", at least", `bound: "lower"`, a warning, not compared by
   the anomaly check):
   1. READ samples (status `read`; filled, modelled, dropped and copied values do not count, and
      neither does an overlay slot that merely shows something) of the event's own signal and
@@ -682,13 +750,14 @@ error; it is fixed in the current code.
   4 strips ending at the separation. The first jump is 45 km/h against a tolerance of about 83,
   and the swapped values that are accepted then shape the history, so no continuity rule can
   catch it in general (tightening it would lock out normal flights, see the lockout below).
-  Result: exit 0, no wrong event, 2 stage 1 samples (T+163 and T+164) 93 and 120 km/h too high
-  (1.2 and 1.5 percent). Round 8 flags the exposure instead: when both sides show an integer
+  Result: exit 0, no wrong event (stage 1 MECO, stage separation and SES-1 are withheld or
+  bounded, and stage 1 speed samples T+151 to T+164 are marked frozen), with 2 stage 1 samples
+  (T+163 and T+164) 93 and 120 km/h too high (1.2 and 1.5 percent). Round 8 flags the exposure instead: when both sides show an integer
   speed around separation the run warns "N frames around separation (T+a to T+b) show an
   integer speed on both sides (stage 1 or stack, and stage 2), up to X km/h apart; a swap of the
   two speeds there cannot be detected ...", where X is the largest difference in those frames.
-  The real f9b and ng25 runs carry this warning (f9b T+154 to T+164, up to 120 km/h apart; ng25
-  T+141 to T+151, up to 107 km/h); no sample of theirs changed.
+  The real f9b and ng25 runs carry this warning (<!-- gen:dual_speed -->f9b T+154 to T+164, up to 120 km/h apart; ng25 T+141 to T+151, up to 107 km/h apart<!-- /gen:dual_speed -->); no sample of
+  theirs changed.
 - Pair swap at separation (round 9). If the two whole gauge pairs swap sides in that window, the
   stage 1 pair (speed and altitude) appears on the right and supplies the missing right
   altitude, so the swap itself confirms separation. Before round 9 that made separation and
@@ -714,7 +783,7 @@ error; it is fixed in the current code.
   hole of 1 or 2 s beside the peak window is allowed and can shift the reported value by about
   1 to 1.5 percent. Round 15: interpolated samples count as usable, so a longer hole at the peak
   (up to the fill limit, 5 s) is also bridged and the shift can reach about 2 percent; the run
-  then carries a "Max Q uses N interpolated samples" warning (ss14 booster has one such sample).
+  then carries a "Max Q uses N interpolated samples" warning (<!-- gen:maxq_interp -->ss14 booster has 1 such sample<!-- /gen:maxq_interp -->).
   Making the rule read-only would have withheld the ss14 and ss15 booster Max Q.
 - Frozen or flickering overlay (round 9, `physics.still_mask`; replaces the round 8 rule of 10 s
   of exactly repeated values, which was longer than the 5 s quiet window that confirms a SECO).
@@ -775,18 +844,18 @@ error; it is fixed in the current code.
     grid (frozen 5 to 14 s, catch-up 0 to 20 s, stage 1, stage 2 and ship rates) in all 630
     cases; repros `f9a__meco_stage1__xtrV_m10_k12_amp30_a-6` (MECO T+144 7289 and an invented
     boostback) and `ss13__seco_ship__xtrfull_m6_k10_amp30_a-6` (SECO +11 s) are withheld with
-    the frozen warning; Starship Flights 13, 14 and 15 are byte-identical. Cost: Falcon stage 1
-    descent spans f9a T+360 to 478, old23 T+392 to 482 and nrol T+375 to 395 are frozen (no
-    event changes). No start-side test is used: a freeze starts at the
+    the frozen warning; Starship Flights 13, 14 and 15 are byte-identical. Cost: Falcon stage 1 descent spans are frozen (no event changes; the frozen stage 1 spans
+    of the current outputs are <!-- gen:frozen_falcon -->f9a T+360 to 370, 389 to 413 and 471 to 478 (44 samples), nrol T+375 to 395 (21 samples), old23 T+392 to 415 and 477 to 482 (30 samples) and u432 T+393 to 416 (24 samples)<!-- /gen:frozen_falcon -->). No start-side test is used: a freeze starts at the
     last true value, so the data before it carry no information about it. Measured on a
     synthetic grid (frozen 4 to 14 s, catch-up ramp 0 to 5 s, stage 1, stage 2 and ship rates):
     all 162 cases with a run of 5 s or more are frozen, the 36 cases with a 4 s run are not
     (below the 5 s minimum, see Timing under repeated frames). Landing: a run that ends at rest
     on the ground (speed at most 2 km/h, altitude at most 0.1 km) is not frozen. Cost (accepted,
     round 12): Falcon stage 1 spans after boostback or around the entry burn where the speed
-    is roughly level between same-direction slopes are now frozen (f9a T+360 to 413, old23
-    T+392 to 415, u432 T+393 to 416, round 13 also f9a T+414 to 478, old23 T+416 to 482 and nrol
-    T+375 to 395; no event is lost), and the stage 2 peak bounds of f9b and
+    is roughly level between same-direction slopes are now frozen (round 12: f9a T+360 to 413,
+    old23 T+392 to 415, u432 T+393 to 416; round 13 added frozen runs within f9a T+414 to 478 and
+    old23 T+416 to 482, and nrol T+375 to 395; the current frozen runs are given above;
+    no event is lost), and the stage 2 peak bounds of f9b and
     ng25 move earlier (f9b at least 27748 km/h at T+525 became at least 27682 at T+523; ng25
     26858 at T+518 became 26795 at T+516). Known limit (not detected): flicker at the very start
     of a stage's data followed by a smooth powered resume has no read data before it, so it
@@ -827,13 +896,13 @@ error; it is fixed in the current code.
   ss15 booster MECO, a 9 s freeze at ng25 boostback end, a speed-only freeze at ss14 SECO and an
   altitude-only freeze at ng25 boostback end withhold the event they moved (3 to 12 s) instead.
   Only the 1.5 percent drift below stays wrong (13 of 14 clean). Cost on real data: a genuine
-  cutoff followed by flat samples that end the data cannot be told from a frozen tail. ng25
-  SECO (T+518; the speed then reads 26864 to 26866 km/h at 252 km from T+519 to the end at
-  T+525) is withheld, and its stage 2 peak speed bound moves from 26866 at T+521 to 26864 at
-  T+519. No other real event or read value changed. Derived columns next to frozen samples are
+  cutoff followed by flat samples that end the data cannot be told from a frozen tail. Round 9: ng25 SECO (T+518; the speed then reads 26864 to 26866 km/h at 252 km from T+519 to the end at
+  T+525) is withheld, and its stage 2 peak speed bound moved from 26866 at T+521 to 26864 at T+519 (round 12 moved it
+  again, see Wider frozen spans; today no SECO candidate is found there at all, since those samples
+  are frozen). No other real event or read value changed. Derived columns next to frozen samples are
   one-sided smoothing fits, as at any gap or data end: ng25 stage 2 accel and proper g at T+517
   to 519 changed from 1.40, 0.70 and 0.27 g to 1.22, 0.21 and -0.79 g (the speed steps there give
-  about +0.17 g at T+519). These CSV values are not reliable. Round 10 (N1): before, the end rule
+  about +0.17 g at T+519). Those were the round 9 values; <!-- gen:ng25_frozen_cells -->the current CSV leaves those 6 cells empty (speed status frozen)<!-- /gen:ng25_frozen_cells -->. Round 10 (N1): before, the end rule
   took the last finite proper g, so 2 to 4 copied strips at the end of old23 (red team
   `old23__tailfreeze_k2` to `k4`) gave -0.03 to -1.39 g there and made the stage 2 apogee (161 km,
   T+392) exact although the stage was under 3.6 g. Now the end rule uses only samples whose smoothing windows are covered by genuine read data
@@ -852,14 +921,12 @@ error; it is fixed in the current code.
   speed window only: the altitude enters proper g through the slowly varying gravity term, and
   the overlay drops the Starship booster altitude from T+139, so the 14 s altitude window would
   withhold every booster MECO although the read speeds around it change every second.
-  Cost on real data: f9b stage 2 apogee (151 km, T+374) becomes an at least bound, since the
-  stage was under thrust at the last supported sample (T+508, 3.49 g). f9b SECO (T+525, published
-  T+519) is withheld: the stage 2 read speeds T+524 to 530 are 27731, 27748, 27754, 27756, 27756,
-  27757, 27757 km/h, so the cutoff is real, but its confirming sample (T+527) starts the 4 nearly
-  equal speeds that end the data, which cannot be told from copied strips. An apogee whose
-  data end before the altitude falls 1 km (round 10, O4) is now an event made an at least bound
-  by the end rule and listed, instead of vanishing: new at least apogees ng25 stage 2 (252 km),
-  ss14 ship (190 km) and ss15 ship (193 km).
+  Cost on real data (round 10; the figures are those of the current outputs): <!-- gen:f9b_apogee -->f9b stage 2 apogee (151 km, T+374) is an at least bound, since the stage was under thrust at the last supported sample (T+517, 3.73 g)<!-- /gen:f9b_apogee -->.
+  f9b SECO (published T+519) is withheld: <!-- gen:f9b_seco_speeds -->the stage 2 read speeds T+524 to 530 are 27731, 27748, 27754, 27756, 27756, 27757 and 27757 km/h; these samples (T+524 to 530) are a flat run that ends the data and are marked frozen, so the detector reports: no SECO candidate found<!-- /gen:f9b_seco_speeds -->. The cutoff looks real,
+  but nearly equal speeds that end the data cannot be told from copied strips. An apogee whose data
+  end before the altitude falls 1 km (round 10, O4) is an event made an at least bound and listed,
+  instead of vanishing. The three apogees this added in round 10 now read (with the reason the
+  current outputs give): <!-- gen:end_apogees -->ng25 stage 2 at least 252 km at T+486 (gap of 4 s without read altitude (T+477..481) within 10 s of the event); ss14 ship at least 190 km at T+649 (data ends 3 s after the event); ss15 ship at least 193 km at T+663 (data ends 2 s after the event)<!-- /gen:end_apogees -->.
 - Slow drift (rounds 9 to 11, listed, not detected; project lead decision in round 11: no more
   drift detection). A gauge that drifts slowly and smoothly stays inside every plausibility rule,
   and the tool passes it through. The error is proportional to the drift, with no claimed
@@ -887,7 +954,9 @@ error; it is fixed in the current code.
   snap-back at the end of the ramp is a step the acceleration trend cannot explain, so the ship
   speeds from T+148 on are marked offset and hot staging and MECO are withheld;
   `ss14__stage_sep_ship__drift1.5_T40_R1`: booster MECO 6039 came out 6149 km/h at T+142 against
-  T+141 (an exact wrong value that only the anomaly check flags); hot staging T+149 came out
+  T+141 (reported as a lower bound, "at or after T+142, at least 6149 km/h", which the anomaly
+  check marks `bound_only` rather than flagging, while flagging the booster and ship speed
+  profiles); hot staging T+149 came out
   T+157 (+8 s) up to round 12 and is withheld since round 13 (the 75 km/h snap-back at T+155
   marks the ship speeds T+155 to 196 offset);
   `old23__meco_stage1__drift-1.5_T20_L1`: MECO 7989 came out 7869 km/h (-1.5 percent) up to
@@ -902,16 +971,14 @@ error; it is fixed in the current code.
   whose reason names that value. The 2 percent is a design choice, not a bound derived from data:
   it was set above the 1.5 percent ramps of the round 10 repros, and a drift of 2 percent or
   more can lift the ascent maximum past it again (red team `f9a__peak_speed_stage1__drift2.0`
-  and `drift3.0`: the f9a stage 1 peak came out exact, 8240 km/h at T+151). Cost on real data:
-  stage 1 peak speed becomes an at least bound on f9a (8000 km/h at T+151; 7985 at T+367),
-  old23 (7996 at T+149; 7959 at T+371) and u432 (7960 at T+369; 7956 at T+150): the falling
-  first stage reads nearly its MECO speed again before the entry burn, so which of the two is
-  the maximum is not determined.
+  and `drift3.0`: the f9a stage 1 peak came out exact, 8240 km/h at T+151). Cost on real data (round 10): stage 1 peak speed became an at least bound on f9a, old23 and
+  u432: the falling first stage reads nearly its MECO speed again before the entry burn, so which of
+  the two is the maximum is not determined. Since round 13 the f9a and old23 descent samples are
+  frozen, so their bounds now come from the gap that this leaves. Every Falcon stage 1 peak speed
+  of the current outputs is an at least bound: <!-- gen:stage1_peaks -->f9a at least 8000 km/h at T+151 (gap of 12 s without read speed (T+359..371) could hide a higher value); f9b at least 8012 km/h at T+151 (gap of 30 s without read speed (T+361..391) could hide a higher value); nrol at least 6111 km/h at T+135 (gap of 12 s without read speed (T+120..132) within 10 s of the event); old23 at least 7996 km/h at T+149 (gap of 25 s without read speed (T+391..416) could hide a higher value); ng25 at least 6092 km/h at T+137 (gap of 26 s without read speed (T+350..376) could hide a higher value); u432 at least 7960 km/h at T+369 (a read value of 7956 at T+150 lies within 2 percent of the maximum but outside its window (T+358..T+373): the overlay can drift by that much, so the time of the maximum is not determined)<!-- /gen:stage1_peaks -->.
 - Apogee time on a flat plateau (round 10, N2, listed, not detected). The altitude is shown in
-  whole km on Falcon, so stage 1 apogee is a plateau of 10 to 16 s and its time is the middle
-  of the plateau. A full freeze of both gauges on that plateau that resumes smoothly cannot be
-  told from the real plateau: on f9b the real speed also stays within 1 km/h for 10 s there
-  (7194, 7193 x6, 7194 at T+255 to 264) at 114 km. Red team
+  whole km on Falcon, so stage 1 apogee is a plateau of <!-- gen:apogee_plateau -->16 to 30 s (read samples at the highest whole km: f9a 20, f9b 16, nrol 23, old23 30, ng25 26 and u432 28 s); half a plateau is 8 to 15 s<!-- /gen:apogee_plateau -->, and its time is the middle of the plateau. A full freeze of both gauges on that plateau that resumes smoothly cannot be
+  told from the real plateau: <!-- gen:f9b_plateau -->on f9b the real speed also stays within 1 km/h for 10 s there (7194 x2, 7193 x6, 7194 x2 at T+255 to 264) at 114 km; the reported apogee is 114 km at T+4:21<!-- /gen:f9b_plateau -->. Red team
   `f9b__apogee_stage1__freeze_k11_a-7` (11 s frozen at 7196 km/h and 113 km from T+253) moves
   the apogee time from T+261 to T+267 (value 114 km unchanged), at exit 0. Apogee times on a
   whole-km plateau are uncertain by up to half the plateau.
@@ -928,7 +995,7 @@ error; it is fixed in the current code.
   unpowered first stage loses about g sin(gamma)); a 2 s window between two strips can hold only
   1 s of motion when one strip lags, and each integer display rounds by 0.5 km/h, so the floors
   are rate * 1 s - 1 km/h. The Starship SECO coast side is not judged (an orbital coast can be
-  nearly flat); Starship booster data end 3 to 4 s after MECO, so its coast side is judged only
+  nearly flat); Starship booster speed data end <!-- gen:booster_tail -->3 s after MECO on every run (ss13 3 s, ss14 3 s and ss15 3 s)<!-- /gen:booster_tail -->, so its coast side is judged only
   where 2 s windows exist. Engine starts (SES-1, boostback) are not judged by this rule.
 - No speed gain after a cutoff, and recovery after a stall (round 14, principles A and B).
   A: after the engines stop, only drag and gravity act along the track, dv/dt = -D/m - g sin(gamma),
@@ -986,10 +1053,10 @@ error; it is fixed in the current code.
   so a flat run can start inside genuine data: the last samples of a ramp that fit the 0.25 g
   slope tolerance together with a flat tail are frozen with it, typically 3 to 8 genuine samples
   before the first flat sample (measured: tail of 5 s, speed from 3 samples earlier; tail of 30 s,
-  8 samples earlier). They keep their value in the CSV but are not evidence. On real data this
-  freezes the Falcon stage 1 humps f9a T+360 to 413, old23 T+392 to 415 and u432 T+393 to 416
-  (correct values, withheld: 5 u432 holdout values, none wrong), and makes the f9b and ng25 stage 2
-  peak bounds 523/27682 and 516/26795. A flicker at the very start of a stage's data followed by
+  8 samples earlier). They keep their value in the CSV but are not evidence. On real data (round 12) this froze the Falcon stage 1 humps f9a T+360 to 413, old23 T+392 to
+  415 and u432 T+393 to 416 (correct values, withheld: 5 u432 holdout values, none wrong); round 13
+  extended the f9a and old23 spans. The frozen stage 1 spans of the current outputs are
+  <!-- gen:frozen_falcon -->f9a T+360 to 370, 389 to 413 and 471 to 478 (44 samples), nrol T+375 to 395 (21 samples), old23 T+392 to 415 and 477 to 482 (30 samples) and u432 T+393 to 416 (24 samples)<!-- /gen:frozen_falcon -->, and the f9b and ng25 stage 2 peak bounds are <!-- gen:stage2_peak_bounds -->f9b at least 27682 km/h at T+523 and ng25 at least 26795 km/h at T+516<!-- /gen:stage2_peak_bounds -->. A flicker at the very start of a stage's data followed by
   a smooth powered resume is not detected (no read data before it).
 - Timing under missing or repeated frames. With every other second missing (a 2 s step is allowed)
   or repeated or flat frames shorter than the 5 s flat-run minimum (round 12, R12-5, measured,
@@ -999,17 +1066,17 @@ error; it is fixed in the current code.
   late, ss14 booster MECO 2 s late and +1.7 percent). Round 13 (R13-4, listed, not detected): a
   held booster speed at Starship staging is given to no stage, so the booster track ends and the
   held run is shorter than 5 s; booster MECO and hot staging can then move further. The
-  booster's own read data end about 3 s after MECO on the real flights too (Flights 13, 14 and
-  15: T+142, 144 and 142 for MECO at T+139, 141 and 139), so requiring own-track support would
+  booster's own read data end about 3 s after MECO on the real flights too (<!-- gen:booster_end -->Flights 13, 14 and 15: T+142, T+144 and T+142 for MECO at T+139, T+141 and T+139<!-- /gen:booster_end -->), so requiring own-track support would
   withhold every real booster MECO and is not done. Measured on a grid (the repro's pattern:
   booster speed held with a 3 km/h two-value flicker for 4 to 12 strips starting 2 s after to
   10 s before the clean MECO, then 4 strips 40 km/h low; Flights 13, 14 and 15, 195 runs):
   175 booster MECOs withheld, 20 exact and wrong by up to 4 s early and 2.4 percent low; hot
-  staging 189 withheld, 6 wrong by up to 1 s and 0.95 percent. The red team repro
-  `ss14__peak_speed_booster__flat3_two_k8_jump-_a-4` gives booster MECO T+137 5902 (clean T+141
+  staging 189 withheld, 6 wrong by up to 1 s and 0.95 percent. Earlier, the red team repro
+  `ss14__peak_speed_booster__flat3_two_k8_jump-_a-4` gave booster MECO T+137 5902 (clean T+141
   6039, -4 s, -2.3 percent) and hot staging T+145 5973 (clean T+149 6118, -4 s, -2.4 percent),
   outside the grid's hot staging range, so the listed bound for this case is 4 s and 2.5
-  percent for both. Freezes of 5 s or more are handled by the frozen rule above; before round 9
+  percent for both; on rerun with the current code both booster MECO and hot staging are
+  withheld (exit 0). Freezes of 5 s or more are handled by the frozen rule above; before round 9
   they moved events by 3 to 12 s. Repeated frames that erase the
   true peak sample can move a stage 1 peak time (u432 `dup_k4`: T+369 to T+150, value within 0.05
   percent).
@@ -1023,18 +1090,19 @@ error; it is fixed in the current code.
   found 12 of 958 and 86 of 1834 runs that lose 30 or more correct reads this way. It fails
   closed. Re-seeding the history after a failure is post-release work.
 - Over-conservative cases that stay fail closed in v1 (post-release work, deliberately not
-  loosened): the lockout above; f9b and ng25 stage separation and SES-1, withheld although the
-  integer speeds in the right speed slot R1 are read (f9b T+154 to T+164, ng25 T+141 to T+151)
-  but the right altitude slot R2 is empty until T+165 and T+152, and the stage 2 track and the
-  separation detector need R2; nrol MECO, withheld
-  because the overlay speed there is junk (a few km/h) from T+121 to T+131 (MECO is about T+134, thrust is still visible at T+132
+  loosened): the lockout above; f9b and ng25 stage separation and SES-1, withheld although the integer speeds in the right speed
+  slot R1 are read: the right altitude slot R2 stays empty until the stage 2 track starts, and the
+  stage 2 track and the separation detector need R2 (stage 2 track without read speed:
+  <!-- gen:sep_gap -->f9b T+154 to T+164, read again from T+165; ng25 T+141 to T+151, read again from T+152<!-- /gen:sep_gap -->); nrol MECO, withheld because the overlay speed there is junk (a few
+  km/h): <!-- gen:nrol_gap -->no read speed from T+121 to T+131<!-- /gen:nrol_gap --> (MECO is about T+134, thrust is still visible at T+132
   to T+135, but a walker never decides across a gap); one rejected garbage frame also taints the
   frames within 10 s of it, which withholds a Max Q or turns an extreme into a bound; a peak after a
   kept SECO whose coast data end is a bound by the free fall rule; a real cutoff or coast followed
   by 5 s or more of still samples that end the data (frozen rule above; ng25 SECO).
-- Effect on the nine real runs (round 7, against round 6). Withheld: f9b and ng25 stage
-  separation and SES-1 (the stage 2 track has no read speed T+2:33 to 2:45 and T+2:20 to 2:32: the right speed slot R1 does show integer speeds at T+154 to T+164 and T+141 to T+151, but the right altitude slot R2 is empty until T+165 and T+152, and the stage 2 track and the separation detector need R2, so the gate sees a gap), nrol MECO (no read speed T+121 to T+131 before the cutoff at about T+134; a conservative withhold, not a physical impossibility),
-  boostback start and boostback end (no read speed T+2:00 to 2:12, before the cutoff; nrol's
+- Effect on the nine real runs (round 7, against round 6; history: the figures are as measured in
+  round 7, and later rounds changed some of them, as described above). Withheld: f9b and ng25 stage
+  separation and SES-1 (the stage 2 track has no read speed <!-- gen:sep_gaps -->T+2:34 to 2:44 and T+2:21 to 2:31<!-- /gen:sep_gaps -->: the right speed slot R1 does show integer speeds at <!-- gen:sep_gaps_s -->T+154 to T+164 and T+141 to T+151<!-- /gen:sep_gaps_s -->, but the right altitude slot R2 is empty until T+165 and T+152, and the stage 2 track and the separation detector need R2, so the gate sees a gap), nrol MECO (no read speed T+121 to T+131 before the cutoff at about T+134; a conservative withhold, not a physical impossibility),
+  boostback start and boostback end (the same gap without read speed, before the cutoff; nrol's
   downrange and latitude after T+3:16 and its track status after T+2:35 change because no boostback
   is applied). New at least bounds with unchanged
   values: f9b and ng25 stage 2 peak speed and the ss13, ss14 and ss15 ship peak speeds (the
@@ -1057,7 +1125,7 @@ error; it is fixed in the current code.
   at-least ship apogee of ss15 in four holed runs; the clean run does not report an apogee).
   That sweep is in sample for the rules of rounds 6 and 7 and is not evidence about the unseen one.
 - Anomaly flags: see the section above for what is not validated (Starship has no
-  out-of-sample check; 1 false flag in 17 Falcon leave-one-out comparisons; thin baselines;
+  out-of-sample check; Falcon leave-one-out: <!-- gen:loo_count -->1 false flag in 17 comparisons<!-- /gen:loo_count -->; thin baselines;
   the frozen file's Starship ship altitude band seconds T+139 to 424 were fitted on modelled seconds and are not compared: they are recorded as not assessed, `band_modelled`).
 - Not affiliated with or endorsed by SpaceX. No webcast footage is redistributed.
 
@@ -1074,11 +1142,17 @@ error; it is fixed in the current code.
   file against it: nearest 00Z or 12Z time, offset equal to sounding minus launch, launch time
   equal to the GCAT Launch_Date; a sounding must also reach 15 km, start below 1 km and have no
   gap over 2 km). It must be within 6 h of the launch, a limit fixed in advance as half the 12 h
-  interval between soundings; beyond that the section is a labelled USSA76 fallback (ss14, whose
-  nearest Brownsville sounding is 11.2 h away, and which therefore uses USSA76). Within 3 h the
+  interval between soundings; beyond that the section is a labelled USSA76 fallback. A file that
+  lists a closer 00Z or 12Z sounding it did not use (`closer_candidates_not_used`) is refused too,
+  because the rule cannot be shown to hold for it. ss14's file uses the 00Z sounding 11.2 h after
+  launch, and the same-day 12Z sounding 0.8 h before launch was not used; the reason was not
+  recorded when the data was fetched, and the archive could not be reached to check it later.
+  <!-- gen:density_fallback -->On the USSA76 fallback: ss14 (selection rule not verified: a closer sounding (2026-09-28 12:00) was not used and no reason was recorded).<!-- /gen:density_fallback --> Within 3 h the
   offset class is "near", from 3 to 6 h "far"; both carry a caution and the offset in
-  `sounding_offset_h`. Air density changes between soundings (4.4 percent at 12 km between the
-  Vandenberg soundings of 2026-11-22 12Z and 2026-11-23 00Z), so the ratios are point values with
+  `sounding_offset_h`. Air density changes between soundings (about 4 percent at 12 km between
+  the Vandenberg soundings of 2026-11-22 12Z and 2026-11-23 00Z, measured during the build; the
+  00Z sounding is not in this repository, so the figure cannot be reproduced from it), so the
+  ratios are point values with
   an uncertainty of a few percent that is not quantified. The sounding comes from the station's
   location, not the flight path, and reaches only to about 32 km (about 18 to 19 km for the
   12Z Vandenberg and Cape Canaveral soundings). Above that the profile is USSA76 scaled, labelled
@@ -1094,7 +1168,7 @@ error; it is fixed in the current code.
   altitudes that the overlay shows in whole km (0.1 km below 100 km), so one display step changes
   the angle by up to about 1 degree on Starship. The speed is the median of the exact (read)
   speed samples from 2 s to 6 s after the SECO event, the post cutoff plateau; the speed at the
-  event itself is 6 to 12 km/h lower on the three Starship flights (the speed is still rising there). The window, a minimum of
+  event itself is <!-- gen:event_speed -->6 to 12 km/h lower on the 3 assessed Starship flights<!-- /gen:event_speed --> (the speed is still rising there). The window, a minimum of
   3 samples and a maximum spread of 6 km/h were fixed before any flight was scored with them; if
   the plateau is not found the section is not assessed. The speed range is the plateau minimum and
   maximum, each +- 0.5 km/h. The section evaluates the orbit at the extremes of the display
@@ -1104,29 +1178,30 @@ error; it is fixed in the current code.
   when that pair is reachable (each within 0.5 km, GCAT lists whole km) and "not determinable"
   when it is not, or when some state in the range has no bound orbit. A miss never produces a
   claim that the published orbit is wrong, because the speed definition (Earth-relative with the
-  co-rotation removed) is an assumption. On ss13, ss14 and ss15 the published orbit lies outside
-  the display box: the best joint miss is 2.1, 13.5 and 12.9 km, the overlay speed range lies
-  8.0, 33.0 and 31.5 km/h below the speed the published orbit implies at the cutoff radius (plateau
-  speed minus implied speed: -8.5, -33.5 and -32.0 km/h), and the apogee ranges are 144 to 221 km,
-  160 to 339 km and 170 to 376 km against 195, 278 and 278 km published. This README does not claim
+  co-rotation removed) is an assumption. <!-- gen:orbit_gap -->On ss13, ss14 and ss15 the published orbit lies outside the display box: the best joint miss is 2.1, 13.5 and 12.9 km (with altitude and angle taken at the time of the speed instead of at the event: 1.4, 12.0 and 11.4 km), the overlay speed range lies 8.0, 33.0 and 31.5 km/h below the speed the published orbit implies at the cutoff radius (plateau speed minus implied speed: -8.5, -33.5 and -32.0 km/h), and the apogee ranges are 144 to 221 km, 160 to 339 km and 170 to 376 km against 195, 278 and 278 km published.<!-- /gen:orbit_gap --> This README does not claim
   a cause for the gap. The latitude used (from the approximate ground track) is not propagated
-  into the range, the speed is taken at the plateau while altitude and angle are taken at the
-  event, and "not contradicted" would be weaker than agreement.
+  into the range. The speed is taken at the plateau, 2 to 6 s after the event, while altitude and
+  angle are fitted at the event; `timing_check` repeats the search with altitude and angle fitted
+  at the plateau middle (the miss in brackets above), and "not contradicted" needs both timings to
+  reach the published pair. "Not contradicted" would be weaker than agreement.
 - The density ratios are point values. Their uncertainty is not quantified. The only known size is
-  an example (4.4 percent at 12 km between two Vandenberg soundings 12 h apart); the sounding is
+  an example measured during the build (about 4 percent at 12 km between two Vandenberg soundings
+  12 h apart, one of which is not in this repository); the sounding is
   from a station, not the flight path, and winds are not modelled. No bound is given.
 - Engine inferences are not engine telemetry. `engine_inferred` is computed from overlay speed
   and altitude under stated assumptions. It is always labelled inferred and given as a range. It
-  says nothing measured about any engine.
+  says nothing measured about any engine. The engine-out and throttle-bucket checks need overlay G
+  read on the vehicle: <!-- gen:eo_runs -->they run on f9a, f9b, ng25, nrol and u432, and on old23, ss13, ss14 and ss15 they report "no overlay G on this vehicle"<!-- /gen:eo_runs -->.
 - Overlay checks never change values. `overlay_checks` only raises flags. A flagged reading keeps
   its value and status in `telemetry.csv` and `telemetry.json`, and a check without a flag is not
   proof that the reading is right.
 - `plan_vs_actual` compares against SpaceX pre-launch nominal timelines. Differences of a few
   seconds are expected and are not errors of the flight or of the tool. Max Q is biased late
   (see above).
-- `trends` and the past-flight columns in `events` rest on the same thin baselines as the anomaly
+- `trends` and the baseline-flight columns in `events` rest on the same thin baselines as the anomaly
   check (Starship: 2 normal flights). Lower bounds and withheld events are shown as such and are
-  not treated as exact points.
+  not treated as exact points: a baseline flight whose event is now withheld or a lower bound is
+  left out of the baseline median and named in `dropped`, so many events have no baseline.
 
 ## Repository layout
 
@@ -1143,13 +1218,17 @@ error; it is fixed in the current code.
 
 ## How this was built
 
-flightreplay was built in one overnight session starting Dec 3, 2026 at 11:50 PM ET, with
-**Grok Bot directing Claude Fable 5.2**. Grok Bot wrote the specs, reviewed and ran everything,
-verified each number and wrote the glue; Fable wrote most of the code. Erik's input was a
-go-ahead, the brief and its scope messages, one steering message, a resume after an interruption
-and the relay of an independent red team review; BUILD_LOG.md counts each one. Every prompt,
-every raw output, what was accepted or fixed, token usage and spend are in
-[BUILD_LOG.md](BUILD_LOG.md), and the prompts and outputs themselves are in `dev/fable/`.
+flightreplay was built from Dec 3, 2026 (11:50 PM ET) to Dec 12, 2026, with **Grok Bot
+directing Claude Fable 5.2** for the first version and the red team rounds 1 to 15: Grok Bot wrote
+the specs, reviewed and ran everything, verified each number and wrote the glue; Fable wrote most
+of the code. Erik's inputs (the go-ahead, the brief and its scope messages, steering messages,
+approvals of principles, and the relay of independent reviews) are counted round by round in
+[BUILD_LOG.md](BUILD_LOG.md), with the prompts, raw outputs, what was accepted or fixed, token
+usage and spend for those rounds; the prompts and outputs themselves are in `dev/fable/`. The v1
+insights and red team rounds 16 and 17 (Dec 12) were directed by Grok Bot on its own computer; the
+log has a summary of them written afterwards from the git history and review files, without their
+prompts, token usage or spend. Red team round 18 and the round 19 fixes (Dec 14) were run by
+Claude at Erik's request, with a fresh independent reviewer for each red team round.
 
 ## Credits
 

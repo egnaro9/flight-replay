@@ -7,6 +7,12 @@ on:
 permissions:
   contents: read
 
+# round 23: one numeric code path on every runner (scripts/numeric_env.py; a test checks this block)
+env:
+  NPY_DISABLE_CPU_FEATURES: "X86_V3 X86_V4 AVX512_ICL AVX512_SPR"
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
 jobs:
   test:
     name: tests (python ${{ matrix.python }})

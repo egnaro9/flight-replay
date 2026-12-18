@@ -282,6 +282,9 @@ def assess(doc, name, docs_or_thresholds, peers=None):
     # events the pipeline kept only as a lower bound (data hole next to them) are not compared
     bound = {(e.get("key"), e.get("vehicle")) for e in (doc.get("events") or [])
              if isinstance(e, dict) and e.get("bound")}
+    # round 27 (critic 4 M1): an event flag says how its time was obtained (inferred, derived)
+    basis = {(e.get("key"), e.get("vehicle")): e.get("basis") for e in (doc.get("events") or [])
+             if isinstance(e, dict)}
     seen = set()
     for (key, vehicle), t in sorted(flight_events.items(),
                                     key=lambda kv: (kv[1], str(kv[0]))):
@@ -314,13 +317,16 @@ def assess(doc, name, docs_or_thresholds, peers=None):
         compared += 1
         dev = t - st["median"]
         if abs(dev) > st["threshold"]:
-            floor_bound = st["spread"] < SPREAD_FLOOR_S
+            # round 29 (critic 6 L3): a spread equal to the floor also puts the threshold at the floor
+            # (K * max(spread, floor) == K * floor), as the README counts it
+            floor_bound = st["spread"] <= SPREAD_FLOOR_S
             flags.append({
                 "kind": "event", "flight": name, "key": key, "vehicle": vehicle,
                 "t": t, "baseline_median": st["median"],
                 "baseline_spread": st["spread"], "threshold": st["threshold"],
                 "deviation": dev, "baseline_names": list(st["names"]),
                 "baseline_times": list(st["times"]),
+                "basis": basis_tag(basis.get((key, vehicle))),
                 "n": st["n"],
                 "floor_bound": floor_bound,
                 "confidence": ("low" if st["n"] <= LOW_CONF_MAX_N or floor_bound
@@ -458,13 +464,33 @@ def flag_warning(flag):
     return line
 
 
+def basis_tag(basis):
+    """Short form of an event's basis for flag text (round 27, critic 4 M1): 'inferred from
+    speed' or 'derived from speed and altitude'; None for a read or clock time."""
+    b = str(basis or "")
+    if b.startswith("inferred"):
+        return "inferred from speed"
+    if b.startswith("derived"):
+        return "derived from speed and altitude"
+    return None
+
+
+def _sec(x, sign=False):
+    """Seconds to the tenth, without a trailing .0: 6.0 -> "6" ("+6" with sign), 16.5 -> "16.5"."""
+    v = round(float(x) * 10) / 10
+    return ("%+g" if sign else "%g") % v
+
+
 def _flag_line(flag):
     if flag.get("kind") == "event":
-        return ("anomaly: %s (%s) at %s is %+.1f s from the baseline median %.1f s "
-                "(%s; threshold %.1f s)"
-                % (flag["key"], flag["vehicle"], _fmt_t(flag["t"]), flag["deviation"],
-                   flag["baseline_median"], ", ".join(flag["baseline_names"]),
-                   flag["threshold"]))
+        how = " (%s)" % flag["basis"] if flag.get("basis") else ""
+        # round 29 (critic 6 L5): seconds without a needless tenth ("+6 s", "+16.5 s"), as the
+        # event times themselves are whole seconds
+        return ("anomaly: %s (%s) at %s%s is %s s from the baseline median %s s "
+                "(%s; threshold %s s)"
+                % (flag["key"], flag["vehicle"], _fmt_t(flag["t"]), how, _sec(flag["deviation"], True),
+                   _sec(flag["baseline_median"]), ", ".join(flag["baseline_names"]),
+                   _sec(flag["threshold"])))
     return ("anomaly: %s %s %s to %s deviates by %.1f at %s (baseline median %.1f, "
             "threshold %.1f; %s)"
             % (flag["vehicle"], flag["quantity"], _fmt_t(flag["t0"]), _fmt_t(flag["t1"]),
@@ -547,6 +573,8 @@ def attach(doc, name, path=None, warns=None, expected_sha256=FROZEN_SHA256):
                 th = load_thresholds(path)
                 result = assess(doc, name, th)
                 result["thresholds_sha256"] = digest
+                # round 29 (critic 6 L4): a flight the baseline was fitted on is checked in-sample
+                result["in_baseline"] = name in (th.get("baseline_names") or [])
                 if result.get("flags"):
                     result["status"] = "flagged"
                 elif result.get("incomplete"):

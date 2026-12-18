@@ -1,5 +1,8 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
 
+import { endCardText, flagText, flagTitle, nextCaption, nowCaption, toastWhen } from './readout.js';
+import { modelSpans } from './track.js';
+
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 
@@ -9,6 +12,17 @@ export function fmtInt(x) {
   const r = Math.round(x);
   const s = String(Math.abs(r)).replace(/\B(?=(\d{3})+$)/g, ',');
   return (r < 0 ? '-' : '') + s;
+}
+
+// True when the altitude at mission time tt rests only on whole-km readings (round 27, critic 4 L3):
+// the sample at or before tt and, between samples, the one after it.
+export function wholeKmAt(v, tt) {
+  const a = v && v.d && Array.isArray(v.d.alt_km) ? v.d.alt_km : null;
+  const f = v ? v.fidx(tt) : -1;
+  if (!a || f < 0) return false;
+  const i = Math.min(v.n - 1, Math.floor(f)), j = Math.min(v.n - 1, i + 1);
+  const whole = (x) => isNum(x) && x >= 100 && Number.isInteger(x);
+  return whole(a[i]) && (f - i <= 1e-9 || whole(a[j]));
 }
 
 export function niceCeil(x) {
@@ -60,11 +74,17 @@ function gaugeHTML(label, unit, tag) {
     '<span class="g-unit">' + unit + '</span>' + (tag ? '<span class="g-tag">MODEL</span>' : '') + '</div></div>';
 }
 
-function gmeterHTML() {
-  return '<div class="gmeter"><span class="gm-title">G</span><div class="gm-body">' +
+export const IN_SAMPLE = 'This flight is one of the flights the frozen baseline was fitted on, so this check is in-sample, not an independent test.';
+
+export const GM_TITLE = 'Acceleration in g derived from speed and altitude. The white mark and OVL are the G read from the webcast overlay, where it was read.';
+
+export function gmeterHTML() {
+  // round 29 (critic 6 M1): the bar and its number are the DERIVED acceleration (proper_g), so the
+  // meter is titled ACCEL, not G; the white mark and the OVL line are the G read from the overlay
+  return '<div class="gmeter" title="' + GM_TITLE + '"><span class="gm-title">ACCEL</span><div class="gm-body">' +
     '<div class="gm-scale"><span>6</span><span>4</span><span>2</span><span>0</span></div>' +
     '<div class="gm-bar"><div class="gm-fill"></div><div class="gm-ovl"></div></div></div>' +
-    '<span class="gm-num">--</span></div>';
+    '<span class="gm-num">--</span><span class="gm-ovn">OVL --</span></div>';
 }
 
 function gaugeRefs(el) {
@@ -293,11 +313,12 @@ export class Hud {
     const span = Math.max(1e-6, F.tEnd - F.tStart);
     for (const ev of F.events) {
       const el = document.createElement('div');
-      el.className = 'tl-flag';
+      el.className = 'tl-flag' + (ev.bound != null ? ' bound' : '');   // round 24 (R23 M1)
+      el.title = flagTitle(ev);
       el.style.setProperty('--c', ev.color);
       el.style.left = (clamp((ev.t - F.tStart) / span, 0, 1) * 100).toFixed(3) + '%';
       const s = document.createElement('span');
-      s.textContent = ev.short;
+      s.textContent = flagText(ev);
       el.appendChild(s);
       flags.appendChild(el);
       this.flags.push({ ev, el, span: s, past: false, frac: clamp((ev.t - F.tStart) / span, 0, 1) });
@@ -330,8 +351,9 @@ export class Hud {
           }
           if (f.kind === 'event') {
             if (f.floor_bound) tail += ' [threshold at the 3 s floor]';
+            // round 27 (critic 4 M1): say when the flagged time is inferred or derived, not read
             h += '<li>' + esc(String(f.key || '')) + ' (' + esc(String(f.vehicle || '')) + ') at T+' +
-              esc(String(f.t)) + ' s is ' + (f.deviation > 0 ? '+' : '') + esc(String(f.deviation)) +
+              esc(String(f.t)) + ' s' + (f.basis ? ' (' + esc(String(f.basis)) + ')' : '') + ' is ' + (f.deviation > 0 ? '+' : '') + esc(String(f.deviation)) +
               ' s from the baseline median ' + esc(String(f.baseline_median)) + ' s (threshold ' +
               esc(String(f.threshold)) + ' s; ' + esc((f.baseline_names || []).join(', ')) + ')' +
               tail + '</li>';
@@ -346,6 +368,8 @@ export class Hud {
       } else {
         h += '<p>No flags against the frozen baseline.</p>';
       }
+      // round 29 (critic 6 L4): a flight that the baseline was fitted on is not an independent test
+      if (anom.in_baseline === true) h += '<p>' + IN_SAMPLE + '</p>';
       if (ainc.length) {
         h += '<p>Not assessed (' + ainc.length + '):</p><ul>';
         for (const it of ainc.slice(0, 20)) {
@@ -376,9 +400,30 @@ export class Hud {
       for (const f of F.fills) {
         if (!f) continue;
         const v = F.byId[f.vehicle];
+        // round 27 (critic 4 L4): t_a and t_b are the read samples on both sides; the modelled
+        // samples are the ones between them (the README's span), so both are shown
+        let inner = null;
+        if (v && isNum(f.t_a) && isNum(f.t_b)) {
+          const st = Array.isArray(v.d.alt_status) ? v.d.alt_status : [];
+          const ts = v.t.filter((tt, i) => tt > f.t_a && tt < f.t_b && st[i] === 'model');
+          if (ts.length) inner = [ts[0], ts[ts.length - 1]];
+        }
+        const ends = (isNum(f.t_a) ? fmtClock(f.t_a, false) : '?') + ' and ' + (isNum(f.t_b) ? fmtClock(f.t_b, false) : '?');
         h += '<li>' + esc(v ? v.label : String(f.vehicle || '?')) + ': ' +
-          (isNum(f.t_a) ? fmtClock(f.t_a, false) : '?') + ' to ' + (isNum(f.t_b) ? fmtClock(f.t_b, false) : '?') +
+          (inner ? fmtClock(inner[0], false) + ' to ' + fmtClock(inner[1], false) + ', between the read samples at ' + ends
+            : 'between the read samples at ' + ends) +
           (f.kind ? ' (' + esc(f.kind) + ')' : '') + '</li>';
+      }
+      h += '</ul>';
+    }
+    // round 27 (critic 4 M2): every span the globe draws dimmed as a model, with why
+    const mspans = [];
+    for (const v of F.vehicles) for (const sp of modelSpans(v)) mspans.push([v, sp]);
+    if (mspans.length) {
+      h += '<h3>DIMMED ON THE GLOBE</h3><p>Not read from the overlay; an altitude gap is drawn as a straight line.</p><ul>';
+      for (const [v, sp] of mspans) {
+        h += '<li>' + esc(v.label) + ': ' + fmtClock(sp.t_a, false) + ' to ' + fmtClock(sp.t_b, false) +
+          ' (' + esc(sp.why.join(', ')) + ')</li>';
       }
       h += '</ul>';
     }
@@ -408,7 +453,7 @@ export class Hud {
     this.panels.push({
       v, el, role,
       sp: gaugeRefs(gs[0]), al: gaugeRefs(gs[1]),
-      gmFill: el.querySelector('.gm-fill'), gmOvl: el.querySelector('.gm-ovl'), gmNum: el.querySelector('.gm-num'),
+      gmFill: el.querySelector('.gm-fill'), gmOvl: el.querySelector('.gm-ovl'), gmNum: el.querySelector('.gm-num'), gmOvn: el.querySelector('.gm-ovn'),
       chipEm: chip.querySelector('em'),
       off: true, active: false, gTxt: null, gFrac: null, ovl: null, follow: null,
     });
@@ -472,10 +517,11 @@ export class Hud {
       }
       else if (!ev.quiet && !next) next = ev;
     }
-    let capNow = now ? now.title : (t < 0 ? 'COUNTDOWN' : '');
+    // round 30 (critic 7 L2): the caption carries the event's qualifiers, as the NEXT caption does
+    let capNow = now ? nowCaption(now) : (t < 0 ? 'COUNTDOWN' : '');
     if (now && now.key === 'liftoff' && t < 0) capNow = 'COUNTDOWN';
     this._text('capNow', $('cap-now'), capNow);
-    this._text('capNext', $('cap-next'), next ? 'NEXT: ' + next.short + ' ' + fmtClock(next.t, false) : '');
+    this._text('capNext', $('cap-next'), next ? nextCaption(next) : '');
 
     // vehicle panels
     for (const p of this.panels) {
@@ -490,7 +536,8 @@ export class Hud {
       const sp = shown ? v.sample('speed_kmh', t) : null;
       const al = shown ? v.sample('alt_km', t) : null;
       setGauge(p.sp, sp, F.speedMax, sp == null ? '' : fmtInt(sp));
-      setGauge(p.al, al, F.altMax, al == null ? '' : (al >= 1000 ? fmtInt(al) : al.toFixed(1)));
+      // round 27 (critic 4 L3): a whole-km reading (and a value between two) shows no decimal
+      setGauge(p.al, al, F.altMax, al == null ? '' : (al >= 1000 || wholeKmAt(v, t) ? fmtInt(al) : al.toFixed(1)));
       const model = al != null && v.status('alt_status', t) === 'model';
       if (p.al.model !== model) { p.al.el.classList.toggle('model', model); p.al.model = model; }
 
@@ -499,7 +546,10 @@ export class Hud {
       if (p.gTxt !== gTxt) { p.gmNum.textContent = gTxt; p.gTxt = gTxt; }
       const gFrac = g == null ? '0.000' : clamp(g / G_MAX, 0, 1).toFixed(3);
       if (p.gFrac !== gFrac) { p.gmFill.style.transform = 'scaleY(' + gFrac + ')'; p.gFrac = gFrac; }
-      const go = shown ? v.sample('g_overlay', t) : null;
+      // the overlay G only where it was read (round 27, critic 4 L2, as in the charts)
+      const go = shown && v.status('g_status', t) === 'read' ? v.sample('g_overlay', t) : null;
+      const ovn = 'OVL ' + (go == null ? '--' : go.toFixed(1));
+      if (p.ovn !== ovn) { p.gmOvn.textContent = ovn; p.ovn = ovn; }
       const ovl = go == null ? '' : (clamp(go / G_MAX, 0, 1) * 100).toFixed(1);
       if (p.ovl !== ovl) {
         if (ovl === '') p.gmOvl.style.opacity = '0';
@@ -589,7 +639,7 @@ export class Hud {
     el.className = 'toast glass';
     el.style.setProperty('--c', ev.color || '#54c7ff');
     el.innerHTML = '<b>' + esc(ev.title) + '</b>' + (ev.valueText ? '<span>' + esc(ev.valueText) + '</span>' : '') +
-      '<em>' + fmtClock(ev.t, false) + '</em>';
+      '<em>' + esc(toastWhen(ev) || fmtClock(ev.t, false)) + '</em>';   // round 30 (critic 7 L2)
     box.appendChild(el);
     this.toasts.push({ el, born: isNum(wall) ? wall : this.wall, key: '' });
   }
@@ -610,16 +660,13 @@ export class Hud {
     const st = F.stats;
     const cell = (l, v, unit, sub) => '<div class="ec-cell"><div class="ec-l">' + l + '</div><div class="ec-v">' + v +
       (unit ? '<i>' + unit + '</i>' : '') + '</div><div class="ec-s">' + (sub || '&nbsp;') + '</div></div>';
+    // round 20 (R19-3): cells come from the gated events only (readout.endSummary); round 21 (R20 F3):
+    // the words come from readout.endCardText, which is tested
     let g = '';
-    if (st.maxQ && isNum(st.maxQ.value)) g += cell('MAX Q', st.maxQ.value.toFixed(1), 'kPa', fmtClock(st.maxQ.t, false));
-    else if (F.qPeak > 0) g += cell('MAX Q', F.qPeak.toFixed(1), 'kPa', 'peak in data');
-    if (st.meco && isNum(st.meco.value)) g += cell('MECO', fmtInt(st.meco.value), 'km/h', fmtClock(st.meco.t, false));
-    else if (st.meco) g += cell('MECO', fmtClock(st.meco.t, false), '', '');
-    if (st.seco && isNum(st.seco.value)) g += cell('SECO', fmtInt(st.seco.value), 'km/h', fmtClock(st.seco.t, false));
-    else if (st.peakSpeed && st.peakSpeed.value > 0) g += cell('PEAK SPEED', fmtInt(st.peakSpeed.value), 'km/h', esc(st.peakSpeed.veh.label));
-    if (st.peakAlt && st.peakAlt.value > 0) {
-      g += cell('PEAK ALTITUDE', st.peakAlt.value.toFixed(1), 'km',
-        esc(st.peakAlt.veh.label) + (st.peakAlt.model ? ' (modelled)' : '') + ' ' + fmtClock(st.peakAlt.t, false));
+    for (const c of (st.end || [])) {
+      const veh = c.vehicle && F.byId[c.vehicle] ? F.byId[c.vehicle].label : '';
+      const x = endCardText(c, veh);
+      g += cell(esc(c.label), esc(x.value), esc(x.unit), esc(x.sub));
     }
     g += cell('DURATION', fmtClock(st.duration, false), '', 'end of telemetry');
     const el = $('endcard');

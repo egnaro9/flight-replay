@@ -23,6 +23,21 @@ from .vehicles import (FAMILY_TRACKS, ambiguous_left_frames, build_tracks, detec
                        family_warnings, swapped_frames)
 
 TOOL = "flightreplay 0.1.0"
+
+# round 20 (R19-5): what each event rests on. "inferred" events are engine transitions detected
+# from proper g derived from the overlay speed (and altitude); nothing measures an engine.
+ENGINE_KEYS = ("meco", "ses1", "seco", "boostback_start", "boostback_end")
+BASIS_INFERRED = "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry"
+BASIS = {"liftoff": "mission clock", "max_q": "derived from overlay speed and altitude (USSA76)",
+         "peak_speed": "read from the overlay", "apogee": "read from the overlay"}
+
+
+def event_basis(key, family):
+    if key in ENGINE_KEYS or (key == "stage_sep" and family == "starship"):
+        return BASIS_INFERRED
+    if key == "stage_sep":
+        return "overlay switch to the stage 2 view"
+    return BASIS.get(key)
 DROP_CLOCK_MISMATCH = True   # drop strips that cannot be placed on the time base
 ALWAYS_DROPPED = ("replay", "clockless_jump", "clock_ambiguous")   # never used, whatever DROP_CLOCK_MISMATCH says (p12a)
 G_STATUS_MIN, G_STATUS_MAX = -2.0, 10.0
@@ -64,7 +79,9 @@ ASSUMPTIONS = [
     "Ground track is a great circle from the launch site along a fixed initial azimuth (no "
     "steering, no Earth rotation correction); approximate only.",
     "downrange_km, lat and lon are always derived, never read from the overlay. track_status is "
-    "'derived' normally and 'model' on spans where they depend on a modelled altitude "
+    "'derived' normally, 'interpolated' where the speed or altitude at that sample is not "
+    "evidence (frozen, offset, recovering, dropped or missing) and the integration bridges it "
+    "(round 22), and 'model' on spans where they depend on a modelled altitude "
     "(alt_status 'model') or on an assumed boostback reversal (from boostback start to end, "
     "for both the detected burn and the readout-gap case). Values after such a span carry its "
     "accumulated error.",
@@ -158,7 +175,24 @@ def resolve_site(site):
 
 def _num_list(s, nd):
     x = pd.to_numeric(s, errors="coerce").to_numpy(float)
-    return [round(float(a), nd) if np.isfinite(a) else None for a in x]
+    # round 23: + 0.0 turns -0.0 into 0.0; the sign of a zero depends on the processor's SIMD path
+    return [round(float(a), nd) + 0.0 if np.isfinite(a) else None for a in x]
+
+
+# round 23: telemetry.csv is written with fixed decimals (four more than telemetry.json, 9 for other
+# float columns) and without negative zeros. Unrounded, its last digits came from the processor's
+# SIMD and BLAS code paths, so a regeneration on GitHub's runners differed from the committed file.
+CSV_DECIMALS = {c: nd + 4 for c, nd in _NUM_COLS}
+CSV_DEFAULT_DECIMALS = 9
+
+
+def csv_frame(df):
+    """Copy of df with float columns rounded for telemetry.csv."""
+    out = df.copy()
+    for c in out.columns:
+        if pd.api.types.is_float_dtype(out[c]):
+            out[c] = out[c].round(CSV_DECIMALS.get(c, CSV_DEFAULT_DECIMALS)) + 0.0
+    return out
 
 
 def _vehicle_json(d):
@@ -213,8 +247,23 @@ def add_g_status(d):
 
 def add_track_status(d, boostback=None):
     """Add track_status for downrange_km, lat and lon (in place): 'model' where the
-    altitude is modelled or inside the assumed boostback reversal, else 'derived'."""
+    altitude is modelled or inside the assumed boostback reversal; 'interpolated'
+    (round 22) where downrange has a value but the speed or altitude at that sample is
+    not evidence (frozen, offset, recovering, dropped or missing), so the integration
+    bridged it; else 'derived'."""
+    from .physics import EXCLUDED_STATUS
     st = np.full(len(d), "derived", object)
+    gap = np.zeros(len(d), bool)
+    for col, stc in (("speed_kmh", "speed_status"), ("alt_km", "alt_status")):
+        if col in d:
+            x = d[col].to_numpy(float)
+            bad = ~np.isfinite(x)
+            if stc in d:
+                bad |= np.isin(d[stc].to_numpy(object).astype(str), EXCLUDED_STATUS)
+            gap |= bad
+    if "downrange_km" in d:
+        gap &= np.isfinite(d["downrange_km"].to_numpy(float))
+    st[gap] = "interpolated"
     if "alt_status" in d:
         st[d["alt_status"].to_numpy(object).astype(str) == "model"] = "model"
     if boostback:
@@ -522,12 +571,21 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     else:
         ev_withheld = []
     severity = withheld_warnings(ev_withheld, warns, severity)
+    # round 20 (R19-5): engine transitions are found from proper g computed from the read overlay
+    # speed and altitude; they are inferences about the engines, not engine telemetry
+    for e in ev + ev_withheld:
+        b = event_basis(e["key"], fam)
+        if b:
+            e["basis"] = b
 
     csv = pd.concat([d.assign(vehicle=v) for v, d in vehicles.items()], ignore_index=True)
     csv = csv.rename(columns={"mt": "t"})
-    csv[["vehicle"] + [c for c in csv.columns if c != "vehicle"]].to_csv(out / "telemetry.csv",
-                                                                         index=False)
-    proof_chart(vehicles, ev, title, out / "chart.png")
+    csv = csv_frame(csv[["vehicle"] + [c for c in csv.columns if c != "vehicle"]])
+    csv.to_csv(out / "telemetry.csv", index=False)
+    # draw the chart from the rounded values that telemetry.csv holds, so anyone can redraw it from the file
+    drawn = {v: g.drop(columns="vehicle").rename(columns={"t": "mt"}).reset_index(drop=True)
+             for v, g in csv.groupby("vehicle", sort=False)}
+    proof_chart(drawn, ev, title, out / "chart.png")
     timebase_meta = {"segments": [{**s, "offset": round(float(s["offset"]), 2)} for s in segments],
                      "warnings": list(tb["warnings"]), "severity": severity}
     doc = {"schema": "flightreplay/1",
@@ -543,6 +601,10 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     from . import anomaly as _anomaly
     _anomaly.attach(doc, name, warns=warns)
     doc["warnings"] = warns
+    # round 19 (R18 N2): insights built from an earlier telemetry.json no longer describe this one
+    stale = out / "insights.json"
+    if stale.exists():
+        stale.unlink()
     with open(out / "telemetry.json", "w", encoding="ascii") as f:
         json.dump(doc, f, allow_nan=False)
     debug = {"timebase": tb, "timebase_segments": segments,

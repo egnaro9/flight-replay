@@ -28,6 +28,7 @@ NAME_RE = r"^[A-Za-z0-9_-]+$"
 HMS_RE = r"^(\d+):(\d{1,2}):(\d{1,2})$"
 
 TAG_EXACT = "exact"
+TAG_WINDOW = "window midpoint"
 TAG_BOUND = "lower bound"
 TAG_WITHHELD = "withheld"
 
@@ -133,7 +134,11 @@ def _actuals(doc, key):
         elif not _num(e.get("t")):
             out.append((veh, None, TAG_WITHHELD, "event time missing in telemetry.json", None))
         elif bound is None:
-            out.append((veh, float(e["t"]), TAG_EXACT, None, e))
+            win = e.get("window")
+            is_win = (isinstance(win, list) and len(win) == 2
+                      and _num(win[0]) and _num(win[1]))
+            tag = TAG_WINDOW if (key == "max_q" or is_win) else TAG_EXACT
+            out.append((veh, float(e["t"]), tag, None, e))
         elif bound == "lower":
             reason = reasons.get((key, veh)) or "reported as a lower bound in telemetry.json"
             out.append((veh, float(e["t"]), TAG_BOUND, str(reason), e))
@@ -169,13 +174,27 @@ def _row(key, family, planned, actual, source):
         status = STATUS_ASSESSED
         offset = round(t - planned_t, ROUND_DIGITS)
         notes.append(PLAN_NOTE)
+    win = (event or {}).get("window")
+    actual_window = None
+    offset_window_s = None
+    if isinstance(win, list) and len(win) == 2 and _num(win[0]) and _num(win[1]):
+        actual_window = [round(float(win[0]), ROUND_DIGITS), round(float(win[1]), ROUND_DIGITS)]
+        if planned_t is not None and offset is not None:
+            offset_window_s = [round(float(win[0]) - planned_t, ROUND_DIGITS),
+                               round(float(win[1]) - planned_t, ROUND_DIGITS)]
+            notes.append("window T+%s..%s s (flat plateau midpoint, biased late)" % (
+                actual_window[0], actual_window[1]))
+    elif tag == TAG_WINDOW and offset is not None:
+        notes.append("flat plateau midpoint, biased late")
     if key == "stage_sep" and family == "falcon" and t is not None:
         notes.append(FALCON_STAGE_SEP_NOTE)
     return {
         "event": key, "vehicle": veh,
         "actual_t": round(t, ROUND_DIGITS) if t is not None else None,
-        "actual_tag": tag, "planned_t": planned_t, "planned_text": planned_text,
-        "offset_s": offset, "status": status, "note": "; ".join(notes),
+        "actual_tag": tag, "actual_window": actual_window,
+        "planned_t": planned_t, "planned_text": planned_text,
+        "offset_s": offset, "offset_window_s": offset_window_s,
+        "status": status, "note": "; ".join(notes),
         "source": "telemetry.json events and events_withheld; " + source,
     }
 

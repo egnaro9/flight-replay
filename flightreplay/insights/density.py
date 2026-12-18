@@ -36,6 +36,11 @@ EVIDENCE_STATUS = "read"
 MIN_SAMPLES = 3             # fewer usable samples than this: not assessed
 MAX_GAP_S = 5.0             # larger time gap next to the q peak: withheld
 MAXQ_KEY = "maxq"           # event key or label, lower case alphanumerics only
+# Round 19 (R18 N3): q is flat near its peak, so a single argmax time is not a meaningful point.
+# The Max Q time is reported as the window of contiguous samples around the peak whose q is
+# within PEAK_WINDOW_FRAC of the peak value. 1 percent was set in the round 19 fixes, after the
+# round 18 review measured 4 to 8 s plateaus at that level; it is a reporting choice, not a fit.
+PEAK_WINDOW_FRAC = 0.01
 ROUND_DIGITS = 3
 SOUNDINGS_REL = "data/soundings"
 COLUMNS = ("pres_hpa", "hght_m", "temp_c", "dwpt_c")
@@ -46,10 +51,13 @@ EVIDENCE_FILLED = "filled (labelled, not direct evidence)"
 CAUTION_NEAR = ("the ratios are point values for the sounding time; air density changes between "
                 "soundings, so they carry an uncertainty of a few percent that is not quantified here")
 CAUTION_FAR = ("the sounding is more than %s h from launch; the ratios are point values and the "
-               "density can differ by several percent (4.4 percent at 12 km between two soundings "
-               "12 h apart at Vandenberg, 2026-11-22 12Z and 2026-11-23 00Z)" % NEAR_OFFSET_H)
-RATIO_UNCERTAINTY = ("not quantified: the ratios are point values; the only known size is an example, "
-                     "4.4 percent at 12 km between two Vandenberg soundings 12 h apart, and no bound is given")
+               "density can differ by several percent between soundings 12 h apart (about 4 percent "
+               "at 12 km at Vandenberg, 2026-11-22 12Z against 2026-11-23 00Z, measured during the "
+               "build; the 00Z sounding is not in this repository, so that figure is not reproducible "
+               "from it)" % NEAR_OFFSET_H)
+RATIO_UNCERTAINTY = ("not quantified: the ratios are point values; the only known size is an example "
+                     "measured during the build, about 4 percent at 12 km between two Vandenberg "
+                     "soundings 12 h apart (one of them is not in this repository), and no bound is given")
 WIND_NOTE = ("wind is ignored: q uses the Earth-relative overlay speed, so it is "
              "relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged")
 
@@ -100,6 +108,13 @@ def parse_profile(raw):
         return None, "sounding levels missing"
     if not _num(off):
         return None, "sounding offset_h missing"
+    # Round 19 (R18 N5): a file that records a closer synoptic sounding it did not use breaks the
+    # selection rule unless the reason is known; without a recorded reason it is not used.
+    closer = raw.get("closer_candidates_not_used")
+    if closer:
+        when = ", ".join(str(c.get("sounding_utc")) for c in closer if isinstance(c, dict)) or "unknown"
+        return None, ("selection rule not verified: a closer sounding (%s) was not used and no "
+                      "reason was recorded" % when)
     if abs(off) > MAX_OFFSET_H:
         return None, "sounding is %s h from launch, more than %s h" % (_fmt(off), _fmt(MAX_OFFSET_H))
     ip, ih, it, id_ = [cols.index(c) for c in COLUMNS]
@@ -237,7 +252,7 @@ def _telemetry_maxq(doc, vehicle):
 
 
 def _track_maxq(vd, prof, src):
-    out = {"t": None, "q_kpa": None, "alt_km": None, "speed_kmh": None, "evidence": None,
+    out = {"t": None, "t_window": None, "q_kpa": None, "alt_km": None, "speed_kmh": None, "evidence": None,
            "speed_status": None, "alt_status": None, "density_part": None,
            "samples_used": 0, "samples_filled": 0, "status": STATUS_OK,
            "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with " + src}
@@ -284,7 +299,19 @@ def _track_maxq(vd, prof, src):
         return done("withheld: gap larger than %s s next to the q peak, true peak may be in the gap" % _fmt(MAX_GAP_S))
     i = win[k]
     both_read = ss[i] == EVIDENCE_STATUS and as_[i] == EVIDENCE_STATUS
+    lim = (1.0 - PEAK_WINDOW_FRAC) * q[k]
+    lo = hi = k
+    while lo > 0 and math.isfinite(q[lo - 1]) and q[lo - 1] >= lim:
+        lo -= 1
+    while hi < len(win) - 1 and math.isfinite(q[hi + 1]) and q[hi + 1] >= lim:
+        hi += 1
+    if lo == 0 or hi == len(win) - 1:
+        return done("withheld: q within %s percent of its peak reaches the edge of the usable ascent "
+                    "samples, the window may extend outside" % _fmt(100 * PEAK_WINDOW_FRAC))
     out.update({
+        "t_window": [_r(tt[lo]), _r(tt[hi])],
+        "t_window_rule": "contiguous samples with q within %s percent of the peak; t is the single "
+                         "highest sample inside it and is not more precise than the window" % _fmt(100 * PEAK_WINDOW_FRAC),
         "t": _r(tt[k]), "q_kpa": _r(q[k]), "alt_km": _r(al[i]), "speed_kmh": _r(sp[i]),
         "evidence": EVIDENCE_READ if both_read else EVIDENCE_FILLED,
         "speed_status": ss[i], "alt_status": as_[i], "density_part": parts[k],
@@ -294,7 +321,7 @@ def _track_maxq(vd, prof, src):
 
 def _comparison(snd, tel):
     out = {"q_ratio_sounding_over_telemetry": None, "q_delta_kpa": None, "t_delta_s": None,
-           "status": STATUS_OK,
+           "t_delta_range_s": None, "status": STATUS_OK,
            "source": "sounding Max Q minus telemetry Max Q event (both from this section)"}
     if snd["status"] != STATUS_OK:
         out["status"] = "not assessed: sounding Max Q " + snd["status"]
@@ -306,6 +333,8 @@ def _comparison(snd, tel):
         out["q_ratio_sounding_over_telemetry"] = _r(snd["q_kpa"] / tel["q_kpa"])
         out["q_delta_kpa"] = _r(snd["q_kpa"] - tel["q_kpa"])
         out["t_delta_s"] = _r(snd["t"] - tel["t"])
+        # round 19 (R18 N3): the sounding peak is a window, so the time difference is a range
+        out["t_delta_range_s"] = [_r(snd["t_window"][0] - tel["t"]), _r(snd["t_window"][1] - tel["t"])]
     return out
 
 

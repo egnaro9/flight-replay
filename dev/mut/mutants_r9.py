@@ -94,7 +94,7 @@ M = [
     ('d10_step_g_mean', 'flightreplay/physics.py', '            out[i] = (float(np.median(rate[m])) / 3.6', '            out[i] = (float(np.mean(rate[m])) / 3.6'),
     ('d11_seco_pr_off', 'flightreplay/physics.py', "        w = on_usable(walk_seco, mt, pg, usable(d, taint), sup=_detector_support(d), pr=pr)", "        w = on_usable(walk_seco, mt, pg, usable(d, taint), sup=_detector_support(d))"),
     ('d12_orbit_always_assessed', 'crosscheck/orbit_check.py', '    out["assessed"] = source == "SECO event"', '    out["assessed"] = True'),
-    ('d13_verify_not_assessed_fails', 'scripts/verify_all.py', '    if orb.get("assessed", True):', '    if True:'),
+    ('d13_verify_not_assessed_fails', 'scripts/verify_all.py', '    if not orb.get("assessed", True):\n        return False, rc == 0', '    if False:\n        return False, rc == 0'),  # round 24: orbit_ok
     ('d14_coast_whole_run', 'flightreplay/physics.py', 'e = a + int(np.searchsorted(tv[a:b + 1], 0.5 * (tv[a] + tv[b])))', 'e = a'),
     ('g01_rival_off', 'flightreplay/gate.py', '            or _rival_reason(times, vals, m, t)\n', '            or None\n'),
     ('g02_rival_rel_1pct', 'flightreplay/gate.py', 'RIVAL_REL = 0.02', 'RIVAL_REL = 0.01'),

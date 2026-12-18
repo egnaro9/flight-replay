@@ -129,11 +129,13 @@ def test_exact_offsets_and_source(tmp_path):
     assert rows["seco"]["planned_t"] == 519 and rows["seco"]["offset_s"] == 0.0
     assert rows["seco"]["planned_text"] == "2nd stage engine cutoff (SECO-1)"
     for r in out["rows"]:
-        assert r["status"] == "assessed" and r["actual_tag"] == "exact"
+        assert r["status"] == "assessed"
+        assert r["actual_tag"] == ("window midpoint" if r["event"] == "max_q" else "exact")
         assert plan.PLAN_NOTE in r["note"]
         assert "crosscheck/spacex/x.json" in r["source"] and "telemetry.json" in r["source"]
-        assert set(r) == {"event", "vehicle", "actual_t", "actual_tag", "planned_t",
-                          "planned_text", "offset_s", "status", "note", "source"}
+        assert set(r) == {"event", "vehicle", "actual_t", "actual_tag", "actual_window",
+                          "planned_t", "planned_text", "offset_s", "offset_window_s",
+                          "status", "note", "source"}
     json.dumps(out, allow_nan=False)
 
 
@@ -292,9 +294,11 @@ def test_committed_runs_invariants_and_bytes_unchanged():
             assert sec["rows"] == []
         for r in sec["rows"]:
             assert isinstance(r["status"], str) and isinstance(r["source"], str)
-            assert r["actual_tag"] in ("exact", "lower bound", "withheld")
+            assert r["actual_tag"] in ("exact", "window midpoint", "lower bound", "withheld")
             if r["offset_s"] is not None:
-                assert r["actual_tag"] == "exact" and r["status"] == "assessed"
+                assert r["actual_tag"] in ("exact", "window midpoint") and r["status"] == "assessed"
+                if r["event"] == "max_q":
+                    assert r["actual_tag"] == "window midpoint"
                 assert r["offset_s"] == pytest.approx(r["actual_t"] - r["planned_t"], abs=2e-3)
             else:
                 assert r["status"].startswith("not assessed: ")

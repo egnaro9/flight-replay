@@ -1,4 +1,11 @@
 {
+"closer_candidates_not_used": [
+{
+"offset_h": -0.82,
+"reason": "not recorded: the fetch log of the build machine was not kept, and the archive could not be reached from the round 19 machine to check whether this sounding exists or meets the rule",
+"sounding_utc": "2026-09-28 12:00"
+}
+],
 "columns": [
 "pres_hpa",
 "hght_m",

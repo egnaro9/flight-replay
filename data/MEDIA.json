@@ -1,0 +1,39 @@
+{
+  "_note": "Round 22 (R21 M1): every file under docs/ is listed here with its sha256. A recording made before the current outputs has current false and a caption that has to stand in README.md right after its link. scripts/media_check.py checks this in verify_all.py and tests/test_r22_fixes.py. Round 24 (R23 L2): every image and video outside runs/ is listed too; outside docs/ each needs current true and a \"what\" note (stale result figures there are deleted).",
+  "docs/hero.gif": {
+    "sha256": "dc75eb3fdb5ea6eb1e68fb6472c5e53da631845dbb6ce826a26a13aaed95e0f6",
+    "recorded": "2026-12-17, branch polish-v1 (Flight Replay viewer)",
+    "current": true
+  },
+  "docs/demo.mp4": {
+    "sha256": "767cd940dccf74cc076b8507758e4dbe479ad9a90cd35209f313ba66f422de64",
+    "recorded": "2026-12-17, branch polish-v1 (Flight Replay viewer)",
+    "current": true
+  },
+  "dev/gate/boot/sheet.png": {
+    "sha256": "ac14d67696f014dfdd2902058d9f767f70688b319432b6c04a36151113602798",
+    "what": "glyph cluster sheet from the Dec 4 font bootstrap (mean glyph images); shows no flight values",
+    "current": true
+  },
+  "dev/gate/boot2/sheet.png": {
+    "sha256": "4d603cc860b11b14d9b2d82de70983486969c799a42afce3923919c16c83fc0c",
+    "what": "glyph cluster sheet from the Dec 4 font bootstrap (mean glyph images); shows no flight values",
+    "current": true
+  },
+  "dev/gate/boot3/sheet.png": {
+    "sha256": "17acf2abe0afd0dde8588bc30e9debe2ba157caf650e0f179ca30ae3b83865a3",
+    "what": "glyph cluster sheet from the Dec 4 font bootstrap (mean glyph images); shows no flight values",
+    "current": true
+  },
+  "dev/gate/boot3/xsheet.png": {
+    "sha256": "c60db35796d7ff6f5e8a189520e3ab2563c863a3399576e079231b51451dc013",
+    "what": "glyph cluster sheet from the Dec 4 font bootstrap (mean glyph images); shows no flight values",
+    "current": true
+  },
+  "docs/hero.jpg": {
+    "sha256": "4bd398fa6e49203a5862b42f7475c72b3be2cf631e2453d185ecd3d0115cf3d1",
+    "recorded": "2026-12-17, branch polish-v1 (Flight Replay viewer)",
+    "what": "still frame from Starship Flight 15 replay in the Flight Replay viewer (post-hot-staging with globe, trajectory, HUD and charts)",
+    "current": true
+  }
+}

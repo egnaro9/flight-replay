@@ -8,6 +8,8 @@ from concurrent.futures import ProcessPoolExecutor
 import cv2
 import numpy as np
 
+from . import numeric
+
 GH, GW = 24, 20          # normalised glyph size (rows, cols) -> 480-vector
 MIN_SCORE = 0.80
 CLUSTER_THR = 0.92
@@ -18,7 +20,7 @@ _LIB = None              # (vec, lab) in worker processes
 def _unit(v):
     v = np.asarray(v, np.float32).ravel().copy()
     v -= v.mean()
-    n = float(np.linalg.norm(v))
+    n = numeric.vec_norm(v)
     return v / n if n > 1e-6 else v * 0
 
 
@@ -262,7 +264,7 @@ def classify(v, lib):
     accuracy numbers were measured with the strict MIN_SCORE rule only, so the dead code
     was removed rather than fixed."""
     vec, lab = lib
-    sc = vec @ v
+    sc = numeric.rows_dot(vec, v)
     i = int(sc.argmax())
     score = float(sc[i])
     if score >= MIN_SCORE:
@@ -337,7 +339,7 @@ def cluster(vecs, thr=CLUSTER_THR):
     sums, cnt = [], []
     for v in vecs:
         if sums:
-            c = means @ v
+            c = numeric.rows_dot(means, v)
             i = int(c.argmax())
             if c[i] > thr:
                 sums[i] += v

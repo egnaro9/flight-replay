@@ -43,14 +43,19 @@ def load_callouts(path=None):
     return {k: v for k, v in raw.items() if not k.startswith("_") and isinstance(v, dict)}
 
 
-def note(n, key, d, fam):
+def note(n, key, d, fam, p=None):
     if d and key == "stage_sep" and fam == "falcon":
         return "flightreplay value is the overlay switch to the stage 2 view, which comes after separation"
     if d and key == "ses1" and "ignition may be earlier" in d.get("method", ""):
         return "derived time is when stage 2 data starts (overlay switch); ignition may be earlier, so this is an upper bound"
-    if n == "ss14" and key == "seco":
-        return ("Flight 14: measured cutoff is about 15 s later than the planned T+8:11 in the "
-                "archived SpaceX timeline (crosscheck/spacex/ss14.json); the cause is not in this repo")
+    if n == "ss14" and key == "seco" and d and p:
+        # round 20 (R19-1): the difference and the planned time come from the files, not a literal
+        # round 27 (critic 4 M1): the cutoff is inferred from the speed trend, not measured
+        how = ("inferred cutoff (from the speed trend)" if str(d.get("basis", "")).startswith("inferred")
+               else "measured cutoff")
+        return (f"Flight 14: {how} is {round(d['t'] - p[0])} s later than the planned "
+                f"{fmt(p[0])} in the archived SpaceX timeline (crosscheck/spacex/ss14.json); the "
+                "cause is not in this repo")
     if d is None and n.startswith("ss") and key.startswith("boostback"):
         return "booster readout hidden during boostback (overlay shows only the ship)"
     if d is None and n in ("f9a", "nrol") and key in ("stage_sep", "ses1", "seco"):
@@ -72,7 +77,8 @@ def fmt(t):
     return f"T+{t // 60}:{t % 60:02d}"
 
 
-def main():
+def build():
+    """The check's document: {"rows", "sources", "skipped_no_run"} (round 20: testable without writing)."""
     calls = load_callouts()
     rows, sources, skipped = [], {}, []
     for n in launches():
@@ -102,6 +108,9 @@ def main():
             if d is None and p is None and c is None:
                 continue
             dt = d["t"] if d else None
+            # round 20 (R19-2): a lower bound is "at or after" its time; it gets no difference from
+            # the plan or the callout, because that difference would read as an agreement
+            bound = d.get("bound") if d else None
             extra = {}
             if key == "meco" and fam == "falcon":
                 g = tel[tel.vehicle == "stage1"].set_index("t")["g_overlay"].loc[90:200].dropna()
@@ -118,14 +127,21 @@ def main():
                 extra = {"q_95pct_window": [int(win.min()), int(win.max())]}
                 if p:
                     extra["q_at_spacex_t_pct_of_peak"] = round(100 * float(q.get(p[0])) / float(q.max()), 1)
-            rows.append({"launch": n, "event": key, "derived_t": dt,
+            exact = d is not None and bound is None
+            rows.append({"launch": n, "event": key, "derived_t": dt, "derived_bound": bound,
+                         "derived_basis": d.get("basis") if d else None,
                          "spacex_t": p[0] if p else None, "spacex_text": p[1] if p else None,
                          "callout_t": c["mission_t"] if c else None,
-                         "derived_minus_spacex_s": (dt - p[0]) if (d and p) else None,
-                         "derived_minus_callout_s": round(dt - c["mission_t"], 1) if (d and c) else None,
-                         **extra, "note": note(n, key, d, fam)})
-    json.dump({"rows": rows, "sources": sources, "skipped_no_run": skipped},
-              open(os.path.join(ROOT, "crosscheck", "timeline_check.json"), "w"), indent=1)
+                         "derived_minus_spacex_s": (dt - p[0]) if (exact and p) else None,
+                         "derived_minus_callout_s": round(dt - c["mission_t"], 1) if (exact and c) else None,
+                         **extra, "note": note(n, key, d, fam, p)})
+    return {"rows": rows, "sources": sources, "skipped_no_run": skipped}
+
+
+def main():
+    doc = build()
+    rows, skipped = doc["rows"], doc["skipped_no_run"]
+    json.dump(doc, open(os.path.join(ROOT, "crosscheck", "timeline_check.json"), "w"), indent=1)
     print(f"{'launch':6s} {'event':16s} {'derived':>8s} {'SpaceX':>8s} {'callout':>8s} {'d-SpX':>6s} {'d-call':>6s}")
     for r in rows:
         print(f"{r['launch']:6s} {r['event']:16s} {fmt(r['derived_t']):>8s} {fmt(r['spacex_t']):>8s} {fmt(r['callout_t']):>8s} "

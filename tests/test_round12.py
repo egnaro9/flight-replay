@@ -247,9 +247,15 @@ def test_orbit_check_function_marks_withheld_seco_not_assessed():
 
 
 def test_verify_all_does_not_gate_on_a_not_assessed_orbit_check():
+    # round 24 (R23 M2): the condition moved into verify_all.orbit_ok; not assessed passes on exit 0
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("va_r12", os.path.join(ROOT, "scripts", "verify_all.py"))
+    va = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(va)
+    assert va.orbit_ok(0, {"assessed": False}) == (False, True)
+    assert va.orbit_ok(1, {"assessed": False}) == (False, False)
     src = open(os.path.join(ROOT, "scripts", "verify_all.py")).read()
-    assert 'if orb.get("assessed", True):' in src
-    assert 'orbit check: not assessed (SECO withheld; no orbit claim is made, not a gate failure)", rc == 0' in src
+    assert 'orbit check: not assessed (SECO withheld; no orbit claim is made, not a gate failure)", orb_ok' in src
 
 
 def test_gate_makes_the_peak_a_bound_when_a_near_equal_value_lies_outside_its_window():
