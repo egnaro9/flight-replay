@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use Flight Replay or its exported telemetry datasets in academic or engineering work, please cite this software using the metadata below."
+type: software
+title: "Flight Replay: Fail-Closed Telemetry Recovery and Verification from Public Launch Webcast Overlays"
+version: 1.1.0
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/egnaro9/flight-replay"
+url: "https://flight-replay.pages.dev"
+authors:
+  - family-names: "Hill"
+    given-names: "Erik"
+abstract: >-
+  Flight Replay is an open-source tool for extracting, cleaning, and verifying
+  launch vehicle telemetry (speed, altitude, acceleration, dynamic pressure,
+  mission events, and approximate ground track) from public launch webcast
+  overlays. It applies fail-closed verification checks for misread digits,
+  frozen overlays, mission-clock anomalies, stream stalls, and truncated
+  broadcasts, classifying every mission event as exact, lower-bound, or
+  withheld. Important scope notice: Flight Replay reads public webcast
+  overlays; its output is not SpaceX data, and the project is not affiliated
+  with or endorsed by SpaceX. This work builds on public launch-telemetry
+  extraction ideas from shahar603 and cross-checks orbital launch
+  records against Jonathan McDowell's General Catalog of Artificial Space
+  Objects (GCAT, CC-BY-4.0).
+keywords:
+  - aerospace
+  - launch-telemetry
+  - webcast-analysis
+  - rocket-physics
+  - fail-closed-verification
+  - open-science
+  - reproducible-research
+references:
+  - type: dataset
+    title: "General Catalog of Artificial Space Objects (GCAT)"
+    authors:
+      - family-names: "McDowell"
+        given-names: "Jonathan"
+    url: "https://planet4589.org/space/gcat/"
+    license: CC-BY-4.0
+  - type: software
+    title: "SpaceXLaunchData / webcast telemetry extraction work"
+    authors:
+      - name: "shahar603"
+    url: "https://github.com/shahar603"
