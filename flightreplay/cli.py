@@ -57,6 +57,10 @@ def _add_common(p):
                    help=f"launch site: one of {', '.join(sorted(SITES))} or lat,lon")
     p.add_argument("--azimuth", type=float, default=None, help="launch azimuth in degrees")
     p.add_argument("--keep-strips", action="store_true", help="keep the temporary strip images")
+    p.add_argument("--clock-check", action="store_true",
+                   help="run independent T+ mission clock audit and taint distrusted frames")
+    p.add_argument("--secondary-readings", default=None,
+                   help="secondary rebroadcast readings.csv or glyphs.csv for dual-stream cross-check")
 
 
 def _check_glyphs(path):
@@ -293,6 +297,12 @@ def main(argv=None):
                        epilog=EPILOG)
     p.add_argument("glyphs_csv")
     _add_common(p)
+    p = sub.add_parser("dual-check",
+                       help="cross-check primary vs secondary rebroadcast readings.csv or glyphs.csv")
+    p.add_argument("primary", help="primary readings.csv or glyphs.csv")
+    p.add_argument("secondary", help="secondary rebroadcast readings.csv or glyphs.csv")
+    p.add_argument("-o", "--out", default=None, help="optional path to write JSON report")
+    p.add_argument("--merged-csv", default=None, help="optional path to write merged readings CSV")
     p = sub.add_parser("insights", help="write insights.json (derived checks, never edits telemetry)")
     p.add_argument("outs", nargs="+")
     p = sub.add_parser("bundle", help="collect telemetry.json files for the viewer")
@@ -303,6 +313,26 @@ def main(argv=None):
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--no-open", action="store_true", help="do not open a browser")
     a = ap.parse_args(argv)
+    if a.cmd == "dual-check":
+        from flightreplay.dual_stream import cross_check_streams
+        try:
+            ds = cross_check_streams(a.primary, a.secondary)
+        except (FileNotFoundError, ValueError, RuntimeError) as e:
+            print(f"flightreplay: error: {e}", file=sys.stderr)
+            return 2
+        rep = ds.to_debug_dict()
+        if a.out:
+            Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+            with open(a.out, "w", encoding="ascii") as f:
+                json.dump(rep, f, indent=2)
+        if a.merged_csv:
+            Path(a.merged_csv).parent.mkdir(parents=True, exist_ok=True)
+            ds.merged.to_csv(a.merged_csv, index=False)
+        print(f"dual-check: offset={ds.offset_s:+d}s, freezes={len(ds.freezes)}, "
+              f"fills={len(ds.fills)}, conflicts={len(ds.conflicts)}")
+        for w in ds.warnings:
+            print(f"warning: {w}", file=sys.stderr)
+        return 3 if ds.conflicts else 0
     if a.cmd == "view":
         return _view(a.outs, a.port, not a.no_open)
     if a.cmd == "insights":
@@ -323,7 +353,9 @@ def main(argv=None):
                   site=a.site, azimuth=a.azimuth, keep_strips=a.keep_strips,
                   locate_overlay=bool(getattr(a, "locate_overlay", False)),
                   pixel_freeze=bool(getattr(a, "pixel_freeze", False)),
-                  pass2_recovery=bool(getattr(a, "pass2", False)))
+                  pass2_recovery=bool(getattr(a, "pass2", False)),
+                  clock_check=bool(getattr(a, "clock_check", False)),
+                  secondary_readings=getattr(a, "secondary_readings", None))
     except (_UserError, ValueError, RuntimeError) as e:
         print(f"flightreplay: error: {e}", file=sys.stderr)
         return 2

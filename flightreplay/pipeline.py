@@ -350,7 +350,8 @@ def _reason_counts(frame):
 
 def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto", name=None,
         title=None, site=None, azimuth=None, keep_strips=False, glyphs_csv=None,
-        locate_overlay=False, pixel_freeze=False, pass2_recovery=False):
+        locate_overlay=False, pixel_freeze=False, pass2_recovery=False,
+        clock_check=False, secondary_readings=None):
     """Run the full pipeline and return the telemetry.json dict.
 
     Give exactly one of video, strips_dir or glyphs_csv (a glyphs.csv written by an
@@ -375,6 +376,8 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     locator_res = None
     pass2_res = None
     pf_res = None
+    cc_res = None
+    ds_res = None
     try:
         if glyphs_csv is not None:
             groups = read_glyphs_csv(glyphs_csv)
@@ -413,6 +416,20 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
     finally:
         if tmp is not None and not keep_strips:
             shutil.rmtree(tmp, ignore_errors=True)
+    if clock_check:
+        from .clock_check import audit_mission_clock
+        cc_res = audit_mission_clock(r)
+        if not cc_res.frame_flags.empty:
+            r = r.merge(
+                cc_res.frame_flags[["t", "clock_distrust", "clock_reasons"]],
+                on="t", how="left",
+            )
+            r["clock_distrust"] = r["clock_distrust"].fillna(False)
+            r["clock_reasons"] = r["clock_reasons"].fillna("")
+    if secondary_readings is not None:
+        from .dual_stream import cross_check_streams
+        ds_res = cross_check_streams(r, secondary_readings)
+        r = ds_res.merged
     r.to_csv(out / "readings.csv", index=False)
     flight = r[r["mt"] >= 0]
     n_mismatch = int((~flight["clock_ok"]).sum())
@@ -432,6 +449,17 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         rec_t = pass2_res.recovered_times()
         rec_mt = r.loc[r["t"].isin(rec_t), "mt"].to_numpy(float)
         taint.update(int(round(x)) for x in rec_mt if np.isfinite(x))
+    if cc_res is not None and cc_res.n_distrusted > 0:
+        taint.update(cc_res.distrusted_mission_times())
+        warns.extend(cc_res.warnings)
+        if severity == "ok":
+            severity = "warn"
+    if ds_res is not None:
+        taint.update(ds_res.tainted_mission_times())
+        if ds_res.warnings:
+            warns.extend(ds_res.warnings)
+            if severity == "ok":
+                severity = "warn"
     unassigned = set()
     for tr in raw.values():
         at = getattr(tr, "attrs", {}) or {}
@@ -627,6 +655,10 @@ def run(video=None, strips_dir=None, *, out_dir, t0=None, t1=None, family="auto"
         debug["pass2_recovery"] = pass2_res.to_debug_dict()
     if pf_res is not None:
         debug["pixel_freeze"] = pf_res.to_debug_dict()
+    if cc_res is not None:
+        debug["clock_check"] = cc_res.to_debug_dict()
+    if ds_res is not None:
+        debug["dual_stream"] = ds_res.to_debug_dict()
     with open(out / "debug.json", "w", encoding="ascii") as f:
         json.dump(debug, f, indent=2)
     return doc
