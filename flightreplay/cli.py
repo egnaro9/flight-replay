@@ -257,50 +257,21 @@ def _bundle(outs, dest):
 VIEWER_DIR = Path(__file__).resolve().parent.parent / "viewer"
 
 
-def _view(outs, port, open_browser):
-    """Serve the static viewer; with run directories, show those flights instead of the demo data."""
-    import functools
-    import http.server
-    import tempfile
-    import threading
-    import webbrowser
-    bad = _first_missing(outs or [])
-    if bad is not None:
-        print(f"error: run directory not found: {bad}", file=sys.stderr)
-        return 2
-    if not (VIEWER_DIR / "index.html").exists():
-        print(f"viewer not found at {VIEWER_DIR}; run from a clone of the repository", file=sys.stderr)
-        return 2
-    data_dir = VIEWER_DIR / "data"
-    if outs:
-        data_dir = Path(tempfile.mkdtemp(prefix="flightreplay_view_"))
-        rc = _bundle(outs, data_dir)
-        if rc:
-            return rc
-
-    class Handler(http.server.SimpleHTTPRequestHandler):
-        def translate_path(self, path):
-            clean = path.split("?", 1)[0].split("#", 1)[0]
-            if clean.startswith("/data/"):
-                return str(data_dir / Path(clean[len("/data/"):]).name)
-            return super().translate_path(path)
-
-        def log_message(self, *args):
-            pass
-
-    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port),
-                                            functools.partial(Handler, directory=str(VIEWER_DIR)))
-    url = f"http://127.0.0.1:{httpd.server_address[1]}/"
-    print(f"Flight Replay viewer at {url}  (Ctrl+C to stop)")
-    if open_browser:
-        threading.Timer(0.5, lambda: webbrowser.open(url)).start()
-    try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        httpd.server_close()
-    return 0
+def _view(outs, port, open_browser, viewer_dir=None, serve_only=False, stream=False, allow_lan=False):
+    """Serve the static viewer on 127.0.0.1 with local-only CSV/JSON and SSE bridge."""
+    from .local_view import run_view_command
+    vdir = Path(viewer_dir) if viewer_dir else VIEWER_DIR
+    return run_view_command(
+        outs or [],
+        viewer_dir=vdir,
+        bundle_fn=_bundle,
+        first_missing_fn=_first_missing,
+        port=port,
+        open_browser=open_browser,
+        serve_only=serve_only,
+        stream=stream,
+        allow_lan=allow_lan,
+    )
 
 
 def main(argv=None):
@@ -350,10 +321,14 @@ def main(argv=None):
     p = sub.add_parser("bundle", help="collect telemetry.json files for the viewer")
     p.add_argument("outs", nargs="+", help="output directories (or telemetry.json paths)")
     p.add_argument("-o", "--out", required=True, help="viewer data directory")
-    p = sub.add_parser("view", help="open the 3D viewer (demo flights, or the given output directories)")
-    p.add_argument("outs", nargs="*", help="output directories (or telemetry.json paths) to show")
-    p.add_argument("--port", type=int, default=8000)
-    p.add_argument("--no-open", action="store_true", help="do not open a browser")
+    p = sub.add_parser("view", help="open the local 3D viewer on 127.0.0.1 (CSV, JSON, run dirs, or live bridge)")
+    p.add_argument("outs", nargs="*", help="telemetry CSV/JSON file or run directory(ies) to show")
+    p.add_argument("--port", type=int, default=8000, help="local port to bind (default: 8000)")
+    p.add_argument("--viewer-dir", default=None, help="directory of static viewer files to serve")
+    p.add_argument("--serve-only", action="store_true", help="serve viewer and local API without an initial file")
+    p.add_argument("--stream", action="store_true", help="enable SSE live stream / file tailing on /api/local-stream")
+    p.add_argument("--no-open", "--no-browser", dest="no_open", action="store_true", help="do not open a browser")
+    p.add_argument("--allow-lan", action="store_true", help="bind to 0.0.0.0 instead of 127.0.0.1 (exposes local telemetry on LAN)")
     a = ap.parse_args(argv)
     if a.cmd == "dual-check":
         from flightreplay.dual_stream import cross_check_streams
@@ -410,7 +385,15 @@ def main(argv=None):
             print(f"warning: {w}", file=sys.stderr)
         return 3 if res.overall_status in (MISMATCH, AMBIGUOUS) else 0
     if a.cmd == "view":
-        return _view(a.outs, a.port, not a.no_open)
+        return _view(
+            a.outs,
+            a.port,
+            not a.no_open,
+            viewer_dir=a.viewer_dir,
+            serve_only=a.serve_only,
+            stream=a.stream,
+            allow_lan=a.allow_lan,
+        )
     if a.cmd == "insights":
         from flightreplay.insights import build as _ib
         for o in a.outs:

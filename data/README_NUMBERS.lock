@@ -99,6 +99,9 @@ e57add4b70156a64d1a6ae4aa7a62ac59990994f934e2ff6b65237112398ab47 - Tested on nin
 7f3ef696d70ad1b5a9981a889c003e30b53858e93ae00182680eff1570502d48 | drift | worst event value error | worst Max Q error | |---
 21f749cbcb57400177b30281fe8770780af53b0117039b2b08d067ff94ce506e Measured examples (red team, exit 0): `ss15__peak_speed_boos
 69fee0ac12728d7e361a6de179b9b5e094fab31ab51b5ca9ebee75a9dabcc28d - v1 insights (`runs/<n>/insights.json`) are derived from `t
+89f2c946153405d5cea65c93647c466094360198a1908811e1a1070a69baeae0 ## Use With Private Telemetry (Zero Upload / Air-Gapped)
+9e260901cb754e921c18ff31f761c2d67ad3613369ddf31ba89bf6a2f361cbd1 Flight Replay can inspect proprietary or internal launch tel
+fd29474b0b27b0cd1a9e877299cc9ebe009ae363c82941ca337706b8fc839c2f 1. **Zero-upload browser mode:** dropping a local CSV onto t
 e0b878e218330b9ff7876a4e3d7f5ded2c09f222ab952e2f65896f8f75436431 ## Repository layout
 dc5f175e63ca591e95125ad78d3365d9f9adf99bc3165a842521073263cc0131 | path | purpose | |---|---| | `flightreplay/` | the package
 0b12478353ba5e2f088ce02fc660d3c3dacf07c2b03be8248a6baf8df4e5a5e0 ## How this was built

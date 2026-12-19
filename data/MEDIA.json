@@ -35,5 +35,10 @@
     "recorded": "2026-12-17, branch polish-v1 (Flight Replay viewer)",
     "what": "still frame from Starship Flight 15 replay in the Flight Replay viewer (post-hot-staging with globe, trajectory, HUD and charts)",
     "current": true
+  },
+  "docs/PRIVATE_TELEMETRY.md": {
+    "sha256": "e34069f752b02ab74f70d6e6fec4dc185f28dea390daf867d14b2fe78bcd5046",
+    "what": "Private telemetry mode documentation (zero-upload browser mode, air-gapped self-hosting, local CLI bridge)",
+    "current": true
   }
 }

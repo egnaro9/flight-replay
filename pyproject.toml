@@ -37,6 +37,7 @@ verify = [
 
 [project.scripts]
 flightreplay = "flightreplay.cli:main"
+flight-replay = "flightreplay.cli:main"
 
 [tool.setuptools]
 packages = ["flightreplay"]
