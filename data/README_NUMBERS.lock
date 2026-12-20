@@ -8,11 +8,14 @@ f3b8afa25c16467f46ae9e03d961eb73e4cf772734f9b21be6944d8ccf943ccd The webcast ove
 625898d6b384b6ad9672d79e9a5d9bdfcbdc70ba66e461fb5175f595359191d5 *Starship Flight 15, replayed from numbers read off the webc
 1dbfd465e45c1c156ba83c9e51a4fcf610087ff708bb21258112fc9c0882fb84 ## Web app and study materials
 caaaca14da2dacdbed31ea5507177e5474abc5c29eb19279403d50e85ebf8b40 Live web app (reads public webcast overlays; not SpaceX data
-436c4a6637779132d1f301f1467bfff107d338c2650d0b246ad2fa50daed4f69 - [Live 3D Replay and Flight Simulator](https://flight-repla
+7a9521d01e3e9665d703915cf38d03ecbe89da16fffe0db02eb1ada59ff1e7b2 - [Live 3D Replay and Flight Simulator](https://flightreplay
 7b7e81da62cde9596a8a1fafaa159432313a17435f036e7eea0874d6d1e563ea For students and researchers studying launch ascent profiles
 3e70bd79e20f2e96322152f5c764811794ae17d005be47c6cbe51dc942d38adf - `notebooks/`: two starter Jupyter notebooks that also run 
 df255bfa570c217c3486b51c2ba69526b33e97116b8b4b87bd752d55d606adf2 ## Not SpaceX data
 ed4215c237674fdb293aa199fca9537050a994208e819a5b3278355aea8c5afd flightreplay analyzes public webcast overlays. Its output is
+057ec0b17e464e2338ac9ee2f5178210f18e26e3f800e42a2a0c3c536441a5b8 ## Source Proof
+3752277bc1132febe004e7bb4143827b9acbc102122b06196c27197590e3c3e6 Source Proof compares the telemetry with the operator's own 
+72ebd4e6761a2532b3e51fb80d2a375cfd9f5b9724bb8902961f31f58d0a5680 Open the viewer and press PROOF to see the stills beside the
 38a3c182d7abf8efc7cd0fd23ca5d243ac943aef03b3342f3f646dfed13385bc ## How the numbers are checked
 6192cfcde3f9f9e9f4528242bd5fac4a7ac2ff8073a9ff806afc8840e0c31181 ### What can go wrong when reading a webcast overlay
 dca912ec607b7efc876a4fe6bf55b66daf9557e6bc13fc2cd9147e280c5c3dfa - **Misread digits.** The reader can accept a wrong digit at
@@ -103,9 +106,10 @@ e57add4b70156a64d1a6ae4aa7a62ac59990994f934e2ff6b65237112398ab47 - Tested on nin
 9e260901cb754e921c18ff31f761c2d67ad3613369ddf31ba89bf6a2f361cbd1 Flight Replay can inspect proprietary or internal launch tel
 fd29474b0b27b0cd1a9e877299cc9ebe009ae363c82941ca337706b8fc839c2f 1. **Zero-upload browser mode:** dropping a local CSV onto t
 e0b878e218330b9ff7876a4e3d7f5ded2c09f222ab952e2f65896f8f75436431 ## Repository layout
-dc5f175e63ca591e95125ad78d3365d9f9adf99bc3165a842521073263cc0131 | path | purpose | |---|---| | `flightreplay/` | the package
+e93db5b76be5ced27f38cb626725fe3f68c7140964c9e0bffd329c92bd65c09e | path | purpose | |---|---| | `flightreplay/` | the package
 0b12478353ba5e2f088ce02fc660d3c3dacf07c2b03be8248a6baf8df4e5a5e0 ## How this was built
 3d53f7a51a991f1ae9bf2279195cf69c241a17c5d61894c80fff6094df682455 flightreplay was built from Dec 3, 2026 (11:50 PM ET) to Dec
+075baf7caec6b7581585ebba1f58b6a1217e4ff3d0b86abd0b3924f7b91f07d5 The Source Proof release and the viewer layout fixes after v
 3ad058c27747e7c43e2df3d43bd0e43c1a3703b4b3c8b15d100db02258e06309 ## Credits
 beaaebf923f8ac8114daf8345fad6048b1dc524a85e08daa1de474053fa4c3e0 - [three.js](https://threejs.org) (MIT), vendored in `viewer
 6c549a56db01e021f248d8da78289a3197d3db86fe0d36d33381d0dfc711e8bc ## License

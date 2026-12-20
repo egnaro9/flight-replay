@@ -1633,3 +1633,15 @@ owner's request (next section), so a fresh critic reviews the result.
 
 Tests: `tests/test_c7_fixes.py`. Planted bugs: `dev/mut/mutants_c7.py` (mutants_c6 m02 rewritten for
 the new media check line).
+
+## Source Proof release (Grok Bot directing Claude Fable; Erik reviews before anything is published)
+
+Added the Source Proof layer: cropped webcast HUD stills and manifests for 7 flights (124 of 134 HUD fields match digit for digit, the other 10 listed in each manifest), a PROOF panel and synced webcast video in the viewer, Source Proof sections on the 7 static flight pages, and desktop panel fixes (EVENTS docked under NAVBALL, zoom controls clear of CHARTS, minimize and drag, REPLAY COMPLETE card above the panels).
+
+Deliberate input changes recorded here, as scripts/inputs_manifest.py asks:
+
+1. 65 WebP stills under proof/verify/ are listed in data/MEDIA.json with sha256, "current": true and a "what" note, so scripts/media_check.py reports 0 problems.
+2. data/MEDIA.json is pinned by data/INPUTS.sha256, which was renewed with scripts/inputs_manifest.py --write, and PINNED_SHA256 in scripts/inputs_manifest.py was edited by hand to the new sha256 of data/INPUTS.sha256 (36a21c35c830...).
+3. README.md has a new Source Proof section and layout rows; the README number lock was renewed with scripts/readme_lock.py --write and the pin in tests/test_c3_fixes.py was updated.
+
+Method, dated history and results: VERIFICATION_METHODOLOGY.md. Change set for the deployed site: viewer_patches/bh64/.

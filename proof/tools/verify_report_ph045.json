@@ -1,0 +1,1616 @@
+{
+ "generated": "2026-12-19 22:25:45 EST",
+ "tool": "verify_against_video.py",
+ "flights": [
+  {
+   "flight": "ss12",
+   "title": "Starship Flight 12 (May 22 2026)",
+   "video_id": "OT_ZXZUrUcU",
+   "layout": "starship",
+   "json_clock_offset_s": 2245.0,
+   "video_base_s": 0,
+   "source_url": "https://www.youtube.com/watch?v=OT_ZXZUrUcU",
+   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t",
+   "status": "ok",
+   "proof_sheet": "/workspace/flight-replay-qa/video-verify/proof_ss12_ph045.png",
+   "proof_sheet_pages": [
+    "/workspace/flight-replay-qa/video-verify/proof_ss12_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ss12_ph045_p2.png"
+   ],
+   "t0_sync_video_seconds_checked": [
+    2243.0,
+    2244.0,
+    2245.0,
+    2246.0,
+    2247.0,
+    2248.0,
+    2250.0,
+    2255.0,
+    2260.0,
+    2265.0,
+    2270.0
+   ],
+   "t0_fine_video_seconds_checked": [
+    2244.0,
+    2244.25,
+    2244.5,
+    2244.75,
+    2245.0,
+    2245.25,
+    2245.5,
+    2245.75,
+    2246.0
+   ],
+   "rows": [
+    {
+     "idx": 1,
+     "mission_t_s": 0.0,
+     "video_t_s": 2245.45,
+     "label": "liftoff",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_01_t00000.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 0.0,
+       "alt_km": 0.1,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 0.0,
+       "alt_km": 0.1,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:00"
+    },
+    {
+     "idx": 2,
+     "mission_t_s": 30.0,
+     "video_t_s": 2275.45,
+     "label": "early ascent",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_02_t00030.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 539.0,
+       "alt_km": 1.7,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 539.0,
+       "alt_km": 1.7,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:30"
+    },
+    {
+     "idx": 3,
+     "mission_t_s": 70.0,
+     "video_t_s": 2315.45,
+     "label": "max_q",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_03_t00070.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 1475.0,
+       "alt_km": 11.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 1475.0,
+       "alt_km": 11.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:01:10"
+    },
+    {
+     "idx": 4,
+     "mission_t_s": 110.0,
+     "video_t_s": 2355.45,
+     "label": "FLAG ship speed_kmh dev 402.0",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_04_t00110.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 3751.0,
+       "alt_km": 29.7,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 3751.0,
+       "alt_km": 29.7,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:01:50"
+    },
+    {
+     "idx": 5,
+     "mission_t_s": 142.0,
+     "video_t_s": 2387.45,
+     "label": "meco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_05_t00142.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 5709.0,
+       "alt_km": 51.9,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 5709.0,
+       "alt_km": 51.9,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:02:22"
+    },
+    {
+     "idx": 6,
+     "mission_t_s": 149.0,
+     "video_t_s": 2394.45,
+     "label": "stage_sep",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_06_t00149.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": null,
+       "alt_km": null,
+       "speed_status": "missing",
+       "alt_status": "missing"
+      },
+      "ship": {
+       "speed_kmh": 5769.0,
+       "alt_km": 57.22,
+       "speed_status": "read",
+       "alt_status": "model"
+      }
+     },
+     "json_clock_expected": "T+00:02:29"
+    },
+    {
+     "idx": 7,
+     "mission_t_s": 220.0,
+     "video_t_s": 2465.45,
+     "label": "apogee (first)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_07_t00220.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 4320.0,
+       "alt_km": 82.7,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 7004.0,
+       "alt_km": 107.82,
+       "speed_status": "read",
+       "alt_status": "model"
+      }
+     },
+     "json_clock_expected": "T+00:03:40"
+    },
+    {
+     "idx": 8,
+     "mission_t_s": 486.0,
+     "video_t_s": 2731.45,
+     "label": "FLAG ship speed_kmh dev 7494.5",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_08_t00486.jpg",
+     "json_values": {
+      "booster": null,
+      "ship": {
+       "speed_kmh": 18799.0,
+       "alt_km": 156.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:08:06"
+    },
+    {
+     "idx": 9,
+     "mission_t_s": 1986.0,
+     "video_t_s": 4231.45,
+     "label": "mid-flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_09_t01986.jpg",
+     "json_values": {
+      "booster": null,
+      "ship": {
+       "speed_kmh": 26388.0,
+       "alt_km": 174.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:33:06"
+    },
+    {
+     "idx": 10,
+     "mission_t_s": 2766.0,
+     "video_t_s": 5011.45,
+     "label": "peak_speed (last)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss12_ph045/spot_10_t02766.jpg",
+     "json_values": {
+      "booster": null,
+      "ship": {
+       "speed_kmh": 26748.0,
+       "alt_km": 91.9,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:46:06"
+    }
+   ]
+  },
+  {
+   "flight": "f9b",
+   "title": "Falcon 9 Starlink 15-18 (Oct 30 2026)",
+   "video_id": "OVOVtaf15eY",
+   "layout": "falcon",
+   "json_clock_offset_s": 759,
+   "video_base_s": 0,
+   "source_url": "https://www.youtube.com/watch?v=OVOVtaf15eY",
+   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t",
+   "status": "ok",
+   "proof_sheet": "/workspace/flight-replay-qa/video-verify/proof_f9b_ph045.png",
+   "proof_sheet_pages": [
+    "/workspace/flight-replay-qa/video-verify/proof_f9b_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_f9b_ph045_p2.png"
+   ],
+   "t0_sync_video_seconds_checked": [
+    757,
+    758,
+    759,
+    760,
+    761,
+    762,
+    764,
+    769,
+    774,
+    779,
+    784
+   ],
+   "t0_fine_video_seconds_checked": [
+    758.0,
+    758.25,
+    758.5,
+    758.75,
+    759.0,
+    759.25,
+    759.5,
+    759.75,
+    760.0
+   ],
+   "rows": [
+    {
+     "idx": 1,
+     "mission_t_s": 0.0,
+     "video_t_s": 759.45,
+     "label": "liftoff",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_01_t00000.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 0,
+       "alt_km": 0.1,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 0,
+       "alt_km": 0.1,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:00"
+    },
+    {
+     "idx": 2,
+     "mission_t_s": 30.0,
+     "video_t_s": 789.45,
+     "label": "early ascent",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_02_t00030.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 463,
+       "alt_km": 1.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 463,
+       "alt_km": 1.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:30"
+    },
+    {
+     "idx": 3,
+     "mission_t_s": 71.0,
+     "video_t_s": 830.45,
+     "label": "max_q",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_03_t00071.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 1591,
+       "alt_km": 11.1,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 1591,
+       "alt_km": 11.1,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:01:11"
+    },
+    {
+     "idx": 4,
+     "mission_t_s": 150.0,
+     "video_t_s": 909.45,
+     "label": "meco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_04_t00150.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 7986,
+       "alt_km": 59.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 7986,
+       "alt_km": 59.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:02:30"
+    },
+    {
+     "idx": 5,
+     "mission_t_s": 160.0,
+     "video_t_s": 919.45,
+     "label": "post-MECO +10 s",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_05_t00160.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 7895,
+       "alt_km": 68.7,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": null,
+       "alt_km": null,
+       "speed_status": "missing",
+       "alt_status": "missing"
+      }
+     },
+     "json_clock_expected": "T+00:02:40"
+    },
+    {
+     "idx": 6,
+     "mission_t_s": 261.0,
+     "video_t_s": 1020.45,
+     "label": "apogee (first)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_06_t00261.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 7193,
+       "alt_km": 114,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 10200,
+       "alt_km": 132,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:04:21"
+    },
+    {
+     "idx": 7,
+     "mission_t_s": 265.0,
+     "video_t_s": 1024.45,
+     "label": "mid-flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_07_t00265.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 7195,
+       "alt_km": 114,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 10326,
+       "alt_km": 133,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:04:25"
+    },
+    {
+     "idx": 8,
+     "mission_t_s": 424.0,
+     "video_t_s": 1183.45,
+     "label": "late flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_08_t00424.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 4206,
+       "alt_km": 19.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 17948,
+       "alt_km": 149,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:07:04"
+    },
+    {
+     "idx": 9,
+     "mission_t_s": 523.0,
+     "video_t_s": 1282.45,
+     "label": "peak_speed (last)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9b_ph045/spot_09_t00523.jpg",
+     "json_values": {
+      "stage1": null,
+      "stage2": {
+       "speed_kmh": 27682,
+       "alt_km": 138,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:08:43"
+    }
+   ]
+  },
+  {
+   "flight": "ng25",
+   "title": "Falcon 9 NG-25 (Nov 29 2026)",
+   "video_id": "OARw-flyNQ4",
+   "layout": "falcon",
+   "json_clock_offset_s": 74,
+   "video_base_s": 1560,
+   "source_url": "https://www.youtube.com/watch?v=OARw-flyNQ4",
+   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t",
+   "status": "ok",
+   "proof_sheet": "/workspace/flight-replay-qa/video-verify/proof_ng25_ph045.png",
+   "proof_sheet_pages": [
+    "/workspace/flight-replay-qa/video-verify/proof_ng25_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ng25_ph045_p2.png"
+   ],
+   "t0_sync_video_seconds_checked": [
+    1632,
+    1633,
+    1634,
+    1635,
+    1636,
+    1637,
+    1639,
+    1644,
+    1649,
+    1654,
+    1659
+   ],
+   "t0_fine_video_seconds_checked": [
+    1633.0,
+    1633.25,
+    1633.5,
+    1633.75,
+    1634.0,
+    1634.25,
+    1634.5,
+    1634.75,
+    1635.0
+   ],
+   "rows": [
+    {
+     "idx": 1,
+     "mission_t_s": 0.0,
+     "video_t_s": 1634.45,
+     "label": "liftoff",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_01_t00000.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 0,
+       "alt_km": 0,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 0,
+       "alt_km": 0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:00"
+    },
+    {
+     "idx": 2,
+     "mission_t_s": 30.0,
+     "video_t_s": 1664.45,
+     "label": "early ascent",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_02_t00030.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 468,
+       "alt_km": 1.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 468,
+       "alt_km": 1.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:30"
+    },
+    {
+     "idx": 3,
+     "mission_t_s": 71.0,
+     "video_t_s": 1705.45,
+     "label": "max_q",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_03_t00071.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 1552,
+       "alt_km": 10.9,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 1552,
+       "alt_km": 10.9,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:01:11"
+    },
+    {
+     "idx": 4,
+     "mission_t_s": 137.0,
+     "video_t_s": 1771.45,
+     "label": "meco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_04_t00137.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 6092,
+       "alt_km": 58,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 6092,
+       "alt_km": 58,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:02:17"
+    },
+    {
+     "idx": 5,
+     "mission_t_s": 147.0,
+     "video_t_s": 1781.45,
+     "label": "post-MECO +10 s",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_05_t00147.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 5883,
+       "alt_km": 69.3,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": null,
+       "alt_km": null,
+       "speed_status": "missing",
+       "alt_status": "missing"
+      }
+     },
+     "json_clock_expected": "T+00:02:27"
+    },
+    {
+     "idx": 6,
+     "mission_t_s": 203.0,
+     "video_t_s": 1837.45,
+     "label": "boostback_end",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_06_t00203.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 1949,
+       "alt_km": 112,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 6464,
+       "alt_km": 125,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:03:23"
+    },
+    {
+     "idx": 7,
+     "mission_t_s": 262.0,
+     "video_t_s": 1896.45,
+     "label": "mid-flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_07_t00262.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 1868,
+       "alt_km": 116,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 7701,
+       "alt_km": 174,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:04:22"
+    },
+    {
+     "idx": 8,
+     "mission_t_s": 420.0,
+     "video_t_s": 2054.45,
+     "label": "late flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_08_t00420.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 1154,
+       "alt_km": 6.9,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 15583,
+       "alt_km": 248,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:07:00"
+    },
+    {
+     "idx": 9,
+     "mission_t_s": 516.0,
+     "video_t_s": 2150.45,
+     "label": "peak_speed (last)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ng25_ph045/spot_09_t00516.jpg",
+     "json_values": {
+      "stage1": null,
+      "stage2": {
+       "speed_kmh": 26795,
+       "alt_km": 252,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:08:36"
+    }
+   ]
+  },
+  {
+   "flight": "f9-20260310-echostar-25",
+   "title": "Falcon 9 EchoStar 25 (Mar 10 2026)",
+   "video_id": "8lKK_twe7vE",
+   "layout": "falcon",
+   "json_clock_offset_s": 1063,
+   "video_base_s": 0,
+   "source_url": "https://www.youtube.com/watch?v=8lKK_twe7vE",
+   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t",
+   "status": "ok",
+   "proof_sheet": "/workspace/flight-replay-qa/video-verify/proof_f9-20260310-echostar-25_ph045.png",
+   "proof_sheet_pages": [
+    "/workspace/flight-replay-qa/video-verify/proof_f9-20260310-echostar-25_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_f9-20260310-echostar-25_ph045_p2.png"
+   ],
+   "t0_sync_video_seconds_checked": [
+    1061,
+    1062,
+    1063,
+    1064,
+    1065,
+    1066,
+    1068,
+    1073,
+    1078,
+    1083,
+    1088
+   ],
+   "t0_fine_video_seconds_checked": [
+    1062.0,
+    1062.25,
+    1062.5,
+    1062.75,
+    1063.0,
+    1063.25,
+    1063.5,
+    1063.75,
+    1064.0
+   ],
+   "rows": [
+    {
+     "idx": 1,
+     "mission_t_s": 0.0,
+     "video_t_s": 1063.45,
+     "label": "liftoff",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_01_t00000.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 0,
+       "alt_km": 0,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 0,
+       "alt_km": 0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:00"
+    },
+    {
+     "idx": 2,
+     "mission_t_s": 30.0,
+     "video_t_s": 1093.45,
+     "label": "early ascent",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_02_t00030.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 466,
+       "alt_km": 1.3,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 466,
+       "alt_km": 1.3,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:30"
+    },
+    {
+     "idx": 3,
+     "mission_t_s": 71.0,
+     "video_t_s": 1134.45,
+     "label": "max_q",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_03_t00071.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 1584,
+       "alt_km": 11.2,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 1584,
+       "alt_km": 11.2,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:01:11"
+    },
+    {
+     "idx": 4,
+     "mission_t_s": 151.0,
+     "video_t_s": 1214.45,
+     "label": "meco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_04_t00151.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 8055,
+       "alt_km": 67.2,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 8055,
+       "alt_km": 67.2,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:02:31"
+    },
+    {
+     "idx": 5,
+     "mission_t_s": 161.0,
+     "video_t_s": 1224.45,
+     "label": "post-MECO +10 s",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_05_t00161.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 7914,
+       "alt_km": 77.5,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": null,
+       "alt_km": null,
+       "speed_status": "missing",
+       "alt_status": "missing"
+      }
+     },
+     "json_clock_expected": "T+00:02:41"
+    },
+    {
+     "idx": 6,
+     "mission_t_s": 277.0,
+     "video_t_s": 1340.45,
+     "label": "apogee (first)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_06_t00277.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 7004,
+       "alt_km": 135,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 10962,
+       "alt_km": 158,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:04:37"
+    },
+    {
+     "idx": 7,
+     "mission_t_s": 1072.0,
+     "video_t_s": 2135.45,
+     "label": "mid-flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_07_t01072.jpg",
+     "json_values": {
+      "stage1": null,
+      "stage2": {
+       "speed_kmh": 26719,
+       "alt_km": 167.45,
+       "speed_status": "frozen",
+       "alt_status": "model"
+      }
+     },
+     "json_clock_expected": "T+00:17:52"
+    },
+    {
+     "idx": 8,
+     "mission_t_s": 1652.0,
+     "video_t_s": 2715.45,
+     "label": "peak_speed (last)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_08_t01652.jpg",
+     "json_values": {
+      "stage1": null,
+      "stage2": {
+       "speed_kmh": 31994,
+       "alt_km": 202,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:27:32"
+    },
+    {
+     "idx": 9,
+     "mission_t_s": 1716.0,
+     "video_t_s": 2779.45,
+     "label": "late flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/f9-20260310-echostar-25_ph045/spot_09_t01716.jpg",
+     "json_values": {
+      "stage1": null,
+      "stage2": {
+       "speed_kmh": null,
+       "alt_km": 220,
+       "speed_status": "dropped",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:28:36"
+    }
+   ]
+  },
+  {
+   "flight": "rl_electron_n101",
+   "title": "Rocket Lab Electron Night Owls Never Sleep (Nov 27 2026)",
+   "video_id": "p75NOkFoyXs",
+   "layout": "electron",
+   "json_clock_offset_s": 982,
+   "video_base_s": 0,
+   "source_url": "https://www.youtube.com/watch?v=p75NOkFoyXs",
+   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t",
+   "status": "ok",
+   "proof_sheet": "/workspace/flight-replay-qa/video-verify/proof_rl_electron_n101_ph045.png",
+   "proof_sheet_pages": [
+    "/workspace/flight-replay-qa/video-verify/proof_rl_electron_n101_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_rl_electron_n101_ph045_p2.png"
+   ],
+   "t0_sync_video_seconds_checked": [
+    980,
+    981,
+    982,
+    983,
+    984,
+    985,
+    987,
+    992,
+    997,
+    1002,
+    1007
+   ],
+   "t0_fine_video_seconds_checked": [
+    981.0,
+    981.25,
+    981.5,
+    981.75,
+    982.0,
+    982.25,
+    982.5,
+    982.75,
+    983.0
+   ],
+   "rows": [
+    {
+     "idx": 1,
+     "mission_t_s": 0.0,
+     "video_t_s": 982.45,
+     "label": "liftoff",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_01_t00000.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 0.0,
+       "alt_km": 0.0,
+       "speed_status": "filled",
+       "alt_status": "filled"
+      }
+     },
+     "json_clock_expected": "T+00:00:00"
+    },
+    {
+     "idx": 2,
+     "mission_t_s": 30.0,
+     "video_t_s": 1012.45,
+     "label": "early ascent",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_02_t00030.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 467.0,
+       "alt_km": 2.34,
+       "speed_status": "filled",
+       "alt_status": "filled"
+      }
+     },
+     "json_clock_expected": "T+00:00:30"
+    },
+    {
+     "idx": 3,
+     "mission_t_s": 69.0,
+     "video_t_s": 1051.45,
+     "label": "max_q",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_03_t00069.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 1341.0,
+       "alt_km": 9.58,
+       "speed_status": "read",
+       "alt_status": "filled"
+      }
+     },
+     "json_clock_expected": "T+00:01:09"
+    },
+    {
+     "idx": 4,
+     "mission_t_s": 150.0,
+     "video_t_s": 1132.45,
+     "label": "meco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_04_t00150.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 7520.0,
+       "alt_km": 64.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:02:30"
+    },
+    {
+     "idx": 5,
+     "mission_t_s": 285.0,
+     "video_t_s": 1267.45,
+     "label": "mid-flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_05_t00285.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 10430.0,
+       "alt_km": 164.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:04:45"
+    },
+    {
+     "idx": 6,
+     "mission_t_s": 409.0,
+     "video_t_s": 1391.45,
+     "label": "apogee (first)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_06_t00409.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 15895.0,
+       "alt_km": 193.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:06:49"
+    },
+    {
+     "idx": 7,
+     "mission_t_s": 456.0,
+     "video_t_s": 1438.45,
+     "label": "late flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_07_t00456.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 18869.0,
+       "alt_km": 193.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:07:36"
+    },
+    {
+     "idx": 8,
+     "mission_t_s": 540.0,
+     "video_t_s": 1522.45,
+     "label": "seco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_08_t00540.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 26991.0,
+       "alt_km": 189.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:09:00"
+    },
+    {
+     "idx": 9,
+     "mission_t_s": 545.0,
+     "video_t_s": 1527.45,
+     "label": "peak_speed (last)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/rl_electron_n101_ph045/spot_09_t00545.jpg",
+     "json_values": {
+      "rocket": {
+       "speed_kmh": 27108.0,
+       "alt_km": 189.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:09:05"
+    }
+   ]
+  },
+  {
+   "flight": "bo_newglenn_ng2",
+   "title": "Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025)",
+   "video_id": "ecfxcTEl-1I",
+   "layout": "newglenn",
+   "json_clock_offset_s": 6197,
+   "video_base_s": 0,
+   "source_url": "https://www.youtube.com/watch?v=ecfxcTEl-1I",
+   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t",
+   "status": "ok",
+   "proof_sheet": "/workspace/flight-replay-qa/video-verify/proof_bo_newglenn_ng2_ph045.png",
+   "proof_sheet_pages": [
+    "/workspace/flight-replay-qa/video-verify/proof_bo_newglenn_ng2_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_bo_newglenn_ng2_ph045_p2.png"
+   ],
+   "t0_sync_video_seconds_checked": [
+    6195,
+    6196,
+    6197,
+    6198,
+    6199,
+    6200,
+    6202,
+    6207,
+    6212,
+    6217,
+    6222
+   ],
+   "t0_fine_video_seconds_checked": [
+    6196.0,
+    6196.25,
+    6196.5,
+    6196.75,
+    6197.0,
+    6197.25,
+    6197.5,
+    6197.75,
+    6198.0
+   ],
+   "rows": [
+    {
+     "idx": 1,
+     "mission_t_s": 0.0,
+     "video_t_s": 6197.45,
+     "label": "liftoff",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_01_t00000.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 0.0,
+       "alt_km": 0.02,
+       "speed_status": "filled",
+       "alt_status": "filled"
+      },
+      "stage2": {
+       "speed_kmh": 0.0,
+       "alt_km": 0.02,
+       "speed_status": "filled",
+       "alt_status": "filled"
+      }
+     },
+     "json_clock_expected": "T+00:00:00"
+    },
+    {
+     "idx": 2,
+     "mission_t_s": 92.0,
+     "video_t_s": 6289.45,
+     "label": "max_q",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_02_t00092.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 1438.8,
+       "alt_km": 11.31,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 1438.8,
+       "alt_km": 11.31,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:01:32"
+    },
+    {
+     "idx": 3,
+     "mission_t_s": 183.0,
+     "video_t_s": 6380.45,
+     "label": "meco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_03_t00183.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 7433.6,
+       "alt_km": 69.87,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 7433.6,
+       "alt_km": 69.87,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:03:03"
+    },
+    {
+     "idx": 4,
+     "mission_t_s": 190.0,
+     "video_t_s": 6387.45,
+     "label": "stage_sep",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_04_t00190.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 7525.3,
+       "alt_km": 76.61,
+       "speed_status": "read",
+       "alt_status": "filled"
+      },
+      "stage2": {
+       "speed_kmh": 7544.6,
+       "alt_km": 76.73,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:03:10"
+    },
+    {
+     "idx": 5,
+     "mission_t_s": 233.0,
+     "video_t_s": 6430.45,
+     "label": "JUMP stage2 alt 101.4 to 111.0 km",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_05_t00233.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 6976.5,
+       "alt_km": 109.44,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 7655.6,
+       "alt_km": 111.04,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:03:53"
+    },
+    {
+     "idx": 6,
+     "mission_t_s": 283.0,
+     "video_t_s": 6480.45,
+     "label": "JUMP stage2 alt 133.6 to 143.2 km",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_06_t00283.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 6664.3,
+       "alt_km": 127.14,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 8284.9,
+       "alt_km": 143.23,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:04:43"
+    },
+    {
+     "idx": 7,
+     "mission_t_s": 349.0,
+     "video_t_s": 6546.45,
+     "label": "JUMP stage1 alt 127.1 to 117.5 km",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_07_t00349.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 6793.0,
+       "alt_km": 117.48,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 9488.7,
+       "alt_km": 172.2,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:05:49"
+    },
+    {
+     "idx": 8,
+     "mission_t_s": 548.0,
+     "video_t_s": 6745.45,
+     "label": "landing",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_08_t00548.jpg",
+     "json_values": {
+      "stage1": {
+       "speed_kmh": 8.0,
+       "alt_km": 0.0,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "stage2": {
+       "speed_kmh": 15267.8,
+       "alt_km": 196.34,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:09:08"
+    },
+    {
+     "idx": 9,
+     "mission_t_s": 781.0,
+     "video_t_s": 6978.45,
+     "label": "seco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_09_t00781.jpg",
+     "json_values": {
+      "stage1": null,
+      "stage2": {
+       "speed_kmh": 26824.5,
+       "alt_km": 160.93,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:13:01"
+    },
+    {
+     "idx": 10,
+     "mission_t_s": 883.0,
+     "video_t_s": 7080.45,
+     "label": "peak_speed (last)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/bo_newglenn_ng2_ph045/spot_10_t00883.jpg",
+     "json_values": {
+      "stage1": null,
+      "stage2": {
+       "speed_kmh": 26835.8,
+       "alt_km": 159.33,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:14:43"
+    }
+   ]
+  },
+  {
+   "flight": "ss15",
+   "title": "Starship Flight 15 (Nov 13 2026)",
+   "video_id": "yJl5iujO76g",
+   "layout": "starship",
+   "json_clock_offset_s": 2594,
+   "video_base_s": 0,
+   "source_url": "https://www.youtube.com/watch?v=yJl5iujO76g",
+   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t",
+   "status": "ok",
+   "proof_sheet": "/workspace/flight-replay-qa/video-verify/proof_ss15_ph045.png",
+   "proof_sheet_pages": [
+    "/workspace/flight-replay-qa/video-verify/proof_ss15_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ss15_ph045_p2.png"
+   ],
+   "t0_sync_video_seconds_checked": [
+    2592,
+    2593,
+    2594,
+    2595,
+    2596,
+    2597,
+    2599,
+    2604,
+    2609,
+    2614,
+    2619
+   ],
+   "t0_fine_video_seconds_checked": [
+    2593.0,
+    2593.25,
+    2593.5,
+    2593.75,
+    2594.0,
+    2594.25,
+    2594.5,
+    2594.75,
+    2595.0
+   ],
+   "rows": [
+    {
+     "idx": 1,
+     "mission_t_s": 0.0,
+     "video_t_s": 2594.45,
+     "label": "liftoff",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_01_t00000.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 0,
+       "alt_km": 0.1,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 0,
+       "alt_km": 0.1,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:00"
+    },
+    {
+     "idx": 2,
+     "mission_t_s": 30.0,
+     "video_t_s": 2624.45,
+     "label": "early ascent",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_02_t00030.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 515,
+       "alt_km": 1.6,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 515,
+       "alt_km": 1.6,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:00:30"
+    },
+    {
+     "idx": 3,
+     "mission_t_s": 64.0,
+     "video_t_s": 2658.45,
+     "label": "max_q",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_03_t00064.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 1545,
+       "alt_km": 9.7,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 1545,
+       "alt_km": 9.7,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:01:04"
+    },
+    {
+     "idx": 4,
+     "mission_t_s": 139.0,
+     "video_t_s": 2733.45,
+     "label": "meco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_04_t00139.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 5845,
+       "alt_km": 56.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 5845,
+       "alt_km": 56.4,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:02:19"
+    },
+    {
+     "idx": 5,
+     "mission_t_s": 145.0,
+     "video_t_s": 2739.45,
+     "label": "stage_sep",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_05_t00145.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": null,
+       "alt_km": null,
+       "speed_status": "missing",
+       "alt_status": "missing"
+      },
+      "ship": {
+       "speed_kmh": 5874,
+       "alt_km": 61.67,
+       "speed_status": "read",
+       "alt_status": "model"
+      }
+     },
+     "json_clock_expected": "T+00:02:25"
+    },
+    {
+     "idx": 6,
+     "mission_t_s": 221.0,
+     "video_t_s": 2815.45,
+     "label": "apogee (first)",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_06_t00221.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 1565,
+       "alt_km": 92.3,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 7443,
+       "alt_km": 117.05,
+       "speed_status": "read",
+       "alt_status": "model"
+      }
+     },
+     "json_clock_expected": "T+00:03:41"
+    },
+    {
+     "idx": 7,
+     "mission_t_s": 332.0,
+     "video_t_s": 2926.45,
+     "label": "mid-flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_07_t00332.jpg",
+     "json_values": {
+      "booster": {
+       "speed_kmh": 4102,
+       "alt_km": 34.2,
+       "speed_status": "read",
+       "alt_status": "read"
+      },
+      "ship": {
+       "speed_kmh": 12076,
+       "alt_km": 158.38,
+       "speed_status": "read",
+       "alt_status": "model"
+      }
+     },
+     "json_clock_expected": "T+00:05:32"
+    },
+    {
+     "idx": 8,
+     "mission_t_s": 491.0,
+     "video_t_s": 3085.45,
+     "label": "seco",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_08_t00491.jpg",
+     "json_values": {
+      "booster": null,
+      "ship": {
+       "speed_kmh": 26508,
+       "alt_km": 162,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:08:11"
+    },
+    {
+     "idx": 9,
+     "mission_t_s": 532.0,
+     "video_t_s": 3126.45,
+     "label": "late flight",
+     "frame": "/workspace/flight-replay-qa/video-verify/frames/ss15_ph045/spot_09_t00532.jpg",
+     "json_values": {
+      "booster": null,
+      "ship": {
+       "speed_kmh": 26491,
+       "alt_km": 170,
+       "speed_status": "read",
+       "alt_status": "read"
+      }
+     },
+     "json_clock_expected": "T+00:08:52"
+    }
+   ]
+  }
+ ]
+}

@@ -19,6 +19,8 @@ Live web app (reads public webcast overlays; not SpaceX data, not affiliated wit
 - [Static Flight Catalog and CSV Exports](https://flightreplay.org/flights/)
 - [Side-by-Side Flight Comparison](https://flightreplay.org/compare/)
 - Source code: [github.com/egnaro9/flight-replay](https://github.com/egnaro9/flight-replay)
+- [Verification methodology](VERIFICATION_METHODOLOGY.md): what is checked, how, and the recorded results
+- Source Proof: press PROOF in the viewer, or open a flight page under /flights/, to compare cropped webcast HUD stills with the telemetry values
 
 For students and researchers studying launch ascent profiles:
 
@@ -38,6 +40,12 @@ For students and researchers studying launch ascent profiles:
 flightreplay analyzes public webcast overlays. Its output is not SpaceX data: it is what a
 template matcher read off video frames, plus values derived from those readings. The project is
 not affiliated with or endorsed by SpaceX. No webcast footage ships with this repository.
+
+## Source Proof
+
+Source Proof compares the telemetry with the operator's own on-screen HUD. For 7 flights, a frame was taken from the public webcast at 9 to 10 milestones, the telemetry overlay was cropped, and the HUD digits were compared with the telemetry values for the same second: 124 of 134 fields match digit for digit. The 10 others are listed one by one, with cause and severity, in `proof/verify/<flight>.json` (served as `/verify/<flight>.json`). The frames were sampled by script from public streams and compared by eye on static proof sheets; no video was watched and no OCR was used for this check.
+
+Open the viewer and press PROOF to see the stills beside the values, jump to each milestone, and play the official webcast in sync with the replay (or load your own MP4, which stays in the browser). Each verified flight page under `/flights/` has the same stills. The method, the dated history of the checks, the numbers for the other layers (the viewer suite, the critic reports, the phone runs) and the known limits are in [VERIFICATION_METHODOLOGY.md](VERIFICATION_METHODOLOGY.md).
 
 ## How the numbers are checked
 
@@ -1257,6 +1265,9 @@ external server. Three local-only modes are documented in
 | `scripts/verify_all.py` | the one command behind every number above |
 | `notebooks/`, `benchmarks/`, `examples/` | starter Colab notebooks, NASA reference physics benchmark, student-rocketry CSV example |
 | `CITATION.cff`, `.zenodo.json` | citation metadata |
+| `proof/` | Source Proof: `verify/` stills and manifests served by the site, `tools/` scripts that build them |
+| `viewer_patches/` | exact change sets for the deployed site (BH66 mobile fixes, BH64 Source Proof and desktop panels) |
+| `VERIFICATION_METHODOLOGY.md` | what is verified, how, results and limits |
 | `dev/` | build history: gate-era scripts, every prompt and raw model output, recording tools, and `dev/freeze_r1/` (the frozen cleaning scored on the true holdout) |
 
 ## How this was built
@@ -1272,6 +1283,8 @@ insights and red team rounds 16 and 17 (Dec 12) were directed by Grok Bot on its
 log has a summary of them written afterwards from the git history and review files, without their
 prompts, token usage or spend. Red team round 18 and the round 19 fixes (Dec 14) were run by
 Claude at Erik's request, with a fresh independent reviewer for each red team round.
+
+The Source Proof release and the viewer layout fixes after v1.1 were built the same way: Grok Bot directing Claude Fable, with Erik reviewing before anything is published.
 
 ## Credits
 

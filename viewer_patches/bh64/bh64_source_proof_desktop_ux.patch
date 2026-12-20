@@ -1,0 +1,1164 @@
+diff -ruN a/_headers b/_headers
+--- a/_headers	2026-12-19 23:34:27.245382983 -0500
++++ b/_headers	2026-12-19 23:34:27.249382992 -0500
+@@ -1,5 +1,5 @@
+ /*
+-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';
++  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';
+   X-Frame-Options: DENY
+   X-Content-Type-Options: nosniff
+   Referrer-Policy: no-referrer
+diff -ruN a/app.js b/app.js
+--- a/app.js	2026-12-19 23:34:27.237382965 -0500
++++ b/app.js	2026-12-19 23:34:27.241382974 -0500
+@@ -8,6 +8,8 @@
+ import { V10Hud } from './sim_v10_hud.js';
+ import { SimAudio } from './sim_audio.js';
+ import { parseTelemetryCsv } from './sim_csv_drop.js';
++import { initProof } from './proof.js';
++import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll } from './panels.js';
+ import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js';
+ 
+ const SPEEDS = [1, 5, 10, 20, 50];
+@@ -70,6 +72,7 @@
+ let globe = null, hud = null, charts = null, simHud = null, simAudio = null, lastNow = null;
+ let skyUi = null, v10Hud = null;
+ let evPanel = null, provPanel = null, exportPanel = null;
++let proofApi = null;
+ 
+ // ---------------------------------------------------------------- data model
+ 
+@@ -308,6 +311,11 @@
+     rightBound = Math.min(rightBound, Math.floor(chartsRect.left) - 12);
+   }
+ 
++  if (proofApi && proofApi.isOpen() && !isMobileViewport()) {
++    const pr = proofApi.panel.getBoundingClientRect();
++    if (pr.width > 40 && pr.left > window.innerWidth / 2) rightBound = Math.min(rightBound, Math.floor(pr.left) - 12);
++  }
++
+   const bandW = rightBound - leftBound;
+   if (bandW >= 180) {
+     const cx = Math.round((leftBound + rightBound) / 2);
+@@ -324,9 +332,67 @@
+     root.style.setProperty('--callout-maxw', Math.max(180, window.innerWidth - 32) + 'px');
+   }
+ 
++  layoutDesktopPanels();
+   positionToasts();
+ }
+ 
++// BH-64: desktop-only placement of the zoom controls, the docked EVENTS panel, the Source Proof panel and the
++// REPLAY COMPLETE card, all measured from the real panel rectangles so nothing overlaps at any window width.
++function layoutDesktopPanels() {
++  const appEl = $('app');
++  const z = $('zoom-ctl');
++  const ec = $('endcard');
++  const clean = appEl && (appEl.classList.contains('clean') || appEl.classList.contains('hud-clean'));
++  if (isMobileViewport()) {
++    if (z) { z.classList.remove('zc-beside'); z.style.removeProperty('--zc-right'); z.style.removeProperty('--zc-top'); }
++    if (ec) { ec.style.removeProperty('--ec-left'); ec.style.removeProperty('--ec-w'); ec.style.removeProperty('--ec-top'); }
++    positionEvPanel();
++    if (proofApi) proofApi.position();
++    return;
++  }
++  positionEvPanel();
++  if (proofApi) proofApi.position();
++  const vw = window.innerWidth, vh = window.innerHeight;
++  const charts = $('charts');
++  const chartsOpen = !!(appEl && appEl.classList.contains('charts-open') && charts);
++  const cr = chartsOpen ? layoutRect(charts, true) : null;
++  const proof = proofApi && proofApi.isOpen() ? proofApi.panel : null;
++  const pr = proof ? proof.getBoundingClientRect() : null;
++  // zoom controls: stand left of whichever right-hand panel is open, bottom aligned with the charts panel
++  if (z) {
++    const lefts = [];
++    if (cr && cr.width > 40) lefts.push(cr.left);
++    if (pr && pr.width > 40 && cr && cr.width > 40) lefts.push(pr.left);   // with no charts the panel stops above the zoom controls instead
++    if (lefts.length) {
++      const zh = z.offsetHeight || 94;
++      const right = Math.round(vw - Math.min.apply(null, lefts) + 10);
++      let top = cr && cr.width > 40 ? cr.bottom - zh : vh - 118 - zh;
++      top = Math.max(headerBottomPx() + 8, Math.min(top, vh - 118 - zh));
++      z.classList.add('zc-beside');
++      z.style.setProperty('--zc-right', right + 'px');
++      z.style.setProperty('--zc-top', Math.round(top) + 'px');
++    } else {
++      z.classList.remove('zc-beside'); z.style.removeProperty('--zc-right'); z.style.removeProperty('--zc-top');
++    }
++  }
++  // REPLAY COMPLETE card: centre it in the clear band between the left stack and the right-hand panels
++  if (ec && !clean) {
++    let L = 16, R = vw - 16;
++    const nav = $('v10-navball');
++    if (nav && isElementVisuallyShown(nav)) { const r = nav.getBoundingClientRect(); if (r.left < vw / 2) L = Math.max(L, Math.ceil(r.right) + 12); }
++    if (evPanel && !evPanel.hidden) { const r = evPanel.getBoundingClientRect(); if (r.left < vw / 2) L = Math.max(L, Math.ceil(r.right) + 12); }
++    if (cr && cr.width > 40 && cr.left > 160) R = Math.min(R, cr.left - 12);
++    if (pr && pr.width > 40 && pr.left > vw / 2) R = Math.min(R, pr.left - 12);
++    const band = R - L;
++    const w = band >= 340 ? Math.min(700, band - 8) : Math.max(260, Math.min(band, 340));
++    const cx = band >= 340 ? (L + R) / 2 : Math.max(L + w / 2, Math.min(vw - 16 - w / 2, (L + R) / 2));
++    ec.style.setProperty('--ec-left', Math.round(cx) + 'px');
++    ec.style.setProperty('--ec-w', Math.round(w) + 'px');
++    ec.style.setProperty('--ec-top', Math.max(headerBottomPx() + 12, Math.round(vh * 0.17)) + 'px');
++  }
++  reclampAll();
++}
++
+ function positionToasts() {
+   const box = $('toasts');
+   if (!box) return;
+@@ -362,6 +428,7 @@
+   const anyOpen = !!(
+     (evPanel && !evPanel.hidden) ||
+     (provPanel && !provPanel.hidden) ||
++    (proofApi && proofApi.isOpen()) ||
+     (exportPanel && !exportPanel.hidden) ||
+     (imageryPanel && !imageryPanel.hidden) ||
+     (skyPop && !skyPop.hidden) ||
+@@ -382,6 +449,7 @@
+ }
+ 
+ function closeAllSheets() {
++  if (proofApi) proofApi.close();
+   closeEvPanel();
+   closeProvPanel();
+   closeExportPanel();
+@@ -394,19 +462,38 @@
+ function positionEvPanel() {
+   if (!evPanel || evPanel.hidden) return;
+   if (isMobileViewport()) {
++    evPanel.classList.remove('ev-docked');
+     evPanel.style.top = '';
+     evPanel.style.maxHeight = '';
++    evPanel.style.removeProperty('--ev-left');
+     return;
+   }
++  // BH-64: on desktop the EVENTS panel docks on the left, directly under NAVBALL (and the SIM HUD card when it is open),
++  // so it never covers the telemetry charts on the right or the MAX Q banner in the centre.
++  evPanel.classList.add('ev-docked');
+   const topPx = headerBottomPx();
+-  evPanel.style.top = topPx + 'px';
+-  const avail = Math.max(180, window.innerHeight - topPx - 96);
+-  evPanel.style.maxHeight = Math.min(Math.round(window.innerHeight * 0.68), avail) + 'px';
++  let left = 16, top = topPx;
++  const nav = $('v10-navball');
++  if (nav && isElementVisuallyShown(nav)) {
++    const b = baseRect(nav);
++    left = Math.round(b.left);
++    top = Math.max(top, Math.ceil(b.bottom) + 10);
++  }
++  const shc = $('sh-card'), shw = $('sim-hud');
++  if (shc && shw && shw.classList.contains('on') && isElementVisuallyShown(shc)) {
++    top = Math.max(top, Math.ceil(shc.getBoundingClientRect().bottom) + 10);
++  }
++  const deck = $('deck');
++  const deckTop = deck && isElementVisuallyShown(deck) ? Math.floor(deck.getBoundingClientRect().top) : window.innerHeight - 96;
++  evPanel.style.setProperty('--ev-left', left + 'px');
++  evPanel.style.top = top + 'px';
++  evPanel.style.maxHeight = Math.max(150, Math.min(Math.round(window.innerHeight * 0.68), deckTop - 12 - top)) + 'px';
+ }
+ 
+ function closeEvPanel() {
+   if (!evPanel) return;
+   evPanel.hidden = true;
++  window.dispatchEvent(new CustomEvent('fr:panel-layout'));
+   const b = $('btn-events');
+   if (b) b.classList.remove('on');
+   syncSheetState();
+@@ -437,6 +524,7 @@
+   closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeEvPanel(); });
+   head.appendChild(headTitle);
+   head.appendChild(closeBtn);
++  headTitle.style.flex = '1';
+   const list = document.createElement('div');
+   list.className = 'ev-list';
+   const info = document.createElement('div');
+@@ -445,17 +533,21 @@
+   evPanel.appendChild(list);
+   evPanel.appendChild(info);
+   $('app').appendChild(evPanel);
++  registerPanel({ name: 'EVENTS', el: evPanel, head, before: closeBtn });
+   btn.addEventListener('click', (e) => {
+     e.stopPropagation();
+     const opening = evPanel.hidden;
++    if (opening && isMobileViewport() && proofApi) proofApi.close();
+     if (opening) { closeProvPanel(); closeExportPanel(); closeImageryPanel(); closeMorePanel(); window.dispatchEvent(new CustomEvent('fr:close-sheets')); }
+     evPanel.hidden = !opening;
+     btn.classList.toggle('on', opening);
+     if (opening) positionEvPanel();
+     syncSheetState();
++    window.dispatchEvent(new CustomEvent('fr:panel-layout'));
+   });
+   document.addEventListener('click', (e) => {
+     if (!evPanel || evPanel.hidden) return;
++    if (!isMobileViewport()) return;   // BH-64: the docked desktop panel stays open until closed with x, EVENTS or Esc
+     if (evPanel.contains(e.target) || e.target === btn || (e.target.closest && e.target.closest('#btn-events'))) return;
+     closeEvPanel();
+   });
+@@ -1694,6 +1786,7 @@
+   snap.phase = globe.simInfo ? globe.simInfo.phase : null;
+   if (skyUi) skyUi.update();
+   hud.update(snap);
++  if (proofApi) proofApi.tick();
+   charts.update(S.t);
+   if (S.customPlotter) S.customPlotter.update(S.t);
+   if (simHud && globe.simInfo) simHud.update(globe.simInfo);
+@@ -1737,6 +1830,7 @@
+   S.follow = null; S.ended = false;
+   S.evSel = -1;
+   renderEvPanel();
++  if (proofApi) proofApi.onFlightChanged();
+   syncImageryState();
+   closeProvPanel();
+   closeExportPanel();
+@@ -1804,7 +1898,7 @@
+     else if (k === 'g' || k === 'G') setCamMode('globe', true);
+     else if (k === 'v' || k === 'V') setCamMode(CAM_MODES[(CAM_MODES.indexOf(S.camMode) + 1) % CAM_MODES.length], true);
+     else if (k === 'x' || k === 'X') cycleExag();
+-    else if (k === 'Escape') { hud.showInfo(false); closeEvPanel(); closeProvPanel(); closeExportPanel(); closeImageryPanel(); }
++    else if (k === 'Escape') { hud.showInfo(false); hud.hideEnd(); if (proofApi) proofApi.close(); closeEvPanel(); closeProvPanel(); closeExportPanel(); closeImageryPanel(); }
+     else if (k === '?' && !S.clean) hud.showInfo();
+   });
+   document.addEventListener('click', (e) => {
+@@ -1816,6 +1910,7 @@
+   window.addEventListener('resize', () => {
+     globe.resize(); hud.layout(); applyShift();
+     positionToasts(); positionEvPanel(); positionProvPanel(); positionExportPanel(); positionImageryPanel();
++    if (proofApi) proofApi.position();
+   });
+ }
+ 
+@@ -1888,6 +1983,24 @@
+   if ($('btn-snap')) $('btn-snap').addEventListener('click', () => captureSnapshot());
+   setCharts(S.chartsOpen);
+   ensureEvPanel();
++  registerPanel({ name: 'NAVBALL', el: $('v10-navball'), head: document.querySelector('#v10-navball .v10-nb-head') });
++  registerPanel({ name: 'TELEMETRY', el: $('charts'), head: document.querySelector('#charts .ch-top') });
++  proofApi = initProof({
++    app: $('app'),
++    getFlight: () => S.flight,
++    getT: () => S.t,
++    isPlaying: () => S.playing,
++    getSpeed: () => S.speed,
++    seek: (t) => seek(t),
++    toggle: () => toggle(),
++    closeOthers: () => { closeProvPanel(); closeExportPanel(); closeImageryPanel(); closeMorePanel(); if (isMobileViewport()) closeEvPanel(); window.dispatchEvent(new CustomEvent('fr:close-sheets')); },
++    syncSheets: () => syncSheetState(),
++    headerBottom: () => headerBottomPx(),
++    isMobile: () => isMobileViewport(),
++  });
++  window.__fr.proof = proofApi;
++  window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
++  window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));
+   // Wire MORE sheet, scrim, and ResizeObserver on #top-header for mobile sheets
+   const moreBtn = $('btn-more');
+   const morePop = $('more-pop');
+@@ -1977,6 +2090,7 @@
+   const want = Q.get('flight');
+   const entry = S.index.find((e) => e.name === want) || S.index[0];
+   await loadFlight(entry, true);
++  if (Q.has('proof') && Q.get('proof') !== '0' && proofApi) proofApi.open(Q.get('proof') === 'video' ? 'video' : 'hud');
+   if (Q.get('local') === '1') {
+     await connectLocalBridge({
+       stream: Q.get('stream') === '1',
+diff -ruN a/hud.js b/hud.js
+--- a/hud.js	2026-12-19 23:34:27.241382974 -0500
++++ b/hud.js	2026-12-19 23:34:27.241382974 -0500
+@@ -36,10 +36,14 @@
+   return 'T' + (neg && s > 0 ? '-' : '+') + body;
+ }
+ 
+-const PROVENANCE = 'Telemetry read from the SpaceX webcast overlay by flightreplay. Speed is Earth-relative; ' +
+-  'downrange and ground track are approximate (fixed launch azimuth, spherical Earth). No webcast footage is included. ' +
+-  'Imagery: NASA Blue Marble 8K; Sentinel-2 cloudless 2024 by EOX IT Services GmbH (CC-BY-4.0, Contains modified Copernicus Sentinel data 2024); USGS The National Map and NAIP. ' +
+-  'Launch UTC timestamps: GCAT (J. McDowell, planet4589.org/space/gcat, CC-BY-4.0). Sky: Yale Bright Star Catalog (BSC5) and offline Meeus/JPL ephemeris.';
++const PROVENANCE = 'Telemetry is read from public webcast overlays by flightreplay (OCR), not official provider data. Speed is Earth-relative; ' +
++  'downrange and ground track are approximate (fixed launch azimuth, spherical Earth). No webcast footage is included; the Source Proof panel shows cropped telemetry-overlay stills strictly for independent verification, research, and educational reference. ' +
++  'Not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA. ' +
++  'Data credits: trajectory and catalog data by shahar603; launch UTC timestamps by Jonathan McDowell, GCAT (planet4589.org/space/gcat, CC-BY-4.0); ' +
++  'imagery from NASA Visible Earth (Blue Marble), USGS The National Map and NAIP, and Sentinel-2 cloudless by EOX IT Services GmbH (CC-BY-4.0, Contains modified Copernicus Sentinel data 2024), ' +
++  'with Copernicus Sentinel-2 L2A fill on the pad tiles (Contains modified Copernicus Sentinel data 2026); ' +
++  'stars from the Yale Bright Star Catalog (BSC5) with an offline Meeus/JPL ephemeris.';
++const PLAIN_DISCLAIMER = 'Independent open-source project. Telemetry is OCR-extracted from public webcasts and is not official provider data. Cropped overlay stills in Source Proof are shown only for independent verification, research, and educational reference. Not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
+ 
+ // BH-57: plain-language explanations for badges, labels and signal-processing terms.
+ const TIP_EXAG = 'Altitude is drawn exaggerated (x6 by default) relative to Earth radius so the trajectory arc is visible above the globe. Press X to change it. The HUD and charts always show the real, unscaled altitude in km.';
+@@ -228,6 +232,8 @@
+       if (this.cb.onFlight) this.cb.onFlight(v);
+     });
+     $('endcard').addEventListener('click', (e) => {
++      const x = e.target && e.target.closest ? e.target.closest('[data-act="close-end"]') : null;
++      if (x) { this.hideEnd(); return; }
+       const b = e.target && e.target.closest ? e.target.closest('[data-act="replay"]') : null;
+       if (b && this.cb.onRestart) this.cb.onRestart();
+     });
+@@ -415,7 +421,8 @@
+     // info panel
+     let h = '<h2>' + esc(F.title) + '</h2>';
+     h += '<p class="fr-intro">Interactive 3D replay of real orbital launches using speed and altitude read directly from public webcast overlays.</p>';
+-    h += '<details class="fr-prov-details"><summary>DATA PROVENANCE</summary><p>' + esc(PROVENANCE) + '</p></details>';
++    h += '<p class="fr-disclaimer">' + esc(PLAIN_DISCLAIMER) + '</p>';
++    h += '<details class="fr-prov-details" open><summary>DATA PROVENANCE AND CREDITS</summary><p>' + esc(PROVENANCE) + '</p></details>';
+     if (F.assumptions.length) {
+       h += '<h3>ASSUMPTIONS</h3><ul>';
+       for (const a of F.assumptions) h += '<li>' + esc(a) + '</li>';
+@@ -782,7 +789,7 @@
+     }
+     g += cell('DURATION', fmtClock(st.duration, false), '', 'end of telemetry');
+     const el = $('endcard');
+-    el.innerHTML = '<div class="ec-kicker">REPLAY COMPLETE</div><h2>' + esc(F.title) + '</h2>' +
++    el.innerHTML = '<button class="ec-close" type="button" data-act="close-end" aria-label="Close summary" title="Close">&times;</button><div class="ec-kicker">REPLAY COMPLETE</div><h2>' + esc(F.title) + '</h2>' +
+       '<div class="ec-grid">' + g + '</div>' +
+       '<div class="ec-foot"><span>Read from the webcast overlay by flightreplay. No webcast footage is included.</span>' +
+       '<button class="btn ctl" type="button" data-act="replay">REPLAY</button></div>';
+diff -ruN a/index.html b/index.html
+--- a/index.html	2026-12-19 23:34:27.245382983 -0500
++++ b/index.html	2026-12-19 23:34:27.245382983 -0500
+@@ -60,6 +60,7 @@
+ <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+ <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="readout.css">
++<link rel="stylesheet" href="proof.css">
+ <script type="importmap">
+ {"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
+ </script>
+diff -ruN a/panels.js b/panels.js
+--- a/panels.js	2026-12-19 23:34:27.249382992 -0500
++++ b/panels.js	2026-12-19 23:34:27.249382992 -0500
+@@ -0,0 +1,129 @@
++// flightreplay viewer - desktop panel chrome: minimize toggle, header drag, double-click reset (BH-64).
++// Desktop only (viewport wider than 768 px). On phones nothing is attached and the CSS rules are media-gated,
++// so the bottom sheets and the charts sheet behave exactly as before.
++const DESK = '(min-width: 769px)';
++const regs = [];
++let mq = null;
++
++export function isDesktop() {
++  if (!mq && typeof window !== 'undefined' && window.matchMedia) mq = window.matchMedia(DESK);
++  return !!(mq && mq.matches);
++}
++
++// Rectangle the panel occupies in its docked position (layout box, ignores transforms and the drag offset).
++export function baseRect(el) { return layoutRect(el, false); }
++
++// Layout box (ignores CSS transforms such as the charts slide-in) plus the drag offset.
++export function layoutRect(el, withDrag) {
++  const reg = regs.find((g) => g.el === el);
++  const dx = withDrag && reg && isDesktop() ? reg.dx : 0, dy = withDrag && reg && isDesktop() ? reg.dy : 0;
++  const l = el.offsetLeft + dx, t = el.offsetTop + dy, w = el.offsetWidth, h = el.offsetHeight;
++  return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h };
++}
++
++function clampReg(reg) {
++  if (!isDesktop()) return;
++  const el = reg.el;
++  if (el.hidden) return;
++  const r = layoutRect(el, false);
++  if (r.width < 1 && r.height < 1) return;
++  const vw = window.innerWidth, vh = window.innerHeight, m = 4;
++  const bl = r.left, br = r.right, bt = r.top, bb = r.bottom;
++  let dx = reg.dx, dy = reg.dy;
++  dx = Math.min(Math.max(dx, m - bl), vw - m - br);
++  dy = Math.min(Math.max(dy, m - bt), vh - m - bb);
++  if (br - bl > vw - 2 * m) dx = m - bl;
++  if (bb - bt > vh - 2 * m) dy = m - bt;
++  setOffset(reg, dx, dy);
++}
++
++function setOffset(reg, dx, dy) {
++  reg.dx = Math.round(dx * 10) / 10;
++  reg.dy = Math.round(dy * 10) / 10;
++  reg.el.style.setProperty('--pm-dx', reg.dx + 'px');
++  reg.el.style.setProperty('--pm-dy', reg.dy + 'px');
++  reg.el.classList.toggle('pm-moved', reg.dx !== 0 || reg.dy !== 0);
++}
++
++function setCollapsed(reg, on) {
++  reg.collapsed = !!on;
++  reg.el.classList.toggle('pm-collapsed', reg.collapsed);
++  reg.btn.textContent = reg.collapsed ? '+' : '\u2212';
++  reg.btn.setAttribute('aria-expanded', reg.collapsed ? 'false' : 'true');
++  reg.btn.title = reg.collapsed ? 'Expand ' + reg.name : 'Minimize ' + reg.name;
++  reg.btn.setAttribute('aria-label', reg.btn.title);
++  requestAnimationFrame(() => { clampReg(reg); changed(); });
++}
++
++let onChange = null;
++function changed() { if (onChange) onChange(); window.dispatchEvent(new CustomEvent('fr:panel-layout')); }
++
++// opts: { name, el, head, before } - head is the header element; before is an optional node the toggle goes in front of.
++export function registerPanel(opts) {
++  const { name, el, head } = opts;
++  if (!el || !head) return null;
++  const btn = document.createElement('button');
++  btn.type = 'button';
++  btn.className = 'pm-min';
++  btn.textContent = '\u2212';
++  btn.title = 'Minimize ' + name;
++  btn.setAttribute('aria-label', 'Minimize ' + name);
++  btn.setAttribute('aria-expanded', 'true');
++  if (opts.before && opts.before.parentNode === head) head.insertBefore(btn, opts.before); else head.appendChild(btn);
++  const reg = { name, el, head, btn, dx: 0, dy: 0, collapsed: false };
++  regs.push(reg);
++  el.classList.add('pm-panel');
++  head.classList.add('pm-head');
++  head.title = head.title || 'Drag to move, double-click to reset';
++  btn.addEventListener('click', (e) => { e.stopPropagation(); setCollapsed(reg, !reg.collapsed); });
++  btn.addEventListener('pointerdown', (e) => e.stopPropagation());
++  btn.addEventListener('dblclick', (e) => e.stopPropagation());
++
++  let drag = null;
++  head.addEventListener('pointerdown', (e) => {
++    if (!isDesktop() || e.button !== 0) return;
++    if (e.target.closest && e.target.closest('button, a, input, select')) return;
++    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: reg.dx, dy: reg.dy };
++    try { head.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
++    el.classList.add('pm-dragging');
++    e.preventDefault();
++  });
++  head.addEventListener('pointermove', (e) => {
++    if (!drag || e.pointerId !== drag.id) return;
++    setOffset(reg, drag.dx + (e.clientX - drag.sx), drag.dy + (e.clientY - drag.sy));
++    clampReg(reg);
++    changed();
++  });
++  const end = (e) => {
++    if (!drag || e.pointerId !== drag.id) return;
++    drag = null;
++    el.classList.remove('pm-dragging');
++    try { head.releasePointerCapture(e.pointerId); } catch (_) { /* ignore */ }
++    changed();
++  };
++  head.addEventListener('pointerup', end);
++  head.addEventListener('pointercancel', end);
++  head.addEventListener('dblclick', (e) => {
++    if (!isDesktop()) return;
++    if (e.target.closest && e.target.closest('button, a, input, select')) return;
++    setOffset(reg, 0, 0);
++    changed();
++  });
++  return reg;
++}
++
++export function reclampAll() { for (const g of regs) clampReg(g); }
++export function resetAll() { for (const g of regs) setOffset(g, 0, 0); }
++export function panelState(name) {
++  const g = regs.find((x) => x.name === name);
++  return g ? { dx: g.dx, dy: g.dy, collapsed: g.collapsed } : null;
++}
++export function setPanelCollapsed(name, on) {
++  const g = regs.find((x) => x.name === name);
++  if (g) setCollapsed(g, on);
++}
++export function setPanelsChangeHandler(fn) { onChange = fn; }
++
++if (typeof window !== 'undefined') {
++  window.addEventListener('resize', () => { if (isDesktop()) reclampAll(); else resetAll(); });
++}
+diff -ruN a/proof.css b/proof.css
+--- a/proof.css	2026-12-19 23:34:27.249382992 -0500
++++ b/proof.css	2026-12-19 23:34:27.249382992 -0500
+@@ -0,0 +1,139 @@
++/* BH-64: Source Proof panel, desktop panel chrome (minimize, drag), REPLAY COMPLETE card close button.
++   Everything that changes layout is gated to min-width 769px; the phone layout (<= 768px) keeps its bottom sheets. */
++
++/* ---------- panel chrome (desktop only) ---------- */
++.pm-min {
++  border: 1px solid rgba(150, 185, 255, 0.25); border-radius: 4px; background: rgba(255, 255, 255, 0.06);
++  color: #dbe7f8; width: 22px; height: 22px; line-height: 18px; text-align: center; cursor: pointer;
++  font: 600 14px/1 sans-serif; padding: 0; flex-shrink: 0; pointer-events: auto;
++}
++.pm-min:hover { background: rgba(150, 185, 255, 0.22); color: #ffffff; }
++@media (max-width: 768px) {
++  .pm-min { display: none !important; }
++}
++@media (min-width: 769px) {
++  .pm-panel { translate: var(--pm-dx, 0px) var(--pm-dy, 0px); }
++  .pm-head { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: auto; }
++  .pm-dragging .pm-head { cursor: grabbing; }
++  .pm-dragging { transition: none !important; }
++  .pm-head .pm-min { margin-left: 8px; }
++  #v10-navball .v10-nb-head { gap: 8px; }
++  #v10-navball .v10-nb-head .v10-nb-tag { margin-left: auto; }
++  #v10-navball.pm-collapsed .v10-nb-body { display: none; }
++  #charts.pm-collapsed { bottom: auto; height: auto; }
++  #charts.pm-collapsed #charts-body, #charts.pm-collapsed .ch-axis { display: none; }
++  #charts.pm-collapsed .ch-top { padding-bottom: 0; }
++  .ev-panel.pm-collapsed .ev-list, .ev-panel.pm-collapsed .ev-info { display: none; }
++  .ev-panel.pm-collapsed .ev-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
++  .ev-panel.pm-collapsed { max-height: none !important; overflow: visible; }
++  .proof-panel.pm-collapsed .proof-body { display: none; }
++  .proof-panel.pm-collapsed { max-height: none !important; overflow: visible; }
++  .proof-panel.pm-collapsed .proof-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
++  #app.clean .proof-panel { display: none; }
++}
++
++/* ---------- Desktop: EVENTS docks under NAVBALL (position is set from JS) ---------- */
++@media (min-width: 769px) {
++  .ev-panel.ev-docked { left: var(--ev-left, 16px); right: auto; width: 262px; z-index: 17; }
++}
++
++/* ---------- REPLAY COMPLETE card ---------- */
++#endcard { z-index: 32; }
++@media (min-width: 769px) {
++  #app #endcard { left: var(--ec-left, 50%); width: var(--ec-w, min(820px, 88vw)); top: var(--ec-top, 17%); padding: 16px 20px 14px; }
++  #app #endcard .ec-grid { margin-top: 12px; row-gap: 10px; }
++  #app #endcard .ec-v { font-size: clamp(18px, 1.5vw, 26px); }
++  #app #endcard .ec-foot { margin-top: 12px; }
++  #app.clean #endcard { left: var(--pad); top: 190px; width: min(300px, 34vw); padding: 13px 16px 10px; }
++}
++.ec-close {
++  position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 0;
++  border: 1px solid rgba(150, 185, 255, 0.28); border-radius: 6px; background: rgba(255, 255, 255, 0.06);
++  color: #dbe7f8; font: 600 16px/1 sans-serif; cursor: pointer; z-index: 2;
++}
++.ec-close:hover { background: rgba(150, 185, 255, 0.24); color: #fff; }
++#endcard h2 { padding-right: 32px; }
++
++/* ---------- zoom controls: sit left of the open charts panel (position is set from JS) ---------- */
++@media (min-width: 769px) {
++  html body:has(#app) #zoom-ctl.zc-beside { right: var(--zc-right, 306px); bottom: auto !important; top: var(--zc-top, auto); left: auto; }
++}
++
++/* ---------- Source Proof panel ---------- */
++.proof-panel {
++  position: fixed; top: 96px; right: 12px; width: 440px; max-height: 70vh; overflow: auto; z-index: 50;
++  padding: 10px 12px 12px; border: 1px solid rgba(150, 185, 255, 0.25); border-radius: 8px;
++  background: rgba(6, 9, 16, 0.96); color: #c9d6ea; font: 11px/1.5 "JetBrains Mono", "SF Mono", Consolas, Menlo, monospace;
++  pointer-events: auto; -webkit-user-select: text; user-select: text; overscroll-behavior: contain;
++}
++.proof-panel[hidden] { display: none; }
++.proof-head { display: flex; align-items: center; gap: 8px; color: #ffffff; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid rgba(150, 185, 255, 0.16); }
++.proof-title { font-weight: 700; letter-spacing: 0.14em; color: #9ec5ff; white-space: nowrap; }
++.proof-sub { color: #8696b0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
++.proof-panel .proof-close {
++  border: 1px solid rgba(150, 185, 255, 0.25); border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: #dbe7f8;
++  width: 22px; height: 22px; line-height: 18px; text-align: center; cursor: pointer; font: 600 14px/1 sans-serif; padding: 0; flex-shrink: 0;
++}
++.proof-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
++.proof-badge { border: 1px solid rgba(150, 185, 255, 0.3); border-radius: 4px; padding: 2px 7px; font-size: 10px; letter-spacing: 0.06em; color: #dbe7f8; background: rgba(150, 185, 255, 0.08); }
++.proof-badge.ok { border-color: rgba(96, 220, 150, 0.6); color: #aef0c8; background: rgba(96, 220, 150, 0.1); }
++.proof-badge.warn { border-color: rgba(255, 190, 74, 0.6); color: #ffd58a; background: rgba(255, 190, 74, 0.1); }
++.proof-badge.pending { border-color: rgba(255, 190, 74, 0.5); color: #ffd58a; }
++.proof-disclaimer { margin: 0 0 8px; color: #9fb0c8; font-size: 10.5px; line-height: 1.5; }
++.proof-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
++.proof-tab { flex: 1; height: 28px; font-size: 10px; letter-spacing: 0.08em; }
++.proof-tab.on { border-color: rgba(84, 199, 255, 0.9); background: rgba(84, 199, 255, 0.22); color: #fff; }
++.proof-note { margin: 0 0 8px; color: #b8c6dc; overflow-wrap: anywhere; }
++.proof-note a, .proof-vstatus a { color: #7cc7ff; }
++.proof-method { color: #8696b0; font-size: 10px; }
++.proof-list { display: flex; flex-direction: column; gap: 8px; }
++.proof-row { border: 1px solid rgba(150, 185, 255, 0.16); border-radius: 6px; padding: 6px; background: rgba(255, 255, 255, 0.03); }
++.proof-img { display: block; width: 100%; height: auto; border-radius: 4px; background: #0a0f1a; margin-bottom: 6px; aspect-ratio: 1100 / 200; object-fit: contain; }
++.proof-row-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; color: #fff; }
++.proof-lbl { color: #9fb0c8; }
++.proof-chip { margin-left: auto; font-size: 9px; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 3px; border: 1px solid rgba(150, 185, 255, 0.3); }
++.proof-chip-match { color: #aef0c8; border-color: rgba(96, 220, 150, 0.6); }
++.proof-chip-discrepancy, .proof-chip-json_gap { color: #ffd58a; border-color: rgba(255, 190, 74, 0.6); }
++.proof-chip-partial, .proof-chip-not_compared { color: #b8c6dc; }
++.proof-vals { color: #dbe7f8; }
++.proof-diff { color: #ffd58a; font-size: 10.5px; overflow-wrap: anywhere; }
++.proof-jump { margin-top: 6px; height: 26px; font-size: 10px; letter-spacing: 0.06em; }
++.proof-disc { margin: 8px 0; color: #b8c6dc; }
++.proof-disc summary { cursor: pointer; color: #dbe7f8; }
++.proof-disc ul { margin: 4px 0 0; padding-left: 16px; }
++.proof-disc li { margin-bottom: 3px; overflow-wrap: anywhere; }
++.proof-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #05080f; border: 1px solid rgba(150, 185, 255, 0.16); border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
++.proof-yt, .proof-localvid { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
++.proof-vstatus { color: #9fb0c8; font-size: 10.5px; min-height: 30px; margin-bottom: 6px; overflow-wrap: anywhere; }
++.proof-vctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
++.proof-vctl .btn { height: 26px; font-size: 10px; letter-spacing: 0.04em; }
++.proof-chk { display: inline-flex; align-items: center; gap: 4px; color: #dbe7f8; cursor: pointer; }
++.proof-fine { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #b8c6dc; }
++.proof-fine input[type="range"] { flex: 1; min-width: 80px; }
++.proof-fine output { min-width: 62px; text-align: right; color: #fff; }
++.proof-fine .btn { height: 24px; min-width: 28px; padding: 0 6px; }
++.proof-local { border-top: 1px solid rgba(150, 185, 255, 0.16); padding-top: 8px; margin-top: 4px; }
++.proof-local-h { color: #9ec5ff; font-size: 10px; letter-spacing: 0.1em; margin-bottom: 6px; }
++.proof-local-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; color: #b8c6dc; }
++.proof-local-row input[type="number"] { width: 90px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(150, 185, 255, 0.25); color: #fff; border-radius: 4px; padding: 3px 6px; font: inherit; }
++.proof-local-row input[type="file"] { max-width: 100%; color: #b8c6dc; font: inherit; }
++.proof-local-row .btn { height: 26px; font-size: 10px; }
++#btn-proof.has-proof { border-color: rgba(96, 220, 150, 0.55); }
++#app.clean .proof-panel, #app.clean #btn-proof { display: none; }
++
++/* ---------- phones: Source Proof uses the same bottom sheet as the other panels ---------- */
++@media (max-width: 768px) {
++  .proof-panel {
++    position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
++    width: auto !important; max-width: none !important;
++    max-height: min(calc(100dvh - var(--topbar-bottom, 170px) - 8px), 520px) !important;
++    overflow-y: auto; border-radius: 14px 14px 0 0 !important; z-index: 60 !important;
++    padding: 10px 14px calc(30px + env(safe-area-inset-bottom)) !important;
++    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.55);
++    background: rgba(8, 13, 23, 0.985) !important;
++    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
++  }
++  .proof-panel .proof-close { width: 32px; height: 32px; line-height: 28px; font-size: 18px; }
++  .proof-jump { height: 34px; }
++  .ec-close { width: 32px; height: 32px; }
++}
+diff -ruN a/proof.js b/proof.js
+--- a/proof.js	2026-12-19 23:34:27.249382992 -0500
++++ b/proof.js	2026-12-19 23:34:27.249382992 -0500
+@@ -0,0 +1,559 @@
++// flightreplay viewer - Source Proof panel (BH-64): HUD proof strip and synced webcast video.
++// Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
++// official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
++// the browser (URL.createObjectURL, no upload).
++import { fmtClock, isNum } from './hud.js';
++import { registerPanel, baseRect, isDesktop } from './panels.js';
++
++const DISCLAIMER = 'Cropped telemetry-overlay stills are shown strictly for independent verification, research, and educational reference. ' +
++  'Telemetry is OCR-extracted from public webcasts, not official provider data. Not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
++const STATUS_TEXT = {
++  match: 'MATCH', discrepancy: 'DIFFERENCE', partial: 'PARTIAL', json_gap: 'JSON GAP', not_compared: 'NOT COMPARED',
++};
++const YT_RATES = [0.25, 0.5, 1, 1.25, 1.5, 1.75, 2];
++
++const el = (tag, cls, text) => {
++  const e = document.createElement(tag);
++  if (cls) e.className = cls;
++  if (text != null) e.textContent = text;
++  return e;
++};
++
++function fmtNum(v, unit) {
++  if (v == null || !isFinite(v)) return '--';
++  const s = Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : String(Math.round(v * 100) / 100);
++  return s + ' ' + unit;
++}
++
++let ytApiPromise = null;
++function loadYtApi() {
++  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
++  if (ytApiPromise) return ytApiPromise;
++  ytApiPromise = new Promise((resolve, reject) => {
++    const prev = window.onYouTubeIframeAPIReady;
++    window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); resolve(window.YT); };
++    const s = document.createElement('script');
++    s.src = 'https://www.youtube.com/iframe_api';
++    s.async = true;
++    s.onerror = () => { ytApiPromise = null; reject(new Error('YouTube player script could not be loaded')); };
++    document.head.appendChild(s);
++    setTimeout(() => { if (!(window.YT && window.YT.Player)) { ytApiPromise = null; reject(new Error('YouTube player script timed out')); } }, 20000);
++  });
++  return ytApiPromise;
++}
++
++export function initProof(api) {
++  // api: { app, getFlight(), getT(), isPlaying(), getSpeed(), seek(t), toggle(), closeOthers(), syncSheets(), headerBottom(), isMobile(), onOpen(), getFlightList() }
++  const app = api.app;
++  const topbar = document.getElementById('topbar');
++  const S = { manifests: new Map(), index: new Set(), open: false, tab: 'hud', flightId: null, man: null, loading: false };
++  const V = { mode: null, ready: false, sync: true, fine: 0, t0: 0, muted: true, player: null, vid: null, lastSeekAt: 0, lastSeekTo: -1e9, objUrl: null, err: null, rateNote: '' };
++
++  // ----- toolbar button
++  const btn = el('button', 'btn');
++  btn.id = 'btn-proof'; btn.type = 'button'; btn.textContent = 'PROOF';
++  btn.title = 'Source Proof: webcast HUD stills next to our extracted telemetry, plus a synced webcast video';
++  btn.setAttribute('aria-expanded', 'false');
++  btn.dataset.tier = '2';
++  const chartsBtn = document.getElementById('btn-charts');
++  if (topbar) { if (chartsBtn && chartsBtn.nextSibling) topbar.insertBefore(btn, chartsBtn.nextSibling); else topbar.appendChild(btn); }
++  const moreGrid = document.getElementById('more-grid');
++  if (moreGrid) {
++    const mb = el('button', 'btn', 'SOURCE PROOF');
++    mb.type = 'button'; mb.dataset.proxy = 'btn-proof';
++    const ref = moreGrid.querySelector('[data-proxy="btn-share"]');
++    moreGrid.insertBefore(mb, ref || moreGrid.firstChild);
++  }
++
++  // ----- panel
++  const panel = el('div', 'proof-panel');
++  panel.id = 'proof-panel'; panel.hidden = true;
++  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Source Proof');
++  const head = el('div', 'proof-head');
++  const title = el('span', 'proof-title', 'SOURCE PROOF');
++  const sub = el('span', 'proof-sub', '');
++  const closeBtn = el('button', 'ev-close proof-close', '\u00d7');
++  closeBtn.type = 'button'; closeBtn.setAttribute('aria-label', 'Close Source Proof');
++  head.append(title, sub, closeBtn);
++  const body = el('div', 'proof-body');
++  const badges = el('div', 'proof-badges');
++  const disc = el('p', 'proof-disclaimer', DISCLAIMER);
++  const tabs = el('div', 'proof-tabs');
++  const tabHud = el('button', 'btn proof-tab on', 'HUD PROOF STRIP'); tabHud.type = 'button'; tabHud.dataset.tab = 'hud';
++  const tabVid = el('button', 'btn proof-tab', 'SYNCED WEBCAST'); tabVid.type = 'button'; tabVid.dataset.tab = 'video';
++  tabs.append(tabHud, tabVid);
++  const paneHud = el('div', 'proof-pane proof-pane-hud');
++  const paneVid = el('div', 'proof-pane proof-pane-video'); paneVid.hidden = true;
++  body.append(badges, disc, tabs, paneHud, paneVid);
++  panel.append(head, body);
++  app.appendChild(panel);
++  const reg = registerPanel({ name: 'SOURCE PROOF', el: panel, head, before: closeBtn });
++
++  // ----- layout (desktop dock: right side under the toolbar, left of the charts panel when it is open)
++  function position() {
++    if (panel.hidden) return;
++    if (api.isMobile()) { panel.style.top = ''; panel.style.left = ''; panel.style.right = ''; panel.style.width = ''; panel.style.maxHeight = ''; return; }
++    const top = api.headerBottom();
++    const vw = window.innerWidth, vh = window.innerHeight;
++    const pad = 12;
++    let rightEdge = vw - pad;
++    let leftLimit = pad;
++    const charts = document.getElementById('charts');
++    if (charts && app.classList.contains('charts-open')) {
++      const cr = baseRect(charts);
++      if (cr.width > 40) rightEdge = Math.min(rightEdge, cr.left - 12);
++    }
++    const nav = document.getElementById('v10-navball');
++    if (nav && nav.offsetParent !== null && getComputedStyle(nav).visibility !== 'hidden') {
++      leftLimit = Math.max(leftLimit, Math.ceil(baseRect(nav).right) + 12);
++    }
++    const evp = document.querySelector('.ev-panel');
++    if (evp && !evp.hidden && evp.classList.contains('ev-docked')) leftLimit = Math.max(leftLimit, Math.ceil(baseRect(evp).right) + 12);
++    const deck = document.getElementById('deck');
++    const dr = deck && deck.offsetParent !== null ? deck.getBoundingClientRect() : null;
++    const tl = document.getElementById('timeline');
++    let bottomLimit = vh - (tl ? Math.max(84, vh - tl.getBoundingClientRect().top) + 8 : 96);
++    if (dr && dr.height > 0) bottomLimit = Math.min(bottomLimit, Math.floor(dr.top) - 8);
++    // keep clear of the zoom controls when the charts are closed (they stay at the right edge, above the gauges)
++    const zc = document.getElementById('zoom-ctl');
++    if (zc && !app.classList.contains('charts-open') && getComputedStyle(zc).display !== 'none') {
++      const zr = zc.getBoundingClientRect();
++      if (zr.width > 0 && zr.top < bottomLimit - 20 && zr.bottom > top) rightEdge = Math.min(rightEdge, Math.floor(zr.left) - 10);
++    }
++    let w = Math.min(460, rightEdge - leftLimit);
++    if (w < 340) { w = Math.min(420, vw - 2 * pad); rightEdge = vw - pad; }
++    panel.style.width = w + 'px';
++    panel.style.left = 'auto';
++    panel.style.right = (vw - rightEdge) + 'px';
++    panel.style.top = top + 'px';
++    panel.style.maxHeight = Math.max(220, bottomLimit - top) + 'px';
++  }
++
++  // ----- data
++  async function fetchJson(u) {
++    const r = await fetch(u, { cache: 'no-cache' });
++    if (!r.ok) throw new Error(u + ': HTTP ' + r.status);
++    return r.json();
++  }
++  async function loadIndex() {
++    try {
++      const idx = await fetchJson('verify/index.json');
++      S.index = new Set((idx.flights || []).map((f) => f.flight_id));
++      S.indexDoc = idx;
++    } catch (e) { S.index = new Set(); }
++    refreshButton();
++  }
++  async function getManifest(id) {
++    if (!id || !S.index.has(id)) return null;
++    if (S.manifests.has(id)) return S.manifests.get(id);
++    try { const m = await fetchJson('verify/' + encodeURIComponent(id) + '.json'); S.manifests.set(id, m); return m; } catch (e) { return null; }
++  }
++  function refreshButton() {
++    const F = api.getFlight();
++    const has = !!(F && S.index.has(F.name));
++    btn.classList.toggle('has-proof', has);
++    btn.textContent = has ? 'PROOF \u2713' : 'PROOF';
++    btn.title = has ? 'Source Proof: webcast HUD stills verified against this replay (' + 'click to open)' : 'Source Proof: automated webcast proof is pending for this flight; you can still sync a local video';
++  }
++
++  // ----- rendering
++  function badge(text, cls) { return el('span', 'proof-badge' + (cls ? ' ' + cls : ''), text); }
++
++  function renderBadges() {
++    badges.textContent = '';
++    const m = S.man;
++    if (!m) { badges.append(badge('WEBCAST PROOF PENDING', 'pending')); return; }
++    const all = m.matches === m.compared;
++    badges.append(badge(m.matches + '/' + m.compared + ' HUD fields verified', all ? 'ok' : 'warn'));
++    badges.append(badge(m.clock_badge || (m.clock_offset_note ? 'clock checked' : ''), 'ok'));
++    badges.append(badge('frame phase +' + m.phase_s + ' s'));
++    badges.append(badge(m.milestones.length + ' HUD stills'));
++  }
++
++  function valueLines(m) {
++    const lines = [];
++    const jv = m.json_values || {};
++    const hv = m.hud_values || {};
++    for (const k of Object.keys(jv)) {
++      const j = jv[k];
++      if (!j) continue;
++      const h = hv[k] || j;
++      const parts = [];
++      for (const f of [['speed_kmh', 'km/h'], ['alt_km', 'km']]) {
++        const jval = j[f[0]], hval = h[f[0]];
++        const st = f[0] === 'speed_kmh' ? j.speed_status : j.alt_status;
++        let t = fmtNum(jval, f[1]);
++        if (h['hud_override_' + f[0]]) t += ' (HUD ' + fmtNum(hval, f[1]) + ')';
++        if (st && st !== 'read') t += ' [' + st + ']';
++        parts.push(t);
++      }
++      lines.push(el('div', 'proof-vals', (j.label || k) + ': ' + parts.join('  |  ')));
++    }
++    return lines;
++  }
++
++  function renderHud() {
++    paneHud.textContent = '';
++    const m = S.man;
++    if (!m) {
++      const F = api.getFlight();
++      paneHud.append(el('p', 'proof-note', 'Automated webcast HUD proof for ' + (F ? F.title : 'this flight') + ' is pending. A background batch is matching public webcasts and building HUD stills for the rest of the catalog. Verified flights are marked with a check on the PROOF button.'));
++      paneHud.append(el('p', 'proof-note', 'You can still check this replay against a webcast you have: open the SYNCED WEBCAST tab and load a local video file. It stays in your browser.'));
++      return;
++    }
++    const meta = el('p', 'proof-note');
++    meta.append('Source webcast: ');
++    const a = el('a', null, m.source_url); a.href = m.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
++    meta.append(a);
++    meta.append(' | video T+0 at ' + m.t0_video_s + ' s | ' + m.clock_offset_note);
++    paneHud.append(meta);
++    const list = el('div', 'proof-list');
++    for (const ms of m.milestones) {
++      const row = el('div', 'proof-row proof-st-' + ms.status);
++      const img = el('img', 'proof-img');
++      img.loading = 'lazy'; img.decoding = 'async'; img.alt = 'Webcast HUD crop at ' + fmtClock(ms.t_s, false) + ' (' + ms.label + ')';
++      img.src = ms.img.replace(/^\//, '');
++      img.width = 1100; img.height = 200;
++      const info = el('div', 'proof-info');
++      const h = el('div', 'proof-row-h');
++      h.append(el('b', null, fmtClock(ms.t_s, false)), el('span', 'proof-lbl', ms.label), el('span', 'proof-chip proof-chip-' + ms.status, STATUS_TEXT[ms.status] || ms.status));
++      info.append(h);
++      for (const l of valueLines(ms)) info.append(l);
++      for (const d of ms.differences || []) {
++        info.append(el('div', 'proof-diff', 'HUD ' + d.hud + ' vs JSON ' + d.json + ' (' + d.field + (d.json_status ? ', JSON ' + d.json_status : '') + ')'));
++      }
++      if (ms.note) info.append(el('div', 'proof-diff', ms.note));
++      const jb = el('button', 'btn proof-jump', 'Jump to ' + fmtClock(ms.t_s, false));
++      jb.type = 'button'; jb.dataset.t = String(ms.t_s);
++      jb.addEventListener('click', () => api.seek(ms.t_s));
++      info.append(jb);
++      row.append(img, info);
++      list.append(row);
++    }
++    paneHud.append(list);
++    if (m.discrepancies && m.discrepancies.length) {
++      const d = el('details', 'proof-disc');
++      d.append(el('summary', null, 'Documented differences (' + m.discrepancies.length + ')'));
++      const ul = el('ul');
++      for (const x of m.discrepancies) {
++        let t = (typeof x.t_s === 'number' || /^[0-9]/.test(String(x.t_s)) ? 'T+' + x.t_s : String(x.t_s).charAt(0).toUpperCase() + String(x.t_s).slice(1)) + ': ';
++        if (x.kind === 'value') t += (x.vehicle ? x.vehicle + ' ' : '') + x.field + ' HUD ' + x.hud + ' vs JSON ' + x.json + (x.json_status ? ' (' + x.json_status + ')' : '') + '. ';
++        t += x.note || '';
++        ul.append(el('li', null, t));
++      }
++      d.append(ul);
++      paneHud.append(d);
++    }
++    if (m.not_comparable && m.not_comparable.length) {
++      const d = el('details', 'proof-disc');
++      d.append(el('summary', null, 'Not comparable (' + m.not_comparable.length + ')'));
++      const ul = el('ul');
++      for (const x of m.not_comparable) ul.append(el('li', null, x));
++      d.append(ul);
++      paneHud.append(d);
++    }
++    paneHud.append(el('p', 'proof-note proof-method', m.method));
++  }
++
++  // ----- video sync
++  const vUI = {};
++  function renderVideoShell() {
++    paneVid.textContent = '';
++    const m = S.man;
++    const stage = el('div', 'proof-stage');
++    vUI.stage = stage;
++    paneVid.append(stage);
++    const status = el('div', 'proof-vstatus', ''); vUI.status = status;
++    paneVid.append(status);
++    const ctl = el('div', 'proof-vctl');
++    const play = el('button', 'btn', 'PLAY / PAUSE REPLAY'); play.type = 'button'; play.addEventListener('click', () => api.toggle());
++    const b5m = el('button', 'btn', '-5 s'); b5m.type = 'button'; b5m.addEventListener('click', () => api.seek(api.getT() - 5));
++    const b5p = el('button', 'btn', '+5 s'); b5p.type = 'button'; b5p.addEventListener('click', () => api.seek(api.getT() + 5));
++    const syncL = el('label', 'proof-chk');
++    const syncC = el('input'); syncC.type = 'checkbox'; syncC.checked = V.sync; syncC.id = 'proof-sync';
++    syncC.addEventListener('change', () => { V.sync = syncC.checked; if (!V.sync) adPause(); updateStatus(); });
++    syncL.append(syncC, el('span', null, 'Sync'));
++    const muteL = el('label', 'proof-chk');
++    const muteC = el('input'); muteC.type = 'checkbox'; muteC.checked = V.muted; muteC.id = 'proof-mute';
++    muteC.addEventListener('change', () => { V.muted = muteC.checked; adMute(V.muted); });
++    muteL.append(muteC, el('span', null, 'Muted'));
++    ctl.append(play, b5m, b5p, syncL, muteL);
++    paneVid.append(ctl);
++    const fine = el('div', 'proof-fine');
++    const fl = el('label', null, 'Fine-tune offset'); fl.htmlFor = 'proof-fine';
++    const fr = el('input'); fr.type = 'range'; fr.min = '-2'; fr.max = '2'; fr.step = '0.05'; fr.value = String(V.fine); fr.id = 'proof-fine';
++    const fv = el('output', null, fmtFine(V.fine)); vUI.fineOut = fv; vUI.fineRange = fr;
++    fr.addEventListener('input', () => { V.fine = parseFloat(fr.value) || 0; fv.textContent = fmtFine(V.fine); forceResync(); });
++    const fz = el('button', 'btn', '0'); fz.type = 'button'; fz.title = 'Reset fine-tune offset'; fz.addEventListener('click', () => { V.fine = 0; fr.value = '0'; fv.textContent = fmtFine(0); forceResync(); });
++    fine.append(fl, fr, fv, fz);
++    paneVid.append(fine);
++    const link = el('p', 'proof-note');
++    if (m) {
++      link.append('Webcast T+0 is at ' + m.t0_video_s + ' s in the video. ');
++      const a = el('a', null, 'Open on YouTube at T+0'); a.href = m.source_url + '&t=' + Math.max(0, Math.floor(m.t0_video_s)) + 's'; a.target = '_blank'; a.rel = 'noopener noreferrer';
++      link.append(a);
++    } else {
++      link.append('Automated webcast proof is pending for this flight. Load a local video of the webcast below and mark where T+0 is.');
++    }
++    paneVid.append(link);
++    // local file picker (never uploaded)
++    const loc = el('div', 'proof-local');
++    loc.append(el('div', 'proof-local-h', 'LOAD LOCAL VIDEO (stays in your browser, nothing is uploaded)'));
++    const row = el('div', 'proof-local-row');
++    const file = el('input'); file.type = 'file'; file.accept = 'video/mp4,video/webm,video/*'; file.id = 'proof-local-file';
++    file.addEventListener('change', () => { if (file.files && file.files[0]) startLocal(file.files[0]); });
++    row.append(file);
++    loc.append(row);
++    const row2 = el('div', 'proof-local-row');
++    const l0 = el('label', null, 'Video time of T+0 (s)'); l0.htmlFor = 'proof-t0';
++    const t0 = el('input'); t0.type = 'number'; t0.step = '0.05'; t0.id = 'proof-t0'; t0.value = String(m ? m.t0_video_s : 0);
++    t0.addEventListener('input', () => { const v = parseFloat(t0.value); if (isFinite(v)) { V.t0 = v; forceResync(); } });
++    const mark = el('button', 'btn', 'MARK T+0 HERE'); mark.type = 'button'; mark.title = 'Pause the video where the webcast clock reads T+0, then press this';
++    mark.addEventListener('click', () => {
++      if (V.mode !== 'local' || !V.video) return;
++      const vt = V.video.currentTime - api.getT();
++      V.t0 = Math.round(vt * 100) / 100; t0.value = String(V.t0); forceResync();
++    });
++    row2.append(l0, t0, mark);
++    loc.append(row2);
++    vUI.t0 = t0; vUI.file = file;
++    paneVid.append(loc);
++    paneVid.append(el('p', 'proof-note proof-method', 'The YouTube player is the official embed (youtube-nocookie.com). It loads only after you open this tab. Speeds from 0.25x to 2x are followed by the video; at other replay speeds the video pauses and re-aligns when you pause or scrub.'));
++  }
++  const fmtFine = (v) => (v >= 0 ? '+' : '') + v.toFixed(2) + ' s';
++
++  function setStatus(msg) { V.err = msg; updateStatus(); }
++  function updateStatus() {
++    if (!vUI.status) return;
++    let s;
++    if (V.err) s = V.err;
++    else if (!V.mode) s = 'No video loaded.';
++    else if (!V.ready) s = 'Loading player...';
++    else if (!V.sync) s = 'Sync is off. The video plays on its own.';
++    else s = 'Synced: video time = T+0 offset + replay time + fine-tune. ' + (V.rateNote || '');
++    vUI.status.textContent = s;
++  }
++
++  // adapters
++  function adTime() {
++    try {
++      if (V.mode === 'yt' && V.player && V.player.getCurrentTime) return V.player.getCurrentTime();
++      if (V.mode === 'local' && V.video) return V.video.currentTime;
++    } catch (e) { /* ignore */ }
++    return NaN;
++  }
++  function adPlaying() {
++    try {
++      if (V.mode === 'yt' && V.player && V.player.getPlayerState) return V.player.getPlayerState() === 1;
++      if (V.mode === 'local' && V.video) return !V.video.paused && !V.video.ended;
++    } catch (e) { /* ignore */ }
++    return false;
++  }
++  function adSeek(s) {
++    V.lastSeekAt = performance.now(); V.lastSeekTo = s;
++    try {
++      if (V.mode === 'yt' && V.player) {
++        // seekTo is ignored while the player is unstarted or cued, so cue at the new start time in those states
++        const ps = V.player.getPlayerState ? V.player.getPlayerState() : -1;
++        if ((ps === -1 || ps === 5) && V.player.cueVideoById) V.player.cueVideoById({ videoId: V.vid, startSeconds: Math.max(0, s) });
++        else V.player.seekTo(Math.max(0, s), true);
++      }
++      else if (V.mode === 'local' && V.video) V.video.currentTime = Math.max(0, s);
++    } catch (e) { /* ignore */ }
++  }
++  function adPlay() {
++    try {
++      if (V.mode === 'yt' && V.player) V.player.playVideo();
++      else if (V.mode === 'local' && V.video) { const p = V.video.play(); if (p && p.catch) p.catch(() => {}); }
++    } catch (e) { /* ignore */ }
++  }
++  function adPause() {
++    try {
++      if (V.mode === 'yt' && V.player && V.player.pauseVideo) V.player.pauseVideo();
++      else if (V.mode === 'local' && V.video) V.video.pause();
++    } catch (e) { /* ignore */ }
++  }
++  function adMute(on) {
++    try {
++      if (V.mode === 'yt' && V.player && V.player.mute) { if (on) V.player.mute(); else V.player.unMute(); }
++      else if (V.mode === 'local' && V.video) V.video.muted = !!on;
++    } catch (e) { /* ignore */ }
++  }
++  function adRate() {
++    try {
++      if (V.mode === 'yt' && V.player && V.player.getPlaybackRate) return V.player.getPlaybackRate();
++      if (V.mode === 'local' && V.video) return V.video.playbackRate;
++    } catch (e) { /* ignore */ }
++    return 1;
++  }
++  function adSetRate(r) {
++    try {
++      if (V.mode === 'yt' && V.player && V.player.setPlaybackRate) V.player.setPlaybackRate(r);
++      else if (V.mode === 'local' && V.video) V.video.playbackRate = r;
++    } catch (e) { /* ignore */ }
++  }
++  function rateSupported(sp) {
++    if (V.mode === 'yt') return YT_RATES.some((r) => Math.abs(r - sp) < 1e-6);
++    return sp >= 0.0625 && sp <= 16;
++  }
++  function forceResync() { V.lastSeekTo = -1e9; V.lastSeekAt = 0; }
++
++  // called once per animation frame
++  function tick() {
++    if (!V.mode || !V.ready || !V.sync) { if (V.mode && V.ready && panel.hidden === false) liveStatus(); return; }
++    const t = api.getT(), playing = api.isPlaying(), sp = api.getSpeed();
++    const target = Math.max(0, V.t0 + V.fine + t);
++    const cur = adTime();
++    if (!isFinite(cur)) return;
++    const ok = rateSupported(sp);
++    V.rateNote = ok ? '' : 'Replay speed ' + sp + 'x is faster than the video can follow; the video is paused and re-aligns on pause or scrub.';
++    const now = performance.now();
++    const drift = cur - target;
++    if (playing && ok) {
++      if (Math.abs(adRate() - sp) > 1e-6) adSetRate(sp);
++      if (!adPlaying()) {
++        if (now - (V.lastPlayAt || 0) > 1200) {
++          V.lastPlayAt = now;
++          V.playTries = (V.playTries || 0) + 1;
++          if (V.playTries <= 3 || Math.abs(drift) > 3) { if (Math.abs(drift) > 0.8) adSeek(target); }
++          adPlay();
++        }
++        if ((V.playTries || 0) > 3) V.rateNote = 'The browser did not start the video on its own. Press play on the video once.';
++      } else {
++        V.playTries = 0;
++        if (Math.abs(drift) > 0.8 && now - V.lastSeekAt > 1500) adSeek(target);
++      }
++    } else {
++      if (adPlaying()) adPause();
++      if (Math.abs(drift) > 0.3 && now - V.lastSeekAt > 250 && (Math.abs(target - V.lastSeekTo) > 0.2 || now - V.lastSeekAt > 1500)) adSeek(target);
++    }
++    liveStatus(target, cur);
++  }
++  function liveStatus(target, cur) {
++    if (!vUI.status || V.err) return;
++    if (target == null) return;
++    const txt = 'Synced | replay ' + fmtClock(api.getT(), false) + ' | video ' + cur.toFixed(1) + ' s (target ' + target.toFixed(1) + ' s)' + (V.rateNote ? ' | ' + V.rateNote : '');
++    if (vUI.status.textContent !== txt) vUI.status.textContent = txt;
++  }
++
++  function teardownVideo() {
++    try { if (V.player && V.player.destroy) V.player.destroy(); } catch (e) { /* ignore */ }
++    V.player = null; V.ready = false; V.mode = null; V.video = null; V.err = null; V.rateNote = '';
++    if (V.objUrl) { try { URL.revokeObjectURL(V.objUrl); } catch (e) { /* ignore */ } V.objUrl = null; }
++    if (vUI.stage) vUI.stage.textContent = '';
++  }
++
++  async function startYoutube() {
++    const m = S.man;
++    if (!m || !m.youtube_video_id || !vUI.stage) return;
++    if (V.mode === 'yt' && V.vid === m.youtube_video_id) return;
++    teardownVideo();
++    V.mode = 'yt'; V.vid = m.youtube_video_id; V.t0 = m.t0_video_s; V.err = null;
++    if (vUI.t0) vUI.t0.value = String(m.t0_video_s);
++    updateStatus();
++    let YT;
++    try { YT = await loadYtApi(); } catch (e) { setStatus('The YouTube player could not be loaded (' + e.message + '). Use the link below to open the webcast on YouTube.'); return; }
++    if (V.mode !== 'yt' || V.vid !== m.youtube_video_id || !vUI.stage) return;
++    const ifr = document.createElement('iframe');
++    ifr.id = 'proof-yt';
++    ifr.className = 'proof-yt';
++    ifr.title = 'Webcast video (YouTube)';
++    ifr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
++    ifr.setAttribute('allowfullscreen', '');
++    ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
++    ifr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(m.youtube_video_id) +
++      '?enablejsapi=1&playsinline=1&rel=0&modestbranding=1&mute=1&start=' + Math.max(0, Math.floor(m.t0_video_s)) +
++      '&origin=' + encodeURIComponent(location.origin);
++    vUI.stage.append(ifr);
++    V.player = new YT.Player(ifr, {
++      events: {
++        onReady: () => { V.ready = true; if (V.muted) adMute(true); forceResync(); updateStatus(); },
++        onError: (e) => { setStatus('YouTube reported error ' + (e && e.data) + ' for this video (it may be private, removed, or not embeddable). Use the link below to open it on YouTube.'); },
++      },
++    });
++  }
++
++  function startLocal(file) {
++    teardownVideo();
++    const v = document.createElement('video');
++    v.className = 'proof-localvid'; v.controls = true; v.playsInline = true; v.muted = V.muted; v.preload = 'auto';
++    V.objUrl = URL.createObjectURL(file);
++    v.src = V.objUrl;
++    V.video = v; V.mode = 'local'; V.vid = null; V.err = null;
++    V.t0 = parseFloat(vUI.t0 && vUI.t0.value) || 0;
++    v.addEventListener('loadedmetadata', () => { V.ready = true; forceResync(); updateStatus(); });
++    v.addEventListener('error', () => setStatus('This file could not be played by your browser. Try an MP4 (H.264) or WebM file.'));
++    vUI.stage.append(v);
++    updateStatus();
++  }
++
++  // ----- open / close / tabs
++  function setTab(name) {
++    S.tab = name === 'video' ? 'video' : 'hud';
++    tabHud.classList.toggle('on', S.tab === 'hud');
++    tabVid.classList.toggle('on', S.tab === 'video');
++    paneHud.hidden = S.tab !== 'hud';
++    paneVid.hidden = S.tab !== 'video';
++    panel.scrollTop = 0;
++    if (S.tab === 'video') {
++      if (!vUI.stage) renderVideoShell();
++      if (S.man && S.man.youtube_video_id) startYoutube();
++      else updateStatus();
++    }
++  }
++  tabHud.addEventListener('click', () => setTab('hud'));
++  tabVid.addEventListener('click', () => setTab('video'));
++
++  async function refresh() {
++    const F = api.getFlight();
++    const id = F ? F.name : null;
++    S.flightId = id;
++    S.man = await getManifest(id);
++    if (api.getFlight() !== F) return;
++    refreshButton();
++    sub.textContent = F ? F.title : '';
++    renderBadges();
++    renderHud();
++    vUI.stage = null;
++    teardownVideo();
++    paneVid.textContent = '';
++    if (S.tab === 'video') setTab('video');
++  }
++
++  async function open(tab) {
++    S.open = true;
++    api.closeOthers();
++    panel.hidden = false;
++    btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true');
++    await refresh();
++    setTab(tab || S.tab);
++    position();
++    api.syncSheets();
++    requestAnimationFrame(() => { position(); window.dispatchEvent(new CustomEvent('fr:panel-layout')); });
++  }
++  function close() {
++    if (panel.hidden) return;
++    panel.hidden = true; S.open = false;
++    btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false');
++    adPause();
++    api.syncSheets();
++    window.dispatchEvent(new CustomEvent('fr:panel-layout'));
++  }
++  btn.addEventListener('click', (e) => { e.stopPropagation(); if (panel.hidden) open(); else close(); });
++  closeBtn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
++  window.addEventListener('resize', position);
++
++  loadIndex();
++
++  const out = {
++    open, close, position, tick, isOpen: () => !panel.hidden, panel,
++    onFlightChanged: () => { S.man = null; refreshButton(); if (!panel.hidden) refresh(); else { teardownVideo(); vUI.stage = null; } },
++    state: () => ({ open: !panel.hidden, tab: S.tab, flight: S.flightId, hasManifest: !!S.man, mode: V.mode, ready: V.ready, sync: V.sync, fine: V.fine, t0: V.t0, err: V.err,
++      videoTime: adTime(), playing: adPlaying(), ytState: (V.player && V.player.getPlayerState ? V.player.getPlayerState() : null), indexCount: S.index.size }),
++    setFine: (v) => { V.fine = v; forceResync(); if (vUI.fineRange) { vUI.fineRange.value = String(v); vUI.fineOut.textContent = fmtFine(v); } },
++    setSync: (on) => { V.sync = !!on; const c = document.getElementById('proof-sync'); if (c) c.checked = V.sync; },
++    reg, ytPlayer: () => V.player,
++  };
++  return out;
++}
++

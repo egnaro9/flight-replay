@@ -1,0 +1,235 @@
+{
+ "generated": "2026-12-19 22:35 ET",
+ "script": "/workspace/flight-replay-qa/verify_against_video.py",
+ "reports": [
+  "/workspace/flight-replay-qa/video-verify/verify_report.json",
+  "/workspace/flight-replay-qa/video-verify/verify_report_ph045.json"
+ ],
+ "method": "Single frames seeked from the public webcast YouTube stream, HUD cropped, compared by eye against JSON on static proof sheets. No OCR. Frames sampled at video t = base + clock_offset_s + mission t + 0.45 s.",
+ "sample_phase_finding": "JSON values match the HUD when the frame is taken about 0.45 s after the integer video second. At 0.0 s the ss15 first five rows matched only 3 of 9 fields (for example HUD 504 vs JSON 515 km/h at T+30). At +0.45 s the same rows match 9 of 9. ng25 prefers a smaller phase.",
+ "totals": {
+  "flights": 7,
+  "hud_fields_compared": 134,
+  "exact_matches": 124,
+  "mismatches": 10
+ },
+ "flights": [
+  {
+   "flight": "ss15",
+   "family": "starship",
+   "video": "https://www.youtube.com/watch?v=yJl5iujO76g",
+   "json_clock_offset_s": 2594,
+   "rows_checked": 9,
+   "hud_fields_compared": 19,
+   "exact_matches": 19,
+   "mismatches": [],
+   "not_comparable": [
+    "ship alt_km rows T+145, T+221, T+332: HUD shows an icon, JSON status is model (3 fields)",
+    "booster T+145: JSON missing, HUD booster gauge greyed"
+   ],
+   "clock": "0 s offset from T+1 to T+25 and at every row through T+532 (08:52). Countdown shows T-00:00:00 for about two sample points around liftoff.",
+   "t0_note": "HUD T+00:00:01 first appears about video 2595.2 s, JSON t=0 is video 2594.0 s plus 0.45 s sample phase",
+   "proof_sheets": [
+    "/workspace/flight-replay-qa/video-verify/proof_ss15_ph045.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ss15_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ss15_ph045_p2.png"
+   ],
+   "extra": "/workspace/flight-replay-qa/video-verify/proof_ss15_x_extra.png (T+491 and T+532 neighbors)"
+  },
+  {
+   "flight": "ss12",
+   "family": "starship",
+   "video": "https://www.youtube.com/watch?v=OT_ZXZUrUcU",
+   "json_clock_offset_s": 2245,
+   "rows_checked": 10,
+   "hud_fields_compared": 20,
+   "exact_matches": 20,
+   "mismatches": [],
+   "not_comparable": [
+    "ship alt_km rows T+149, T+220 (status model, HUD shows icon)"
+   ],
+   "clock": "0 s offset T+1 to T+25 and at every row through T+2766 (46:06), so no drift over 46 minutes",
+   "notes": "Anomaly-flagged rows T+110 booster 3751 km/h and T+486 ship 18799 km/h are confirmed by the HUD, so those flags reflect real HUD values, not OCR errors",
+   "proof_sheets": [
+    "/workspace/flight-replay-qa/video-verify/proof_ss12_ph045.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ss12_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ss12_ph045_p2.png"
+   ]
+  },
+  {
+   "flight": "f9b",
+   "family": "falcon9",
+   "video": "https://www.youtube.com/watch?v=OVOVtaf15eY",
+   "json_clock_offset_s": 759,
+   "rows_checked": 9,
+   "hud_fields_compared": 18,
+   "exact_matches": 18,
+   "mismatches": [],
+   "not_comparable": [],
+   "clock": "0 s offset, every row and T+1..T+25 match through T+523 (08:43)",
+   "proof_sheets": [
+    "/workspace/flight-replay-qa/video-verify/proof_f9b_ph045.png",
+    "/workspace/flight-replay-qa/video-verify/proof_f9b_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_f9b_ph045_p2.png"
+   ]
+  },
+  {
+   "flight": "ng25",
+   "family": "falcon9",
+   "video": "https://www.youtube.com/watch?v=OARw-flyNQ4",
+   "json_clock_offset_s": 74,
+   "video_base_s": 1560,
+   "rows_checked": 9,
+   "hud_fields_compared": 18,
+   "exact_matches": 12,
+   "mismatches": [
+    {
+     "t": 71,
+     "field": "speed_kmh",
+     "hud": 1554,
+     "json": 1552
+    },
+    {
+     "t": 137,
+     "field": "speed_kmh",
+     "hud": 6093,
+     "json": 6092
+    },
+    {
+     "t": 147,
+     "field": "speed_kmh",
+     "hud": 5882,
+     "json": 5883
+    },
+    {
+     "t": 147,
+     "field": "alt_km",
+     "hud": 69.4,
+     "json": 69.3
+    },
+    {
+     "t": 420,
+     "field": "speed_kmh",
+     "hud": 1153,
+     "json": 1154
+    },
+    {
+     "t": 516,
+     "field": "speed_kmh",
+     "hud": 26798,
+     "json": 26795
+    }
+   ],
+   "not_comparable": [],
+   "clock": "0 s offset, every row and T+1..T+25 match through T+516 (08:36)",
+   "notes": "All six mismatches are 1 to 3 km/h or 0.1 km, below one video frame of vehicle motion. Best sample phase for this video is lower than 0.45 s (0.5 s moved row T+71 further away, 1555). A 0.35 s run was started but aborted, so the exact phase is not confirmed.",
+   "proof_sheets": [
+    "/workspace/flight-replay-qa/video-verify/proof_ng25_ph045.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ng25_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_ng25_ph045_p2.png"
+   ]
+  },
+  {
+   "flight": "f9-20260310-echostar-25",
+   "family": "falcon9",
+   "video": "https://www.youtube.com/watch?v=8lKK_twe7vE",
+   "json_clock_offset_s": 1063,
+   "rows_checked": 9,
+   "hud_fields_compared": 17,
+   "exact_matches": 16,
+   "mismatches": [
+    {
+     "t": 1072,
+     "field": "alt_km",
+     "hud": 166,
+     "json": 167.45,
+     "json_status": "model"
+    }
+   ],
+   "json_missing_but_hud_visible": [
+    {
+     "t": 1716,
+     "field": "speed_kmh",
+     "hud": 34117,
+     "json": null,
+     "json_status": "dropped"
+    }
+   ],
+   "not_comparable": [],
+   "clock": "0 s offset, every row matches through T+1716 (28:36)",
+   "notes": "Row T+1072 speed 26719 matches the HUD, though JSON marks it frozen. The -64.44 km altitude spike from the earlier QA is not present in the current deployed JSON, so no spike row was available to check.",
+   "proof_sheets": [
+    "/workspace/flight-replay-qa/video-verify/proof_f9-20260310-echostar-25_ph045.png",
+    "/workspace/flight-replay-qa/video-verify/proof_f9-20260310-echostar-25_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_f9-20260310-echostar-25_ph045_p2.png"
+   ]
+  },
+  {
+   "flight": "rl_electron_n101",
+   "family": "electron",
+   "video": "https://www.youtube.com/watch?v=p75NOkFoyXs",
+   "json_clock_offset_s": 982,
+   "rows_checked": 9,
+   "hud_fields_compared": 14,
+   "exact_matches": 13,
+   "mismatches": [
+    {
+     "t": 69,
+     "field": "alt_km",
+     "hud": 11,
+     "json": 9.58,
+     "json_status": "filled"
+    }
+   ],
+   "not_comparable": [
+    "T+0: HUD not shown (JSON status filled)",
+    "T+30: HUD still animating in, not legible (JSON status filled)"
+   ],
+   "clock": "HUD hidden from T-2 to T+25, so T+0 sync cannot be read; clock matches with 0 s offset at T+69, 150, 285, 409, 456, 540, 545",
+   "proof_sheets": [
+    "/workspace/flight-replay-qa/video-verify/proof_rl_electron_n101_ph045.png",
+    "/workspace/flight-replay-qa/video-verify/proof_rl_electron_n101_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_rl_electron_n101_ph045_p2.png"
+   ]
+  },
+  {
+   "flight": "bo_newglenn_ng2",
+   "family": "newglenn",
+   "video": "https://www.youtube.com/watch?v=ecfxcTEl-1I",
+   "json_clock_offset_s": 6197,
+   "rows_checked": 10,
+   "hud_fields_compared": 28,
+   "exact_matches": 26,
+   "mismatches": [
+    {
+     "t": 190,
+     "vehicle": "stage1",
+     "field": "alt_km",
+     "hud_ft": 251606,
+     "hud_km": 76.69,
+     "json": 76.61,
+     "json_status": "filled"
+    },
+    {
+     "t": 548,
+     "vehicle": "stage2",
+     "field": "speed",
+     "hud_mph": 9483,
+     "json_mph": 9487,
+     "json_kmh": 15267.8
+    }
+   ],
+   "not_comparable": [
+    "T+0: HUD not shown (JSON status filled)",
+    "stage2 JSON duplicates stack values before separation while HUD stage 2 reads 000,000"
+   ],
+   "clock": "HUD clock lags JSON by 1 s at T+2, T+5, T+10, T+15, T+20, T+25 (shows 01, 04, 09, 14, 19, 24). From T+92 onward every row matches. At sample phase 0.0 s the T+92 row also lagged by 1 s. JSON itself records 30 clock mismatches for this flight.",
+   "notes": "HUD is in mph and ft, switching to miles for altitude later. Conversions use 1.609344 km per mile and 0.0003048 km per ft and all agree within JSON rounding.",
+   "proof_sheets": [
+    "/workspace/flight-replay-qa/video-verify/proof_bo_newglenn_ng2_ph045.png",
+    "/workspace/flight-replay-qa/video-verify/proof_bo_newglenn_ng2_ph045_p1.png",
+    "/workspace/flight-replay-qa/video-verify/proof_bo_newglenn_ng2_ph045_p2.png"
+   ]
+  }
+ ]
+}

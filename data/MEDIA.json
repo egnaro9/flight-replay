@@ -40,5 +40,330 @@
     "sha256": "e34069f752b02ab74f70d6e6fec4dc185f28dea390daf867d14b2fe78bcd5046",
     "what": "Private telemetry mode documentation (zero-upload browser mode, air-gapped self-hosting, local CLI bridge)",
     "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m01_t0000.webp": {
+    "sha256": "e8893b3c16383ab05fd8389243d69d4f4a9c4ae66631584961f8488c981e09a3",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m02_t0092.webp": {
+    "sha256": "76a6b9d3e3588ea9e35fb2290224681edce90071a96f436d6d6887b447710bbb",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m03_t0183.webp": {
+    "sha256": "80023eef0b668ddea2335af4129e5be52c5df810ce1f004ce3a33c5b3991a8a4",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m04_t0190.webp": {
+    "sha256": "8b3064eccb89fac1030827cc3d56e19cfd39ce2081b5d70e65243e9ab5e1e80a",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m05_t0233.webp": {
+    "sha256": "912e9dba5e5c16413da38195d6d5ae467e74cf6fba57b08482255a7029c0c789",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m06_t0283.webp": {
+    "sha256": "c69725969224a1301b2f0b684f3430506d91911f8f5c40b36820e2b16a782f9c",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m07_t0349.webp": {
+    "sha256": "990ea163f43fe9985deee76ba0071604ba5a3aeb9d7fbd43efa5c932fe849f3c",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m08_t0548.webp": {
+    "sha256": "a025acb364aebd9cd2950495b29fe07145df93993fd8b2ec55b9875cb742e98a",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m09_t0781.webp": {
+    "sha256": "c7b94430ee611ac727d27488bd6cd7daaa37509f70bad46c8c335b1ad06e8371",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/bo_newglenn_ng2/m10_t0883.webp": {
+    "sha256": "2746e4d6389b8e5bbd3d99fffc45f8290c16c5b04679d5b1ebae57b7735309fb",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight bo_newglenn_ng2; shows the on-screen values that are compared with the telemetry JSON in proof/verify/bo_newglenn_ng2.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m01_t0000.webp": {
+    "sha256": "a509384623990d78fcca7db8a435c1e1f9dc5c0f18bc69697e8627672250ee12",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m02_t0030.webp": {
+    "sha256": "f11091f2776ec089d159e9753731cc996cb888c51e3fbaa119177459f1eb5dbe",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m03_t0069.webp": {
+    "sha256": "192e297b96eda559af48d98343d32f9253355fc7d967c8f1ddd617e73a8a8ea9",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m04_t0150.webp": {
+    "sha256": "0f221a5ebceb5b5ce0c0babf11796f26ba464330d0ee8162ac34185763f92002",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m05_t0285.webp": {
+    "sha256": "8815bd63a026d124f24b4d9f42969e37cb6845c395102991cd729f9c75d6ab2f",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m06_t0409.webp": {
+    "sha256": "3993c3ed799ec7e469988bd5b6831c70a3be0b7f7fdfc82fa1a0bb9ef465b843",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m07_t0456.webp": {
+    "sha256": "20063df30022cc8d6961a01deee1d68535477dc1e1be8e382eb1db016daeaad5",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m08_t0540.webp": {
+    "sha256": "81b7351db8525d30f09911001661d9f7ad0dbbd0c14b1a0c6226224bf62c9ca6",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/rl_electron_n101/m09_t0545.webp": {
+    "sha256": "de8e8f93743ab706928dbce419243c259a8292e0b21d851d6b0263e5810540f3",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight rl_electron_n101; shows the on-screen values that are compared with the telemetry JSON in proof/verify/rl_electron_n101.json",
+    "current": true
+  },
+  "proof/verify/f9b/m01_t0000.webp": {
+    "sha256": "d9c8d872d290ad8e026878bc6d48c75ce040b86e951999d4542c7e76e562f3e9",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9b/m02_t0030.webp": {
+    "sha256": "6f5b302238edb9d2a4393d3dba9a5c08e93f95fe595844ead68cde55433d668c",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9b/m03_t0071.webp": {
+    "sha256": "867b8df1c409c22ceb4782ca2f7fa5953d5bab833ba9cfe066a2dc9026af4e52",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9b/m04_t0150.webp": {
+    "sha256": "eb29f3c0e81a5bc1b1a83ae63461895772d4b3457fb14f4eefc59e82f1ce5946",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9b/m05_t0160.webp": {
+    "sha256": "b72c3925abc77a271db84aa9b5800c3aeb8443f4ce32f2d1eaa8c7c715773eb6",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9b/m06_t0261.webp": {
+    "sha256": "230aa53ba92f86e2346af61773d6397c26053902b6cecc3b14818ad7014ac6d8",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9b/m07_t0265.webp": {
+    "sha256": "cdefa7802000d84b35bc4a436ccfcc18b75877199e2310acc3fb2ea8adc65754",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9b/m08_t0424.webp": {
+    "sha256": "05e8b06fd7deb48e9e07debdf4276edda1fd0f71e248014306d3f575e89b1aa7",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9b/m09_t0523.webp": {
+    "sha256": "8c5e7afb9169cb08c8a4bd3abe2585a943d8b6eb49a540f48db169f8e9c798be",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9b; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9b.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m01_t0000.webp": {
+    "sha256": "ccbd657808ef5691c93055d466395e8d1f32cecad11f4e9e8455b7b14184befc",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m02_t0030.webp": {
+    "sha256": "6d92fdc25b3e9c2293df18f8e57b30ab2cbb3858ba972fb698a60460f4784c8c",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m03_t0071.webp": {
+    "sha256": "5f405fdaf908b56647c2b9274be7256fbbce82c3014488bc30ead5b349e495d7",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m04_t0151.webp": {
+    "sha256": "87589af6590bc51a7eb1c1be81a9cd2d2d640d207c717eb91fddd0d2831711a6",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m05_t0161.webp": {
+    "sha256": "62a92925d228632fea85fa57a27060c033672fceea7a35ac433dd5ca3b47292a",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m06_t0277.webp": {
+    "sha256": "533dbdfa2b18210a8761458a1bea399b3e0cdc8a02d5f9608c835f5b40ab7345",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m07_t1072.webp": {
+    "sha256": "f41220b68bfcc5c936fa1fab8927023e23cb085c9374a99a577ac1b14a0d40da",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m08_t1652.webp": {
+    "sha256": "a70f837ffa497f5eff72375fe1984c0a759bf0758568e317d3a1d9299b07d955",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/f9-20260310-echostar-25/m09_t1716.webp": {
+    "sha256": "668e0a95fb89719ec9a2ca88585f99bb9da1df023040bd91c655e7555de09765",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight f9-20260310-echostar-25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/f9-20260310-echostar-25.json",
+    "current": true
+  },
+  "proof/verify/ss12/m01_t0000.webp": {
+    "sha256": "0ce602fc4c234f0534bb7f8ea78e88b621bd1804350eba43c396139760b7b006",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m02_t0030.webp": {
+    "sha256": "dbacd26b600335d58772c6ecdac3316e134779568d19019b67f4b5f973eb0af3",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m03_t0070.webp": {
+    "sha256": "2e1c3b3f195cce1ce646822f894c1ca6b6c679190583be1a32cb258f2afbd92d",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m04_t0110.webp": {
+    "sha256": "938792e36ca72234c9cb7af62d61cbd268cc78eeb206496fa8561ad6f843b388",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m05_t0142.webp": {
+    "sha256": "1549b839b59e734982a675d6caf85e5c480f2a79c298a388bb5f99dff2d37220",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m06_t0149.webp": {
+    "sha256": "156c1404406e84a7c456150a745dab8669735e62b0e38ca996e70426c2f18cd1",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m07_t0220.webp": {
+    "sha256": "307856a044cd74ecc172b752260ec1dbeffc8a2fe821570049c4673d48cf83f5",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m08_t0486.webp": {
+    "sha256": "7f2a51dcdbd283b8a45c701550e8ca1be35ccb5c6ced20e4848a99ff86f347c0",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m09_t1986.webp": {
+    "sha256": "21d5daaa41736fb921f0bd7d4661a708f18c4cf60862f8a111d385515c8ec938",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss12/m10_t2766.webp": {
+    "sha256": "7ee19b04fe9843c5dfca540ba2fa837d694fa56b509704d63b27012887af5c0b",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss12; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss12.json",
+    "current": true
+  },
+  "proof/verify/ss15/m01_t0000.webp": {
+    "sha256": "74081ac8ee477b1f82ae26527d97aa1a329369cdc00e466bfc76b4311f2d3eab",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ss15/m02_t0030.webp": {
+    "sha256": "6110071a50da18ce9b6e60b1bc524667a9a6120262b122d3f9000e67c25db73f",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ss15/m03_t0064.webp": {
+    "sha256": "df6ab8a7d843f70cce8e6a54e1755c51ba3c8025d80a9c6f31c87e5a52295a5c",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ss15/m04_t0139.webp": {
+    "sha256": "ed473a0b9a60e00236de577633df3940a54aabb66698d06cce975b9e508f51c0",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ss15/m05_t0145.webp": {
+    "sha256": "f44634f824053465f68643c4665075290ddf68bb6c2996dd653746f2955ae037",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ss15/m06_t0221.webp": {
+    "sha256": "902ce2e9faa305f177e84cf252cdf218bc2f0ba035fca8c5d58c97e0acfbd05d",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ss15/m07_t0332.webp": {
+    "sha256": "067df76fd4f5392cfda573d0a9be6b9cb41a5263fd860b749a6d9ee26b1b6033",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ss15/m08_t0491.webp": {
+    "sha256": "c55215ec5861dace84ddfa383e1dec300512e2837ec6bc01610b9c00b7be5467",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ss15/m09_t0532.webp": {
+    "sha256": "ea005face84bb8ee1ac735d15964d742b32bd595b5e80618a6b59e47b07aa773",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ss15; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ss15.json",
+    "current": true
+  },
+  "proof/verify/ng25/m01_t0000.webp": {
+    "sha256": "a26d87f09f129040ad9fe2bac63fd9066923ceaf0450f025498e3595d7970e41",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
+  },
+  "proof/verify/ng25/m02_t0030.webp": {
+    "sha256": "12e89d8395dcb8a36fdd25d1c7ed2ee492e1e2d7972adf769ca050a5912043e2",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
+  },
+  "proof/verify/ng25/m03_t0071.webp": {
+    "sha256": "418927f98985ca419ffcee460e52181d183eab4e45e36025fea202a4c41c6d74",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
+  },
+  "proof/verify/ng25/m04_t0137.webp": {
+    "sha256": "002b449b1d02062f6dd734466bccfed95173931ef297df140c18415b13277d6f",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
+  },
+  "proof/verify/ng25/m05_t0147.webp": {
+    "sha256": "4615fcb10a74c38b450deb6fcdd84224cb964fca0a393c9cc4241569dc8feac9",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
+  },
+  "proof/verify/ng25/m06_t0203.webp": {
+    "sha256": "fd96e04d9c158cc0bb017e48366898d62097a81f1bcc0393662a42595562d47a",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
+  },
+  "proof/verify/ng25/m07_t0262.webp": {
+    "sha256": "23e9baec80dbb799503ccdd6c9aa8db2c9a50bec60bda67fb0ce6988ce76311c",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
+  },
+  "proof/verify/ng25/m08_t0420.webp": {
+    "sha256": "ad8aadd7987a0c2b0511287bae0c16a8af4da616b3cd0b4a460b918dc2bc88e5",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
+  },
+  "proof/verify/ng25/m09_t0516.webp": {
+    "sha256": "d8e265a329cc9ef64edbec3a1c9929419cc31038b236cd7fbaa805abcb448c68",
+    "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
+    "current": true
   }
 }
