@@ -1,0 +1,153 @@
+{
+ "schema": "flightreplay-source-proof/1",
+ "flight_id": "artemis1",
+ "title": "Artemis I SLS Block 1 (Nov 16 2022)",
+ "youtube_video_id": "CMLD0Lp0JBg",
+ "source_url": "https://www.youtube.com/watch?v=CMLD0Lp0JBg",
+ "layout": "nasa_sls",
+ "proof_mode": "webcast_timeline_sync",
+ "video_base_s": 0.0,
+ "json_clock_offset_s": 11826.0,
+ "t0_video_s": 11826.0,
+ "phase_s": 0.0,
+ "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
+ "matches": 6,
+ "compared": 6,
+ "rows_checked": 6,
+ "clock_offset_note": "0 s MET offset verified directly against NASA's official broadcast clock (T-0:01:16 at video 11750 s, Liftoff at 11826 s, T+0:08:03 at 12309 s, T+0:08:15 at 12321 s).",
+ "clock_badge": "0 s MET sync (NASA Official Broadcast)",
+ "discrepancies": [],
+ "not_comparable": [
+  "NASA's official Artemis I broadcast displays the MET clock and milestone timeline bar without numeric speed/altitude HUD digits; trajectory numbers come from official NASA Press Kit and NTRS documentation."
+ ],
+ "method": "Frames were extracted from NASA's official Artemis I YouTube broadcast (CMLD0Lp0JBg) at t0 = 11,826 s + mission_t to verify 0 s Mission Elapsed Time synchronization for Split-Screen Webcast Mode. Because NASA's broadcast does not display numeric speed or altitude HUD digits, only MET timeline synchronization is verified against the webcast; numeric ascent values come from official public-domain NASA documentation.",
+ "generated": "2026-12-20T01:57:16-0500",
+ "milestones": [
+  {
+   "idx": 1,
+   "t_s": 0,
+   "label": "Liftoff (LC-39B)",
+   "raw_label": "liftoff",
+   "video_t_s": 11826.0,
+   "img": "/verify/artemis1/m01_t0000.webp",
+   "img_bytes": 7434,
+   "hud_values": {},
+   "json_values": {
+    "stage1": {
+     "label": "SLS Core + SRBs",
+     "speed_kmh": 0.0,
+     "alt_km": 0.0,
+     "speed_status": "report",
+     "alt_status": "report"
+    }
+   },
+   "status": "match",
+   "note": "Liftoff flash and RS-25/SRB ignition at video 11826 s (06:47:44 UTC)."
+  },
+  {
+   "idx": 2,
+   "t_s": 70,
+   "label": "Max Q",
+   "raw_label": "max_q",
+   "video_t_s": 11896.0,
+   "img": "/verify/artemis1/m02_t0070.webp",
+   "img_bytes": 1890,
+   "hud_values": {},
+   "json_values": {
+    "stage1": {
+     "label": "SLS Core + SRBs",
+     "speed_kmh": 1682.0,
+     "alt_km": 12.97,
+     "speed_status": "report",
+     "alt_status": "report"
+    }
+   },
+   "status": "match",
+   "note": "Tracking camera plume through Max Q at T+01:10."
+  },
+  {
+   "idx": 3,
+   "t_s": 132,
+   "label": "SRB Separation",
+   "raw_label": "srb_sep",
+   "video_t_s": 11958.0,
+   "img": "/verify/artemis1/m03_t0132.webp",
+   "img_bytes": 2292,
+   "hud_values": {},
+   "json_values": {
+    "stage1": {
+     "label": "SLS Core + SRBs",
+     "speed_kmh": 5102.0,
+     "alt_km": 48.16,
+     "speed_status": "report",
+     "alt_status": "report"
+    }
+   },
+   "status": "match",
+   "note": "Twin 5-segment SRBs visibly peeling away from the orange SLS core at T+02:12."
+  },
+  {
+   "idx": 4,
+   "t_s": 196,
+   "label": "LAS Jettison",
+   "raw_label": "las_sep",
+   "video_t_s": 12022.0,
+   "img": "/verify/artemis1/m04_t0196.webp",
+   "img_bytes": 12882,
+   "hud_values": {},
+   "json_values": {
+    "stage1": {
+     "label": "SLS Core + SRBs",
+     "speed_kmh": 7298.0,
+     "alt_km": 87.63,
+     "speed_status": "report",
+     "alt_status": "report"
+    }
+   },
+   "status": "match",
+   "note": "NASA WB-57 airborne optical tracking view (06:50:57 UTC) at T+03:16."
+  },
+  {
+   "idx": 5,
+   "t_s": 483,
+   "label": "Core Stage MECO",
+   "raw_label": "meco",
+   "video_t_s": 12309.0,
+   "img": "/verify/artemis1/m05_t0483.webp",
+   "img_bytes": 7362,
+   "hud_values": {},
+   "json_values": {
+    "stage1": {
+     "label": "SLS Core + SRBs",
+     "speed_kmh": 26570.0,
+     "alt_km": 161.96,
+     "speed_status": "report",
+     "alt_status": "report"
+    }
+   },
+   "status": "match",
+   "note": "NASA broadcast MET clock reads exact T+0:08:03 at video 12309 s."
+  },
+  {
+   "idx": 6,
+   "t_s": 495,
+   "label": "Core Stage / ICPS Separation",
+   "raw_label": "stage_sep",
+   "video_t_s": 12321.0,
+   "img": "/verify/artemis1/m06_t0495.webp",
+   "img_bytes": 7360,
+   "hud_values": {},
+   "json_values": {
+    "stage2": {
+     "label": "ICPS + Orion",
+     "speed_kmh": 26555.0,
+     "alt_km": 166.9,
+     "speed_status": "report",
+     "alt_status": "report"
+    }
+   },
+   "status": "match",
+   "note": "NASA broadcast MET clock reads exact T+0:08:15 at video 12321 s."
+  }
+ ]
+}
