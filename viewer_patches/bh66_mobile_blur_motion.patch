@@ -1,0 +1,395 @@
+diff -u -r a/_headers b/_headers
+--- a/_headers	2026-12-19 22:41:55.542193899 -0500
++++ b/_headers	2026-12-19 22:41:55.542193899 -0500
+@@ -1,5 +1,5 @@
+ /*
+-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';
++  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';
+   X-Frame-Options: DENY
+   X-Content-Type-Options: nosniff
+   Referrer-Policy: no-referrer
+diff -u -r a/app.js b/app.js
+--- a/app.js	2026-12-19 22:41:55.530193870 -0500
++++ b/app.js	2026-12-19 22:41:55.530193870 -0500
+@@ -330,7 +330,13 @@
+ function positionToasts() {
+   const box = $('toasts');
+   if (!box) return;
+-  const minTop = headerBottomPx() + 6;
++  let minTop = headerBottomPx() + 6;
++  // BH-66: the permanent ALT x6 badge sits just under the header in GLOBE view; keep notices clear of it
++  const exB = $('globe-exag-badge');
++  if (exB && !exB.hidden) {
++    const br = exB.getBoundingClientRect();
++    if (br.height > 0) minTop = Math.max(minTop, Math.ceil(br.bottom) + 8);
++  }
+   const pctTop = Math.round(window.innerHeight * 0.14);
+   const callout = $('v10-callout');
+   let top = Math.max(minTop, pctTop);
+@@ -341,6 +347,8 @@
+   box.style.top = top + 'px';
+ }
+ 
++window.__frPositionToasts = positionToasts;
++
+ function isMobileViewport() {
+   return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+ }
+@@ -631,6 +639,60 @@
+   syncSheetState();
+ }
+ 
++const EXPLAIN_KEY = {
++  meco: 'MECO', seco: 'SECO', max_q: 'Max Q', peak_speed: 'peak speed', apogee: 'apogee',
++  stage_sep: 'stage separation', liftoff: 'liftoff',
++};
++function explainName(k) {
++  return EXPLAIN_KEY[k] || String(k || 'event').replace(/_/g, ' ');
++}
++function explainList(arr) {
++  const u = Array.from(new Set(arr));
++  if (u.length <= 1) return u.join('');
++  return u.slice(0, -1).join(', ') + ' and ' + u[u.length - 1];
++}
++
++// Plain-language explanation of the anomaly-check status, built only from the loaded anomaly record.
++function explainAnomalyStatus(an, flags, inc, F) {
++  const out = [];
++  if (an.status === 'local_csv') {
++    out.push('This replay was loaded from a CSV file in your browser. It was not compared against the published flights, so it carries no verification status.');
++    return out;
++  }
++  if (an.status === 'unavailable') {
++    out.push('This flight was not compared against other flights of the same rocket family, so it is neither verified nor flagged. The replay numbers are still read from the public webcast overlay.');
++    return out;
++  }
++  const nCmp = isNum(an.n_event_compared) ? an.n_event_compared : null;
++  if (flags.length) {
++    out.push(flags.length + ' measurement(s) differ from comparable flights of the same rocket family. This is a data and trajectory flag, not a statement that the mission failed.');
++  } else if (inc.length) {
++    out.push('Nothing looked wrong: no measurement was flagged as different from comparable flights.' +
++      (nCmp != null ? ' ' + nCmp + ' event comparison(s) were completed.' : ''));
++  } else {
++    out.push('Every baseline check ran and none found a difference from comparable flights of the same rocket family.');
++  }
++  if (inc.length) {
++    const ev = inc.filter((x) => x && x.kind === 'event');
++    const pr = inc.filter((x) => x && x.kind === 'profile');
++    const other = inc.length - ev.length - pr.length;
++    const lines = [];
++    if (ev.length) {
++      const names = ev.map((x) => explainName(x.key) + (x.vehicle ? ' (' + x.vehicle + ')' : ''));
++      lines.push(explainList(names) + ': the overlay data only gives a lower bound or has too few comparable flights, so no fair comparison is possible.');
++    }
++    for (const x of pr) {
++      const q = x.quantity === 'alt_km' ? 'altitude' : String(x.quantity || 'profile').replace(/_/g, ' ');
++      const span = isNum(x.t0) && isNum(x.t1) ? ' from ' + fmtClock(x.t0, false) + ' to ' + fmtClock(x.t1, false) : '';
++      lines.push((x.vehicle ? x.vehicle + ' ' : '') + q + span + ': partly modelled (filled in) rather than read from the webcast, so it is not checked against other flights.');
++    }
++    if (other > 0) lines.push(other + ' other check(s) could not be completed.');
++    out.push('Not assessed (' + inc.length + ' check' + (inc.length > 1 ? 's' : '') + '): ' + lines.join(' '));
++    if (!flags.length) out.push('So this is not a failure and it is not a full pass. It means the data was good enough to show, but not complete enough to call fully verified.');
++  }
++  return out;
++}
++
+ function renderProvPanel() {
+   if (!provPanel || !S.flight) return;
+   const F = S.flight;
+@@ -669,6 +731,24 @@
+ 
+   body.textContent = '';
+ 
++  // BH-66: plain-language "what this means" block first, so tapping the status badge answers the question directly
++  const explainParas = explainAnomalyStatus(an, flags, inc, F);
++  if (explainParas.length) {
++    const ex = document.createElement('div');
++    ex.className = 'prov-explain';
++    ex.setAttribute('data-status', statusLabel);
++    const eh = document.createElement('div');
++    eh.className = 'prov-explain-h';
++    eh.textContent = 'WHAT "' + statusLabel + '" MEANS';
++    ex.appendChild(eh);
++    for (const para of explainParas) {
++      const pp = document.createElement('p');
++      pp.textContent = para;
++      ex.appendChild(pp);
++    }
++    body.appendChild(ex);
++  }
++
+   const grid = document.createElement('div');
+   grid.className = 'prov-grid';
+   const addStat = (label, val) => {
+@@ -1486,6 +1566,7 @@
+   S.exag = x; globe.setExag(x); hud.setExag(x);
+   const exBadge = $('globe-exag-badge');
+   if (exBadge) exBadge.hidden = (S.camMode !== 'globe' || Math.abs(S.exag - 1) < 0.05);
++  positionToasts();
+ }
+ function cycleExag() {
+   const i = EXAGS.indexOf(S.exag);
+@@ -1514,6 +1595,7 @@
+   $('app').classList.toggle('sim-mode', m !== 'globe' && m !== 'free');
+   const exBadge = $('globe-exag-badge');
+   if (exBadge) exBadge.hidden = (m !== 'globe' || Math.abs(S.exag - 1) < 0.05);
++  positionToasts();
+   const seg = $('cam-seg');
+   if (seg) {
+     seg.querySelectorAll('button[data-cam]').forEach((b) => {
+@@ -1609,6 +1691,7 @@
+     active: activeVehicle(), follow: S.follow, intro: S.intro,
+   };
+   globe.update(snap);
++  snap.phase = globe.simInfo ? globe.simInfo.phase : null;
+   if (skyUi) skyUi.update();
+   hud.update(snap);
+   charts.update(S.t);
+diff -u -r a/globe.js b/globe.js
+--- a/globe.js	2026-12-19 22:41:55.530193870 -0500
++++ b/globe.js	2026-12-19 22:41:55.534193880 -0500
+@@ -220,9 +220,20 @@
+ const _e = new THREE.Vector3(), _n = new THREE.Vector3(), _fw = new THREE.Vector3(), _t = new THREE.Vector3();
+ const _tgt = new THREE.Vector3(), _up = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3();
+ const _c = new THREE.Vector3(), _look = new THREE.Vector3(), _v = new THREE.Vector3();
+-const _simPos = new THREE.Vector3(), _simNext = new THREE.Vector3(), _simCamTgt = new THREE.Vector3(), _simLookTgt = new THREE.Vector3(), _simUpTgt = new THREE.Vector3();
++const _shakeLook = new THREE.Vector3(), _simPos = new THREE.Vector3(), _simNext = new THREE.Vector3(), _simCamTgt = new THREE.Vector3(), _simLookTgt = new THREE.Vector3(), _simUpTgt = new THREE.Vector3();
+ const _skyCol = new THREE.Color(), _spaceCol = new THREE.Color(0x04060b), _twilightCol = new THREE.Color(0x0b1d45), _dayCol = new THREE.Color(0x2563a8);
+ 
++// BH-66: rig altitude (km) for the sim cameras from the render altitude (km, before exaggeration).
++// Slope is the exaggeration below SIM_ALT_KEEP_KM, blends smoothly to 1 by SIM_ALT_BLEND_KM, then stays 1.
++const SIM_ALT_KEEP_KM = 3, SIM_ALT_BLEND_KM = 7;
++function simRigAltKm(a, ex) {
++  if (a <= SIM_ALT_KEEP_KM) return ex * a;
++  const w = SIM_ALT_BLEND_KM - SIM_ALT_KEEP_KM;
++  const u = Math.min(1, (a - SIM_ALT_KEEP_KM) / w);
++  const g = u - u * u * u + 0.5 * u * u * u * u;
++  return ex * SIM_ALT_KEEP_KM + (a - SIM_ALT_KEEP_KM) + (ex - 1) * w * g;
++}
++
+ function occluded(cam, p) {
+   // true when the segment camera -> p passes through the Earth
+   const dx = p.x - cam.x, dy = p.y - cam.y, dz = p.z - cam.z;
+@@ -2757,9 +2768,20 @@
+     const separated = isFinite(F.stagingT) && t >= F.stagingT;
+     const isSimCam = !this._globeLike();
+ 
++    // BH-66: the globe views draw altitude exaggerated (x6 by default) so the arc is readable, but the sim rig
++    // (CHASE, ONBOARD, PAD) used the same exaggerated radius, which put the vehicle ~6x too high above the Earth
++    // at orbital altitudes and cut the apparent ground motion to a sixth of the real angular rate. Below
++    // SIM_ALT_KEEP_KM the climb stays exaggerated (pad recession and liftoff framing depend on it); above
++    // SIM_ALT_BLEND_KM the rig altitude advances 1:1 with the telemetry, with a smooth slope blend in between.
++    const exagK = Math.max(1, this.exag || 1);
+     const liftPos = (pos, out) => {
+       out.copy(pos);
+-      const r = out.length();
++      let r = out.length();
++      if (exagK > 1.001 && r > 1 + 1e-9) {
++        const hE = simRigAltKm((r - 1) * R_KM / exagK, exagK);
++        out.multiplyScalar((1 + hE / R_KM) / r);
++        r = out.length();
++      }
+       if (r < 1.00014 && r > 1e-6) out.multiplyScalar(1.00014 / r);
+       return out;
+     };
+@@ -3177,17 +3199,23 @@
+     } else {
+       cam.position.copy(this.simCamPos);
+       // Gentle, damped procedural camera micro-vibration in Chase & Onboard proportional to thrust + Max-Q
++      // BH-66: the shake is engine and airflow buffeting, so it fades out with air density (gone by 75 km, where
++      // there is no airflow and the old thrust term made the whole Earth sway behind a steady vehicle), and the
++      // look target moves with the camera (a rigid mount shift) so the background never swings.
++      _shakeLook.copy(this.simCamLook);
+       if (s.playing && (this.camMode === 'chase' || this.camMode === 'onboard')) {
++        const airFade = 1 - smooth(30, 75, altKm);
+         const qShake = isNum(qKpa) ? smooth(14, 36, qKpa) * 0.65 : 0;
+-        const amp = (activeTp.thrust * 0.55 + qShake) * activeH * (this.camMode === 'onboard' ? 0.0045 : 0.0065);
++        const amp = (activeTp.thrust * 0.55 * airFade + qShake) * activeH * (this.camMode === 'onboard' ? 0.0045 : 0.0065);
+         if (amp > 1e-8) {
+           const sx = (Math.sin(wall * 37.3) + 0.5 * Math.sin(wall * 83.1)) * amp;
+           const sy = (Math.cos(wall * 43.7) + 0.5 * Math.sin(wall * 71.9)) * amp;
+           cam.position.addScaledVector(activeAtt.right, sx).addScaledVector(activeAtt.up, sy);
++          _shakeLook.addScaledVector(activeAtt.right, sx).addScaledVector(activeAtt.up, sy);
+         }
+       }
+       cam.up.copy(this.simCamUp);
+-      cam.lookAt(this.simCamLook);
++      cam.lookAt(_shakeLook);
+       this._applyUserDrag(cam, activeAtt);
+     }
+ 
+@@ -3342,8 +3370,19 @@
+       this.cloudMat.uniforms.uTime.value = wall * 0.08;
+     }
+     const isGlobe = this._globeLike();
+-    if (this.graticuleLines) this.graticuleLines.visible = isGlobe;
+-    if (this.coastLines) this.coastLines.visible = isGlobe;
++    // BH-66: above ~35 km the CHASE and ONBOARD views have no near reference, so the real coastlines and the
++    // 10 degree lat/lon graticule fade in (full by ~80 km). They are fixed to the Earth, so their drift under the
++    // vehicle is the true ground motion, and they sit at Earth scale so they never jitter against the surface.
++    const simAltRef = (!isGlobe && (this.camMode === 'chase' || this.camMode === 'onboard') && this.simInfo)
++      ? smooth(35, 80, this.simInfo.altKm || 0) : 0;
++    if (this.graticuleLines) {
++      this.graticuleLines.visible = isGlobe || simAltRef > 0.01;
++      this.graticuleLines.material.opacity = isGlobe ? 0.09 : 0.16 * simAltRef;
++    }
++    if (this.coastLines) {
++      this.coastLines.visible = isGlobe || simAltRef > 0.01;
++      this.coastLines.material.opacity = isGlobe ? 0.16 : 0.42 * simAltRef;
++    }
+ 
+     // atmosphere: dim the limb shell slightly when camera is right on the pad
+     this.uAtmo.value = 0.35 + 0.65 * smooth(0.008, 0.18, cam.position.length() - 1);
+diff -u -r a/hud.js b/hud.js
+--- a/hud.js	2026-12-19 22:41:55.534193880 -0500
++++ b/hud.js	2026-12-19 22:41:55.534193880 -0500
+@@ -605,6 +605,12 @@
+     } else if (now && now.veh && now.veh.role === 'first' && F.upper && t > now.veh.t1 + 60 && t - now.t > 120) {
+       capNow = 'UPPER STAGE CRUISE';
+     }
++    // BH-66: an event caption older than 30 s is replaced by the active vehicle's live phase, so a long burn or coast
++    // does not keep announcing a stage event from minutes ago (for example HOT STAGING at T+5:20).
++    if (now && !now.quiet && t - now.t > 30 && snap.phase && t < F.tEnd - 0.5 &&
++        capNow === now.title && !/^(STANDBY|PRE-LAUNCH|IGNITION|LIFTOFF)$/.test(snap.phase)) {
++      capNow = snap.phase;
++    }
+     this._text('capNow', $('cap-now'), capNow);
+     this._text('capNext', $('cap-next'), next ? 'NEXT: ' + next.short + ' ' + fmtClock(next.t, false) : '');
+ 
+@@ -743,6 +749,7 @@
+     el.style.setProperty('--c', color || '#54c7ff');
+     el.innerHTML = '<b>' + esc(title) + '</b>' + (detail ? '<span>' + esc(detail) + '</span>' : '');
+     box.appendChild(el);
++    if (typeof window.__frPositionToasts === 'function') window.__frPositionToasts();
+     this.toasts.push({ el, born: isNum(wall) ? wall : this.wall, key: '' });
+   }
+ 
+diff -u -r a/index.html b/index.html
+--- a/index.html	2026-12-19 22:41:55.534193880 -0500
++++ b/index.html	2026-12-19 22:41:55.534193880 -0500
+@@ -69,6 +69,7 @@
+   <div id="stage"></div>
+   <div id="shade"></div>
+   <div id="labels"></div>
++  <div id="sheet-scrim" class="sheet-scrim" hidden></div>
+ 
+   <div id="top-header">
+   <header id="titleblock">
+@@ -272,7 +273,6 @@
+ </script>
+ <script type="module" src="app.js"></script>
+ <div id="sky-labels" aria-hidden="true"></div>
+-<div id="sheet-scrim" class="sheet-scrim" hidden></div>
+ <div id="more-pop" class="v9-pop glass more-pop" role="dialog" aria-label="More tools and links" hidden>
+   <div class="v9-pop-head">
+     <div class="v9-pop-title">MORE TOOLS</div>
+diff -u -r a/readout.css b/readout.css
+--- a/readout.css	2026-12-19 22:41:55.538193890 -0500
++++ b/readout.css	2026-12-19 22:41:55.538193890 -0500
+@@ -52,11 +52,14 @@
+     right: 0;
+     bottom: 0;
+     width: auto;
+-    max-height: min(52dvh, 360px) !important;
++    max-height: min(calc(100dvh - var(--topbar-bottom, 170px) - 8px), 520px) !important;
+     border-radius: 14px 14px 0 0;
+     z-index: 60;
+-    padding: 12px 14px max(14px, env(safe-area-inset-bottom));
++    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+     box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.55);
++    background: rgba(8, 13, 23, 0.985);
++    -webkit-backdrop-filter: none;
++    backdrop-filter: none;
+   }
+   .ev-panel .ev-close {
+     width: 32px;
+@@ -65,13 +68,11 @@
+     font-size: 18px;
+   }
+   .ev-panel .ev-list {
+-    padding-bottom: 18px;
+-    mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent 100%);
+-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent 100%);
++    padding-bottom: 26px;
+   }
+   .ev-panel .ev-item {
+-    padding: 7px 8px;
+-    min-height: 34px;
++    padding: 6px 8px;
++    min-height: 32px;
+     align-items: center;
+   }
+ }
+diff -u -r a/style.css b/style.css
+--- a/style.css	2026-12-19 22:41:55.538193890 -0500
++++ b/style.css	2026-12-19 22:41:55.538193890 -0500
+@@ -1353,8 +1353,9 @@
+   position: fixed;
+   inset: 0;
+   z-index: 55;
+-  background: rgba(0, 0, 0, 0.44);
+-  backdrop-filter: blur(2px);
++  background: rgba(0, 0, 0, 0.5);
++  /* BH-66: no backdrop-filter here. The scrim lives inside #app (same stacking context as the Events, Provenance,
++     Export and Imagery sheets) and sits below every sheet; a blur on it would soften the WebGL scene only. */
+ }
+ .sheet-scrim[hidden] { display: none !important; }
+ 
+@@ -1463,13 +1464,21 @@
+     top: auto !important;
+     width: auto !important;
+     max-width: none !important;
+-    max-height: min(52dvh, 360px) !important;
++    max-height: min(calc(100dvh - var(--topbar-bottom, 170px) - 8px), 520px) !important;
+     overflow-y: auto;
++    overscroll-behavior: contain;
+     border-radius: 14px 14px 0 0 !important;
+     z-index: 60 !important;
+-    padding: 12px 14px max(14px, env(safe-area-inset-bottom)) !important;
++    /* generous bottom scroll padding so the last row is never flush with the screen edge */
++    padding: 10px 14px calc(30px + env(safe-area-inset-bottom)) !important;
+     box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.55);
++    /* BH-66: opaque sheet, no backdrop blur (blur over the WebGL canvas softens text on Android Chromium) */
++    background: rgba(8, 13, 23, 0.985) !important;
++    -webkit-backdrop-filter: none !important;
++    backdrop-filter: none !important;
+   }
++  .v9-pop .v9-row { padding: 3px 0; }
++  .v9-pop .v9-pop-title.v9-sub { margin-top: 7px; }
+   .more-close {
+     width: 32px;
+     height: 32px;
+@@ -1479,6 +1488,7 @@
+ 
+   /* While any sheet is open, hide zoom, deck, and VR so nothing bleeds through */
+   #app.sheet-open #deck,
++  #app.sheet-open #timeline,
+   #app.sheet-open #vr-btn,
+   body:has(#app.sheet-open) #zoom-ctl {
+     visibility: hidden !important;
+@@ -1523,3 +1533,25 @@
+     text-overflow: ellipsis;
+   }
+ }
++
++/* BH-66: plain-language status explanation at the top of the provenance panel */
++.prov-explain {
++  margin: 0 0 10px;
++  padding: 9px 11px 6px;
++  border-radius: 8px;
++  background: rgba(255, 176, 58, 0.09);
++  border: 1px solid rgba(255, 176, 58, 0.32);
++  color: #eef5ff;
++}
++.prov-explain-h {
++  font-size: 10px;
++  font-weight: 700;
++  letter-spacing: 0.12em;
++  color: #ffd27a;
++  margin-bottom: 5px;
++}
++.prov-explain p {
++  margin: 0 0 6px;
++  font-size: 12.5px;
++  line-height: 1.5;
++}
