@@ -14,3 +14,5 @@ Note: the old timeline already had pad from T-5 to T+32.3. The mismatch Erik saw
 Verification: verify_autocam.py seeks 0.6 s after and 0.8 s before every cue and checks the AUTO CAM caption. Local run: 21 of 21 checks ok, 0 page errors (local_verify_ss15.json). Swiftshader renders slowly, so the script waits up to 15 s per seek for the caption.
 
 Files: shot_cuts.py, verify_autocam.py, verify_ss15.json, cuts_ss15_thr022.json, local_verify_ss15.json.
+
+Live check (flightreplay.org, after BH-76 deploy at about 13:50 ET): 21 of 21 ok, 0 page errors (live_verify_ss15.json). Live CSP blocks string eval, so verify_autocam.py polls with function evaluate instead of wait_for_function strings.

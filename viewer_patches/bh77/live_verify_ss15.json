@@ -1,0 +1,132 @@
+{
+ "errors": [],
+ "checks": [
+  {
+   "t": -9.4,
+   "want": "pad",
+   "caption": "AUTO CAM: PAD (fixed pad camera, liftoff)",
+   "ok": true
+  },
+  {
+   "t": 6.4,
+   "want": "chase",
+   "caption": "AUTO CAM: CHASE (aerial tracking shot of climbing Starship)",
+   "ok": true
+  },
+  {
+   "t": 5.0,
+   "want": "pad",
+   "caption": "AUTO CAM: PAD (fixed pad camera, liftoff)",
+   "ok": true
+  },
+  {
+   "t": 32.9,
+   "want": "onboard",
+   "caption": "AUTO CAM: ONBOARD (ship onboard camera)",
+   "ok": true
+  },
+  {
+   "t": 31.5,
+   "want": "chase",
+   "caption": "AUTO CAM: CHASE (aerial tracking shot of climbing Starship)",
+   "ok": true
+  },
+  {
+   "t": 62.8,
+   "want": "chase",
+   "caption": "AUTO CAM: CHASE (aerial tracking shot of climbing Starship)",
+   "ok": true
+  },
+  {
+   "t": 61.4,
+   "want": "onboard",
+   "caption": "AUTO CAM: ONBOARD (ship onboard camera)",
+   "ok": true
+  },
+  {
+   "t": 92.1,
+   "want": "onboard",
+   "caption": "AUTO CAM: ONBOARD (ship onboard camera)",
+   "ok": true
+  },
+  {
+   "t": 90.7,
+   "want": "chase",
+   "caption": "AUTO CAM: CHASE (long lens tracking of ship flame)",
+   "ok": true
+  },
+  {
+   "t": 207.4,
+   "want": "globe",
+   "caption": "AUTO CAM: GLOBE (dual-stage webcast)",
+   "ok": true
+  },
+  {
+   "t": 206.0,
+   "want": "onboard",
+   "caption": "AUTO CAM: ONBOARD (ship onboard camera)",
+   "ok": true
+  },
+  {
+   "t": 369.0,
+   "want": "chase",
+   "caption": "AUTO CAM: CHASE (booster return wide tracking)",
+   "ok": true
+  },
+  {
+   "t": 367.6,
+   "want": "globe",
+   "caption": "AUTO CAM: GLOBE (dual-stage webcast)",
+   "ok": true
+  },
+  {
+   "t": 379.4,
+   "want": "pad",
+   "caption": "AUTO CAM: PAD (ground close tracking of booster landing)",
+   "ok": true
+  },
+  {
+   "t": 378.0,
+   "want": "chase",
+   "caption": "AUTO CAM: CHASE (booster return wide tracking)",
+   "ok": true
+  },
+  {
+   "t": 404.9,
+   "want": "onboard",
+   "caption": "AUTO CAM: ONBOARD (ship onboard camera)",
+   "ok": true
+  },
+  {
+   "t": 403.5,
+   "want": "pad",
+   "caption": "AUTO CAM: PAD (ground close tracking of booster landing)",
+   "ok": true
+  },
+  {
+   "t": 409.0,
+   "want": "chase",
+   "caption": "AUTO CAM: CHASE (wide shot of booster splashdown)",
+   "ok": true
+  },
+  {
+   "t": 407.6,
+   "want": "onboard",
+   "caption": "AUTO CAM: ONBOARD (ship onboard camera)",
+   "ok": true
+  },
+  {
+   "t": 413.9,
+   "want": "onboard",
+   "caption": "AUTO CAM: ONBOARD (ship onboard camera)",
+   "ok": true
+  },
+  {
+   "t": 412.5,
+   "want": "chase",
+   "caption": "AUTO CAM: CHASE (wide shot of booster splashdown)",
+   "ok": true
+  }
+ ],
+ "all_ok": true
+}

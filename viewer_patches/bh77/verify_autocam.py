@@ -9,7 +9,16 @@ with sync_playwright() as pw:
     p = b.new_context(viewport={"width":1440,"height":900}).new_page()
     p.on("pageerror", lambda e: res['errors'].append(str(e)))
     p.goto(f"{BASE}/?flight={FID}&split=1", wait_until="domcontentloaded", timeout=90000)
-    p.wait_for_function("(()=>{try{return !!(window.__fr && window.__fr.state().ready && window.__fr.globe)}catch(e){return false}})()", timeout=180000)
+    import time
+    def poll(js, arg=None, timeout=180):
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                if p.evaluate(js, arg) if arg is not None else p.evaluate(js): return True
+            except Exception: pass
+            p.wait_for_timeout(300)
+        return False
+    poll("() => { try { return !!(window.__fr && window.__fr.state().ready && window.__fr.globe); } catch (e) { return false; } }")
     p.wait_for_timeout(4000)
     p.evaluate("window.__fr.pause()")
     print('autocam on:', p.evaluate("document.querySelector('#proof-autocam') && document.querySelector('#proof-autocam').getAttribute('aria-pressed')"))
@@ -18,10 +27,7 @@ with sync_playwright() as pw:
             t = c['t'] + dt
             if want is None: continue
             p.evaluate(f"window.__fr.seek({t})")
-            try:
-                p.wait_for_function("w => { const e = document.querySelector('#proof-autocap'); return e && e.textContent.startsWith('AUTO CAM: ' + w); }", arg=want.upper(), timeout=15000)
-            except Exception:
-                pass
+            poll("w => { const e = document.querySelector('#proof-autocap'); return !!e && e.textContent.startsWith('AUTO CAM: ' + w); }", want.upper(), 15)
             cap = p.evaluate("(document.querySelector('#proof-autocap')||{}).textContent")
             ok = isinstance(cap, str) and cap.startswith('AUTO CAM: ' + want.upper())
             res['checks'].append({'t': round(t, 2), 'want': want, 'caption': cap, 'ok': ok})
