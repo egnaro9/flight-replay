@@ -1,0 +1,190 @@
+/* BH-64: Source Proof panel, desktop panel chrome (minimize, drag), REPLAY COMPLETE card close button.
+   Everything that changes layout is gated to min-width 769px; the phone layout (<= 768px) keeps its bottom sheets. */
+
+/* ---------- panel chrome (desktop only) ---------- */
+.pm-min {
+  border: 1px solid rgba(150, 185, 255, 0.25); border-radius: 4px; background: rgba(255, 255, 255, 0.06);
+  color: #dbe7f8; width: 22px; height: 22px; line-height: 18px; text-align: center; cursor: pointer;
+  font: 600 14px/1 sans-serif; padding: 0; flex-shrink: 0; pointer-events: auto;
+}
+.pm-min:hover { background: rgba(150, 185, 255, 0.22); color: #ffffff; }
+@media (max-width: 768px) {
+  .pm-min { display: none !important; }
+}
+@media (min-width: 769px) {
+  .pm-panel { translate: var(--pm-dx, 0px) var(--pm-dy, 0px); }
+  .pm-head { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; pointer-events: auto; }
+  .pm-dragging .pm-head { cursor: grabbing; }
+  .pm-dragging { transition: none !important; }
+  .pm-head .pm-min { margin-left: 8px; }
+  #v10-navball .v10-nb-head { gap: 8px; }
+  #v10-navball .v10-nb-head .v10-nb-tag { margin-left: auto; }
+  #v10-navball.pm-collapsed .v10-nb-body { display: none; }
+  #charts.pm-collapsed { bottom: auto; height: auto; }
+  #charts.pm-collapsed #charts-body, #charts.pm-collapsed .ch-axis { display: none; }
+  #charts.pm-collapsed .ch-top { padding-bottom: 0; }
+  .ev-panel.pm-collapsed .ev-list, .ev-panel.pm-collapsed .ev-info { display: none; }
+  .ev-panel.pm-collapsed .ev-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+  .ev-panel.pm-collapsed { max-height: none !important; overflow: visible; }
+  .proof-panel.pm-collapsed .proof-body { display: none; }
+  .proof-panel.pm-collapsed { max-height: none !important; overflow: visible; }
+  .proof-panel.pm-collapsed .proof-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+  body:has(#app.clean) .proof-panel { display: none; }
+}
+
+/* ---------- Desktop: EVENTS docks under NAVBALL (position is set from JS) ---------- */
+@media (min-width: 769px) {
+  .ev-panel.ev-docked { left: var(--ev-left, 16px); right: auto; width: 262px; z-index: 17; }
+}
+
+/* ---------- REPLAY COMPLETE card ---------- */
+#endcard { z-index: 32; }
+@media (min-width: 769px) {
+  #app #endcard { left: var(--ec-left, 50%); width: var(--ec-w, min(820px, 88vw)); top: var(--ec-top, 17%); padding: 16px 20px 14px; }
+  #app #endcard .ec-grid { margin-top: 12px; row-gap: 10px; }
+  #app #endcard .ec-v { font-size: clamp(18px, 1.5vw, 26px); }
+  #app #endcard .ec-foot { margin-top: 12px; }
+  #app.clean #endcard { left: var(--pad); top: 190px; width: min(300px, 34vw); padding: 13px 16px 10px; }
+}
+.ec-close {
+  position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 0;
+  border: 1px solid rgba(150, 185, 255, 0.28); border-radius: 6px; background: rgba(255, 255, 255, 0.06);
+  color: #dbe7f8; font: 600 16px/1 sans-serif; cursor: pointer; z-index: 2;
+}
+.ec-close:hover { background: rgba(150, 185, 255, 0.24); color: #fff; }
+#endcard h2 { padding-right: 32px; }
+
+/* ---------- zoom controls: sit left of the open charts panel (position is set from JS) ---------- */
+@media (min-width: 769px) {
+  html body:has(#app) #zoom-ctl.zc-beside { right: var(--zc-right, 306px); bottom: auto !important; top: var(--zc-top, auto); left: auto; }
+}
+
+/* ---------- Source Proof panel ---------- */
+.proof-panel {
+  position: fixed; top: 96px; right: 12px; width: 440px; max-height: 70vh; overflow: auto; z-index: 50;
+  padding: 10px 12px 12px; border: 1px solid rgba(150, 185, 255, 0.25); border-radius: 8px;
+  background: rgba(6, 9, 16, 0.96); color: #c9d6ea; font: 11px/1.5 "JetBrains Mono", "SF Mono", Consolas, Menlo, monospace;
+  pointer-events: auto; -webkit-user-select: text; user-select: text; overscroll-behavior: contain;
+}
+.proof-panel[hidden] { display: none; }
+.proof-head { display: flex; align-items: center; gap: 8px; color: #ffffff; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid rgba(150, 185, 255, 0.16); }
+.proof-title { font-weight: 700; letter-spacing: 0.14em; color: #9ec5ff; white-space: nowrap; }
+.proof-sub { color: #8696b0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.proof-panel .proof-close {
+  border: 1px solid rgba(150, 185, 255, 0.25); border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: #dbe7f8;
+  width: 22px; height: 22px; line-height: 18px; text-align: center; cursor: pointer; font: 600 14px/1 sans-serif; padding: 0; flex-shrink: 0;
+}
+.proof-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.proof-badge { border: 1px solid rgba(150, 185, 255, 0.3); border-radius: 4px; padding: 2px 7px; font-size: 10px; letter-spacing: 0.06em; color: #dbe7f8; background: rgba(150, 185, 255, 0.08); }
+.proof-badge.ok { border-color: rgba(96, 220, 150, 0.6); color: #aef0c8; background: rgba(96, 220, 150, 0.1); }
+.proof-badge.warn { border-color: rgba(255, 190, 74, 0.6); color: #ffd58a; background: rgba(255, 190, 74, 0.1); }
+.proof-badge.pending { border-color: rgba(255, 190, 74, 0.5); color: #ffd58a; }
+.proof-disclaimer { margin: 0 0 8px; color: #9fb0c8; font-size: 10.5px; line-height: 1.5; }
+.proof-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.proof-tab { flex: 1; height: 28px; font-size: 10px; letter-spacing: 0.08em; }
+.proof-tab.on { border-color: rgba(84, 199, 255, 0.9); background: rgba(84, 199, 255, 0.22); color: #fff; }
+.proof-note { margin: 0 0 8px; color: #b8c6dc; overflow-wrap: anywhere; }
+.proof-note a, .proof-vstatus a { color: #7cc7ff; }
+.proof-method { color: #8696b0; font-size: 10px; }
+.proof-list { display: flex; flex-direction: column; gap: 8px; }
+.proof-row { border: 1px solid rgba(150, 185, 255, 0.16); border-radius: 6px; padding: 6px; background: rgba(255, 255, 255, 0.03); }
+.proof-img { display: block; width: 100%; height: auto; border-radius: 4px; background: #0a0f1a; margin-bottom: 6px; aspect-ratio: 1100 / 200; object-fit: contain; }
+.proof-row-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; color: #fff; }
+.proof-lbl { color: #9fb0c8; }
+.proof-chip { margin-left: auto; font-size: 9px; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 3px; border: 1px solid rgba(150, 185, 255, 0.3); }
+.proof-chip-match { color: #aef0c8; border-color: rgba(96, 220, 150, 0.6); }
+.proof-chip-discrepancy, .proof-chip-json_gap { color: #ffd58a; border-color: rgba(255, 190, 74, 0.6); }
+.proof-chip-partial, .proof-chip-not_compared { color: #b8c6dc; }
+.proof-vals { color: #dbe7f8; }
+.proof-diff { color: #ffd58a; font-size: 10.5px; overflow-wrap: anywhere; }
+.proof-jump { margin-top: 6px; height: 26px; font-size: 10px; letter-spacing: 0.06em; }
+.proof-disc { margin: 8px 0; color: #b8c6dc; }
+.proof-disc summary { cursor: pointer; color: #dbe7f8; }
+.proof-disc ul { margin: 4px 0 0; padding-left: 16px; }
+.proof-disc li { margin-bottom: 3px; overflow-wrap: anywhere; }
+.proof-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #05080f; border: 1px solid rgba(150, 185, 255, 0.16); border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+.proof-yt, .proof-localvid { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.proof-vstatus { color: #9fb0c8; font-size: 10.5px; min-height: 30px; margin-bottom: 6px; overflow-wrap: anywhere; }
+.proof-vctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.proof-vctl .btn { height: 26px; font-size: 10px; letter-spacing: 0.04em; }
+.proof-chk { display: inline-flex; align-items: center; gap: 4px; color: #dbe7f8; cursor: pointer; }
+.proof-fine { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #b8c6dc; }
+.proof-fine input[type="range"] { flex: 1; min-width: 80px; }
+.proof-fine output { min-width: 62px; text-align: right; color: #fff; }
+.proof-fine .btn { height: 24px; min-width: 28px; padding: 0 6px; }
+.proof-local { border-top: 1px solid rgba(150, 185, 255, 0.16); padding-top: 8px; margin-top: 4px; }
+.proof-local-h { color: #9ec5ff; font-size: 10px; letter-spacing: 0.1em; margin-bottom: 6px; }
+.proof-local-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; color: #b8c6dc; }
+.proof-local-row input[type="number"] { width: 90px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(150, 185, 255, 0.25); color: #fff; border-radius: 4px; padding: 3px 6px; font: inherit; }
+.proof-local-row input[type="file"] { max-width: 100%; color: #b8c6dc; font: inherit; }
+.proof-local-row .btn { height: 26px; font-size: 10px; }
+#btn-proof.has-proof { border-color: rgba(96, 220, 150, 0.55); }
+body:has(#app.clean) .proof-panel, #app.clean #btn-proof { display: none; }
+
+/* ---------- phones: Source Proof uses the same bottom sheet as the other panels ---------- */
+@media (max-width: 768px) {
+  .proof-panel {
+    position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+    width: auto !important; max-width: none !important;
+    max-height: min(calc(100dvh - var(--topbar-bottom, 170px) - 8px), 520px) !important;
+    overflow-y: auto; border-radius: 14px 14px 0 0 !important; z-index: 60 !important;
+    padding: 10px 14px calc(30px + env(safe-area-inset-bottom)) !important;
+    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.55);
+    background: rgba(8, 13, 23, 0.985) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .proof-panel .proof-close { width: 32px; height: 32px; line-height: 28px; font-size: 18px; }
+  .proof-jump { height: 34px; }
+  .ec-close { width: 32px; height: 32px; }
+}
+
+/* ---------- Report accuracy form (BH-71): compact inline form in the Source Proof panel and on the REPLAY COMPLETE card ---------- */
+.fb-form {
+  scroll-margin-top: 10px;
+  margin: 0 0 8px; padding: 8px 10px; border: 1px solid rgba(150, 185, 255, 0.3); border-radius: 6px;
+  background: rgba(150, 185, 255, 0.07); color: #c9d6ea; font: 10.5px/1.45 "JetBrains Mono", "SF Mono", Consolas, Menlo, monospace;
+  text-align: left; letter-spacing: 0; text-transform: none; position: relative;
+}
+.fb-form[hidden] { display: none !important; }
+.fb-ctx { color: #ffffff; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-bottom: 3px; }
+.fb-intent { margin: 0 0 6px; color: #8fa2c0; font-size: 10px; }
+.fb-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.fb-pill { height: 24px; padding: 0 9px; border-radius: 12px; font-size: 10px; letter-spacing: 0.02em; white-space: nowrap; }
+.fb-pill.on { border-color: rgba(96, 220, 150, 0.85); background: rgba(96, 220, 150, 0.24); color: #ffffff; }
+.fb-note {
+  display: block; width: 100%; box-sizing: border-box; min-height: 40px; max-height: 120px; resize: vertical; padding: 5px 7px;
+  border: 1px solid rgba(150, 185, 255, 0.3); border-radius: 4px; background: rgba(0, 0, 0, 0.4); color: #e8f0fc; font-size: 12px; line-height: 1.4; font-family: inherit;
+}
+.fb-note::placeholder { color: #6f819e; }
+.fb-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.fb-send { height: 26px; padding: 0 12px; font-weight: 700; letter-spacing: 0.06em; border-color: rgba(96, 220, 150, 0.7); }
+.fb-send:disabled { opacity: 0.4; cursor: not-allowed; }
+.fb-issue { color: #9ec5ff; font-size: 10px; text-decoration: underline; }
+.fb-cancel { margin-left: auto; height: 22px; padding: 0 8px; font-size: 9.5px; }
+.fb-status { margin-top: 5px; font-size: 10.5px; }
+.fb-status:empty { display: none; }
+.fb-status.ok { color: #aef0c8; font-weight: 600; }
+.fb-status.err { color: #ffb4a8; }
+.fb-sent .fb-pills, .fb-sent .fb-note, .fb-sent .fb-intent { display: none; }
+@media (pointer: coarse) { .fb-note { font-size: 16px; } }
+#proof-report.on { border-color: rgba(96, 220, 150, 0.8); background: rgba(96, 220, 150, 0.22); color: #ffffff; }
+.ec-actions { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.ec-report { white-space: nowrap; }
+#endcard .ec-foot { flex-wrap: wrap; row-gap: 8px; }
+.ec-report.on { border-color: rgba(96, 220, 150, 0.8); background: rgba(96, 220, 150, 0.2); }
+#endcard .ec-fb { margin: 12px 0 0; }
+
+@media (max-width: 768px) { body.ec-fb-open #zoom-ctl { visibility: hidden; } }
+
+/* ---------- Collapsible DETAILS drawer (BH-73) ---------- */
+.proof-details-drawer { margin-top: 8px; border-top: 1px solid rgba(150, 185, 255, 0.16); padding-top: 8px; }
+.proof-details-btn {
+  list-style: none; display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px; font-size: 10px; letter-spacing: 0.08em; cursor: pointer;
+}
+.proof-details-btn::-webkit-details-marker { display: none; }
+.proof-details-btn::before { content: '+'; font-weight: 700; color: #9ec5ff; }
+.proof-details-drawer[open] > .proof-details-btn::before { content: '-'; }
+.proof-details-meta { margin-top: 8px; }
+.proof-details-vid:empty { display: none; }
