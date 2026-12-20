@@ -1,0 +1,10 @@
+H0 pointer outside video pane {"open": false, "topBarOpacity": "0", "bottomBarOpacity": "0", "catchPointerEvents": "auto", "centerHit": "DIV#proof-controls-catch"}
+H1 mouse moved over center of video pane {"open": true, "topBarOpacity": "1", "bottomBarOpacity": "1", "catchPointerEvents": "none", "centerHit": "IFRAME#proof-yt"}
+H2 idle about 4 s {"open": true, "topBarOpacity": "1", "bottomBarOpacity": "1", "catchPointerEvents": "none", "centerHit": "IFRAME#proof-yt"}
+H3 hover bottom edge {"open": true, "topBarOpacity": "1", "bottomBarOpacity": "1", "catchPointerEvents": "none", "centerHit": "IFRAME#proof-yt"}
+H4 pointer left the panel {"open": false, "topBarOpacity": "0", "bottomBarOpacity": "0", "catchPointerEvents": "auto", "centerHit": "DIV#proof-controls-catch"}
+H5 hover top edge {"open": true, "topBarOpacity": "1", "bottomBarOpacity": "1", "catchPointerEvents": "none", "centerHit": "IFRAME#proof-yt"}
+A0 audio button in split view {"display": "flex", "w": 72, "h": 26, "text": "AUDIO OFF", "hit": "btn-audio", "splitProof": true}
+A1 audio after click AUDIO ON
+A2 audio after second click AUDIO OFF
+ERRORS 0 []

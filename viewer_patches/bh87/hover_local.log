@@ -1,0 +1,7 @@
+start {"fill": true, "open": false, "headOpacity": "0", "barOpacity": "0", "catchPE": "auto", "catchDisplay": "block", "centerHit": "proof-controls-catch<DIV", "media": "IFRAME", "url": "?proof=1&split=1"}
+after move over video center {"fill": true, "open": false, "headOpacity": "0", "barOpacity": "0", "catchPE": "auto", "catchDisplay": "block", "centerHit": "proof-controls-catch<DIV", "media": "IFRAME", "url": "?proof=1&split=1"}
+idle 1.5s later {"fill": true, "open": false, "headOpacity": "0", "barOpacity": "0", "catchPE": "auto", "catchDisplay": "block", "centerHit": "proof-controls-catch<DIV", "media": "IFRAME", "url": "?proof=1&split=1"}
+after hover bottom edge {"fill": true, "open": true, "headOpacity": "0", "barOpacity": "0", "catchPE": "none", "catchDisplay": "block", "centerHit": "proof-yt<IFRAME", "media": "IFRAME", "url": "?proof=1&split=1"}
+left panel {"fill": true, "open": false, "headOpacity": "0", "barOpacity": "0", "catchPE": "auto", "catchDisplay": "block", "centerHit": "proof-controls-catch<DIV", "media": "IFRAME", "url": "?proof=1&split=1"}
+after hover top edge {"fill": true, "open": true, "headOpacity": "0", "barOpacity": "0", "catchPE": "none", "catchDisplay": "block", "centerHit": "proof-yt<IFRAME", "media": "IFRAME", "url": "?proof=1&split=1"}
+ERRORS 2 ['console:Failed to load resource: the server responded with a status of 429 ()', 'console:Failed to load resource: the server responded with a status of 403 ()']

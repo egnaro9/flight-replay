@@ -1,0 +1,15 @@
+A0 default load {"url": "/", "open": false, "split": false, "flight": null, "cam": "chase"}
+A1 click PROOF {"url": "/?proof=1&split=1", "open": true, "split": true, "flight": "ss15", "cam": "chase"}
+A2 camera ONBOARD {"url": "/?proof=1&split=1&cam=onboard", "open": true, "split": true, "flight": "ss15", "cam": "onboard"}
+A3 reload in Proof Mode {"url": "/?proof=1&split=1&cam=onboard", "open": true, "split": true, "flight": "ss15", "cam": "chase"}
+exit button found False None
+A4 exit Proof Mode {"url": "/?cam=onboard", "open": false, "split": false, "flight": "ss15", "cam": "chase"}
+A5 reload after exit {"url": "/?cam=onboard", "open": false, "split": false, "flight": null, "cam": "onboard"}
+B1 ?proof=1 {"url": "/?proof=1&split=1", "open": true, "split": true, "flight": "ss15", "cam": "chase"}
+B2 ?cam=onboard&proof=1 {"url": "/?cam=onboard&proof=1&split=1", "open": true, "split": true, "flight": "ss15", "cam": "chase"}
+B3 ?flight=apollo11&proof=1 (no verify data) {"url": "/?flight=apollo11", "open": false, "split": false, "flight": null, "cam": "chase"}
+B4 ?split=1 legacy {"url": "/?split=1&proof=1", "open": true, "split": true, "flight": "ss15", "cam": "chase"}
+B5 ?proof=hud floating {"url": "/?proof=hud", "open": true, "split": false, "flight": "ss15", "cam": "chase"}
+B6 ?proof=0 {"url": "/", "open": false, "split": false, "flight": null, "cam": "chase"}
+C1 flight switched to artemis1 while in Proof Mode {"url": "/?proof=1&split=1&flight=artemis1", "open": true, "split": true, "flight": "artemis1", "cam": "pad"}
+ERRORS 2 ['console:Failed to load resource: the server responded with a status of 404 (File not found)', 'console:Failed to load resource: the server responded with a status of 404 (File not found)']
