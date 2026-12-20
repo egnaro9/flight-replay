@@ -404,5 +404,42 @@
    "differences": [],
    "note": null
   }
+ ],
+ "camera_cues": [
+  {
+   "t": -5,
+   "cam": "pad",
+   "note": "Pad liftoff view"
+  },
+  {
+   "t": 32.3,
+   "cam": "onboard",
+   "note": "Ship onboard camera, ascent with booster plume"
+  },
+  {
+   "t": 62.1,
+   "cam": "chase",
+   "note": "Wide long-range tracking of the ascent"
+  },
+  {
+   "t": 91.5,
+   "cam": "onboard",
+   "note": "Ship onboard camera in the upper ascent"
+  },
+  {
+   "t": 206.8,
+   "cam": "globe",
+   "note": "Dual-stage split screen, Booster and Ship together"
+  },
+  {
+   "t": 368.4,
+   "cam": "chase",
+   "note": "Booster return and landing burn tracking shots"
+  },
+  {
+   "t": 413.3,
+   "cam": "onboard",
+   "note": "Ship onboard camera, coast and reentry setup"
+  }
  ]
 }

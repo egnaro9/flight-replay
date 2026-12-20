@@ -1,0 +1,99 @@
+
+/* ======================================================================
+   Split-Screen Webcast Mode (BH-67), hand written part.
+   Desktop (769px and wider): webcast on one side, 3D replay on the other, side by side.
+   Portrait phones (768px and narrower): webcast on top, 3D replay underneath. Landscape phones switch to side by side. SWAP SIDES flips both.
+   The replay half is #app.split-proof: it is re-rooted to its half (fixed + layout containment), so the
+   WebGL canvas, title, navball, dials, zoom controls and timeline all live inside that half.
+   ====================================================================== */
+body.split-on { --split-w: 46%; --split-h: min(calc(56.25vw + 70px), 50dvh); }
+#app.split-proof { contain: layout; }
+@media (min-width: 769px), (max-width: 768px) and (orientation: landscape) {
+  #app.split-proof #top-header #topbar #btn-proof { display: inline-flex !important; }
+  body.split-on #app.split-proof { inset: 0 0 0 var(--split-w); }
+  body.split-on.split-swap #app.split-proof { inset: 0 var(--split-w) 0 0; }
+  body.split-on .proof-panel.proof-split {
+    position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; right: auto !important;
+    width: var(--split-w) !important; height: auto !important; max-width: none !important; max-height: none !important;
+    border-radius: 0 !important; border: 0 !important; border-right: 1px solid rgba(150, 185, 255, 0.35) !important;
+  }
+  body.split-on.split-swap .proof-panel.proof-split { left: auto !important; right: 0 !important; border-right: 0 !important; border-left: 1px solid rgba(150, 185, 255, 0.35) !important; }
+}
+@media (max-width: 768px) and (orientation: portrait) {
+  body.split-on #app.split-proof { inset: var(--split-h) 0 0 0; }
+  body.split-on.split-swap #app.split-proof { inset: 0 0 var(--split-h) 0; }
+  body.split-on .proof-panel.proof-split {
+    position: fixed !important; top: 0 !important; bottom: auto !important; left: 0 !important; right: 0 !important;
+    width: auto !important; height: var(--split-h) !important; max-width: none !important; max-height: none !important;
+    border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid rgba(150, 185, 255, 0.35) !important;
+    padding: 6px 10px 12px !important;
+  }
+  body.split-on.split-swap .proof-panel.proof-split { top: auto !important; bottom: 0 !important; border-bottom: 0 !important; border-top: 1px solid rgba(150, 185, 255, 0.35) !important; }
+}
+body.split-on .proof-panel.proof-split {
+  z-index: 60 !important; overflow-y: auto; padding-bottom: 20px;
+  background: rgba(6, 9, 16, 0.995) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: none !important; translate: none !important;
+}
+.proof-split .pm-min, .proof-split .proof-close { display: none !important; }
+.proof-split .proof-head { position: sticky; top: -12px; z-index: 3; margin: -10px -12px 8px; padding: 8px 12px 6px; background: rgba(6, 9, 16, 0.995); flex-wrap: wrap; }
+
+/* header buttons */
+.proof-head { flex-wrap: wrap; }
+.proof-hactions { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 0 100%; }
+.proof-hbtn { height: 22px; padding: 0 8px; font-size: 9.5px; letter-spacing: 0.06em; flex-shrink: 0; }
+#proof-exit-split { margin-left: auto; border-color: rgba(255, 190, 74, 0.6); color: #ffd58a; }
+#proof-autocam.on { border-color: rgba(96, 220, 150, 0.8); background: rgba(96, 220, 150, 0.22); color: #ffffff; }
+
+/* webcast half: video first and large, then controls, badges, fine tune, disclaimer, local loader */
+.proof-split .proof-body { display: flex; flex-direction: column; }
+.proof-split .proof-pane-video { display: contents; }
+.proof-split .proof-pane { margin: 0; }
+.proof-split .proof-tabs { order: 0; margin-bottom: 8px; flex-direction: row-reverse; }
+.proof-split .proof-body[data-tab="video"] .proof-pane-video > :nth-child(1) { order: 1; }
+.proof-split .proof-body[data-tab="video"] .proof-pane-video > :nth-child(2) { order: 2; }
+.proof-split .proof-body[data-tab="video"] .proof-pane-video > :nth-child(3) { order: 3; }
+.proof-split .proof-body[data-tab="video"] .proof-badges { order: 4; }
+.proof-split .proof-body[data-tab="video"] .proof-pane-video > :nth-child(4) { order: 5; }
+.proof-split .proof-body[data-tab="video"] .proof-disclaimer { order: 6; }
+.proof-split .proof-body[data-tab="video"] .proof-pane-video > :nth-child(5) { order: 7; }
+.proof-split .proof-body[data-tab="video"] .proof-pane-video > :nth-child(6) { order: 8; }
+.proof-split .proof-body[data-tab="video"] .proof-pane-video > :nth-child(7) { order: 9; }
+.proof-split .proof-body[data-tab="hud"] .proof-badges { order: 1; }
+.proof-split .proof-body[data-tab="hud"] .proof-disclaimer { order: 2; }
+.proof-split .proof-body[data-tab="hud"] .proof-pane-hud { order: 3; }
+.proof-split .proof-stage { margin-bottom: 6px; }
+.proof-split .proof-vstatus { min-height: 0; }
+@media (max-width: 768px) {
+  .proof-split .proof-title, .proof-split .proof-sub, #proof-float { display: none !important; }
+  .proof-split .proof-hactions { display: contents; }
+  .proof-split .proof-head { top: -6px; margin: -6px -10px 4px; padding: 6px 10px 4px; }
+  .proof-split .proof-tab { height: 24px; }
+  .proof-split .proof-tabs { margin-bottom: 6px; }
+}
+@media (max-width: 768px) and (orientation: portrait) {
+  .proof-split .proof-stage { width: min(100%, calc((var(--split-h) - 70px) * 16 / 9)); margin: 0 auto 6px; }
+}
+
+/* replay half: compact top bar (flight, camera), expanded minimized panels, no drag offsets */
+#app.split-proof #topbar > :not(#flight-select):not(#cam-seg):not(#btn-proof) { display: none !important; }
+#app.split-proof #legend { display: none; }
+#app.split-proof .pm-panel { translate: none !important; }
+#app.split-proof #v10-navball.pm-collapsed .v10-nb-body { display: block; }
+#app.split-proof #charts, #app.split-proof .ev-panel { display: none !important; }
+#app.split-proof #zoom-ctl { right: 10px; bottom: 260px; }
+
+/* phones (portrait or landscape) and short windows: the replay half is only a few hundred px tall, so keep just the essentials */
+@media (max-width: 768px), (max-height: 560px) {
+  #app.split-proof #subtitle, #app.split-proof #flight-select, #app.split-proof #center, #app.split-proof #zoom-ctl { display: none !important; }
+  #app.split-proof #topbar { top: 46px; }
+  #app.split-proof { --tl-h: 96px; }
+  #app.split-proof #tl { height: 52px; }
+  #app.split-proof #tl-flags { bottom: 18px; height: 30px; }
+  #app.split-proof #tl-track { bottom: 14px; }
+}
+
+/* wide windows: the replay half is wide enough for the NAVBALL (it stays hidden on narrower halves) */
+@media (min-width: 1400px) {
+  #app.split-proof #v10-navball { display: block; }
+}

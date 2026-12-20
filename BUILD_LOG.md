@@ -1645,3 +1645,7 @@ Deliberate input changes recorded here, as scripts/inputs_manifest.py asks:
 3. README.md has a new Source Proof section and layout rows; the README number lock was renewed with scripts/readme_lock.py --write and the pin in tests/test_c3_fixes.py was updated.
 
 Method, dated history and results: VERIFICATION_METHODOLOGY.md. Change set for the deployed site: viewer_patches/bh64/.
+
+## Split-Screen Webcast Mode, RESET PANELS and AUTO CAM
+
+The PROOF button now opens a one-click split screen: the webcast on one side and the 3D replay on the other (top and bottom on portrait phones), with SWAP SIDES, FLOAT and EXIT SPLIT. A RESET PANELS button appears when a movable panel was dragged or minimized. Flights whose manifest lists camera_cues (Starship Flight 15 has 7) get an AUTO CAM toggle that follows the webcast shot cuts. All module imports carry a version query so returning browsers load the whole new bundle. Change set: viewer_patches/bh67/.
