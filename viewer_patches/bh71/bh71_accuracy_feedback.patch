@@ -1,0 +1,674 @@
+diff -ruN a/app.js b/app.js
+--- a/app.js	2026-12-20 01:20:14.122177680 -0500
++++ b/app.js	2026-12-20 01:20:09.758162273 -0500
+@@ -1,16 +1,16 @@
+ // flightreplay viewer - main module: data loading, playback clock, wiring.
+-import { Globe } from './globe.js?v=20261219d';
+-import { initSkyUi } from './sim_sky_ui.js?v=20261219d';
+-import { Charts } from './charts.js?v=20261219d';
+-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261219d';
+-import { eventInfo } from './readout.js?v=20261219d';
+-import { SimHud } from './sim_hud.js?v=20261219d';
+-import { V10Hud } from './sim_v10_hud.js?v=20261219d';
+-import { SimAudio } from './sim_audio.js?v=20261219d';
+-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261219d';
+-import { initProof } from './proof.js?v=20261219d';
+-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261219d';
+-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261219d';
++import { Globe } from './globe.js?v=20261219e';
++import { initSkyUi } from './sim_sky_ui.js?v=20261219e';
++import { Charts } from './charts.js?v=20261219e';
++import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261219e';
++import { eventInfo } from './readout.js?v=20261219e';
++import { SimHud } from './sim_hud.js?v=20261219e';
++import { V10Hud } from './sim_v10_hud.js?v=20261219e';
++import { SimAudio } from './sim_audio.js?v=20261219e';
++import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261219e';
++import { initProof } from './proof.js?v=20261219e';
++import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261219e';
++import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261219e';
+ 
+ const SPEEDS = [1, 5, 10, 20, 50];
+ const EXAGS = [1, 3, 6, 12];
+@@ -1992,7 +1992,8 @@
+   }
+   globe.setExag(S.exag);
+   hud = new Hud({
+-    onPlayPause: toggle, onRestart: restart, onSpeed: setSpeed, onSeek: seek,
++    onPlayPause: toggle, onRestart: restart,
++    getFeedbackCtx: () => ({ flight_id: S.flight ? S.flight.name : '', mission_t: S.t, cam_mode: S.camMode, sync_offset: proofApi && proofApi.fine ? proofApi.fine() : 0 }), onSpeed: setSpeed, onSeek: seek,
+     onScrub: (on) => {
+       if (on) { S.resumeAfterScrub = S.playing; pause(); }
+       else if (S.resumeAfterScrub) play();
+diff -ruN a/charts.js b/charts.js
+--- a/charts.js	2026-12-20 01:20:14.122177680 -0500
++++ b/charts.js	2026-12-20 01:20:09.782162358 -0500
+@@ -1,6 +1,6 @@
+ // flightreplay viewer - 2D canvas sparkline charts (static layer cached, playhead layer per frame).
+-import { isNum, clamp, fmtInt, niceCeil } from './hud.js?v=20261219d';
+-import { readout, fmtT } from './readout.js?v=20261219d';
++import { isNum, clamp, fmtInt, niceCeil } from './hud.js?v=20261219e';
++import { readout, fmtT } from './readout.js?v=20261219e';
+ 
+ const DEFS = [
+   { key: 'speed_kmh', title: 'SPEED', unit: 'km/h', fmt: (v) => fmtInt(v) },
+diff -ruN a/feedback.js b/feedback.js
+--- a/feedback.js	1969-12-31 19:00:00.000000000 -0500
++++ b/feedback.js	2026-12-20 01:20:09.802162429 -0500
+@@ -0,0 +1,160 @@
++// flightreplay viewer - Report Accuracy form (BH-71): a compact inline form for timestamped viewer feedback.
++// One small module shared by the Source Proof panel and the REPLAY COMPLETE card. It posts JSON to /api/feedback
++// (a Cloudflare Pages Function that writes to D1). No cookies, no login, nothing stored in the browser.
++
++export const FEEDBACK_CATEGORIES = [
++  ['spot_on', 'Looks spot on'],
++  ['telemetry', 'Telemetry mismatch'],
++  ['staging', 'Staging / separation'],
++  ['camera', 'Camera angle'],
++  ['sync', 'Sync off'],
++];
++export const INTENTIONAL_NOTE = 'Intentional differences: dual-stage webcast splits use GLOBE to frame both stages, and ALT x6 scales altitude visually while HUD numbers stay real km.';
++const ISSUE_URL = 'https://github.com/egnaro9/flight-replay/issues/new';
++
++const mk = (tag, cls, text) => {
++  const e = document.createElement(tag);
++  if (cls) e.className = cls;
++  if (text != null) e.textContent = text;
++  return e;
++};
++const pad2 = (n) => (n < 10 ? '0' : '') + n;
++export function fmtMissionT(t) {
++  if (!isFinite(t)) return 'T+00:00:00';
++  const neg = t < 0;
++  const s = neg ? Math.ceil(-t) : Math.floor(t);
++  return 'T' + (neg && s > 0 ? '-' : '+') + pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor((s % 3600) / 60)) + ':' + pad2(s % 60);
++}
++const fmtSync = (v) => (v >= 0 ? '+' : '-') + Math.abs(isFinite(v) ? v : 0).toFixed(2) + ' s';
++
++// opts.getContext() -> { flight_id, mission_t, cam_mode, sync_offset }
++export function createFeedback(opts) {
++  const getContext = opts.getContext;
++  const root = mk('div', 'fb-form');
++  root.hidden = true;
++  root.setAttribute('role', 'group');
++  root.setAttribute('aria-label', 'Report accuracy');
++  const S = { cat: null, ctx: null, frozen: false, sent: false, busy: false };
++
++  const ctxLine = mk('div', 'fb-ctx');
++  const intent = mk('p', 'fb-intent', INTENTIONAL_NOTE);
++  const pills = mk('div', 'fb-pills');
++  pills.setAttribute('role', 'radiogroup');
++  pills.setAttribute('aria-label', 'What did you notice?');
++  const pillBtns = FEEDBACK_CATEGORIES.map(([key, label]) => {
++    const b = mk('button', 'btn fb-pill', label);
++    b.type = 'button'; b.dataset.cat = key;
++    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
++    b.addEventListener('click', () => pick(key));
++    pills.append(b);
++    return b;
++  });
++  const note = mk('textarea', 'fb-note');
++  note.maxLength = 500; note.rows = 2;
++  note.placeholder = 'Optional detail (what looked off or great?)';
++  note.setAttribute('aria-label', 'Optional detail');
++  const hp = mk('input', 'fb-hp');
++  hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');
++  const row = mk('div', 'fb-row');
++  const send = mk('button', 'btn fb-send', 'SEND FEEDBACK');
++  send.type = 'button'; send.disabled = true;
++  const issue = mk('a', 'fb-issue', 'Open GitHub issue');
++  issue.target = '_blank'; issue.rel = 'noopener noreferrer';
++  const closeB = mk('button', 'btn fb-cancel', 'CLOSE');
++  closeB.type = 'button';
++  row.append(send, issue, closeB);
++  const status = mk('div', 'fb-status');
++  status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
++  root.append(ctxLine, intent, pills, note, hp, row, status);
++
++  function snap() {
++    let c = {};
++    try { c = getContext() || {}; } catch (e) { c = {}; }
++    return {
++      flight_id: String(c.flight_id || 'unknown').slice(0, 80),
++      mission_t: isFinite(c.mission_t) ? Math.round(c.mission_t * 100) / 100 : 0,
++      cam_mode: String(c.cam_mode || 'unknown').slice(0, 32),
++      sync_offset: isFinite(c.sync_offset) ? Math.round(c.sync_offset * 100) / 100 : 0,
++    };
++  }
++  function ctxText(c) { return c.flight_id + ' | ' + fmtMissionT(c.mission_t) + ' | ' + String(c.cam_mode).toUpperCase() + ' | sync ' + fmtSync(c.sync_offset); }
++  function paintCtx() {
++    const t = ctxText(S.ctx);
++    if (ctxLine.textContent !== t) ctxLine.textContent = t;
++    paintIssue();
++  }
++  function catLabel() { const f = FEEDBACK_CATEGORIES.find((x) => x[0] === S.cat); return f ? f[1] : 'Other'; }
++  function paintIssue() {
++    const c = S.ctx;
++    const title = 'Accuracy report: ' + c.flight_id + ' at ' + fmtMissionT(c.mission_t) + (S.cat ? ' (' + catLabel() + ')' : '');
++    const body = 'Flight: ' + c.flight_id + '\nMission time: ' + fmtMissionT(c.mission_t) + '\nCamera: ' + String(c.cam_mode).toUpperCase() +
++      '\nSync offset: ' + fmtSync(c.sync_offset) + '\nCategory: ' + (S.cat ? catLabel() : '(pick one)') + '\n\nDetail:\n' + note.value.trim().slice(0, 500) + '\n';
++    issue.href = ISSUE_URL + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
++  }
++  function pick(key) {
++    if (S.sent) return;
++    S.cat = key; S.frozen = true;   // the replay time is fixed the moment you say what you saw
++    for (const b of pillBtns) { const on = b.dataset.cat === key; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
++    send.disabled = S.busy;
++    paintCtx();
++  }
++  function reset() {
++    S.cat = null; S.frozen = false; S.sent = false; S.busy = false;
++    for (const b of pillBtns) { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); }
++    note.value = ''; hp.value = '';
++    send.disabled = true; send.textContent = 'SEND FEEDBACK';
++    status.textContent = ''; status.className = 'fb-status';
++    root.classList.remove('fb-sent');
++    S.ctx = snap(); paintCtx();
++  }
++  function open() { if (!root.hidden) return; reset(); root.hidden = false; if (opts.onToggle) opts.onToggle(true); }
++  function close() { if (root.hidden) return; root.hidden = true; if (opts.onToggle) opts.onToggle(false); }
++  function toggle() { if (root.hidden) open(); else close(); }
++  // keep the context line live until a category is chosen
++  function refresh() { if (root.hidden || S.frozen || S.sent) return; S.ctx = snap(); paintCtx(); }
++
++  async function submit() {
++    if (!S.cat || S.busy || S.sent) return;
++    S.busy = true; send.disabled = true; send.textContent = 'SENDING...';
++    status.className = 'fb-status'; status.textContent = '';
++    const c = S.ctx;
++    const payload = Object.assign({}, c, {
++      category: S.cat, note: note.value.trim().slice(0, 500), viewport: window.innerWidth + 'x' + window.innerHeight, website: hp.value,
++    });
++    try {
++      const r = await fetch('/api/feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
++      if (r.status === 201 || r.status === 200) {
++        S.sent = true; root.classList.add('fb-sent');
++        status.className = 'fb-status ok';
++        status.textContent = 'Thanks, logged at ' + fmtMissionT(c.mission_t) + '.';
++        send.textContent = 'SENT';
++      } else if (r.status === 429) {
++        status.className = 'fb-status err';
++        status.textContent = 'Too many reports from this connection this hour. Please try again later, or open a GitHub issue.';
++        send.textContent = 'SEND FEEDBACK'; send.disabled = false;
++      } else {
++        status.className = 'fb-status err';
++        status.textContent = 'Could not send (HTTP ' + r.status + '). You can open a GitHub issue instead.';
++        send.textContent = 'SEND FEEDBACK'; send.disabled = false;
++      }
++    } catch (e) {
++      status.className = 'fb-status err';
++      status.textContent = 'Could not reach the server. You can open a GitHub issue instead.';
++      send.textContent = 'SEND FEEDBACK'; send.disabled = false;
++    }
++    S.busy = false;
++    if (S.sent) send.disabled = true;
++  }
++
++  send.addEventListener('click', submit);
++  closeB.addEventListener('click', close);
++  note.addEventListener('input', paintIssue);
++  // typing or pressing keys in the form must never reach the viewer's shortcuts (space, G, V, R ...)
++  root.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { close(); if (opts.onEscape) opts.onEscape(); } });
++  root.addEventListener('keyup', (e) => e.stopPropagation());
++  root.addEventListener('click', (e) => e.stopPropagation());
++  root.addEventListener('pointerdown', (e) => e.stopPropagation());
++
++  return { root, open, close, toggle, refresh, isOpen: () => !root.hidden,
++    state: () => ({ open: !root.hidden, cat: S.cat, sent: S.sent, ctx: ctxLine.textContent, frozen: S.frozen }) };
++}
+diff -ruN a/functions/api/feedback.js b/functions/api/feedback.js
+--- a/functions/api/feedback.js	1969-12-31 19:00:00.000000000 -0500
++++ b/functions/api/feedback.js	2026-12-20 01:20:09.802162429 -0500
+@@ -0,0 +1,83 @@
++// POST /api/feedback: timestamped viewer accuracy reports (BH-71). Cloudflare Pages Function writing to D1 (binding FEEDBACK_DB).
++// Privacy: no cookies and no personal data stored. The only identifier is ip_hash, a SHA-256 of the connecting IP plus a daily
++// salt, used for a small hourly rate limit. The IP itself is never stored.
++
++const CATEGORIES = ['spot_on', 'telemetry', 'staging', 'camera', 'sync', 'other'];
++const MAX_BODY = 4096;
++const HOURLY_LIMIT = 15;
++
++const json = (obj, status, extra) => new Response(JSON.stringify(obj), {
++  status,
++  headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, extra || {}),
++});
++
++async function sha256Hex(text) {
++  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
++  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
++}
++
++function clean(v, max) {
++  if (typeof v !== 'string') return null;
++  // drop control characters, keep normal text
++  const s = v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim();
++  return s.length > max ? null : s;
++}
++
++export async function onRequestPost(context) {
++  const { request, env } = context;
++  if (!env.FEEDBACK_DB) return json({ ok: false, error: 'storage_unavailable' }, 503);
++  const ct = request.headers.get('content-type') || '';
++  if (ct.indexOf('application/json') < 0) return json({ ok: false, error: 'content_type' }, 415);
++  let raw;
++  try { raw = await request.text(); } catch (e) { return json({ ok: false, error: 'read' }, 400); }
++  if (raw.length > MAX_BODY) return json({ ok: false, error: 'too_large' }, 413);
++  let b;
++  try { b = JSON.parse(raw); } catch (e) { return json({ ok: false, error: 'bad_json' }, 400); }
++  if (!b || typeof b !== 'object' || Array.isArray(b)) return json({ ok: false, error: 'bad_json' }, 400);
++
++  // honeypot: bots fill the hidden field. Pretend success and store nothing.
++  if (typeof b.website === 'string' && b.website.length > 0) return json({ ok: true }, 200);
++
++  const flightId = clean(b.flight_id, 80);
++  if (!flightId) return json({ ok: false, error: 'flight_id' }, 400);
++  const missionT = b.mission_t;
++  if (typeof missionT !== 'number' || !isFinite(missionT) || Math.abs(missionT) > 1e7) return json({ ok: false, error: 'mission_t' }, 400);
++  const camMode = clean(b.cam_mode, 32);
++  if (!camMode) return json({ ok: false, error: 'cam_mode' }, 400);
++  if (typeof b.category !== 'string' || CATEGORIES.indexOf(b.category) < 0) return json({ ok: false, error: 'category' }, 400);
++  let note = '';
++  if (b.note != null && b.note !== '') {
++    note = clean(b.note, 500);
++    if (note === null) return json({ ok: false, error: 'note' }, 400);
++  }
++  let syncOffset = 0;
++  if (b.sync_offset != null) {
++    if (typeof b.sync_offset !== 'number' || !isFinite(b.sync_offset)) return json({ ok: false, error: 'sync_offset' }, 400);
++    syncOffset = Math.max(-60, Math.min(60, b.sync_offset));
++  }
++  let viewport = '';
++  if (b.viewport != null && b.viewport !== '') {
++    viewport = clean(b.viewport, 24);
++    if (viewport === null) return json({ ok: false, error: 'viewport' }, 400);
++  }
++
++  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
++  const day = new Date().toISOString().slice(0, 10);
++  const ipHash = (await sha256Hex(ip + '|' + day + '|' + (env.FEEDBACK_SALT || 'flightreplay-feedback'))).slice(0, 32);
++
++  const db = env.FEEDBACK_DB;
++  try {
++    const recent = await db.prepare("SELECT COUNT(*) AS n FROM feedback WHERE ip_hash = ?1 AND created_at >= datetime('now', '-1 hour')").bind(ipHash).first();
++    if (recent && recent.n >= HOURLY_LIMIT) return json({ ok: false, error: 'rate_limited' }, 429, { 'retry-after': '3600' });
++    const res = await db.prepare('INSERT INTO feedback (flight_id, mission_t, cam_mode, sync_offset, category, note, viewport, ip_hash) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)')
++      .bind(flightId, missionT, camMode, syncOffset, b.category, note, viewport, ipHash).run();
++    const id = res && res.meta ? res.meta.last_row_id : null;
++    return json({ ok: true, id }, 201);
++  } catch (e) {
++    return json({ ok: false, error: 'storage_error' }, 500);
++  }
++}
++
++export async function onRequest() {
++  return json({ ok: false, error: 'method_not_allowed' }, 405, { allow: 'POST' });
++}
+diff -ruN a/globe.js b/globe.js
+--- a/globe.js	2026-12-20 01:20:14.122177680 -0500
++++ b/globe.js	2026-12-20 01:20:09.786162373 -0500
+@@ -1,7 +1,7 @@
+ // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
+ import * as THREE from 'three';
+ import { OrbitControls } from 'three/addons/OrbitControls.js';
+-import { SimVehicleRig, computeAttitude, computeThrustAndPhase } from './sim_vehicles.js?v=20261219d';
++import { SimVehicleRig, computeAttitude, computeThrustAndPhase } from './sim_vehicles.js?v=20261219e';
+ import {
+   createEarthMaterial,
+   createCloudMaterial,
+@@ -9,11 +9,11 @@
+   createSkyDomeMaterial,
+   createStarfieldMaterial,
+   createBloomMaterials,
+-} from './sim_shaders.js?v=20261219d';
+-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261219d';
+-import { SimVRController } from './sim_vr.js?v=20261219d';
+-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261219d';
+-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261219d';
++} from './sim_shaders.js?v=20261219e';
++import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261219e';
++import { SimVRController } from './sim_vr.js?v=20261219e';
++import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261219e';
++import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261219e';
+ 
+ const PAD_SAT_BOUNDS = {
+   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
+diff -ruN a/hud.js b/hud.js
+--- a/hud.js	2026-12-20 01:20:14.122177680 -0500
++++ b/hud.js	2026-12-20 01:20:09.754162259 -0500
+@@ -1,4 +1,5 @@
+ // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
++import { createFeedback } from './feedback.js?v=20261219e';
+ 
+ export const isNum = (x) => typeof x === 'number' && isFinite(x);
+ export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+@@ -234,6 +235,8 @@
+     $('endcard').addEventListener('click', (e) => {
+       const x = e.target && e.target.closest ? e.target.closest('[data-act="close-end"]') : null;
+       if (x) { this.hideEnd(); return; }
++      const rp = e.target && e.target.closest ? e.target.closest('[data-act="report-accuracy"]') : null;
++      if (rp) { if (this.endFb) this.endFb.toggle(); return; }
+       const b = e.target && e.target.closest ? e.target.closest('[data-act="replay"]') : null;
+       if (b && this.cb.onRestart) this.cb.onRestart();
+     });
+@@ -792,7 +795,16 @@
+     el.innerHTML = '<button class="ec-close" type="button" data-act="close-end" aria-label="Close summary" title="Close">&times;</button><div class="ec-kicker">REPLAY COMPLETE</div><h2>' + esc(F.title) + '</h2>' +
+       '<div class="ec-grid">' + g + '</div>' +
+       '<div class="ec-foot"><span>Read from the webcast overlay by flightreplay. No webcast footage is included.</span>' +
+-      '<button class="btn ctl" type="button" data-act="replay">REPLAY</button></div>';
++      '<span class="ec-actions"><button class="btn ctl ec-report" type="button" data-act="report-accuracy" aria-expanded="false" title="Tell us how close this replay looks to the webcast">Report accuracy</button>' +
++      '<button class="btn ctl" type="button" data-act="replay">REPLAY</button></span></div>';
++    if (this.endFb) this.endFb.close();
++    const repBtn = el.querySelector('.ec-report');
++    this.endFb = createFeedback({
++      getContext: () => (this.cb.getFeedbackCtx ? this.cb.getFeedbackCtx() : {}),
++      onToggle: (on) => { document.body.classList.toggle('ec-fb-open', on); if (repBtn) { repBtn.classList.toggle('on', on); repBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); } this._placeEnd(); if (on) requestAnimationFrame(() => { try { this.endFb.root.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ } }); },
++    });
++    this.endFb.root.classList.add('ec-fb');
++    el.appendChild(this.endFb.root);
+     this._placeEnd();
+     el.style.opacity = '0';
+     el.style.setProperty('--ec-y', '14px');
+@@ -809,6 +821,7 @@
+     const el = $('endcard');
+     el.classList.remove('show');
+     el.style.opacity = '0';
++    if (this.endFb) this.endFb.close();
+     this.cache.end = null;
+   }
+ }
+diff -ruN a/index.html b/index.html
+--- a/index.html	2026-12-20 01:20:14.122177680 -0500
++++ b/index.html	2026-12-20 01:20:09.778162344 -0500
+@@ -58,10 +58,10 @@
+ }
+ </script>
+ <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+-<link rel="stylesheet" href="style.css?v=20261219d">
+-<link rel="stylesheet" href="readout.css?v=20261219d">
+-<link rel="stylesheet" href="proof.css?v=20261219d">
+-<link rel="stylesheet" href="split.css?v=20261219d">
++<link rel="stylesheet" href="style.css?v=20261219e">
++<link rel="stylesheet" href="readout.css?v=20261219e">
++<link rel="stylesheet" href="proof.css?v=20261219e">
++<link rel="stylesheet" href="split.css?v=20261219e">
+ <script type="importmap">
+ {"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
+ </script>
+@@ -273,7 +273,7 @@
+   document.getElementById('error').hidden = false;
+ }
+ </script>
+-<script type="module" src="app.js?v=20261219d"></script>
++<script type="module" src="app.js?v=20261219e"></script>
+ <div id="sky-labels" aria-hidden="true"></div>
+ <div id="more-pop" class="v9-pop glass more-pop" role="dialog" aria-label="More tools and links" hidden>
+   <div class="v9-pop-head">
+diff -ruN a/proof.css b/proof.css
+--- a/proof.css	2026-12-20 01:20:14.122177680 -0500
++++ b/proof.css	2026-12-20 01:20:09.762162288 -0500
+@@ -137,3 +137,41 @@
+   .proof-jump { height: 34px; }
+   .ec-close { width: 32px; height: 32px; }
+ }
++
++/* ---------- Report accuracy form (BH-71): compact inline form in the Source Proof panel and on the REPLAY COMPLETE card ---------- */
++.fb-form {
++  margin: 0 0 8px; padding: 8px 10px; border: 1px solid rgba(150, 185, 255, 0.3); border-radius: 6px;
++  background: rgba(150, 185, 255, 0.07); color: #c9d6ea; font: 10.5px/1.45 "JetBrains Mono", "SF Mono", Consolas, Menlo, monospace;
++  text-align: left; letter-spacing: 0; text-transform: none; position: relative;
++}
++.fb-form[hidden] { display: none !important; }
++.fb-ctx { color: #ffffff; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-bottom: 3px; }
++.fb-intent { margin: 0 0 6px; color: #8fa2c0; font-size: 10px; }
++.fb-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
++.fb-pill { height: 24px; padding: 0 9px; border-radius: 12px; font-size: 10px; letter-spacing: 0.02em; white-space: nowrap; }
++.fb-pill.on { border-color: rgba(96, 220, 150, 0.85); background: rgba(96, 220, 150, 0.24); color: #ffffff; }
++.fb-note {
++  display: block; width: 100%; box-sizing: border-box; min-height: 40px; max-height: 120px; resize: vertical; padding: 5px 7px;
++  border: 1px solid rgba(150, 185, 255, 0.3); border-radius: 4px; background: rgba(0, 0, 0, 0.4); color: #e8f0fc; font-size: 12px; line-height: 1.4; font-family: inherit;
++}
++.fb-note::placeholder { color: #6f819e; }
++.fb-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
++.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
++.fb-send { height: 26px; padding: 0 12px; font-weight: 700; letter-spacing: 0.06em; border-color: rgba(96, 220, 150, 0.7); }
++.fb-send:disabled { opacity: 0.4; cursor: not-allowed; }
++.fb-issue { color: #9ec5ff; font-size: 10px; text-decoration: underline; }
++.fb-cancel { margin-left: auto; height: 22px; padding: 0 8px; font-size: 9.5px; }
++.fb-status { margin-top: 5px; font-size: 10.5px; }
++.fb-status:empty { display: none; }
++.fb-status.ok { color: #aef0c8; font-weight: 600; }
++.fb-status.err { color: #ffb4a8; }
++.fb-sent .fb-pills, .fb-sent .fb-note, .fb-sent .fb-intent { display: none; }
++@media (pointer: coarse) { .fb-note { font-size: 16px; } }
++#proof-report.on { border-color: rgba(96, 220, 150, 0.8); background: rgba(96, 220, 150, 0.22); color: #ffffff; }
++.ec-actions { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
++.ec-report { white-space: nowrap; }
++#endcard .ec-foot { flex-wrap: wrap; row-gap: 8px; }
++.ec-report.on { border-color: rgba(96, 220, 150, 0.8); background: rgba(96, 220, 150, 0.2); }
++#endcard .ec-fb { margin: 12px 0 0; }
++
++@media (max-width: 768px) { body.ec-fb-open #zoom-ctl { visibility: hidden; } }
+diff -ruN a/proof.js b/proof.js
+--- a/proof.js	2026-12-20 01:20:14.122177680 -0500
++++ b/proof.js	2026-12-20 01:20:09.750162245 -0500
+@@ -2,8 +2,9 @@
+ // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
+ // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
+ // the browser (URL.createObjectURL, no upload).
+-import { fmtClock, isNum } from './hud.js?v=20261219d';
+-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261219d';
++import { fmtClock, isNum } from './hud.js?v=20261219e';
++import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261219e';
++import { createFeedback } from './feedback.js?v=20261219e';
+ 
+ const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
+   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
+@@ -83,8 +84,12 @@
+   autoBtn.setAttribute('aria-pressed', 'false'); autoBtn.hidden = true;
+   const swapBtn = hbtn('SWAP SIDES', 'proof-swap', 'Flip the webcast and the 3D replay left and right');
+   const floatBtn = hbtn('FLOAT', 'proof-float', 'Show the webcast in a floating window instead of a split screen');
+-  acts.append(autoBtn, swapBtn, floatBtn);
+-  head.append(title, sub, exitBtn, closeBtn, acts);
++  const reportBtn = hbtn('REPORT ACCURACY', 'proof-report', 'Tell us how close this replay looks to the webcast at this exact moment (no login)');
++  reportBtn.setAttribute('aria-expanded', 'false');
++  acts.append(autoBtn, swapBtn, floatBtn, reportBtn);
++  const autoCap = el('div', 'proof-autocap'); autoCap.hidden = true; autoCap.id = 'proof-autocap';
++  autoCap.setAttribute('role', 'status'); autoCap.setAttribute('aria-live', 'polite');
++  head.append(title, sub, exitBtn, closeBtn, acts, autoCap);
+   const body = el('div', 'proof-body');
+   const badges = el('div', 'proof-badges');
+   const disc = el('p', 'proof-disclaimer', DISCLAIMER);
+@@ -94,7 +99,14 @@
+   tabs.append(tabHud, tabVid);
+   const paneHud = el('div', 'proof-pane proof-pane-hud');
+   const paneVid = el('div', 'proof-pane proof-pane-video'); paneVid.hidden = true;
+-  body.append(badges, disc, tabs, paneHud, paneVid);
++  const fbForm = createFeedback({
++    getContext: () => { const F = api.getFlight(); return { flight_id: F ? F.name : (S.flightId || ''), mission_t: api.getT(), cam_mode: api.getCamMode(), sync_offset: V.fine }; },
++    onToggle: (on) => {
++      reportBtn.classList.toggle('on', on); reportBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
++      if (on) requestAnimationFrame(() => { try { fbForm.root.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* ignore */ } });
++    },
++  });
++  body.append(badges, disc, tabs, fbForm.root, paneHud, paneVid);
+   panel.append(head, body);
+   document.body.appendChild(panel);   // under body so the split layout (which re-roots #app) never moves or reloads the player
+   const reg = registerPanel({ name: 'SOURCE PROOF', el: panel, head, before: closeBtn });
+@@ -170,15 +182,24 @@
+   function paintAuto() {
+     autoBtn.classList.toggle('on', !!V.autoCam);
+     autoBtn.setAttribute('aria-pressed', V.autoCam ? 'true' : 'false');
++    if (!V.autoCam) autoCap.hidden = true;
++  }
++  // live reason caption: which camera AUTO CAM chose and why (the cue note), so an intentional GLOBE during a dual-stage webcast is not read as a mismatch
++  function paintCap(cue) {
++    if (!cue) { if (!autoCap.hidden) autoCap.hidden = true; return; }
++    const t = 'AUTO CAM: ' + String(cue.cam).toUpperCase() + (cue.note ? ' (' + cue.note + ')' : '');
++    if (autoCap.textContent !== t) autoCap.textContent = t;
++    if (autoCap.hidden) autoCap.hidden = false;
+   }
+   function setAutoCam(on) { V.autoCam = !!on && S.cues.length > 0; S.cueIdx = -2; paintAuto(); if (V.autoCam) autoCamTick(); }
+   // latest cue with cue.t <= replay time; only acts when the camera differs, so a manual click is never fought
+   function autoCamTick() {
+-    if (!S.split || !V.autoCam || !S.cues.length) return;
++    if (!S.split || !V.autoCam || !S.cues.length) { paintCap(null); return; }
+     const t = api.getT();
+     let lo = 0, hi = S.cues.length - 1, k = -1;
+     while (lo <= hi) { const mid = (lo + hi) >> 1; if (S.cues[mid].t <= t) { k = mid; lo = mid + 1; } else hi = mid - 1; }
+-    if (k < 0) return;
++    if (k < 0) { paintCap(null); return; }
++    paintCap(S.cues[k]);
+     if (k === S.cueIdx && api.getCamMode() === S.cues[k].cam) return;
+     S.cueIdx = k;
+     if (api.getCamMode() !== S.cues[k].cam) api.setCamMode(S.cues[k].cam);
+@@ -436,6 +457,7 @@
+   // called once per animation frame
+   function tick() {
+     autoCamTick();
++    fbForm.refresh();
+     if (!V.mode || !V.ready || !V.sync) { if (V.mode && V.ready && panel.hidden === false) liveStatus(); return; }
+     const t = api.getT(), playing = api.isPlaying(), sp = api.getSpeed();
+     const target = Math.max(0, V.t0 + V.fine + t);
+@@ -604,6 +626,8 @@
+     if (panel.hidden) return;
+     const was = S.split;
+     panel.hidden = true; S.open = false; S.split = false;
++    fbForm.close();
++    paintCap(null);
+     applySplitClasses();
+     adPause();
+     api.syncSheets();
+@@ -622,6 +646,7 @@
+     fireLayout(); requestAnimationFrame(fireLayout);
+   });
+   autoBtn.addEventListener('click', (e) => { e.stopPropagation(); setAutoCam(!V.autoCam); });
++  reportBtn.addEventListener('click', (e) => { e.stopPropagation(); fbForm.toggle(); });
+   window.addEventListener('resize', position);
+ 
+   applySplitClasses();
+@@ -632,6 +657,9 @@
+     autoCamOff: () => { if (V.autoCam) { V.autoCam = false; paintAuto(); } },
+     autoCam: () => ({ on: V.autoCam, cues: S.cues.length, idx: S.cueIdx }),
+     swapState: () => S.swap,
++    fine: () => V.fine,
++    feedback: fbForm,
++    autoCap: () => (autoCap.hidden ? '' : autoCap.textContent),
+     onFlightChanged: () => { S.man = null; refreshButton(); if (!panel.hidden) refresh(); else { teardownVideo(); vUI.stage = null; } },
+     state: () => ({ open: !panel.hidden, split: S.split && !panel.hidden, swap: S.swap, autoCam: V.autoCam, tab: S.tab, flight: S.flightId, hasManifest: !!S.man, mode: V.mode, ready: V.ready, sync: V.sync, fine: V.fine, t0: V.t0, err: V.err,
+       videoTime: adTime(), playing: adPlaying(), ytState: (V.player && V.player.getPlayerState ? V.player.getPlayerState() : null), indexCount: S.index.size }),
+diff -ruN a/sim_csv_drop.js b/sim_csv_drop.js
+--- a/sim_csv_drop.js	2026-12-20 01:20:14.122177680 -0500
++++ b/sim_csv_drop.js	2026-12-20 01:20:09.790162387 -0500
+@@ -1,7 +1,7 @@
+ // flightreplay viewer - client-side drag-and-drop telemetry CSV parser and converter.
+ // Supports Flight Replay CSVs, student rocketry logs, and GNC/flight-dynamics CSVs
+ // (WGS-84 ECEF, quaternions/Euler, throttle, discrete events, and sanitized custom_channels).
+-import { ecefToGeodetic } from './sim_private_telemetry.js?v=20261219d';
++import { ecefToGeodetic } from './sim_private_telemetry.js?v=20261219e';
+ 
+ const G0 = 9.80665;
+ const R_EARTH_KM = 6371.0;
+diff -ruN a/sim_hud.js b/sim_hud.js
+--- a/sim_hud.js	2026-12-20 01:20:14.122177680 -0500
++++ b/sim_hud.js	2026-12-20 01:20:09.794162400 -0500
+@@ -1,5 +1,5 @@
+ // flightreplay viewer - Flight Simulator cockpit HUD (pitch ladder, Mach, G, Max Q, verification badge).
+-import { isNum, clamp } from './hud.js?v=20261219d';
++import { isNum, clamp } from './hud.js?v=20261219e';
+ 
+ const $ = (id) => document.getElementById(id);
+ 
+diff -ruN a/sim_vehicles.js b/sim_vehicles.js
+--- a/sim_vehicles.js	2026-12-20 01:20:14.122177680 -0500
++++ b/sim_vehicles.js	2026-12-20 01:20:09.798162415 -0500
+@@ -1,7 +1,7 @@
+ // flightreplay viewer - high-detail PBR 3D rockets, volumetric plumes, Max-Q vapor, launchpad architecture & shadows.
+ import * as THREE from 'three';
+-import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial } from './sim_shaders.js?v=20261219d';
+-import { createAllWearMaps } from './sim_pbr_wear.js?v=20261219d';
++import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial } from './sim_shaders.js?v=20261219e';
++import { createAllWearMaps } from './sim_pbr_wear.js?v=20261219e';
+ import {
+   createStarshipSteelTextures,
+   createHeatShieldTextures,
+@@ -11,7 +11,7 @@
+   createConcreteApronTextures,
+   createContactShadowTexture,
+   createHorizonFadeAlphaMap,
+-} from './sim_textures.js?v=20261219d';
++} from './sim_textures.js?v=20261219e';
+ 
+ const DEG = Math.PI / 180;
+ const isNum = (x) => typeof x === 'number' && isFinite(x);
+diff -ruN a/split.css b/split.css
+--- a/split.css	2026-12-20 01:20:14.122177680 -0500
++++ b/split.css	2026-12-20 01:20:09.766162302 -0500
+@@ -313,6 +313,9 @@
+ #app.split-proof .proof-jump { height: 34px; }
+ #app.split-proof .ec-close { width: 32px; height: 32px; }
+ 
++/* 768px rules from proof.css */
++#app.split-proof body.ec-fb-open #zoom-ctl { visibility: hidden; }
++
+ /* 720px rules from style.css */
+ #app.split-proof #v10-navball { display: none; }
+ 
+@@ -454,3 +457,9 @@
+ @media (min-width: 1400px) {
+   #app.split-proof #v10-navball { display: block; }
+ }
++
++/* live AUTO CAM reason caption (BH-71) and the Report accuracy form position in the webcast half */
++.proof-autocap { flex: 1 0 100%; min-width: 0; font-size: 9.5px; line-height: 1.3; letter-spacing: 0.05em; color: #aef0c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.proof-autocap[hidden] { display: none; }
++.proof-split .proof-body[data-tab="video"] .fb-form { order: 3; }
++.proof-split .proof-body[data-tab="hud"] .fb-form { order: 2; }
+diff -ruN a/verify/ss15.json b/verify/ss15.json
+--- a/verify/ss15.json	2026-12-20 01:20:14.122177680 -0500
++++ b/verify/ss15.json	2026-12-20 01:20:09.770162316 -0500
+@@ -409,37 +409,37 @@
+   {
+    "t": -5,
+    "cam": "pad",
+-   "note": "Pad liftoff view"
++   "note": "pad view"
+   },
+   {
+    "t": 32.3,
+    "cam": "onboard",
+-   "note": "Ship onboard camera, ascent with booster plume"
++   "note": "ship onboard camera"
+   },
+   {
+    "t": 62.1,
+    "cam": "chase",
+-   "note": "Wide long-range tracking of the ascent"
++   "note": "wide tracking shot"
+   },
+   {
+    "t": 91.5,
+    "cam": "onboard",
+-   "note": "Ship onboard camera in the upper ascent"
++   "note": "ship onboard camera"
+   },
+   {
+    "t": 206.8,
+    "cam": "globe",
+-   "note": "Dual-stage split screen, Booster and Ship together"
++   "note": "dual-stage webcast"
+   },
+   {
+    "t": 368.4,
+    "cam": "chase",
+-   "note": "Booster return and landing burn tracking shots"
++   "note": "booster return tracking"
+   },
+   {
+    "t": 413.3,
+    "cam": "onboard",
+-   "note": "Ship onboard camera, coast and reentry setup"
++   "note": "ship onboard camera"
+   }
+  ]
+ }
+\ No newline at end of file

@@ -1649,3 +1649,9 @@ Method, dated history and results: VERIFICATION_METHODOLOGY.md. Change set for t
 ## Split-Screen Webcast Mode, RESET PANELS and AUTO CAM
 
 The PROOF button now opens a one-click split screen: the webcast on one side and the 3D replay on the other (top and bottom on portrait phones), with SWAP SIDES, FLOAT and EXIT SPLIT. A RESET PANELS button appears when a movable panel was dragged or minimized. Flights whose manifest lists camera_cues (Starship Flight 15 has 7) get an AUTO CAM toggle that follows the webcast shot cuts. All module imports carry a version query so returning browsers load the whole new bundle. Change set: viewer_patches/bh67/.
+
+## Report Accuracy feedback widget and live AUTO CAM caption (BH-71)
+
+Added a REPORT ACCURACY button to the Source Proof split header and a Report accuracy button to the REPLAY COMPLETE card. Both open one shared inline form that records the flight, mission time, camera mode and sync offset at the moment it opens, offers five category pills and an optional note, and posts to /api/feedback. A Pages Function validates each report and writes it to the D1 database flight-replay-feedback, with a hidden honeypot field and a limit of 15 reports per hour per salted IP hash (the IP itself is not stored). A prefilled Open GitHub issue link is offered as an alternative. A live caption under the split header now says which camera AUTO CAM chose and why, for example "AUTO CAM: GLOBE (dual-stage webcast)". The cache version moved to ?v=20261219e.
+
+Live checks on desktop (1280x800) and portrait phone (360x595): 0 console errors, 0 CSP errors, 0 overlaps, and the form POST returned 201 on both. The rate limit returned 429 on the 16th report from one connection, and a honeypot submission stored no row. Deployed to https://flightreplay.org/. Change set: viewer_patches/bh71/.
