@@ -1,0 +1,600 @@
+{
+ "360x780": {
+  "errors": [],
+  "topbar": [
+   {
+    "id": "flight-select",
+    "l": 20,
+    "r": 340,
+    "t": 65,
+    "b": 95,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "cam-seg",
+    "l": 20,
+    "r": 340,
+    "t": 99,
+    "b": 129,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-layers",
+    "l": 20,
+    "r": 81,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-charts",
+    "l": 85,
+    "r": 146,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-share",
+    "l": 150,
+    "r": 210,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-events",
+    "l": 214,
+    "r": 275,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-more",
+    "l": 279,
+    "r": 340,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   }
+  ],
+  "btn_track": {
+   "vis": false,
+   "l": 0,
+   "r": 0,
+   "t": 0,
+   "b": 0,
+   "w": 0,
+   "h": 0,
+   "on": true,
+   "text": "TRACK",
+   "clipped": false
+  },
+  "btn_share": {
+   "vis": true,
+   "l": 150,
+   "r": 210,
+   "t": 133,
+   "b": 165,
+   "w": 61,
+   "h": 32,
+   "on": false,
+   "text": "SHARE",
+   "clipped": false
+  },
+  "btn_proof": {
+   "vis": false,
+   "l": 0,
+   "r": 0,
+   "t": 0,
+   "b": 0,
+   "w": 0,
+   "h": 0,
+   "on": false,
+   "text": "PROOF \u2713",
+   "clipped": false
+  },
+  "more_open": true,
+  "more_items": [
+   "SOURCE PROOF",
+   "SKY / LIGHT",
+   "IMAGERY",
+   "SIM HUD",
+   "AUDIO",
+   "CINEMATIC",
+   "RESET VIEW",
+   "EXPORT",
+   "GROUND TRACK",
+   "SNAP",
+   "CATALOG",
+   "COMPARE",
+   "SANDBOX",
+   "SIM",
+   "GITHUB",
+   "ABOUT / ?"
+  ],
+  "more_track_before": {
+   "vis": true,
+   "l": 240,
+   "r": 345,
+   "t": 573,
+   "b": 611,
+   "w": 105,
+   "h": 38,
+   "on": true,
+   "text": "GROUND TRACK",
+   "clipped": false
+  },
+  "after_more_toggle_off": {
+   "more_track": {
+    "vis": true,
+    "l": 240,
+    "r": 345,
+    "t": 573,
+    "b": 611,
+    "w": 105,
+    "h": 38,
+    "on": false,
+    "text": "GROUND TRACK",
+    "clipped": false
+   },
+   "btn_track_on": false,
+   "state": null,
+   "sheet_still_open": true
+  },
+  "after_topbar_toggle_on": {
+   "more_track": {
+    "vis": true,
+    "l": 240,
+    "r": 345,
+    "t": 573,
+    "b": 611,
+    "w": 105,
+    "h": 38,
+    "on": true,
+    "text": "GROUND TRACK",
+    "clipped": false
+   },
+   "btn_track_on": true
+  },
+  "after_topbar_toggle_off_again": {
+   "more_track_on": false,
+   "btn_track_on": false
+  },
+  "after_more_toggle_on": {
+   "more_track_on": true,
+   "btn_track_on": true
+  },
+  "share_clicked": true,
+  "bare_root": {
+   "url": "https://flightreplay.org/",
+   "selected": "ss15",
+   "title": "Starship Flight 15",
+   "first_opts": [
+    "ng25",
+    "rl_electron_n101",
+    "ss15",
+    "f9b"
+   ]
+  },
+  "errors_final": []
+ },
+ "412x915": {
+  "errors": [],
+  "topbar": [
+   {
+    "id": "flight-select",
+    "l": 20,
+    "r": 392,
+    "t": 65,
+    "b": 95,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "cam-seg",
+    "l": 20,
+    "r": 392,
+    "t": 99,
+    "b": 129,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-layers",
+    "l": 20,
+    "r": 91,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-charts",
+    "l": 95,
+    "r": 166,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-share",
+    "l": 170,
+    "r": 242,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-events",
+    "l": 246,
+    "r": 317,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-more",
+    "l": 321,
+    "r": 392,
+    "t": 133,
+    "b": 165,
+    "clipped": false,
+    "offscreen": false
+   }
+  ],
+  "btn_track": {
+   "vis": false,
+   "l": 0,
+   "r": 0,
+   "t": 0,
+   "b": 0,
+   "w": 0,
+   "h": 0,
+   "on": true,
+   "text": "TRACK",
+   "clipped": false
+  },
+  "btn_share": {
+   "vis": true,
+   "l": 170,
+   "r": 242,
+   "t": 133,
+   "b": 165,
+   "w": 71,
+   "h": 32,
+   "on": false,
+   "text": "SHARE",
+   "clipped": false
+  },
+  "btn_proof": {
+   "vis": false,
+   "l": 0,
+   "r": 0,
+   "t": 0,
+   "b": 0,
+   "w": 0,
+   "h": 0,
+   "on": false,
+   "text": "PROOF \u2713",
+   "clipped": false
+  },
+  "more_open": true,
+  "more_items": [
+   "SOURCE PROOF",
+   "SKY / LIGHT",
+   "IMAGERY",
+   "SIM HUD",
+   "AUDIO",
+   "CINEMATIC",
+   "RESET VIEW",
+   "EXPORT",
+   "GROUND TRACK",
+   "SNAP",
+   "CATALOG",
+   "COMPARE",
+   "SANDBOX",
+   "SIM",
+   "GITHUB",
+   "ABOUT / ?"
+  ],
+  "more_track_before": {
+   "vis": true,
+   "l": 275,
+   "r": 397,
+   "t": 708,
+   "b": 746,
+   "w": 122,
+   "h": 38,
+   "on": true,
+   "text": "GROUND TRACK",
+   "clipped": false
+  },
+  "after_more_toggle_off": {
+   "more_track": {
+    "vis": true,
+    "l": 275,
+    "r": 397,
+    "t": 708,
+    "b": 746,
+    "w": 122,
+    "h": 38,
+    "on": false,
+    "text": "GROUND TRACK",
+    "clipped": false
+   },
+   "btn_track_on": false,
+   "state": null,
+   "sheet_still_open": true
+  },
+  "after_topbar_toggle_on": {
+   "more_track": {
+    "vis": true,
+    "l": 275,
+    "r": 397,
+    "t": 708,
+    "b": 746,
+    "w": 122,
+    "h": 38,
+    "on": true,
+    "text": "GROUND TRACK",
+    "clipped": false
+   },
+   "btn_track_on": true
+  },
+  "after_topbar_toggle_off_again": {
+   "more_track_on": false,
+   "btn_track_on": false
+  },
+  "after_more_toggle_on": {
+   "more_track_on": true,
+   "btn_track_on": true
+  },
+  "share_clicked": true,
+  "errors_final": []
+ },
+ "1440x900": {
+  "errors": [],
+  "topbar": [
+   {
+    "id": "flight-select",
+    "l": 269,
+    "r": 464,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "cam-seg",
+    "l": 470,
+    "r": 771,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-simhud",
+    "l": 777,
+    "r": 856,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-audio",
+    "l": 862,
+    "r": 955,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-track",
+    "l": 961,
+    "r": 1029,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-imagery",
+    "l": 1035,
+    "r": 1117,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-sky",
+    "l": 1123,
+    "r": 1173,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-layers",
+    "l": 1179,
+    "r": 1252,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-charts",
+    "l": 1258,
+    "r": 1334,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-proof",
+    "l": 1340,
+    "r": 1422,
+    "t": 18,
+    "b": 46,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-share",
+    "l": 671,
+    "r": 738,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-export",
+    "l": 744,
+    "r": 819,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-snap",
+    "l": 825,
+    "r": 901,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-catalog",
+    "l": 907,
+    "r": 990,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-compare",
+    "l": 996,
+    "r": 1083,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-sandbox",
+    "l": 1089,
+    "r": 1175,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-sim",
+    "l": 1181,
+    "r": 1229,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-github",
+    "l": 1235,
+    "r": 1307,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-info",
+    "l": 1313,
+    "r": 1341,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   },
+   {
+    "id": "btn-events",
+    "l": 1347,
+    "r": 1422,
+    "t": 52,
+    "b": 80,
+    "clipped": false,
+    "offscreen": false
+   }
+  ],
+  "btn_track": {
+   "vis": true,
+   "l": 961,
+   "r": 1029,
+   "t": 18,
+   "b": 46,
+   "w": 67,
+   "h": 28,
+   "on": true,
+   "text": "TRACK",
+   "clipped": false
+  },
+  "btn_share": {
+   "vis": true,
+   "l": 671,
+   "r": 738,
+   "t": 52,
+   "b": 80,
+   "w": 67,
+   "h": 28,
+   "on": false,
+   "text": "SHARE",
+   "clipped": false
+  },
+  "btn_proof": {
+   "vis": true,
+   "l": 1340,
+   "r": 1422,
+   "t": 18,
+   "b": 46,
+   "w": 82,
+   "h": 28,
+   "on": false,
+   "text": "PROOF \u2713",
+   "clipped": false
+  },
+  "bare_root": {
+   "url": "https://flightreplay.org/",
+   "selected": "ss15",
+   "title": "Starship Flight 15",
+   "first_opts": [
+    "ng25",
+    "rl_electron_n101",
+    "ss15",
+    "f9b"
+   ]
+  },
+  "errors_final": []
+ }
+}
