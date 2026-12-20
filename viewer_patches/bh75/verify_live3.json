@@ -1,0 +1,284 @@
+{
+ "desktop_1440x900": {
+  "open": {
+   "search": "?flight=ss15&split=1",
+   "splitOn": true,
+   "hidden": false
+  },
+  "default_fill": {
+   "cls": "proof-panel pm-panel proof-split proof-stacked proof-video-fill",
+   "videoFit": "fill",
+   "fitBtn": "FIT",
+   "head": "1",
+   "ctl": "0",
+   "det": "1",
+   "stage": [
+    1440,
+    449
+   ],
+   "panel": [
+    1440,
+    450
+   ],
+   "report": {
+    "text": "REPORT ACCURACY",
+    "visible": true,
+    "left": 1019,
+    "right": 1140,
+    "panelRight": 1440,
+    "clipped": false,
+    "pillOverlap": false
+   }
+  },
+  "controls_open": {
+   "cls": "proof-panel pm-panel proof-split proof-stacked proof-video-fill controls-open",
+   "videoFit": "fill",
+   "fitBtn": "FIT",
+   "head": "1",
+   "ctl": "1",
+   "det": "1",
+   "stage": [
+    1440,
+    449
+   ],
+   "panel": [
+    1440,
+    450
+   ],
+   "report": {
+    "text": "REPORT ACCURACY",
+    "visible": true,
+    "left": 1019,
+    "right": 1140,
+    "panelRight": 1440,
+    "clipped": false,
+    "pillOverlap": false
+   }
+  },
+  "after_fit_click": {
+   "cls": "proof-panel pm-panel proof-split proof-stacked",
+   "videoFit": "fit",
+   "fitBtn": "FILL",
+   "head": "1",
+   "ctl": "1",
+   "det": "1",
+   "stage": [
+    1440,
+    363
+   ],
+   "panel": [
+    1440,
+    450
+   ],
+   "report": {
+    "text": "REPORT ACCURACY",
+    "visible": true,
+    "left": 1093,
+    "right": 1214,
+    "panelRight": 1440,
+    "clipped": false,
+    "pillOverlap": false
+   }
+  },
+  "after_exit_split": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "after_reload": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "esc1": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true,
+   "controlsOpen": false
+  },
+  "esc2": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "float": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": false
+  },
+  "bare": {
+   "search": "",
+   "splitOn": false,
+   "hidden": true
+  },
+  "pageerrors": []
+ },
+ "narrow_740x820": {
+  "open": {
+   "search": "?flight=ss15&split=1",
+   "splitOn": true,
+   "hidden": false
+  },
+  "default_fill": {
+   "cls": "proof-panel pm-panel proof-split proof-video-fill",
+   "videoFit": "fill",
+   "fitBtn": "FIT",
+   "head": "0.531418",
+   "ctl": "0",
+   "det": "0.531418",
+   "stage": [
+    740,
+    409
+   ],
+   "panel": [
+    740,
+    410
+   ],
+   "report": {
+    "text": "REPORT ACCURACY",
+    "visible": true,
+    "left": 535,
+    "right": 656,
+    "panelRight": 740,
+    "clipped": false,
+    "pillOverlap": false
+   }
+  },
+  "controls_open": {
+   "cls": "proof-panel pm-panel proof-split proof-video-fill controls-open",
+   "videoFit": "fill",
+   "fitBtn": "FIT",
+   "head": "1",
+   "ctl": "1",
+   "det": "1",
+   "stage": [
+    740,
+    409
+   ],
+   "panel": [
+    740,
+    410
+   ],
+   "report": {
+    "text": "REPORT ACCURACY",
+    "visible": true,
+    "left": 535,
+    "right": 656,
+    "panelRight": 740,
+    "clipped": false,
+    "pillOverlap": false
+   }
+  },
+  "after_exit_split": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "after_reload": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "esc1": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true,
+   "controlsOpen": false
+  },
+  "esc2": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "bare": {
+   "search": "",
+   "splitOn": false,
+   "hidden": true
+  },
+  "pageerrors": []
+ },
+ "erik_860x900": {
+  "open": {
+   "search": "?flight=ss15&split=1",
+   "splitOn": true,
+   "hidden": false
+  },
+  "default_fill": {
+   "cls": "proof-panel pm-panel proof-split proof-stacked proof-video-fill",
+   "videoFit": "fill",
+   "fitBtn": "FIT",
+   "head": "1",
+   "ctl": "0",
+   "det": "1",
+   "stage": [
+    860,
+    449
+   ],
+   "panel": [
+    860,
+    450
+   ],
+   "report": {
+    "text": "REPORT ACCURACY",
+    "visible": true,
+    "left": 449,
+    "right": 562,
+    "panelRight": 860,
+    "clipped": false,
+    "pillOverlap": false
+   }
+  },
+  "controls_open": {
+   "cls": "proof-panel pm-panel proof-split proof-stacked proof-video-fill controls-open",
+   "videoFit": "fill",
+   "fitBtn": "FIT",
+   "head": "1",
+   "ctl": "1",
+   "det": "1",
+   "stage": [
+    860,
+    449
+   ],
+   "panel": [
+    860,
+    450
+   ],
+   "report": {
+    "text": "REPORT ACCURACY",
+    "visible": true,
+    "left": 449,
+    "right": 562,
+    "panelRight": 860,
+    "clipped": false,
+    "pillOverlap": false
+   }
+  },
+  "after_exit_split": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "after_reload": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "esc1": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true,
+   "controlsOpen": false
+  },
+  "esc2": {
+   "search": "?flight=ss15",
+   "splitOn": false,
+   "hidden": true
+  },
+  "bare": {
+   "search": "",
+   "splitOn": false,
+   "hidden": true
+  },
+  "pageerrors": []
+ }
+}
