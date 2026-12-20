@@ -15,9 +15,9 @@ the flight back on a 3D globe.
 
 Live web app (reads public webcast overlays; not SpaceX data, not affiliated with or endorsed by SpaceX):
 
-- [Live 3D Replay and Flight Simulator](https://flight-replay.pages.dev)
-- [Static Flight Catalog and CSV Exports](https://flight-replay.pages.dev/flights/)
-- [Side-by-Side Flight Comparison](https://flight-replay.pages.dev/compare/)
+- [Live 3D Replay and Flight Simulator](https://flightreplay.org)
+- [Static Flight Catalog and CSV Exports](https://flightreplay.org/flights/)
+- [Side-by-Side Flight Comparison](https://flightreplay.org/compare/)
 - Source code: [github.com/egnaro9/flight-replay](https://github.com/egnaro9/flight-replay)
 
 For students and researchers studying launch ascent profiles:
