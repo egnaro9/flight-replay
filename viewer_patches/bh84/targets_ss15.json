@@ -1,0 +1,156 @@
+{
+ "c01_pad_start_T-0006.0": {
+  "veh": "stack",
+  "nose": [
+   425,
+   42
+  ],
+  "tail": [
+   425,
+   398
+  ]
+ },
+ "c01_pad_mid_T-0001.0": {
+  "veh": "stack",
+  "nose": [
+   425,
+   42
+  ],
+  "tail": [
+   425,
+   398
+  ]
+ },
+ "c02_chase_start_T+0006.8": {
+  "veh": "stack",
+  "nose": [
+   433,
+   170
+  ],
+  "tail": [
+   435,
+   300
+  ]
+ },
+ "c02_chase_mid_T+0019.0": {
+  "veh": "stack",
+  "nose": [
+   424,
+   106
+  ],
+  "tail": [
+   417,
+   268
+  ]
+ },
+ "c04_chase_start_T+0063.2": {
+  "veh": "stack",
+  "nose": [
+   403,
+   186
+  ],
+  "tail": [
+   418,
+   240
+  ]
+ },
+ "c04_chase_mid_T+0076.8": {
+  "veh": "stack",
+  "nose": [
+   432,
+   197
+  ],
+  "tail": [
+   408,
+   243
+  ]
+ },
+ "c07_chase_start_T+0369.4": {
+  "veh": "booster",
+  "nose": [
+   337,
+   343
+  ],
+  "tail": [
+   487,
+   232
+  ]
+ },
+ "c08_pad_start_T+0379.8": {
+  "veh": "booster",
+  "tail": [
+   440,
+   375
+  ]
+ },
+ "c03_onboard_start_T+0033.3": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c03_onboard_mid_T+0047.2": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c05_onboard_start_T+0092.5": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c05_onboard_mid_T+0149.2": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c05_onboard_late_T+0202.8": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c09_onboard_start_T+0405.3": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c09_onboard_mid_T+0406.4": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c11_onboard_start_T+0414.3": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c11_onboard_mid_T+0486.0": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ },
+ "c11_onboard_late_T+0554.8": {
+  "veh": "ship",
+  "tail": [
+   495,
+   252
+  ]
+ }
+}

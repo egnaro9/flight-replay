@@ -1,0 +1,57 @@
+[
+ {
+  "t": -10,
+  "cam": "pad",
+  "note": "fixed pad camera, liftoff"
+ },
+ {
+  "t": 5.8,
+  "cam": "chase",
+  "note": "aerial tracking shot of climbing Starship"
+ },
+ {
+  "t": 32.3,
+  "cam": "onboard",
+  "note": "ship onboard camera"
+ },
+ {
+  "t": 62.2,
+  "cam": "chase",
+  "note": "long lens tracking of ship flame"
+ },
+ {
+  "t": 91.5,
+  "cam": "onboard",
+  "note": "ship onboard camera"
+ },
+ {
+  "t": 206.8,
+  "cam": "globe",
+  "note": "dual-stage webcast"
+ },
+ {
+  "t": 368.4,
+  "cam": "chase",
+  "note": "booster return wide tracking"
+ },
+ {
+  "t": 378.8,
+  "cam": "pad",
+  "note": "ground close tracking of booster landing"
+ },
+ {
+  "t": 404.3,
+  "cam": "onboard",
+  "note": "ship onboard camera"
+ },
+ {
+  "t": 408.4,
+  "cam": "chase",
+  "note": "wide shot of booster splashdown"
+ },
+ {
+  "t": 413.3,
+  "cam": "onboard",
+  "note": "ship onboard camera"
+ }
+]
