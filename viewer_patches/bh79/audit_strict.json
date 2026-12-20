@@ -1,0 +1,1792 @@
+{
+ "f9-20251217-starlink-15-13": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:1 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+166, last T+166); not used; 14 frames around separation (T+153 to T+166) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 212 km/h apart; a swap of the two "
+  ],
+  "m": {
+   "stage1": {
+    "n": 518,
+    "win": 518,
+    "vf": 0.86,
+    "mxa": 118.0,
+    "mxs": 7936.0,
+    "jumps": 0,
+    "worst": 154
+   },
+   "stage2": {
+    "n": 565,
+    "win": 565,
+    "vf": 0.96,
+    "mxa": 155.0,
+    "mxs": 27767.0,
+    "jumps": 0,
+    "worst": 130
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 6, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251217-starlink-6-99": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+151 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 85 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 513,
+    "win": 513,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7822.0,
+    "jumps": 0,
+    "worst": 135
+   },
+   "stage2": {
+    "n": 561,
+    "win": 561,
+    "vf": 0.98,
+    "mxa": 151.0,
+    "mxs": 27087.0,
+    "jumps": 0,
+    "worst": 135
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251215-starlink-6-82": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+151 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 95 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7804.0,
+    "jumps": 0,
+    "worst": 131
+   },
+   "stage2": {
+    "n": 555,
+    "win": 555,
+    "vf": 0.98,
+    "mxa": 151.0,
+    "mxs": 27085.0,
+    "jumps": 0,
+    "worst": 133
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251214-starlink-15-12": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 194 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage1"
+  ],
+  "m": {
+   "stage1": {
+    "n": 513,
+    "win": 513,
+    "vf": 0.87,
+    "mxa": 116.0,
+    "mxs": 7974.0,
+    "jumps": 0,
+    "worst": 169
+   },
+   "stage2": {
+    "n": 561,
+    "win": 561,
+    "vf": 0.98,
+    "mxa": 153.0,
+    "mxs": 27765.0,
+    "jumps": 0,
+    "worst": 136
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 5, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251211-starlink-6-90": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 107 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 513,
+    "win": 513,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7798.0,
+    "jumps": 0,
+    "worst": 202
+   },
+   "stage2": {
+    "n": 548,
+    "win": 548,
+    "vf": 0.98,
+    "mxa": 152.0,
+    "mxs": 27087.0,
+    "jumps": 0,
+    "worst": 202
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 4, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251210-starlink-15-11": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+153 to T+166) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 200 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage1"
+  ],
+  "m": {
+   "stage1": {
+    "n": 517,
+    "win": 517,
+    "vf": 0.87,
+    "mxa": 118.0,
+    "mxs": 7954.0,
+    "jumps": 0,
+    "worst": 177
+   },
+   "stage2": {
+    "n": 552,
+    "win": 552,
+    "vf": 0.98,
+    "mxa": 156.0,
+    "mxs": 27765.0,
+    "jumps": 0,
+    "worst": 142
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 5, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251209-nrol-77": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "stage1 only",
+   "warnings:3 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+257, last T+290); not used; stage1: 20 samples (T+429 to T+448) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude chan"
+  ],
+  "m": {
+   "stage1": {
+    "n": 531,
+    "win": 531,
+    "vf": 1.0,
+    "mxa": 140.0,
+    "mxs": 6097.0,
+    "jumps": 0,
+    "worst": 145
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 3, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251208-starlink-6-92": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+150 to T+160) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 72 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 511,
+    "win": 511,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7785.0,
+    "jumps": 0,
+    "worst": 124
+   },
+   "stage2": {
+    "n": 559,
+    "win": 559,
+    "vf": 0.98,
+    "mxa": 152.0,
+    "mxs": 27087.0,
+    "jumps": 0,
+    "worst": 131
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 4, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251207-starlink-11-15": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 172 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 518,
+    "win": 518,
+    "vf": 0.86,
+    "mxa": 116.0,
+    "mxs": 7856.0,
+    "jumps": 0,
+    "worst": 134
+   },
+   "stage2": {
+    "n": 559,
+    "win": 559,
+    "vf": 0.98,
+    "mxa": 155.0,
+    "mxs": 27317.0,
+    "jumps": 0,
+    "worst": 251
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 3, \"implied_accel\": 1, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251204-starlink-11-25": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+153 to T+166) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 197 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 518,
+    "win": 518,
+    "vf": 0.87,
+    "mxa": 118.0,
+    "mxs": 7859.0,
+    "jumps": 0,
+    "worst": 156
+   },
+   "stage2": {
+    "n": 542,
+    "win": 542,
+    "vf": 0.98,
+    "mxa": 155.0,
+    "mxs": 27310.0,
+    "jumps": 0,
+    "worst": 134
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251202-starlink-6-95": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+151 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 88 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7813.0,
+    "jumps": 0,
+    "worst": 122
+   },
+   "stage2": {
+    "n": 560,
+    "win": 560,
+    "vf": 0.98,
+    "mxa": 151.0,
+    "mxs": 27084.0,
+    "jumps": 0,
+    "worst": 134
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251202-starlink-15-10": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 199 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage1"
+  ],
+  "m": {
+   "stage1": {
+    "n": 515,
+    "win": 515,
+    "vf": 0.87,
+    "mxa": 118.0,
+    "mxs": 7964.0,
+    "jumps": 0,
+    "worst": 170
+   },
+   "stage2": {
+    "n": 561,
+    "win": 561,
+    "vf": 0.98,
+    "mxa": 156.0,
+    "mxs": 27765.0,
+    "jumps": 0,
+    "worst": 137
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 3, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251201-starlink-6-86": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:1 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+516, last T+516); not used; 11 frames around separation (T+151 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 85 km/h apart; a swap of the two s"
+  ],
+  "m": {
+   "stage1": {
+    "n": 514,
+    "win": 514,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7802.0,
+    "jumps": 0,
+    "worst": 124
+   },
+   "stage2": {
+    "n": 562,
+    "win": 562,
+    "vf": 0.98,
+    "mxa": 152.0,
+    "mxs": 27082.0,
+    "jumps": 0,
+    "worst": 130
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251128-transporter-15": {
+  "status": "review",
+  "fail": [
+   "stage1 valid 0.63",
+   "stage2 valid 0.73"
+  ],
+  "note": [
+   "warnings:6666 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+2953, last T+9813); not used; 11 frames around separation (T+155 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 85 km/h apart; a swap of the "
+  ],
+  "m": {
+   "stage1": {
+    "n": 8354,
+    "win": 701,
+    "vf": 0.63,
+    "mxa": 117.0,
+    "mxs": 8077.0,
+    "jumps": 0,
+    "worst": 215
+   },
+   "stage2": {
+    "n": 9814,
+    "win": 701,
+    "vf": 0.73,
+    "mxa": 168.0,
+    "mxs": 28760.0,
+    "jumps": 0,
+    "worst": 225
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 11, \"implied_accel\": 2, \"overlay_g_mismatch\": 0, \"s",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251123-starlink-11-30": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:13 frames around separation (T+152 to T+164) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 188 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 511,
+    "win": 511,
+    "vf": 0.86,
+    "mxa": 114.0,
+    "mxs": 7899.0,
+    "jumps": 0,
+    "worst": 135
+   },
+   "stage2": {
+    "n": 558,
+    "win": 558,
+    "vf": 0.98,
+    "mxa": 152.0,
+    "mxs": 27313.0,
+    "jumps": 0,
+    "worst": 136
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251122-starlink-6-79": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:1 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+2, last T+2); not used; 11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 112 km/h apart; a swap of the two spee"
+  ],
+  "m": {
+   "stage1": {
+    "n": 515,
+    "win": 515,
+    "vf": 0.86,
+    "mxa": 114.0,
+    "mxs": 7821.0,
+    "jumps": 0,
+    "worst": 131
+   },
+   "stage2": {
+    "n": 550,
+    "win": 550,
+    "vf": 0.98,
+    "mxa": 153.0,
+    "mxs": 27086.0,
+    "jumps": 0,
+    "worst": 131
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251121-starlink-6-78": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 127 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 511,
+    "win": 511,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7834.0,
+    "jumps": 0,
+    "worst": 136
+   },
+   "stage2": {
+    "n": 559,
+    "win": 559,
+    "vf": 0.98,
+    "mxa": 152.0,
+    "mxs": 27086.0,
+    "jumps": 0,
+    "worst": 133
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251119-starlink-6-94": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+151 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 89 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 513,
+    "win": 513,
+    "vf": 0.84,
+    "mxa": 113.0,
+    "mxs": 7805.0,
+    "jumps": 0,
+    "worst": 128
+   },
+   "stage2": {
+    "n": 560,
+    "win": 560,
+    "vf": 0.96,
+    "mxa": 152.0,
+    "mxs": 27086.0,
+    "jumps": 0,
+    "worst": 134
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251117-sentinel-6b": {
+  "status": "review",
+  "fail": [
+   "stage1 maxalt 170.0"
+  ],
+  "note": [
+   "warnings:85 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+147, last T+3278); not used; 10 frames around separation (T+141 to T+150) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 78 km/h apart; a swap of the two"
+  ],
+  "m": {
+   "stage1": {
+    "n": 565,
+    "win": 565,
+    "vf": 0.84,
+    "mxa": 170.0,
+    "mxs": 6032.0,
+    "jumps": 0,
+    "worst": 112
+   },
+   "stage2": {
+    "n": 3539,
+    "win": 701,
+    "vf": 0.98,
+    "mxa": 208.0,
+    "mxs": 28539.0,
+    "jumps": 0,
+    "worst": 148
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 17, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"s",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251115-starlink-6-85": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 98 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7795.0,
+    "jumps": 0,
+    "worst": 124
+   },
+   "stage2": {
+    "n": 560,
+    "win": 560,
+    "vf": 0.98,
+    "mxa": 152.0,
+    "mxs": 27082.0,
+    "jumps": 0,
+    "worst": 131
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251115-starlink-6-89": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+151 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 7765 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 0.86,
+    "mxa": 112.0,
+    "mxs": 7791.0,
+    "jumps": 0,
+    "worst": 138
+   },
+   "stage2": {
+    "n": 546,
+    "win": 546,
+    "vf": 0.98,
+    "mxa": 151.0,
+    "mxs": 27084.0,
+    "jumps": 0,
+    "worst": 132
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251111-starlink-6-87": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:1 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+3, last T+3); not used; 11 frames around separation (T+153 to T+163) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 134 km/h apart; a swap of the two spee"
+  ],
+  "m": {
+   "stage1": {
+    "n": 514,
+    "win": 514,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7806.0,
+    "jumps": 0,
+    "worst": 129
+   },
+   "stage2": {
+    "n": 561,
+    "win": 561,
+    "vf": 0.98,
+    "mxa": 150.0,
+    "mxs": 27083.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251109-starlink-10-51": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:1 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+509, last T+509); not used; 11 frames around separation (T+154 to T+164) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 139 km/h apart; a swap of the two "
+  ],
+  "m": {
+   "stage1": {
+    "n": 510,
+    "win": 510,
+    "vf": 0.87,
+    "mxa": 114.0,
+    "mxs": 8025.0,
+    "jumps": 0,
+    "worst": 170
+   },
+   "stage2": {
+    "n": 547,
+    "win": 547,
+    "vf": 0.98,
+    "mxa": 152.0,
+    "mxs": 27289.0,
+    "jumps": 0,
+    "worst": 135
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251106-starlink-11-14": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+153 to T+166) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 190 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 516,
+    "win": 516,
+    "vf": 0.75,
+    "mxa": 118.0,
+    "mxs": 7878.0,
+    "jumps": 0,
+    "worst": 150
+   },
+   "stage2": {
+    "n": 564,
+    "win": 564,
+    "vf": 0.81,
+    "mxa": 156.0,
+    "mxs": 27313.0,
+    "jumps": 0,
+    "worst": 134
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 8, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251106-starlink-6-81": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:25 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+2, last T+497); not used; 11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 91 km/h apart; a swap of the two sp"
+  ],
+  "m": {
+   "stage1": {
+    "n": 539,
+    "win": 539,
+    "vf": 0.76,
+    "mxa": 113.0,
+    "mxs": 7786.0,
+    "jumps": 0,
+    "worst": 124
+   },
+   "stage2": {
+    "n": 586,
+    "win": 586,
+    "vf": 0.98,
+    "mxa": 152.0,
+    "mxs": 27088.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 5, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251102-bandwagon-4": {
+  "status": "clean",
+  "fail": [
+   "stage2 valid 0.2",
+   "stage2 maxspeed 6177.0",
+   "stage2 maxalt 70.3"
+  ],
+  "note": [
+   "warnings:35 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+195, last T+4349); not used; stage1: 17 samples (T+379 to T+395) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude ch"
+  ],
+  "m": {
+   "stage1": {
+    "n": 463,
+    "win": 463,
+    "vf": 1.0,
+    "mxa": 133.0,
+    "mxs": 6177.0,
+    "jumps": 0,
+    "worst": 148
+   },
+   "stage2": {
+    "n": 4506,
+    "win": 701,
+    "vf": 0.2,
+    "mxa": 70.3,
+    "mxs": 6177.0,
+    "jumps": 0,
+    "worst": 107
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 10, \"implied_accel\": 0, \"overlay_g_mismatch\": 4, \"s",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251031-starlink-11-23": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 166 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 514,
+    "win": 514,
+    "vf": 0.86,
+    "mxa": 116.0,
+    "mxs": 7884.0,
+    "jumps": 0,
+    "worst": 144
+   },
+   "stage2": {
+    "n": 548,
+    "win": 548,
+    "vf": 0.98,
+    "mxa": 155.0,
+    "mxs": 27314.0,
+    "jumps": 0,
+    "worst": 136
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251029-starlink-10-37": {
+  "status": "review",
+  "fail": [
+   "stage2 maxspeed 23778.0"
+  ],
+  "note": [
+   "warnings:6 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+437, last T+442); not used; 11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 115 km/h apart; a swap of the two "
+  ],
+  "m": {
+   "stage1": {
+    "n": 494,
+    "win": 494,
+    "vf": 0.85,
+    "mxa": 115.0,
+    "mxs": 7986.0,
+    "jumps": 0,
+    "worst": 120
+   },
+   "stage2": {
+    "n": 494,
+    "win": 494,
+    "vf": 0.97,
+    "mxa": 153.0,
+    "mxs": 23778.0,
+    "jumps": 0,
+    "worst": 120
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 0, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251028-starlink-11-21": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:2 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+166, last T+403); not used; 13 frames around separation (T+153 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 189 km/h apart; a swap of the two "
+  ],
+  "m": {
+   "stage1": {
+    "n": 511,
+    "win": 511,
+    "vf": 0.86,
+    "mxa": 116.0,
+    "mxs": 7888.0,
+    "jumps": 0,
+    "worst": 146
+   },
+   "stage2": {
+    "n": 559,
+    "win": 559,
+    "vf": 0.97,
+    "mxa": 155.0,
+    "mxs": 27318.0,
+    "jumps": 0,
+    "worst": 136
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251026-starlink-10-21": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:1 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+473, last T+473); not used; 12 frames around separation (T+149 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 7815 km/h apart; a swap of the two"
+  ],
+  "m": {
+   "stage1": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.86,
+    "mxa": 114.0,
+    "mxs": 7817.0,
+    "jumps": 0,
+    "worst": 127
+   },
+   "stage2": {
+    "n": 559,
+    "win": 559,
+    "vf": 0.97,
+    "mxa": 153.0,
+    "mxs": 27294.0,
+    "jumps": 0,
+    "worst": 139
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251025-starlink-11-12": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 191 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 517,
+    "win": 517,
+    "vf": 0.86,
+    "mxa": 119.0,
+    "mxs": 7874.0,
+    "jumps": 0,
+    "worst": 157
+   },
+   "stage2": {
+    "n": 558,
+    "win": 558,
+    "vf": 0.98,
+    "mxa": 157.0,
+    "mxs": 27316.0,
+    "jumps": 0,
+    "worst": 133
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 4, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251024-spainsat-ng-ii": {
+  "status": "review",
+  "fail": [
+   "stage1 valid 0.68",
+   "stage1 maxalt 164.0",
+   "stage1 maxspeed 26486.0"
+  ],
+  "note": [
+   "stage1 only",
+   "warnings:stage1: 36 samples (T+455 to T+497) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude change does not fit; a flat run of speed (fitted slope within 0.25 g, flicker of any amplitude up to 50 km/h about it) for 5 s or more that is not fol"
+  ],
+  "m": {
+   "stage1": {
+    "n": 2116,
+    "win": 701,
+    "vf": 0.68,
+    "mxa": 164.0,
+    "mxs": 26486.0,
+    "jumps": 0,
+    "worst": 145
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251022-starlink-11-5": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 183 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 511,
+    "win": 511,
+    "vf": 0.86,
+    "mxa": 115.0,
+    "mxs": 7891.0,
+    "jumps": 0,
+    "worst": 166
+   },
+   "stage2": {
+    "n": 555,
+    "win": 555,
+    "vf": 0.96,
+    "mxa": 154.0,
+    "mxs": 27312.0,
+    "jumps": 0,
+    "worst": 221
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251019-starlink-11-19": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 183 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 513,
+    "win": 513,
+    "vf": 0.87,
+    "mxa": 115.0,
+    "mxs": 7902.0,
+    "jumps": 0,
+    "worst": 159
+   },
+   "stage2": {
+    "n": 548,
+    "win": 548,
+    "vf": 0.98,
+    "mxa": 155.0,
+    "mxs": 25173.0,
+    "jumps": 0,
+    "worst": 145
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 4, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251019-starlink-10-17": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 111 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 0.86,
+    "mxa": 114.0,
+    "mxs": 7875.0,
+    "jumps": 0,
+    "worst": 155
+   },
+   "stage2": {
+    "n": 556,
+    "win": 556,
+    "vf": 0.95,
+    "mxa": 153.0,
+    "mxs": 27292.0,
+    "jumps": 0,
+    "worst": 147
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251016-starlink-10-52": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+151 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 115 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 0.86,
+    "mxa": 115.0,
+    "mxs": 7847.0,
+    "jumps": 0,
+    "worst": 152
+   },
+   "stage2": {
+    "n": 539,
+    "win": 539,
+    "vf": 0.98,
+    "mxa": 153.0,
+    "mxs": 27291.0,
+    "jumps": 0,
+    "worst": 136
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251015-sda-tranche-1-transport-layer-c": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "stage1 only",
+   "warnings:stage1: 11 samples (T+421 to T+431) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude change does not fit; a flat run of speed (fitted slope within 0.25 g, flicker of any amplitude up to 50 km/h about it) for 5 s or more that is not fol"
+  ],
+  "m": {
+   "stage1": {
+    "n": 576,
+    "win": 576,
+    "vf": 1.0,
+    "mxa": 127.0,
+    "mxs": 8125.0,
+    "jumps": 0,
+    "worst": 175
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 2, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251014-amazon-leo": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:4 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+221, last T+352); not used; 11 frames around separation (T+153 to T+163) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 101 km/h apart; a swap of the two "
+  ],
+  "m": {
+   "stage1": {
+    "n": 461,
+    "win": 461,
+    "vf": 0.76,
+    "mxa": 115.0,
+    "mxs": 7609.0,
+    "jumps": 0,
+    "worst": 149
+   },
+   "stage2": {
+    "n": 469,
+    "win": 469,
+    "vf": 0.91,
+    "mxa": 168.0,
+    "mxs": 27382.0,
+    "jumps": 0,
+    "worst": 158
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 4, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251008-starlink-11-17": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 183 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 511,
+    "win": 511,
+    "vf": 0.86,
+    "mxa": 115.0,
+    "mxs": 7894.0,
+    "jumps": 0,
+    "worst": 167
+   },
+   "stage2": {
+    "n": 537,
+    "win": 537,
+    "vf": 0.98,
+    "mxa": 155.0,
+    "mxs": 27313.0,
+    "jumps": 0,
+    "worst": 135
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251007-starlink-10-59": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:1 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+162, last T+162); not used; 11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 99 km/h apart; a swap of the two s"
+  ],
+  "m": {
+   "stage1": {
+    "n": 509,
+    "win": 509,
+    "vf": 0.86,
+    "mxa": 113.0,
+    "mxs": 7852.0,
+    "jumps": 0,
+    "worst": 145
+   },
+   "stage2": {
+    "n": 543,
+    "win": 543,
+    "vf": 0.9,
+    "mxa": 152.0,
+    "mxs": 27290.0,
+    "jumps": 0,
+    "worst": 139
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20251003-starlink-11-39": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 205 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.86,
+    "mxa": 115.0,
+    "mxs": 7899.0,
+    "jumps": 0,
+    "worst": 157
+   },
+   "stage2": {
+    "n": 560,
+    "win": 560,
+    "vf": 0.97,
+    "mxa": 155.0,
+    "mxs": 27317.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 6, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250929-starlink-11-20": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 203 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.86,
+    "mxa": 115.0,
+    "mxs": 7879.0,
+    "jumps": 0,
+    "worst": 148
+   },
+   "stage2": {
+    "n": 559,
+    "win": 559,
+    "vf": 0.97,
+    "mxa": 154.0,
+    "mxs": 27313.0,
+    "jumps": 0,
+    "worst": 137
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 6, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250926-starlink-17-11": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:1 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+511, last T+511); not used; 14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 206 km/h apart; a swap of the two "
+  ],
+  "m": {
+   "stage1": {
+    "n": 509,
+    "win": 509,
+    "vf": 0.86,
+    "mxa": 116.0,
+    "mxs": 7939.0,
+    "jumps": 0,
+    "worst": 155
+   },
+   "stage2": {
+    "n": 556,
+    "win": 556,
+    "vf": 0.97,
+    "mxa": 155.0,
+    "mxs": 28581.0,
+    "jumps": 0,
+    "worst": 150
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250925-starlink-10-15": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 99 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 514,
+    "win": 514,
+    "vf": 0.86,
+    "mxa": 115.0,
+    "mxs": 7821.0,
+    "jumps": 0,
+    "worst": 141
+   },
+   "stage2": {
+    "n": 561,
+    "win": 561,
+    "vf": 0.98,
+    "mxa": 155.0,
+    "mxs": 27296.0,
+    "jumps": 0,
+    "worst": 135
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250924-imap-others": {
+  "status": "review",
+  "fail": [
+   "stage1 valid 0.65"
+  ],
+  "note": [
+   "warnings:132 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+441, last T+5553); not used; 12 frames around separation (T+157 to T+441) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 17137 km/h apart; a swap of the"
+  ],
+  "m": {
+   "stage1": {
+    "n": 4433,
+    "win": 701,
+    "vf": 0.65,
+    "mxa": 133.0,
+    "mxs": 8045.0,
+    "jumps": 0,
+    "worst": 160
+   },
+   "stage2": {
+    "n": 5861,
+    "win": 701,
+    "vf": 0.98,
+    "mxa": 195.0,
+    "mxs": 26548.0,
+    "jumps": 0,
+    "worst": 159
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 29, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"s",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250922-nrol-48": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "stage1 only",
+   "warnings:stage1: 14 samples (T+385 to T+398) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude change does not fit; a flat run of speed (fitted slope within 0.25 g, flicker of any amplitude up to 50 km/h about it) for 5 s or more that is not fol"
+  ],
+  "m": {
+   "stage1": {
+    "n": 473,
+    "win": 473,
+    "vf": 1.0,
+    "mxa": 120.0,
+    "mxs": 6161.0,
+    "jumps": 0,
+    "worst": 146
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 3, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250921-starlink-10-27": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:3 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+5, last T+513); not used; 11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 136 km/h apart; a swap of the two sp"
+  ],
+  "m": {
+   "stage1": {
+    "n": 511,
+    "win": 511,
+    "vf": 0.86,
+    "mxa": 114.0,
+    "mxs": 7828.0,
+    "jumps": 0,
+    "worst": 139
+   },
+   "stage2": {
+    "n": 543,
+    "win": 543,
+    "vf": 0.97,
+    "mxa": 153.0,
+    "mxs": 27293.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250919-starlink-17-12": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+153 to T+166) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 214 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other"
+  ],
+  "m": {
+   "stage1": {
+    "n": 510,
+    "win": 510,
+    "vf": 0.86,
+    "mxa": 117.0,
+    "mxs": 7943.0,
+    "jumps": 0,
+    "worst": 160
+   },
+   "stage2": {
+    "n": 525,
+    "win": 525,
+    "vf": 0.97,
+    "mxa": 156.0,
+    "mxs": 28560.0,
+    "jumps": 0,
+    "worst": 145
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 0, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250918-starlink-10-61": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 130 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 0.86,
+    "mxa": 114.0,
+    "mxs": 7825.0,
+    "jumps": 0,
+    "worst": 153
+   },
+   "stage2": {
+    "n": 551,
+    "win": 551,
+    "vf": 0.98,
+    "mxa": 153.0,
+    "mxs": 27294.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250914-cygnus-crs-2-ng-23": {
+  "status": "review",
+  "fail": [],
+  "note": [
+   "warnings:38 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+239, last T+460); not used; 11 frames around separation (T+140 to T+150) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 91 km/h apart; a swap of the two "
+  ],
+  "m": {
+   "stage1": {
+    "n": 493,
+    "win": 493,
+    "vf": 0.8,
+    "mxa": 126.0,
+    "mxs": 6096.0,
+    "jumps": 0,
+    "worst": 135
+   },
+   "stage2": {
+    "n": 925,
+    "win": 701,
+    "vf": 0.95,
+    "mxa": 254.0,
+    "mxs": 26867.0,
+    "jumps": 0,
+    "worst": 221
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 36, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"s",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250913-starlink-17-10": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+152 to T+165) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 210 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 0.86,
+    "mxa": 115.0,
+    "mxs": 7960.0,
+    "jumps": 0,
+    "worst": 155
+   },
+   "stage2": {
+    "n": 538,
+    "win": 538,
+    "vf": 0.97,
+    "mxa": 154.0,
+    "mxs": 28579.0,
+    "jumps": 0,
+    "worst": 158
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250912-nusantara-lima": {
+  "status": "review",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+156 to T+166) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 134 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 500,
+    "win": 500,
+    "vf": 0.81,
+    "mxa": 119.0,
+    "mxs": 8369.0,
+    "jumps": 0,
+    "worst": 201
+   },
+   "stage2": {
+    "n": 1853,
+    "win": 665,
+    "vf": 0.91,
+    "mxa": 160.0,
+    "mxs": 27068.0,
+    "jumps": 0,
+    "worst": 151
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 17, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"s",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250910-sda-tranche-1-transport-layer-b": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "stage1 only",
+   "warnings:stage1: 20 samples (T+411 to T+430) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude change does not fit; a flat run of speed (fitted slope within 0.25 g, flicker of any amplitude up to 50 km/h about it) for 5 s or more that is not fol"
+  ],
+  "m": {
+   "stage1": {
+    "n": 529,
+    "win": 529,
+    "vf": 1.0,
+    "mxa": 123.0,
+    "mxs": 8084.0,
+    "jumps": 0,
+    "worst": 182
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 2, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250906-starlink-17-9": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames around separation (T+153 to T+166) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 214 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2"
+  ],
+  "m": {
+   "stage1": {
+    "n": 507,
+    "win": 507,
+    "vf": 0.86,
+    "mxa": 116.0,
+    "mxs": 7970.0,
+    "jumps": 0,
+    "worst": 178
+   },
+   "stage2": {
+    "n": 540,
+    "win": 540,
+    "vf": 0.97,
+    "mxa": 155.0,
+    "mxs": 28580.0,
+    "jumps": 0,
+    "worst": 151
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250905-starlink-10-57": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+152 to T+162) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 83 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.86,
+    "mxa": 115.0,
+    "mxs": 7856.0,
+    "jumps": 0,
+    "worst": 142
+   },
+   "stage2": {
+    "n": 542,
+    "win": 542,
+    "vf": 0.98,
+    "mxa": 154.0,
+    "mxs": 27295.0,
+    "jumps": 0,
+    "worst": 144
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250903-starlink-10-22": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:11 frames around separation (T+151 to T+161) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 83 km/h apart; a swap of the two speeds there cannot be detected (each continues its own history) and would put one stage's speeds, up to that much different, on the other; stage2:"
+  ],
+  "m": {
+   "stage1": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.86,
+    "mxa": 114.0,
+    "mxs": 7836.0,
+    "jumps": 0,
+    "worst": 128
+   },
+   "stage2": {
+    "n": 544,
+    "win": 544,
+    "vf": 0.98,
+    "mxa": 153.0,
+    "mxs": 27290.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 5, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250903-starlink-17-8": {
+  "status": "clean",
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "note": []
+ },
+ "f9-20250831-starlink-10-14": {
+  "status": "clean",
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "note": []
+ },
+ "f9-20250830-starlink-17-7": {
+  "status": "clean",
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "note": []
+ }
+}

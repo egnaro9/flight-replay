@@ -1,0 +1,121 @@
+{
+ "added": [
+  "f9-20251217-starlink-6-99",
+  "f9-20251217-starlink-15-13",
+  "f9-20251215-starlink-6-82",
+  "f9-20251214-starlink-15-12",
+  "f9-20251211-starlink-6-90",
+  "f9-20251210-starlink-15-11",
+  "f9-20251209-nrol-77",
+  "f9-20251208-starlink-6-92",
+  "f9-20251207-starlink-11-15",
+  "f9-20251204-starlink-11-25",
+  "f9-20251202-starlink-6-95",
+  "f9-20251202-starlink-15-10",
+  "f9-20251201-starlink-6-86",
+  "f9-20251123-starlink-11-30",
+  "f9-20251122-starlink-6-79",
+  "f9-20251121-starlink-6-78",
+  "f9-20251119-starlink-6-94",
+  "f9-20251115-starlink-6-89",
+  "f9-20251115-starlink-6-85",
+  "f9-20251111-starlink-6-87",
+  "f9-20251109-starlink-10-51",
+  "f9-20251106-starlink-6-81",
+  "f9-20251106-starlink-11-14",
+  "f9-20251031-starlink-11-23",
+  "f9-20251028-starlink-11-21",
+  "f9-20251026-starlink-10-21",
+  "f9-20251025-starlink-11-12",
+  "f9-20251022-starlink-11-5",
+  "f9-20251019-starlink-11-19",
+  "f9-20251019-starlink-10-17",
+  "f9-20251016-starlink-10-52",
+  "f9-20251015-sda-tranche-1-transport-layer-c",
+  "f9-20251014-amazon-leo",
+  "f9-20251008-starlink-11-17",
+  "f9-20251007-starlink-10-59",
+  "f9-20251003-starlink-11-39",
+  "f9-20250929-starlink-11-20",
+  "f9-20250926-starlink-17-11",
+  "f9-20250925-starlink-10-15",
+  "f9-20250922-nrol-48",
+  "f9-20250921-starlink-10-27",
+  "f9-20250919-starlink-17-12",
+  "f9-20250918-starlink-10-61",
+  "f9-20250913-starlink-17-10",
+  "f9-20250910-sda-tranche-1-transport-layer-b",
+  "f9-20250906-starlink-17-9",
+  "f9-20250905-starlink-10-57",
+  "f9-20250903-starlink-10-22"
+ ],
+ "held_back": {
+  "f9-20251128-transporter-15": {
+   "status": "review",
+   "reasons": [
+    "stage1 valid 0.63",
+    "stage2 valid 0.73"
+   ]
+  },
+  "f9-20251117-sentinel-6b": {
+   "status": "review",
+   "reasons": [
+    "stage1 maxalt 170.0"
+   ]
+  },
+  "f9-20251102-bandwagon-4": {
+   "status": "clean",
+   "reasons": [
+    "stage2 valid 0.2",
+    "stage2 maxspeed 6177.0",
+    "stage2 maxalt 70.3"
+   ]
+  },
+  "f9-20251029-starlink-10-37": {
+   "status": "review",
+   "reasons": [
+    "stage2 maxspeed 23778.0"
+   ]
+  },
+  "f9-20251024-spainsat-ng-ii": {
+   "status": "review",
+   "reasons": [
+    "stage1 valid 0.68",
+    "stage1 maxalt 164.0",
+    "stage1 maxspeed 26486.0"
+   ]
+  },
+  "f9-20250924-imap-others": {
+   "status": "review",
+   "reasons": [
+    "stage1 valid 0.65"
+   ]
+  },
+  "f9-20250914-cygnus-crs-2-ng-23": {
+   "status": "review",
+   "reasons": []
+  },
+  "f9-20250912-nusantara-lima": {
+   "status": "review",
+   "reasons": []
+  },
+  "f9-20250903-starlink-17-8": {
+   "status": "clean",
+   "reasons": [
+    "load:FileNotFoundError(2, 'No such file or directory')"
+   ]
+  },
+  "f9-20250831-starlink-10-14": {
+   "status": "clean",
+   "reasons": [
+    "load:FileNotFoundError(2, 'No such file or directory')"
+   ]
+  },
+  "f9-20250830-starlink-17-7": {
+   "status": "clean",
+   "reasons": [
+    "load:FileNotFoundError(2, 'No such file or directory')"
+   ]
+  }
+ }
+}
