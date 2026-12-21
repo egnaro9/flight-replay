@@ -1,0 +1,81 @@
+--- /workspace/bh94/site/proof.js	2026-12-20 21:45:59.298267975 -0500
++++ /workspace/bh96/site/proof.js	2026-12-20 22:18:41.688743907 -0500
+@@ -2,9 +2,9 @@
+ // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
+ // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
+ // the browser (URL.createObjectURL, no upload).
+-import { fmtClock, isNum } from './hud.js?v=20261220t';
+-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261220t';
+-import { createFeedback } from './feedback.js?v=20261220t';
++import { fmtClock, isNum } from './hud.js?v=20261220u';
++import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261220u';
++import { createFeedback } from './feedback.js?v=20261220u';
+ 
+ const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
+   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
+@@ -159,9 +159,19 @@
+     panel.classList.toggle('controls-open', !!open && overlayActive());
+     ctlPill.setAttribute('aria-expanded', panel.classList.contains('controls-open') ? 'true' : 'false');
+   };
++  // BH-96: only text entry controls hold the overlay open. A focused checkbox, radio, button or range (Muted, Sync, fine tune)
++  // must not pin it, and :hover is only trusted on a real mouse: touch browsers leave :hover stuck on the last tapped element.
++  const coarsePointer = () => !(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
++  const isTextEntry = (n) => {
++    if (!n || !n.matches) return false;
++    if (n.matches('select, textarea')) return true;
++    if (!n.matches('input')) return false;
++    const ty = String(n.type || 'text').toLowerCase();
++    return !['checkbox', 'radio', 'button', 'range', 'submit', 'reset', 'file', 'color', 'image'].includes(ty);
++  };
+   const ctlPinned = () => detailsDrawer.open || panel.classList.contains('proof-fb-open')
+-    || !!(panel.contains(document.activeElement) && document.activeElement !== ctlPill && document.activeElement.matches && document.activeElement.matches('input, select, textarea'))
+-    || !!panel.querySelector('.proof-head:hover, .proof-controls-bar:hover, .proof-details-drawer:hover, .proof-tabs:hover, .fb-form:hover');
++    || !!(panel.contains(document.activeElement) && document.activeElement !== ctlPill && isTextEntry(document.activeElement))
++    || (!coarsePointer() && !!panel.querySelector('.proof-head:hover, .proof-controls-bar:hover, .proof-details-drawer:hover, .proof-tabs:hover, .fb-form:hover'));
+   const scheduleCtlHide = () => {
+     clearTimeout(ctlHideTimer);
+     // BH-87: 2.5 s idle delay (was 450 ms). While the bars are open the catcher lets pointer events reach the YouTube iframe,
+@@ -200,6 +210,29 @@
+       setCtlOpen(false); e.stopPropagation(); e.preventDefault();
+     }
+   }, true);
++  // BH-96: after a tap on a toggle or button inside the overlay on a touch screen, drop focus and start the auto hide timer
++  const ctlAfterTap = (node) => {
++    if (!overlayActive() || !panel.classList.contains('controls-open')) return;
++    if (coarsePointer() && node && node.blur) { try { node.blur(); } catch (e) { /* ignore */ } }
++    scheduleCtlHide();
++  };
++  panel.addEventListener('click', (e) => {
++    const t = e.target;
++    if (!t || !t.closest || t === ctlPill || t.closest('.proof-ctl-pill')) return;
++    const b = t.closest('.proof-controls-bar button, .proof-head button, .proof-controls-bar input[type="checkbox"], .proof-controls-bar label');
++    if (b) ctlAfterTap(b.matches('input, button') ? b : b.querySelector('input') || b);
++  });
++  // BH-96: on touch, a tap anywhere outside the overlay bars (the 3D half, the page, or the video iframe taking focus) dismisses it at once
++  const ctlOutside = (target) => {
++    if (!coarsePointer() || !overlayActive() || !panel.classList.contains('controls-open') || detailsDrawer.open || panel.classList.contains('proof-fb-open')) return;
++    if (target && target.closest && target.closest('.proof-head, .proof-controls-bar, .proof-details-drawer, .proof-tabs, .fb-form, .proof-ctl-pill')) return;
++    setCtlOpen(false);
++  };
++  document.addEventListener('pointerdown', (e) => ctlOutside(e.target), true);
++  window.addEventListener('blur', () => {
++    const a = document.activeElement;
++    if (a && a.tagName === 'IFRAME' && panel.contains(a)) ctlOutside(a);
++  });
+   const measureOverlay = () => {
+     if (!overlayActive()) return;
+     const dh = detailsDrawer.offsetHeight || 0;
+@@ -555,11 +588,11 @@
+     const b5p = el('button', 'btn', '+5 s'); b5p.type = 'button'; b5p.addEventListener('click', () => api.seek(api.getT() + 5));
+     const syncL = el('label', 'proof-chk');
+     const syncC = el('input'); syncC.type = 'checkbox'; syncC.checked = V.sync; syncC.id = 'proof-sync';
+-    syncC.addEventListener('change', () => { V.sync = syncC.checked; if (!V.sync) adPause(); updateStatus(); });
++    syncC.addEventListener('change', () => { V.sync = syncC.checked; if (!V.sync) adPause(); updateStatus(); ctlAfterTap(syncC); });
+     syncL.append(syncC, el('span', null, 'Sync'));
+     const muteL = el('label', 'proof-chk');
+     const muteC = el('input'); muteC.type = 'checkbox'; muteC.checked = V.muted; muteC.id = 'proof-mute';
+-    muteC.addEventListener('change', () => { V.muted = muteC.checked; adMute(V.muted); });
++    muteC.addEventListener('change', () => { V.muted = muteC.checked; adMute(V.muted); ctlAfterTap(muteC); });
+     muteL.append(muteC, el('span', null, 'Muted'));
+     ctl.append(play, b5m, b5p, syncL, muteL);
+     const fine = el('div', 'proof-fine');

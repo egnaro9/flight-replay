@@ -1,0 +1,173 @@
+--- /workspace/bh94/site/verify/ss15.json	2026-12-20 21:41:45.858498267 -0500
++++ /workspace/bh96/site/verify/ss15.json	2026-12-20 22:22:21.856631464 -0500
+@@ -533,7 +533,7 @@
+     {
+       "t": 5.8,
+       "cam": "chase",
+-      "note": "aerial tracking shot of climbing Starship (BH-92 webcast-measured keyframes T+8..T+32)",
++      "note": "aerial tracking shot of climbing Starship (BH-92 webcast-measured keyframes T+8..T+10, BH-96 cut to the PAD cue at T+10)",
+       "shot": {
+         "k": [
+           {
+@@ -557,94 +557,14 @@
+             "sx": 0.018
+           },
+           {
+-            "dt": 6.2,
++            "dt": 4.2,
+             "frame": "world",
+-            "az": -9.2,
+-            "el": 20,
+-            "dist": 5.22,
+-            "fov": 26,
+-            "sx": -0.006,
+-            "sy": -0.048
+-          },
+-          {
+-            "dt": 9.2,
+-            "frame": "world",
+-            "az": -1.8,
+-            "el": 2,
+-            "dist": 6.34,
+-            "fov": 14,
+-            "sx": -0.008,
+-            "sy": 0.064
+-          },
+-          {
+-            "dt": 12.2,
+-            "frame": "world",
+-            "az": -0.2,
+-            "el": -8,
+-            "dist": 7.31,
+-            "fov": 14,
+-            "sx": -0.008,
+-            "sy": 0.229
+-          },
+-          {
+-            "dt": 15.2,
+-            "frame": "world",
+-            "az": -10.6,
+-            "el": -12,
+-            "dist": 11.49,
+-            "fov": 18,
+-            "sx": -0.028,
+-            "sy": -0.219
+-          },
+-          {
+-            "dt": 17.2,
+-            "frame": "world",
+-            "az": -27.5,
+-            "el": -12,
+-            "dist": 14.75,
+-            "fov": 18,
+-            "sx": -0.006,
+-            "sy": -0.22
+-          },
+-          {
+-            "dt": 20.2,
+-            "frame": "world",
+-            "az": -22.8,
+-            "el": -12,
+-            "dist": 16.05,
+-            "fov": 19.5,
+-            "sx": 0.041,
+-            "sy": 0.199
+-          },
+-          {
+-            "dt": 23.2,
+-            "frame": "world",
+-            "az": -13.1,
+-            "el": -12,
+-            "dist": 13.55,
+-            "fov": 19.5,
+-            "sx": 0.075,
+-            "sy": 0.401
+-          },
+-          {
+-            "dt": 26.2,
+-            "frame": "world",
+-            "az": -11.5,
+-            "el": -12,
+-            "dist": 12.26,
+-            "fov": 19.5,
+-            "sx": 0.134,
+-            "sy": 0.564
+-          },
+-          {
+-            "dt": 26.5,
+-            "frame": "world",
+-            "az": -11.5,
+-            "el": -12,
+-            "dist": 12.26,
+-            "fov": 19.5,
+-            "sx": 0.134,
+-            "sy": 0.564
++            "az": 30.384,
++            "el": 28.684,
++            "dist": 4.8,
++            "fov": 29.992,
++            "sx": 0.006,
++            "sy": -0.066
+           }
+         ],
+         "skyDeep": 0.9,
+@@ -659,6 +579,59 @@
+       }
+     },
+     {
++      "t": 10.0,
++      "cam": "pad",
++      "note": "BH-96 ground based telephoto tracking camera looking up at the pitching stack (T+10 to T+32)",
++      "shot": {
++        "skyDeep": 1.0,
++        "gC": 1.1,
++        "gB": 0.95,
++        "tR": 1.07,
++        "tG": 0.511,
++        "tB": 0.252,
++        "height": 0.02,
++        "side": 3,
++        "dist": -0.2,
++        "k": [
++          {
++            "dt": 0,
++            "fov": 38,
++            "sx": 0,
++            "sy": -0.4,
++            "roll": 0
++          },
++          {
++            "dt": 8,
++            "fov": 32,
++            "sx": -0.04,
++            "sy": -0.45,
++            "roll": 0
++          },
++          {
++            "dt": 13,
++            "fov": 34,
++            "sx": -0.04,
++            "sy": -0.55,
++            "roll": 0
++          },
++          {
++            "dt": 18,
++            "fov": 42,
++            "sx": 0.06,
++            "sy": -0.08,
++            "roll": 0
++          },
++          {
++            "dt": 22.3,
++            "fov": 50,
++            "sx": 0.14,
++            "sy": 0.1,
++            "roll": 0
++          }
++        ]
++      }
++    },
++    {
+       "t": 32.3,
+       "cam": "onboard",
+       "note": "ship onboard camera",
