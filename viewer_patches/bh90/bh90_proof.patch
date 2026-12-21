@@ -1,0 +1,36 @@
+--- before/proof.js	2026-12-20 18:59:14.030641625 -0500
++++ proof.js	2026-12-20 19:10:44.421799535 -0500
+@@ -2,9 +2,9 @@
+ // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
+ // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
+ // the browser (URL.createObjectURL, no upload).
+-import { fmtClock, isNum } from './hud.js?v=20261220o';
+-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261220o';
+-import { createFeedback } from './feedback.js?v=20261220o';
++import { fmtClock, isNum } from './hud.js?v=20261220p';
++import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261220p';
++import { createFeedback } from './feedback.js?v=20261220p';
+ 
+ const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
+   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
+@@ -442,10 +442,16 @@
+     const list = el('div', 'proof-list');
+     for (const ms of m.milestones) {
+       const row = el('div', 'proof-row proof-st-' + ms.status);
+-      const img = el('img', 'proof-img');
+-      img.loading = 'lazy'; img.decoding = 'async'; img.alt = 'Webcast HUD crop at ' + fmtClock(ms.t_s, false) + ' (' + ms.label + ')';
+-      img.src = ms.img.replace(/^\//, '');
+-      img.width = 1100; img.height = 200;
++      // BH-90: rows verified from webcast readings without a saved HUD crop have no img; show a text placeholder instead of throwing
++      let img;
++      if (typeof ms.img === 'string' && ms.img) {
++        img = el('img', 'proof-img');
++        img.loading = 'lazy'; img.decoding = 'async'; img.alt = 'Webcast HUD crop at ' + fmtClock(ms.t_s, false) + ' (' + ms.label + ')';
++        img.src = ms.img.replace(/^\//, '');
++        img.width = 1100; img.height = 200;
++      } else {
++        img = el('div', 'proof-img proof-img-none', 'No HUD crop saved for this row (checked from webcast readings)');
++      }
+       const info = el('div', 'proof-info');
+       const h = el('div', 'proof-row-h');
+       h.append(el('b', null, fmtClock(ms.t_s, false)), el('span', 'proof-lbl', ms.label), el('span', 'proof-chip proof-chip-' + ms.status, STATUS_TEXT[ms.status] || ms.status));

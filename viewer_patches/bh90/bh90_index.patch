@@ -1,0 +1,26 @@
+--- before/index.html	2026-12-20 18:59:14.030641625 -0500
++++ index.html	2026-12-20 19:10:44.421799535 -0500
+@@ -72,10 +72,10 @@
+ }
+ </script>
+ <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+-<link rel="stylesheet" href="style.css?v=20261220o">
+-<link rel="stylesheet" href="readout.css?v=20261220o">
+-<link rel="stylesheet" href="proof.css?v=20261220o">
+-<link rel="stylesheet" href="split.css?v=20261220o">
++<link rel="stylesheet" href="style.css?v=20261220p">
++<link rel="stylesheet" href="readout.css?v=20261220p">
++<link rel="stylesheet" href="proof.css?v=20261220p">
++<link rel="stylesheet" href="split.css?v=20261220p">
+ <script type="importmap">
+ {"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
+ </script>
+@@ -287,7 +287,7 @@
+   document.getElementById('error').hidden = false;
+ }
+ </script>
+-<script type="module" src="app.js?v=20261220o"></script>
++<script type="module" src="app.js?v=20261220p"></script>
+ <div id="sky-labels" aria-hidden="true"></div>
+ <div id="more-pop" class="v9-pop glass more-pop" role="dialog" aria-label="More tools and links" hidden>
+   <div class="v9-pop-head">
