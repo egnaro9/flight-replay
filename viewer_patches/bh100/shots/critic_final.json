@@ -1,0 +1,143 @@
+{
+  "overall_pass": false,
+  "overall_score": 2.4,
+  "plates": [
+    {
+      "name": "plate_T+48_onboard.png",
+      "scores": {
+        "decal_orientation": 2,
+        "tps_tiles_and_hull": 2,
+        "hardware_alignment": 2,
+        "earth_horizon": 2,
+        "camera_framing_roll": 2,
+        "lighting_and_plume": 2
+      },
+      "major_mismatches": [
+        "Camera roll and hull angle are wrong. The real hull runs steeply from the upper-left toward the center-right at about 60-65 degrees and fills the left half. The replay hull runs shallowly from the upper-left toward the mid-right at about 25-30 degrees and spans the full frame width. Roll error is roughly 35 degrees or more.",
+        "The DON'T PANIC/S42 decal is rotated far from the hull axis. In the real frame the text reads along the longitudinal axis, rotated about 70-80 degrees and stacked near the top edge. In the replay it reads nearly horizontal across a flat, light-grey rectangular patch at mid-hull.",
+        "Field of view is far too narrow. The real frame is a close fisheye with oversized foreground hex tiles and a large aft flap in the lower-left. The replay sits at a distant telephoto-like vantage, so no foreground hull curvature or flap intrusion is visible.",
+        "The ground is wrong for the T+48 location (about 4.8 km over Starbase). The real frame shows the Laguna Madre lagoon, sand barrier, blue shallow water and the pad complex directly below. The replay shows dense green forested land and a dark ocean with no coastline match, so the terrain texture and region are incorrect.",
+        "The real frame shows a booster plume and an orange/white exhaust plus smoke column beside the hull. The replay shows only a small white bloom at the aft end with no plume body or smoke."
+      ],
+      "moderate_mismatches": [
+        "The hull reads as uniform grey with a smooth gradient. The real frame has a black TPS face with high-contrast hexagonal tiles and bright grout lines on the camera side, and bright stainless on the opposite side. Replay tiles are tiny, appear only as a faint dark band along the lower hull edge, and their scale is about 4-6x too small for this camera distance.",
+        "The decal patch color and contrast are wrong. The replay uses white text on a pale blue-grey panel with low readability. The real decal is high-contrast against dark tiles and stainless, with no bordered rectangular panel.",
+        "Forward/aft flaps and raceway are not visible in the replay. The large aft flap in the lower-left of the real frame is entirely missing. The small blue fin artifact at the replay hull end does not correspond to any visible real hardware.",
+        "Lighting is wrong. The real frame is bright midday with strong solar specular on the stainless and the tiles lit. The replay hull is underexposed and dark, with an artificial vertical light shaft and bloom."
+      ],
+      "minor_notes": [
+        "Replay ground saturation and green bias are too high versus the real cyan/teal coastal water palette.",
+        "Overall exposure is about 1-1.5 stops darker than the real frame."
+      ]
+    },
+    {
+      "name": "plate_T+149_onboard.png",
+      "scores": {
+        "decal_orientation": 2,
+        "tps_tiles_and_hull": 2,
+        "hardware_alignment": 2,
+        "earth_horizon": 2,
+        "camera_framing_roll": 2,
+        "lighting_and_plume": 2
+      },
+      "major_mismatches": [
+        "The Earth quadrant is inverted. In the real frame the Earth limb is in the lower-right quadrant, arcing from the bottom-center up to the right edge, with a blue sky gradient filling the upper right. In the replay, Earth fills nearly the entire right half with the limb near the top edge and a black/purple sky above. This implies a camera pitch/roll error of roughly 70-90 degrees.",
+        "Hull geometry and framing are wrong. The real hull is a long cylinder running diagonally from the top-left down to the center, with the aft end and hot-stage area mid-frame. The replay hull appears as a truncated wedge tapering to a point at mid-right, filling the upper-left. The perspective and focal length are inconsistent with the real wide-angle body-mounted camera.",
+        "Booster position and attitude do not match. The real separating booster is directly below the ship's aft end in the lower-center, angled down-left, with grid fins and a hot-stage ring clearly visible near the frame bottom. The replay booster is offset to the lower right, oriented nearly vertical, and too small and distant, with a spurious orange trail above it.",
+        "The DON'T PANIC/S42 decal is rendered roughly horizontal on a bordered pale patch at the hull's aft wedge. The real decal runs along the hull axis near the top-left, at roughly 75 degrees."
+      ],
+      "moderate_mismatches": [
+        "TPS tile scale is wrong and the tiles are barely visible. The real frame shows large hexes with bright gaps across the whole left foreground and a sharp dark-to-stainless boundary. The replay hull is mostly flat grey with no legible tile grid.",
+        "Sun direction is wrong. The real frame has the sun low in the lower-left, producing a hot flare on the tile face, plus a second glare at the lower-right horizon. The replay has a bright specular streak across the top of the hull, implying a high and opposite sun direction.",
+        "The real frame shows ship engine plumes and the hot-staging plume region near the booster interface. The replay instead shows an orange/beige streak extending above the booster with no ship plume glow."
+      ],
+      "minor_notes": [
+        "The replay atmosphere glow is purple-tinted. The real frame shows saturated cyan-blue atmosphere with a white limb band.",
+        "The cloud deck on the real limb is bright and dense. Replay cloud coverage is sparse and the terrain reads too brown/green."
+      ]
+    },
+    {
+      "name": "plate_T+486_onboard.png",
+      "scores": {
+        "decal_orientation": 2,
+        "tps_tiles_and_hull": 2,
+        "hardware_alignment": 3,
+        "earth_horizon": 3,
+        "camera_framing_roll": 3,
+        "lighting_and_plume": 2
+      },
+      "major_mismatches": [
+        "The S42 decal is prominently displayed in the replay, horizontal on a pale bordered patch at mid-hull. No S42/DON'T PANIC decal is legible in the real frame at this camera angle, so placement and orientation are incorrect for this view.",
+        "The replay has a large sun disc with bloom in the upper-right corner. No sun is in frame in the real plate, so the solar direction and visibility are wrong."
+      ],
+      "moderate_mismatches": [
+        "Hull angle is too shallow and the hull too narrow. The real hull fills about 55% of the frame width at a steeper diagonal, with large foreground hex tiles on the left. The replay hull is flatter, thinner and farther from the camera.",
+        "TPS tiles are almost absent in the replay, appearing only as a faint dark band along the lower edge. The real frame shows large hexes with visible grout across the left foreground, an uneven tile texture, and a sharp dark-to-stainless boundary along the hull.",
+        "The replay hull shows a smooth grey gradient with a strong white light shaft. The real stainless reflects Earthlight unevenly, with darker crinkled panels and reflections.",
+        "The Earth limb at the top is roughly placed but arcs differently. In the real frame it rises from the top-center to the upper-right as a thin bright blue band. In the replay the limb band is broader and softer, and the lower-left blue glow is smaller and positioned higher than the real lower-left atmosphere arc."
+      ],
+      "minor_notes": [
+        "Aft flap silhouette at the hull end is roughly in the right location but rendered as a flat blue strip. The real flap is grey/stainless and angled outward.",
+        "Some star specks are visible in the replay. The real frame shows a pure black sky at this exposure."
+      ]
+    },
+    {
+      "name": "plate_T+409_splash.png",
+      "scores": {
+        "decal_orientation": null,
+        "tps_tiles_and_hull": 4,
+        "hardware_alignment": 3,
+        "earth_horizon": 3,
+        "camera_framing_roll": 4,
+        "lighting_and_plume": 2
+      },
+      "major_mismatches": [
+        "The splash cloud shape is wrong. The real cloud is a low, wide, flattened spray and steam bank with a soft, diffuse top. The replay renders a tall, cartoonish billowing column with discrete spherical puffs and hard silhouettes, about 1.5-2x too tall."
+      ],
+      "moderate_mismatches": [
+        "The orange fireball and burning debris at the center waterline are missing in the replay. The real frame shows a distinct orange flame core and a bright booster remnant at the water surface.",
+        "The upper secondary cloud is too saturated and pink, with hard edges. The real cloud is a diffuse brown-tan smear, wider and flatter.",
+        "Sky and sea tonality are wrong. The real frame has a hazy, washed-out blue-grey horizon and grey-blue sea. The replay has a teal-tinted sea, a brighter sky, and a harder horizon line."
+      ],
+      "minor_notes": [
+        "Horizon height is about 10 px higher in the replay than in the real frame.",
+        "No hull is visible in either plate, so the TPS/hull score reflects no assessable discrepancy.",
+        "Replay steam brightness is too high and uniform. The real steam has darker grey internal shading."
+      ]
+    },
+    {
+      "name": "plate_T+63_chase.png",
+      "scores": {
+        "decal_orientation": null,
+        "tps_tiles_and_hull": 3,
+        "hardware_alignment": 4,
+        "earth_horizon": 4,
+        "camera_framing_roll": 3,
+        "lighting_and_plume": 2
+      },
+      "major_mismatches": [
+        "The plume angle and shape are wrong. The real plume is a narrow, diffuse magenta/purple column falling nearly vertically below the vehicle. The replay plume is a wide, bright white-to-pink cone sweeping down-right at about 15 degrees to the frame bottom."
+      ],
+      "moderate_mismatches": [
+        "The intense white engine-glow ball at the vehicle base is missing. The real frame shows a large bright bloom disc about 25 px in diameter.",
+        "Vehicle scale is about 20-25% too small and thin in the replay. The real stack appears larger, with visible light and dark banding.",
+        "Plume color is wrong. The replay core is near-white with high saturation at the root. The real plume is low-luminance magenta and dissipates quickly."
+      ],
+      "minor_notes": [
+        "The real frame shows faint vertical sensor banding in the sky. The replay sky is clean, which is acceptable.",
+        "Vehicle screen position and tilt are approximately correct."
+      ]
+    }
+  ],
+  "top_fixes_needed": [
+    "Fix onboard camera extrinsics. Correct the roll by about 35-90 degrees per phase so the hull runs steeply from the upper-left to the center-right. Place Earth in the lower-right quadrant at T+149 and keep the limb at the top at T+486.",
+    "Switch the onboard camera to a wide fisheye (about 150-170 degree horizontal FOV) mounted close to the hull. This should give oversized foreground hex tiles and a visible aft flap intruding in the lower-left.",
+    "Reorient the DON'T PANIC/S42 decal to read along the hull's longitudinal axis, near the top-left of the onboard frame. Remove the pale bordered rectangular patch and render the decal directly on the stainless/tile surface, hiding it where it is out of view (T+486).",
+    "Rebuild the TPS hex tile material. Use correct tile scale (about 4-6x larger at onboard distance), bright grout gaps, a black tile face, and a sharp dark-to-stainless boundary.",
+    "Correct the ground imagery at T+48 to the Starbase/Laguna Madre coastline with sand, shallow cyan water and the pad complex, replacing the green forest texture.",
+    "Fix the hot-staging booster placement at T+149. Put the booster directly below the ship's aft end, angled down-left, at the correct size, with grid fins and the hot-stage ring visible. Remove the spurious trail above it.",
+    "Fix sun direction and remove the in-frame sun disc at T+486. Restore the bright midday solar specular at T+48 and the low lower-left sun at T+149.",
+    "Fix plume rendering. Use a narrow, near-vertical magenta plume with a bright engine bloom disc for the T+63 chase. Add the booster exhaust and smoke at T+48. Render the splashdown as a low, flat, diffuse steam bank with an orange fire core."
+  ],
+  "_model": "claude-opus-5-5"
+}

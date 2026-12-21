@@ -1877,3 +1877,11 @@ Cache version bumped from ?v=20261219e to ?v=20261220a across all HTML/CSS/JS mo
 - Staged into the deploy folder with a copy of stage_wave2_bundle.py (asserts the picked set is exactly the 9) and merge_catalog_wave2.py: data and insights JSON, per flight report page and csv, flights/index.html, api/flights.json, llms.txt, sitemap.xml. data/index.json 179 to 188 (ss15 index 0), api/flights.json 177 to 186, homepage count text 179 to 188.
 - GCAT matched meta.launch_utc written for all 9 (match_utc.py and apply_utc.py conventions); every index entry has launch_utc.
 - Cache bust ?v=20261220w to ?v=20261221a. Running ingest_wave.py and wave2_status.json were not touched. Files: viewer_patches/bh99.
+
+## BH-100 (2026-12-21, ?v=20261221b): Proof Mode Visual Parity Overhaul and YouTube Master-Clock Sync
+- Fixed DON'T PANIC / S42 decal orientation in sim_pbr_wear.js (rotated +90 deg longitudinally so it reads upright left-to-right in the Ship 42 onboard camera, compact scale, vent ports, crisp dark-to-stainless seam without white staircase dots).
+- Upgraded Starship TPS hex tiles in sim_pbr_wear.js to dense matte-black ceramic (152 cols hull / 136 cols flaps, dark recessed seams, subtle TIG ring welds, cryo frost band).
+- Aligned aft flaps to the TPS/stainless seams (u=0.62 and u=0.12) in sim_vehicles.js, anchored Starship onboard camera to rig.upper both before and after staging in globe.js, toned down hot-stage glow cones, refined T+409 splashdown cloud and T+63 chase plume.
+- Tuned Ship 42 body roll_deg in data/ss15.json and onboard/chase camera cues in verify/ss15.json (Earth limb aligned at T+48, T+140/T+149, and T+486).
+- Locked Proof Mode webcast sync in proof.js and app.js with YouTube as strict master clock before globe.update(), onStateChange play/buffer lock, visibilitychange resync, and automated Playwright sync test (<0.05s drift across 5 scenarios).
+- Ran 6 rounds of stateless side-by-side cold visual critic passes (Claude Sonnet 4.6 Rounds 1-2, Claude Opus 5.5 high-effort Rounds 3-6) via viewer_patches/bh100/cold_critic.py.
