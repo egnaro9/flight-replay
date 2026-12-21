@@ -624,14 +624,19 @@ def _starship(d):
                 drop(t)
         elif ln[i]:                               # left pair alone: owner by history fit
             # director edit: a stage without readings in the last LEFT_HIST_S cannot be
-            # continued within the fixed tolerance, so it does not fit (_fits is False)
+            # continued within the fixed tolerance, so it does not fit (_fits is False).
+            # As in _left_owner for Falcon, a left speed above STAGE1_MAX_KMH is never the
+            # booster (recovers Ship after a webcast clock dropout across the catch switch).
             owner = 0
-            fb = _fits(hist[(B, "v")], hist[(B, "h")], t, l1[i], l2[i])
-            fs = _fits(hist[(S, "v")], hist[(S, "h")], t, l1[i], l2[i])
-            if fb and not fs:
-                owner = B
-            elif fs and not fb:
+            if np.isfinite(l1[i]) and l1[i] > STAGE1_MAX_KMH:
                 owner = S
+            else:
+                fb = _fits(hist[(B, "v")], hist[(B, "h")], t, l1[i], l2[i])
+                fs = _fits(hist[(S, "v")], hist[(S, "h")], t, l1[i], l2[i])
+                if fb and not fs:
+                    owner = B
+                elif fs and not fb:
+                    owner = S
             if owner == B and _ok(stb, t, l1[i], l2[i]):
                 bv[i], bh[i], bs[i] = l1[i], l2[i], "L"
                 _accept(stb, t, l1[i], l2[i])

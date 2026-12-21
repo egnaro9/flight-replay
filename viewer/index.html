@@ -3,10 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>flightreplay - launch telemetry replay</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="readout.css">
+<title>Flight Replay: Verified Orbital Launch Telemetry, 188 Flights</title>
+<meta name="description" content="Verify orbital launch telemetry for 188 flights from SpaceX, Rocket Lab, Blue Origin and NASA, read by OCR from public webcast overlays, with 3D replay.">
+<link rel="canonical" href="https://flightreplay.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flight Replay">
+<meta property="og:title" content="Flight Replay: Verified Orbital Launch Telemetry, 188 Flights">
+<meta property="og:description" content="Orbital launch telemetry verification software for 188 flights across SpaceX (Starship, Falcon 9), Rocket Lab (Electron), Blue Origin (New Glenn) and NASA (Artemis I, Apollo 11). Telemetry is read from public webcast overlays via OCR, and from official public-domain NASA flight reports for Artemis I and Apollo 11. Not official provider data. Interactive 3D replay.">
+<meta property="og:url" content="https://flightreplay.org/">
+<meta property="og:image" content="https://flightreplay.org/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flight Replay: Verified Orbital Launch Telemetry, 188 Flights">
+<meta name="twitter:description" content="Orbital launch telemetry verification software for 188 flights across SpaceX (Starship, Falcon 9), Rocket Lab (Electron), Blue Origin (New Glenn) and NASA (Artemis I, Apollo 11). Telemetry is read from public webcast overlays via OCR, and from official public-domain NASA flight reports for Artemis I and Apollo 11. Not official provider data. Interactive 3D replay.">
+<meta name="twitter:image" content="https://flightreplay.org/og-preview.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "SoftwareApplication",
+        "WebApplication"
+      ],
+      "name": "Flight Replay",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "url": "https://flightreplay.org/",
+      "codeRepository": "https://github.com/egnaro9/flight-replay",
+      "description": "Open-source orbital launch telemetry verification software with an interactive 3D globe replay. Covers 188 flights: SpaceX Starship and Falcon 9, Rocket Lab Electron, Blue Origin New Glenn, and NASA Artemis I and Apollo 11. Each channel records whether a value was read from the source or modelled, and values outside physical bounds are rejected. Telemetry is read from public webcast overlays via OCR, and from official public-domain NASA flight reports for Artemis I and Apollo 11. It is not official provider data. Flight Replay is an independent open-source project and is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.",
+      "image": "https://flightreplay.org/og-preview.jpg",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "Dataset",
+      "name": "Flight Replay Verified Orbital Launch Telemetry Corpus",
+      "url": "https://flightreplay.org/flights/",
+      "description": "Verified orbital launch telemetry for 188 flights across SpaceX Starship and Falcon 9, Rocket Lab Electron, Blue Origin New Glenn, and NASA Artemis I and Apollo 11, including speed, altitude, G-load, dynamic pressure and mission events such as Max Q, MECO, staging, SECO and apogee, with explicit read-versus-modelled provenance and fail-closed bounds. Telemetry is read from public webcast overlays via OCR, and from official public-domain NASA flight reports for Artemis I and Apollo 11. It is not official provider data. Flight Replay is an independent open-source project and is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.",
+      "creator": {
+        "@type": "Person",
+        "name": "Erik Hill",
+        "url": "https://erikhill.dev/"
+      },
+      "isAccessibleForFree": true,
+      "distribution": {
+        "@type": "DataDownload",
+        "encodingFormat": "application/json",
+        "contentUrl": "https://flightreplay.org/data/index.json"
+      },
+      "keywords": [
+        "orbital launch telemetry",
+        "telemetry verification",
+        "Starship",
+        "Falcon 9",
+        "Electron",
+        "New Glenn",
+        "Artemis I",
+        "Apollo 11",
+        "OCR"
+      ]
+    }
+  ]
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css?v=20261221h">
+<link rel="stylesheet" href="/readout.css?v=20261221h">
+<link rel="stylesheet" href="/proof.css?v=20261221h">
+<link rel="stylesheet" href="/split.css?v=20261221h">
 <script type="importmap">
 {"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
 </script>
@@ -16,7 +85,9 @@
   <div id="stage"></div>
   <div id="shade"></div>
   <div id="labels"></div>
+  <div id="sheet-scrim" class="sheet-scrim" hidden></div>
 
+  <div id="top-header">
   <header id="titleblock">
     <div class="tb-row"><span id="badge" class="badge"></span><span class="brand">FLIGHTREPLAY</span></div>
     <h1 id="title"></h1>
@@ -24,20 +95,126 @@
     <div id="legend"></div>
   </header>
 
-  <nav id="topbar" class="ctl">
+  <nav id="topbar" class="ctl" aria-label="Viewer controls">
     <select id="flight-select" class="btn" aria-label="Flight"></select>
-    <button id="btn-cine" class="btn" type="button" title="Cinematic camera (C)">CINEMATIC</button>
-    <button id="btn-charts" class="btn" type="button" title="Toggle charts panel">CHARTS</button>
-    <button id="btn-info" class="btn round" type="button" title="About this replay">?</button>
+    <div id="cam-seg" class="seg" role="group" aria-label="Camera mode">
+      <button class="btn" type="button" data-cam="globe" title="Free 3D Globe engineering view">GLOBE</button>
+      <button class="btn on" type="button" data-cam="chase" title="Flight simulator chase camera">CHASE</button>
+      <button class="btn" type="button" data-cam="onboard" title="Onboard fuselage camera">ONBOARD</button>
+      <button class="btn" type="button" data-cam="pad" title="Launch pad tracking camera">PAD</button>
+      <button class="btn" type="button" data-cam="free" title="Free explore: drag to orbit, right-drag or Shift-drag to pan, wheel to zoom, F to follow rocket, R to reset view">FREE</button>
+    </div>
+    <button id="btn-simhud" class="btn" data-tier="2" type="button" title="Toggle cockpit HUD">SIM HUD</button>
+    <button id="btn-audio" class="btn" data-tier="2" type="button" title="Toggle synthesized engine rumble (muted by default)">AUDIO OFF</button>
+    <button id="btn-cine" class="btn" data-tier="2" type="button" title="Cinematic camera (C)">CINEMATIC</button>
+    <button id="btn-track" class="btn on" data-tier="2" type="button" title="Toggle Earth ground track and orbital footprint">TRACK</button>
+    <button id="btn-imagery" class="btn" data-tier="2" type="button" aria-expanded="false" aria-haspopup="menu" title="Earth imagery source (Offline Multi-Scale by default)">IMAGERY</button>
+    <button id="btn-sky" class="btn" data-tier="2" type="button" aria-expanded="false" aria-haspopup="dialog" title="Sky, stars, and lighting options: labels, Milky Way, ISS orbit, look at sky objects">SKY</button>
+    <button id="btn-layers" class="btn" type="button" aria-expanded="false" aria-haspopup="dialog" title="HUD and scene layers, Analysis Mode, Clean View (H)">LAYERS</button>
+    <button id="btn-charts" class="btn" type="button" title="Toggle telemetry charts panel">CHARTS</button>
+    <button id="btn-share" class="btn" type="button" title="Copy deep link to this flight, timestamp, and camera">SHARE</button>
+    <button id="btn-export" class="btn" data-tier="2" type="button" aria-expanded="false" aria-haspopup="menu" title="Export CSV, JSON, citation, or load local CSV">EXPORT</button>
+    <button id="btn-snap" class="btn" data-tier="2" type="button" title="Save clean PNG snapshot with telemetry stamp"><svg class="i-cam" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3L4.4 4.5H2.5A1.5 1.5 0 0 0 1 6v6.5A1.5 1.5 0 0 0 2.5 14h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5h-1.9L10.5 3h-5zM8 6.2a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 0 1 0-6.2zm0 1.3a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg>SNAP</button>
+    <a id="btn-catalog" class="btn" data-tier="2" href="/flights/" title="Browse all flights and static telemetry reports">CATALOG</a>
+    <a id="btn-compare" class="btn" data-tier="2" href="/compare/" title="Compare two flights side by side">COMPARE</a>
+    <a id="btn-sandbox" class="btn" data-tier="2" href="/sandbox/" title="Educational 2-stage ascent sandbox and family envelope detector">SANDBOX</a>
+    <a id="btn-sim" class="btn btn-sim" data-tier="2" href="/sim/" title="Opt-in 3-DOF orbital ascent simulator (Fly vs. Real Flight)">SIM</a>
+    <a id="btn-github" class="btn" data-tier="2" href="https://github.com/egnaro9/flight-replay" target="_blank" rel="noopener" title="Flight Replay source code on GitHub">GITHUB</a>
+    <button id="btn-info" class="btn round" data-tier="2" type="button" title="About this replay and telemetry glossary">?</button>
+    <button id="btn-more" class="btn" type="button" aria-expanded="false" aria-haspopup="dialog" title="More tools, views, and links">MORE</button>
   </nav>
+  </div>
+
+  <div id="globe-exag-badge" class="globe-exag-badge" hidden title="Altitude is drawn 6x taller than true scale relative to Earth radius so the trajectory arc is visible above the globe. Press X to change. HUD and chart values are real km.">ALT x6 exaggerated</div>
 
   <aside id="charts" class="glass">
-    <div class="ch-top"><span>TELEMETRY</span><span class="ch-sub">overlay + derived</span></div>
+    <div class="ch-top"><span>TELEMETRY</span><span class="ch-sub">webcast overlay</span></div>
     <div id="charts-body"></div>
     <div class="ch-axis"><span id="ch-t0"></span><span id="ch-t1"></span></div>
   </aside>
 
   <div id="toasts"></div>
+
+  <div id="sim-hud" aria-hidden="true">
+    <div id="sh-horizon">
+      <svg viewBox="-150 -110 300 220" aria-hidden="true">
+        <defs>
+          <clipPath id="sh-clip"><rect x="-135" y="-92" width="270" height="184"/></clipPath>
+        </defs>
+        <g clip-path="url(#sh-clip)">
+          <g id="sh-ladder-g"></g>
+        </g>
+        <path class="hl-ret" d="M-24 0 H-9 M9 0 H24 M0 -7 V-2 M0 2 V7"/>
+        <text id="sh-pitch-read" class="hl-read" x="0" y="103" text-anchor="middle">PITCH 90 DEG</text>
+      </svg>
+    </div>
+    <div id="sh-card" class="glass">
+      <div class="sh-top">
+        <span id="sh-cam">CHASE CAM</span>
+        <span id="sh-phase" class="sh-phase">STANDBY</span>
+      </div>
+      <div class="sh-grid">
+        <div class="sh-cell">
+          <span class="sh-lbl">MACH</span>
+          <b id="sh-mach">--</b>
+          <small id="sh-mach-sub">STD ATM</small>
+        </div>
+        <div class="sh-cell">
+          <span class="sh-lbl">PITCH</span>
+          <b id="sh-pitch">90.0 deg</b>
+          <small>MODELLED</small>
+        </div>
+      </div>
+      <div class="sh-bars">
+        <div class="sh-brow">
+          <span class="sh-lbl" title="G-LOAD: acceleration along the flight path, in units of Earth gravity (g).">G-LOAD</span>
+          <span class="sh-bar"><i id="sh-g-fill"></i></span>
+          <b id="sh-g">--</b>
+        </div>
+        <div class="sh-brow" id="sh-q-row">
+          <span class="sh-lbl" title="Dynamic pressure (Q): the aerodynamic pressure of the air rushing past the vehicle, in kPa.">DYN PRESS</span>
+          <span class="sh-bar"><i id="sh-q-fill"></i></span>
+          <b id="sh-q">--</b>
+        </div>
+      </div>
+      <div id="sh-badge">READ TELEMETRY: speed, alt, G | MODELLED: attitude, ground track</div>
+    </div>
+  </div>
+
+  <div id="v10-callout" aria-live="polite">
+    <div id="v10-co-title"></div>
+    <div id="v10-co-sub"></div>
+  </div>
+
+  <aside id="v10-navball" class="glass" aria-label="Telemetry Navball">
+    <div class="v10-nb-head"><span>NAVBALL</span><span class="v10-nb-tag">STATE VECTOR</span></div>
+    <div class="v10-nb-body">
+      <svg class="v10-nb-svg" viewBox="-44 -44 88 88" aria-hidden="true">
+        <defs>
+          <clipPath id="v10-nb-clip"><circle cx="0" cy="0" r="36"/></clipPath>
+        </defs>
+        <g clip-path="url(#v10-nb-clip)">
+          <g id="v10-nb-horizon" transform="translate(0 34)">
+            <rect x="-44" y="-88" width="88" height="88" fill="#1b4d82"/>
+            <rect x="-44" y="0" width="88" height="88" fill="#4f3524"/>
+            <line x1="-44" y1="0" x2="44" y2="0" stroke="#e6f2ff" stroke-width="1.4"/>
+            <line x1="-14" y1="-12" x2="14" y2="-12" stroke="rgba(230,242,255,0.55)" stroke-width="1"/>
+            <line x1="-10" y1="-24" x2="10" y2="-24" stroke="rgba(230,242,255,0.45)" stroke-width="1"/>
+            <line x1="-14" y1="12" x2="14" y2="12" stroke="rgba(230,242,255,0.45)" stroke-width="1"/>
+          </g>
+        </g>
+        <circle cx="0" cy="0" r="36" fill="none" stroke="rgba(169,187,214,0.45)" stroke-width="1.5"/>
+        <path d="M-14 0 H-5 M5 0 H14 M0 -5 V-2 M-5 0 L0 4 L5 0" fill="none" stroke="#ffbe4a" stroke-width="1.6"/>
+      </svg>
+      <div class="v10-nb-grid">
+        <div><span>PITCH</span><b id="v10-nb-pitch">90.0 deg</b></div>
+        <div><span>HDG</span><b id="v10-nb-hdg">090 deg</b></div>
+        <div><span>MACH</span><b id="v10-nb-mach">--</b></div>
+        <div><span title="Q: dynamic pressure, the aerodynamic pressure of the air rushing past the vehicle.">Q</span><b id="v10-nb-q">--</b></div>
+        <div><span title="G-LOAD: acceleration along the flight path, in units of Earth gravity (g).">G-LOAD</span><b id="v10-nb-g">--</b></div>
+      </div>
+    </div>
+  </aside>
 
   <section id="deck">
     <div id="veh-first" class="veh-slot"></div>
@@ -45,10 +222,10 @@
       <div id="clock">T-00:00:05</div>
       <div id="caption"><span id="cap-now"></span><span id="cap-next"></span></div>
       <div id="qrow">
-        <span class="q-label">DYNAMIC PRESSURE (DERIVED)</span>
+        <span class="q-label" title="Dynamic pressure (Q): the aerodynamic pressure of the air rushing past the vehicle. Its peak during ascent is Max Q.">DYNAMIC PRESSURE</span>
         <span class="q-bar"><i id="q-fill"></i></span>
         <span class="q-val"><b id="q-num">--</b> kPa</span>
-        <span id="q-tag">MAX Q</span>
+        <span id="q-tag" title="Max Q: maximum dynamic pressure, the moment of peak aerodynamic load during ascent.">MAX Q</span>
       </div>
     </div>
     <div id="veh-upper" class="veh-slot"></div>
@@ -81,6 +258,14 @@
     </div>
   </div>
 
+  <input type="file" id="csv-file-input" accept=".csv,text/csv" hidden>
+  <div id="csv-drop-overlay" hidden aria-hidden="true">
+    <div class="csv-drop-box glass">
+      <div class="csv-drop-title">DROP TELEMETRY CSV TO REPLAY IN 3D</div>
+      <div class="csv-drop-sub">Accepts Flight Replay CSVs and student rocketry logs (t_s, alt_m / alt_km, vel_ms / speed_kmh)</div>
+    </div>
+  </div>
+
   <div id="loading">
     <div class="spinner"></div>
     <div class="loading-text">LOADING TELEMETRY</div>
@@ -102,6 +287,75 @@ if (location.protocol === 'file:') {
   document.getElementById('error').hidden = false;
 }
 </script>
-<script type="module" src="app.js"></script>
+<script type="module" src="/app.js?v=20261221h"></script>
+<div id="sky-labels" aria-hidden="true"></div>
+<div id="more-pop" class="v9-pop glass more-pop" role="dialog" aria-label="More tools and links" hidden>
+  <div class="v9-pop-head">
+    <div class="v9-pop-title">MORE TOOLS</div>
+    <button type="button" class="ev-close more-close" id="more-close" aria-label="Close more tools">&times;</button>
+  </div>
+  <div class="more-grid" id="more-grid">
+    <button class="btn" type="button" data-proxy="btn-sky">SKY / LIGHT</button>
+    <button class="btn" type="button" data-proxy="btn-imagery">IMAGERY</button>
+    <button class="btn" type="button" data-proxy="btn-simhud">SIM HUD</button>
+    <button class="btn" type="button" data-proxy="btn-audio">AUDIO</button>
+    <button class="btn" type="button" data-proxy="btn-cine">CINEMATIC</button>
+    <button class="btn" type="button" data-proxy="zoom-reset">RESET VIEW</button>
+    <button class="btn" type="button" data-proxy="btn-export">EXPORT</button>
+    <button class="btn on" type="button" id="more-track" aria-pressed="true" title="Toggle Earth ground track and orbital footprint">GROUND TRACK</button>
+    <button class="btn" type="button" data-proxy="btn-snap">SNAP</button>
+    <a class="btn" href="/flights/">CATALOG</a>
+    <a class="btn" href="/compare/">COMPARE</a>
+    <a class="btn" href="/sandbox/">SANDBOX</a>
+    <a class="btn btn-sim" href="/sim/">SIM</a>
+    <a class="btn" href="https://github.com/egnaro9/flight-replay" target="_blank" rel="noopener">GITHUB</a>
+    <button class="btn" type="button" data-proxy="btn-info">ABOUT / ?</button>
+    <button class="btn" type="button" id="more-vr-btn" hidden>ENTER VR</button>
+  </div>
+</div>
+<div id="sky-pop" class="v9-pop glass" role="dialog" aria-label="Sky and lighting options" hidden>
+  <div class="v9-pop-title">SKY &amp; LIGHTING</div>
+  <label class="v9-row"><input type="checkbox" id="sky-labels-toggle"><span>Sky Labels</span></label>
+  <label class="v9-row"><input type="checkbox" id="sky-milkyway-toggle" checked><span>Milky Way</span></label>
+  <label class="v9-row"><input type="checkbox" id="sky-iss-toggle"><span>ISS &amp; LEO Orbit</span></label>
+  <div class="v9-pop-title v9-sub">LOOK AT</div>
+  <div class="v9-grid" id="sky-lookat">
+    <button class="btn" type="button" data-look="rocket">ROCKET</button>
+    <button class="btn" type="button" data-look="moon">MOON</button>
+    <button class="btn" type="button" data-look="sun">SUN</button>
+    <button class="btn" type="button" data-look="mercury">MERCURY</button>
+    <button class="btn" type="button" data-look="venus">VENUS</button>
+    <button class="btn" type="button" data-look="mars">MARS</button>
+    <button class="btn" type="button" data-look="jupiter">JUPITER</button>
+    <button class="btn" type="button" data-look="saturn">SATURN</button>
+    <button class="btn" type="button" data-look="iss">ISS</button>
+  </div>
+</div>
+<div id="layers-pop" class="v9-pop glass" role="dialog" aria-label="HUD and scene layers" hidden>
+  <div class="v9-pop-title">LAYERS</div>
+  <button class="btn v9-clean v9-analysis" id="layers-analysis" type="button" aria-pressed="false" title="Telemetry Blue globe, open Charts, hide visual extras">ANALYSIS MODE</button>
+  <button class="btn v9-clean" id="layers-clean" type="button">CLEAN VIEW (H)</button>
+  <div class="v9-pop-title v9-sub">HUD</div>
+  <label class="v9-row"><input type="checkbox" data-layer="cards" checked><span>Telemetry Cards</span></label>
+  <label class="v9-row"><input type="checkbox" data-layer="timeline" checked><span>Timeline Scrubber</span></label>
+  <label class="v9-row"><input type="checkbox" data-layer="zoom" checked><span>Zoom Controls</span></label>
+  <label class="v9-row"><input type="checkbox" data-layer="navball" checked><span>Telemetry Navball</span></label>
+  <label class="v9-row"><input type="checkbox" data-layer="callouts" checked><span>Event Callout Beats</span></label>
+  <div class="v9-pop-title v9-sub">3D SCENE</div>
+  <label class="v9-row"><input type="checkbox" data-layer="trajectory" checked><span>Trajectory &amp; Ground Track</span></label>
+  <label class="v9-row"><input type="checkbox" data-layer="events" checked><span>Event Markers</span></label>
+  <label class="v9-row"><input type="checkbox" data-layer="nightLights" checked><span>City Lights &amp; Atmosphere</span></label>
+  <label class="v9-row"><input type="checkbox" data-layer="plume" checked><span>Plume &amp; Exhaust</span></label>
+  <label class="v9-row"><input type="checkbox" data-layer="padTelephoto" checked><span>Telephoto PAD Lens</span></label>
+</div>
+<div id="free-hint" class="free-hint" hidden aria-live="polite"></div>
+<div id="zoom-ctl" class="ctl" aria-label="Zoom controls">
+  <button class="btn" id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+  <button class="btn" id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
+  <button class="btn" id="zoom-reset" type="button" title="Reset view and zoom" aria-label="Reset view">RESET</button>
+  <button class="btn" id="zoom-follow" type="button" hidden title="Toggle follow active rocket (F)" aria-label="Follow rocket" aria-pressed="true">FOLLOW</button>
+  <button class="btn" id="zoom-focus" type="button" hidden title="Focus and re-center on rocket (F)" aria-label="Focus rocket">FOCUS</button>
+</div>
+<button id="hud-restore" class="btn" type="button" hidden title="Restore HUD (H)">HUD</button>
 </body>
 </html>

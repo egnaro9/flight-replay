@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starship Flight 16 (Dec 21 2026) Telemetry &amp; 3D Replay | Flight Replay</title>
+<meta name="description" content="Independent telemetry extracted from the Starship Flight 16 webcast (Dec 21 2026, Starbase Pad 2, Texas): Max Q 40.2 kPa at T+01:07, hot staging at T+02:25, first V3 Super Heavy Booster 23 tower catch, Ship 43 SECO at T+08:07 (26,506 km/h), open 1-Hz CSV and 3D replay.">
+<link rel="canonical" href="https://flightreplay.org/flights/ss16/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Flight Replay">
+<meta property="og:title" content="Starship Flight 16 (Dec 21 2026) Telemetry &amp; 3D Replay">
+<meta property="og:description" content="Max Q 40.2 kPa at T+01:07, hot staging at T+02:25, first V3 Super Heavy tower catch, Ship 43 SECO at T+08:07 (26,506 km/h, 184.0 km apogee). Open 1-Hz CSV and Proof Mode 3D replay.">
+<meta property="og:url" content="https://flightreplay.org/flights/ss16/">
+<meta property="og:image" content="https://flightreplay.org/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Starship Flight 16 (Dec 21 2026) Telemetry &amp; 3D Replay">
+<meta name="twitter:description" content="Max Q 40.2 kPa, hot staging T+02:25, first V3 Super Heavy Booster 23 tower catch, Ship 43 SECO 26,506 km/h. Open 1-Hz CSV and frame-locked 3D replay.">
+<meta name="twitter:image" content="https://flightreplay.org/og-preview.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Starship Flight 16 (Dec 21 2026) Webcast Telemetry",
+  "description": "1-Hz speed, altitude, dynamic pressure, proper acceleration, and flight-path angle extracted via OCR and physics checks from the public SpaceX Starship Flight 16 webcast (Dec 21, 2026, Starbase Pad 2, Texas).",
+  "url": "https://flightreplay.org/flights/ss16/",
+  "identifier": "ss16",
+  "datePublished": "2026-12-21",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "creator": {"@type": "Organization", "name": "Flight Replay", "url": "https://flightreplay.org/"},
+  "distribution": [
+    {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://flightreplay.org/flights/ss16/telemetry.csv"},
+    {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://flightreplay.org/data/ss16.json"}
+  ],
+  "variableMeasured": ["speed_kmh", "alt_km", "q_kpa", "accel_g", "proper_g", "gamma_deg", "downrange_km"]
+}
+<\/script>
+<style>
+:root {
+  --bg: #04060b; --panel: #0a101d; --panel2: #0f1728; --border: rgba(148,163,184,.18);
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #4ade80; --warn: #fbbf24;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1020px; margin: 0 auto; padding: 28px 20px 64px; }
+.crumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.hero { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 22px; }
+h1 { margin: 0 0 8px; font-size: clamp(24px, 3.6vw, 34px); letter-spacing: -0.02em; }
+.sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; border: 1px solid var(--border); background: rgba(15,23,42,.85); color: var(--text); }
+.btn.primary { background: #0ea5e9; border-color: #38bdf8; color: #031320; }
+.btn:hover { text-decoration: none; filter: brightness(1.08); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.stat .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.stat .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+.stat .note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.card h2 { margin: 0 0 12px; font-size: 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.b-exact { background: rgba(74,222,128,.16); color: var(--ok); border: 1px solid rgba(74,222,128,.35); }
+.b-bound { background: rgba(251,191,36,.16); color: var(--warn); border: 1px solid rgba(251,191,36,.35); }
+.note-box { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="/">Flight Replay 3D</a> / <a href="/flights/">Launch Catalog</a> / Starship Flight 16</div>
+  <section class="hero">
+    <h1>Starship Flight 16 (Dec 21 2026)</h1>
+    <p class="sub">Starbase Pad 2, Texas | Liftoff 21:13 UTC (4:13 PM EST / 3:13 PM CST) | Azimuth 97 deg | Booster 23 (first V3 Super Heavy Mechazilla tower catch) + Ship 43 orbital insertion | Public webcast OCR telemetry (unofficial, MIT)</p>
+    <div class="actions">
+      <a class="btn primary" href="/?flight=ss16&amp;proof=1&amp;split=1">Launch Proof Mode (Webcast + 3D)</a>
+      <a class="btn" href="/?flight=ss16">Open 3D Replay</a>
+      <a class="btn" href="/flights/ss16/telemetry.csv" download="ss16_telemetry.csv">Download 1-Hz CSV</a>
+      <a class="btn" href="/data/ss16.json">Raw JSON</a>
+      <a class="btn" href="/verify/ss16.json">Source Proof JSON</a>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="stat"><div class="lbl">Max Q</div><div class="val">40.2 kPa</div><div class="note">T+01:07 (exact window midpoint)</div></div>
+    <div class="stat"><div class="lbl">Hot Staging</div><div class="val">T+02:25</div><div class="note">5,816 km/h (Ship 43 recovery)</div></div>
+    <div class="stat"><div class="lbl">Ship 43 SECO</div><div class="val">26,506 km/h</div><div class="note">T+08:07 (exact cutoff)</div></div>
+    <div class="stat"><div class="lbl">Peak Speed</div><div class="val">&ge; 26,520 km/h</div><div class="note">T+08:09 (lower bound)</div></div>
+    <div class="stat"><div class="lbl">Apogee Observed</div><div class="val">&ge; 184.0 km</div><div class="note">T+10:06 (lower bound)</div></div>
+    <div class="stat"><div class="lbl">Source Proof</div><div class="val">18 / 19</div><div class="note">9 HUD crops verified by eye</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Verified Flight Milestones</h2>
+    <table>
+      <thead><tr><th>Event</th><th>Mission Time</th><th>Value</th><th>Vehicle</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Liftoff</td><td>T+00:00</td><td>Pad 2</td><td>Booster 23</td><td><span class="badge b-exact">Exact</span></td></tr>
+        <tr><td>Max Q (window midpoint)</td><td>T+01:07</td><td>40.16 kPa</td><td>Booster 23</td><td><span class="badge b-exact">Exact</span></td></tr>
+        <tr><td>MECO</td><td>&ge; T+02:18</td><td>&ge; 5,764 km/h</td><td>Booster 23</td><td><span class="badge b-bound">Lower Bound</span></td></tr>
+        <tr><td>Peak speed (booster)</td><td>&ge; T+02:21</td><td>&ge; 5,823 km/h</td><td>Booster 23</td><td><span class="badge b-bound">Lower Bound</span></td></tr>
+        <tr><td>Hot staging</td><td>T+02:25</td><td>5,816 km/h</td><td>Ship 43</td><td><span class="badge b-exact">Exact</span></td></tr>
+        <tr><td>Apogee (booster)</td><td>&ge; T+03:40</td><td>&ge; 89.8 km</td><td>Booster 23</td><td><span class="badge b-bound">Lower Bound</span></td></tr>
+        <tr><td>SECO</td><td>T+08:07</td><td>26,506 km/h</td><td>Ship 43</td><td><span class="badge b-exact">Exact</span></td></tr>
+        <tr><td>Peak speed (ship)</td><td>&ge; T+08:09</td><td>&ge; 26,520 km/h</td><td>Ship 43</td><td><span class="badge b-bound">Lower Bound</span></td></tr>
+        <tr><td>Apogee (ship)</td><td>&ge; T+10:06</td><td>&ge; 184.0 km</td><td>Ship 43</td><td><span class="badge b-bound">Lower Bound</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Extraction &amp; Source Proof Notes</h2>
+    <p class="note-box">
+      Extracted from the public 1080p SpaceX webcast replay (<a href="https://www.youtube.com/watch?v=p4PIplDxSOo" rel="noopener noreferrer" target="_blank">YouTube p4PIplDxSOo</a>).
+      Booster 23 HUD speed and altitude are read from T+00:00 through T+05:45 (3,631 km/h, 16.9 km), after which SpaceX switched the left gauge to the engine-ring and Mechazilla catch indicator for the historic first V3 Super Heavy tower catch at ~T+06:32.
+      During the catch-window HUD transition (video t=431..492 s), SpaceX's broadcast clock briefly displayed T-12:00:00 and went blank before resuming at T+07:35 (video t=493 s); those unclocked frames are excluded from read telemetry, and Ship 43 altitude across T+02:19..07:35 is marked <code>model</code> via quadratic flight-path integration anchored to the read altitude on both sides (55.4 km at T+02:19 to 154 km at T+07:35).
+      Source Proof checked 9 milestone HUD crops by eye: 18 of 19 fields matched digit-for-digit (the single 1 km/h difference at Max Q, 1630 vs 1631 km/h, is a 0.05 s sub-frame phase tick during 25 km/h/s ascent).
+    </p>
+  </section>
+</div>
+</body>
+</html>
