@@ -1,0 +1,19 @@
+{
+ "site": "starbase",
+ "name": "Starbase and Boca Chica, South Texas Gulf Coast (about 80 km, centred east of the pad)",
+ "file": "starbase_mid_2048.webp",
+ "width": 2048,
+ "height": 2048,
+ "projection": "equirectangular, linear in latitude and longitude, north up",
+ "bbox": {
+  "latMin": 25.637255,
+  "latMax": 26.356745,
+  "lonMin": -97.410242,
+  "lonMax": -96.609758
+ },
+ "bytes": 279442,
+ "sha256": "f3af0754782092f4bed53ed11b0ef9d9f5e286917706db28ec325fb76f0bdaf2",
+ "tiles": 380,
+ "zoom": 13,
+ "source": "Sentinel-2 cloudless 2024 by EOX IT Services GmbH (s2maps.eu), CC-BY-4.0. Contains modified Copernicus Sentinel data 2024."
+}

@@ -1,0 +1,114 @@
+--- flight-replay-pages-deploy/globe.js	2026-12-20 22:18:41.680743911 -0500
++++ bh97/site/globe.js	2026-12-20 22:34:13.348138162 -0500
+@@ -1,9 +1,9 @@
+ // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
+ import * as THREE from 'three';
+ import { OrbitControls } from 'three/addons/OrbitControls.js';
+-import { padLiftFor } from './pad_lift.js?v=20261220u';
+-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261220u';
+-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261220u';
++import { padLiftFor } from './pad_lift.js?v=20261220v';
++import { AscentWake, ExhaustSmoke } from './wake.js?v=20261220v';
++import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261220v';
+ import {
+   createEarthMaterial,
+   createCloudMaterial,
+@@ -13,12 +13,12 @@
+   ORBITAL_EXPOSURE,
+   createStarfieldMaterial,
+   createBloomMaterials,
+-} from './sim_shaders.js?v=20261220u';
+-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261220u';
+-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261220u';
+-import { SimVRController } from './sim_vr.js?v=20261220u';
+-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261220u';
+-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261220u';
++} from './sim_shaders.js?v=20261220v';
++import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261220v';
++import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261220v';
++import { SimVRController } from './sim_vr.js?v=20261220v';
++import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261220v';
++import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261220v';
+ 
+ const PAD_SAT_BOUNDS = {
+   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
+@@ -34,12 +34,20 @@
+   mahia: { latMin: -41.059722907, latMax: -37.462277093, lonMin: 175.774194218, lonMax: 179.955805782 },
+ };
+ 
++// BH-97: 60 to 80 km mid regional tier (about 30 to 40 m/px) between the 400 km regional and 27 km pad patches.
++const MID_SAT_BOUNDS = {
++  starbase: { latMin: 25.637255, latMax: 26.356745, lonMin: -97.410242, lonMax: -96.609758 },
++  canaveral: { latMin: 28.200255, latMax: 28.919745, lonMin: -80.909584, lonMax: -80.090416 },
++  mahia: { latMin: -39.509808, latMax: -38.970192, lonMin: 177.591637, lonMax: 178.288363 },
++  vandenberg: { latMin: 34.200255, latMax: 34.919745, lonMin: -121.076831, lonMax: -120.203169 },
++};
++
+ // BH-93: sharp RGBA inner tier (3 to 6 m/px, alpha = aerial coverage x border feather) over the 27 km patch.
+ const TIGHT_SAT_BOUNDS = {
+   starbase: { latMin: 25.96, latMax: 26.03, lonMin: -97.19, lonMax: -97.12 },
+   canaveral: { latMin: 28.525, latMax: 28.645, lonMin: -80.645, lonMax: -80.535 },
+ };
+-const PAD_ASSET_VER = '?v=20261220u';
++const PAD_ASSET_VER = '?v=20261220v';
+ 
+ // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
+ const PAD_GROUND = {
+@@ -1726,6 +1734,7 @@
+     this._loadNasaEarthTextures();
+     this._padSatCache = {};
+     this._regSatCache = {};
++    this._midSatCache = {};
+     this._tightSatCache = {};
+     this._padGroundCache = {};
+     this._imageryMode = 'offline';
+@@ -1857,6 +1866,41 @@
+     });
+   }
+ 
++  _loadMidSatPatch(siteKey) {
++    if (!this.earthMat || !this.earthMat.uniforms) return;
++    const u = this.earthMat.uniforms;
++    const b = MID_SAT_BOUNDS[siteKey];
++    if (!b) {
++      u.uMidSatMix.value = 0.0;
++      return;
++    }
++    const apply = (tex) => {
++      u.uMidSatTex.value = tex;
++      u.uMidBounds.value.set(b.latMin * DEG, b.latMax * DEG, b.lonMin * DEG, b.lonMax * DEG);
++      u.uMidSatMix.value = 1.0;
++    };
++    if (this._midSatCache[siteKey]) {
++      apply(this._midSatCache[siteKey]);
++      return;
++    }
++    u.uMidSatMix.value = 0.0;
++    const loader = new THREE.TextureLoader();
++    const maxAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy ? this.renderer.capabilities.getMaxAnisotropy() : 4);
++    loader.load('./assets/pads/' + siteKey + '_mid_2048.webp' + PAD_ASSET_VER, (tex) => {
++      tex.wrapS = THREE.ClampToEdgeWrapping;
++      tex.wrapT = THREE.ClampToEdgeWrapping;
++      tex.minFilter = THREE.LinearMipmapLinearFilter;
++      tex.magFilter = THREE.LinearFilter;
++      tex.anisotropy = maxAniso;
++      tex.flipY = true;
++      tex.needsUpdate = true;
++      this._midSatCache[siteKey] = tex;
++      if (this._activeSiteKey === siteKey) apply(tex);
++    }, undefined, () => {
++      if (this._activeSiteKey === siteKey) u.uMidSatMix.value = 0.0;
++    });
++  }
++
+   _loadTightSatPatch(siteKey) {
+     if (!this.earthMat || !this.earthMat.uniforms) return;
+     const u = this.earthMat.uniforms;
+@@ -2284,6 +2328,7 @@
+     }
+     this._activeSiteKey = siteKey;
+     this._loadRegSatPatch(siteKey);
++    this._loadMidSatPatch(siteKey);
+     this._loadPadSatPatch(siteKey);
+     this._loadTightSatPatch(siteKey);
+     if (!this._imageryLockedOffline && this._imageryMode === 'eox') {
