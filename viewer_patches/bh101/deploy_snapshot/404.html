@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 Page Not Found - Flight Replay</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(15, 23, 38, 0.94);
+    --line: rgba(130, 165, 215, 0.24);
+    --ink: #eef4ff;
+    --dim: #9db4d2;
+    --accent: #54c7ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 0%, #101b32 0%, var(--bg) 65%);
+    color: var(--ink);
+    font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    max-width: 560px;
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px;
+  }
+  .code {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(84, 199, 255, 0.45);
+    background: rgba(84, 199, 255, 0.12);
+    color: var(--accent);
+    font: 700 12px/1.2 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.08em;
+  }
+  h1 { margin: 14px 0 8px; font-size: 26px; line-height: 1.25; }
+  p { margin: 0 0 14px; color: var(--dim); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  a.btn.primary {
+    background: #1a73e8;
+    border-color: #3b8ef3;
+    color: #ffffff;
+  }
+  a.btn:hover { border-color: var(--accent); }
+  .note {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .note a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <span class="code">HTTP 404</span>
+  <h1>Flight or page not found</h1>
+  <p>The URL you requested does not match a published telemetry report or CSV in the Flight Replay catalog.</p>
+  <div class="actions">
+    <a class="btn primary" href="/flights/">Browse Launch Catalog (186 Reports)</a>
+    <a class="btn" href="/">Open 3D Viewer (188 Flights)</a>
+    <a class="btn" href="/api/flights.json">JSON API</a>
+  </div>
+  <p class="note">Looking for NASA flight-report replays? Open <a href="/?flight=artemis1">Artemis I SLS Block 1</a> or <a href="/?flight=apollo11">Apollo 11 Saturn V</a> directly in the 3D viewer.</p>
+</main>
+</body>
+</html>

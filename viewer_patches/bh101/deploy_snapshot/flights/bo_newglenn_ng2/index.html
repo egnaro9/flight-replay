@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025) Telemetry &amp; 3D Replay - Flight Replay</title>
+<meta name="description" content="Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025) verified launch telemetry extracted via OCR from public webcast overlays. Dual-stage dataset: 564 booster samples through landing on Jacklyn at T+548s and 1,054 upper-stage samples through SECO-1 at 26,824.5 km/h (T+781s). Max Q 27.77 kPa at T+92s.">
+<link rel="canonical" href="https://flightreplay.org/flights/bo_newglenn_ng2/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Flight Replay">
+<meta property="og:title" content="Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025) Telemetry &amp; 3D Replay">
+<meta property="og:description" content="Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025) verified launch telemetry extracted via OCR from public webcast overlays. Dual-stage dataset: 564 booster samples through landing on Jacklyn at T+548s and 1,054 upper-stage samples through SECO-1 at 26,824.5 km/h (T+781s). Max Q 27.77 kPa at T+92s.">
+<meta property="og:url" content="https://flightreplay.org/flights/bo_newglenn_ng2/">
+<meta property="og:image" content="https://flightreplay.org/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025) Telemetry &amp; 3D Replay">
+<meta name="twitter:description" content="Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025) verified launch telemetry extracted via OCR from public webcast overlays. Dual-stage dataset: 564 booster samples through landing on Jacklyn at T+548s and 1,054 upper-stage samples through SECO-1 at 26,824.5 km/h (T+781s). Max Q 27.77 kPa at T+92s.">
+<meta name="twitter:image" content="https://flightreplay.org/og-preview.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025) Telemetry - Flight Replay",
+  "description": "Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025) verified launch telemetry extracted via OCR from public webcast overlays. Dual-stage dataset: 564 booster samples through landing on Jacklyn at T+548s and 1,054 upper-stage samples through SECO-1 at 26,824.5 km/h (T+781s). Max Q 27.77 kPa at T+92s.",
+  "url": "https://flightreplay.org/flights/bo_newglenn_ng2/",
+  "isAccessibleForFree": true,
+  "creator": {
+    "@type": "Person",
+    "name": "Erik Hill",
+    "url": "https://erikhill.dev/"
+  },
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://flightreplay.org/data/bo_newglenn_ng2.json"
+    },
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://flightreplay.org/flights/bo_newglenn_ng2/telemetry.csv"
+    },
+    {
+      "@type": "DataDownload",
+      "encodingFormat": "application/json",
+      "contentUrl": "https://flightreplay.org/verify/bo_newglenn_ng2.json"
+    }
+  ]
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>:root {
+  --bg: #04060b;
+  --panel: #0a101d;
+  --panel2: #0f1728;
+  --ink: #e6eefb;
+  --dim: #8fa0bc;
+  --faint: #63738e;
+  --line: rgba(150, 185, 255, 0.16);
+  --accent: #54c7ff;
+  --warm: #ffa63d;
+  --ok: #5be0a5;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+header.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 700; letter-spacing: 0.16em; font-size: 13px; color: var(--ink);
+}
+.brand span {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 10px var(--accent);
+}
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 13px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); font: 600 12px/1 var(--sans); letter-spacing: 0.08em;
+  text-transform: uppercase; text-decoration: none;
+}
+.btn:hover { background: var(--panel2); border-color: rgba(150, 185, 255, 0.42); text-decoration: none; }
+.btn.primary { background: rgba(84, 199, 255, 0.14); border-color: var(--accent); color: var(--accent); }
+.btn.primary:hover { background: rgba(84, 199, 255, 0.24); }
+.btn.warm { background: rgba(255, 166, 61, 0.14); border-color: var(--warm); color: #ffd49c; }
+.btn.warm:hover { background: rgba(255, 166, 61, 0.24); }
+
+.hero { margin: 26px 0 24px; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 4px;
+  font: 700 10px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase;
+  background: var(--accent); color: #03131d;
+}
+.badge.starship { background: #e4f4ff; color: #03131d; }
+.badge.tag-exact { background: rgba(91, 224, 165, 0.16); color: var(--ok); border: 1px solid rgba(91, 224, 165, 0.35); }
+.badge.tag-bound { background: rgba(255, 166, 61, 0.16); color: #ffd49c; border: 1px solid rgba(255, 166, 61, 0.38); }
+.badge.tag-withheld { background: rgba(150, 185, 255, 0.12); color: var(--dim); border: 1px solid var(--line); }
+
+h1 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 34px); line-height: 1.18; font-weight: 700; }
+h2 { margin: 28px 0 12px; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.sub { color: var(--dim); margin: 0 0 16px; max-width: 74ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.stat-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin: 20px 0 24px;
+}
+.stat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+  padding: 12px 14px;
+}
+.stat .lbl { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.stat .val { margin-top: 5px; font: 600 18px/1.2 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat .note { margin-top: 4px; font-size: 11px; color: var(--faint); }
+
+.cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px; margin-top: 18px;
+}
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.card h3 { margin: 0; font-size: 17px; line-height: 1.25; }
+.card h3 a { color: var(--ink); }
+.card h3 a:hover { color: var(--accent); }
+.card .meta { font-size: 12px; color: var(--dim); }
+.card .kv {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  border-top: 1px solid var(--line); padding-top: 10px;
+  font: 500 12px/1.4 var(--mono);
+}
+.card .kv span { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: 0.12em; color: var(--faint); text-transform: uppercase; }
+.card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.card .btn { padding: 7px 10px; font-size: 11px; }
+
+.table-wrap {
+  width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+table { width: 100%; border-collapse: collapse; min-width: 540px; }
+th, td {
+  padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(150, 185, 255, 0.1);
+  vertical-align: top; font-size: 13px;
+}
+th {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--dim); background: rgba(150, 185, 255, 0.05);
+}
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reason { display: block; margin-top: 3px; font-size: 11px; color: var(--dim); max-width: 44ch; }
+
+.box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; margin-top: 16px; color: var(--dim); font-size: 13px;
+}
+.box strong { color: var(--ink); }
+footer.foot {
+  margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--faint); display: flex; flex-wrap: wrap;
+  justify-content: space-between; gap: 10px;
+}
+@media (max-width: 600px) {
+  .wrap { padding: 16px 12px 48px; }
+  .cards { grid-template-columns: 1fr; }
+  .btn { padding: 8px 10px; font-size: 11px; }
+}
+.btn.dl { background: rgba(91, 224, 165, 0.14); border-color: var(--ok); color: var(--ok); }
+.btn.dl:hover { background: rgba(91, 224, 165, 0.24); }
+.btn, button.btn { cursor: pointer; }
+.research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; color: var(--dim); font-size: 13px; min-width: 0;
+}
+.panel strong { color: var(--ink); }
+.panel p { margin: 0 0 8px; }
+.panel p:last-child { margin-bottom: 0; }
+.cite-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cite-head .lbl { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+pre.cite {
+  margin: 0; padding: 10px 12px; border-radius: 8px; background: #050a14;
+  border: 1px solid var(--line); color: var(--ink);
+  font: 500 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+}
+.copy-status { font-size: 11px; color: var(--ok); min-height: 1em; }
+details.calc {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0; margin-top: 12px; color: var(--dim); font-size: 13px;
+}
+details.calc > summary {
+  cursor: pointer; padding: 14px 16px; color: var(--ink); font-weight: 600;
+  list-style-position: inside;
+}
+details.calc > summary:hover { color: var(--accent); }
+details.calc .calc-body { padding: 0 16px 16px; }
+details.calc h3 { margin: 14px 0 6px; font-size: 14px; color: var(--ink); }
+details.calc ul { margin: 4px 0 8px; padding-left: 20px; }
+details.calc li { margin: 3px 0; }
+code, .formula {
+  overflow-wrap: anywhere; word-break: break-word;
+  font-family: var(--mono); font-size: 12.5px; color: var(--ink);
+  background: rgba(150, 185, 255, 0.07); padding: 1px 5px; border-radius: 4px;
+}
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0 10px; }
+.legend-row span.item { display: inline-flex; align-items: center; gap: 6px; }
+dl.cols { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0 10px; }
+dl.cols dt { font-family: var(--mono); color: var(--ink); font-size: 12.5px; }
+dl.cols dd { margin: 0; }
+@media (max-width: 600px) {
+  dl.cols { grid-template-columns: 1fr; gap: 2px 0; }
+  dl.cols dd { margin-bottom: 6px; }
+}
+.scroll-hint { display: none; font-size: 11px; color: var(--dim); margin: 0 0 6px; letter-spacing: 0.04em; }
+@media (max-width: 640px) {
+  .scroll-hint { display: block; }
+  .table-wrap { position: relative; background: linear-gradient(to left, rgba(84,199,255,0.10), transparent 22px); }
+  .nav-links .btn, .cta-row .btn, .card .btn, .sp-btn { min-height: 38px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span></span>FLIGHT REPLAY</a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a class="btn" href="/flights/">All Flights</a>
+      <a class="btn" href="/compare/?a=bo_newglenn_ng2&amp;b=ss15">Compare</a>
+      <a class="btn" href="/sandbox/">Sandbox</a>
+      <a class="btn primary" href="/?flight=bo_newglenn_ng2&amp;cam=chase&amp;speed=1">Open Flight Simulator</a>
+      <a class="btn" href="https://github.com/egnaro9/flight-replay" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">
+      <span class="badge starship">NEW GLENN</span>
+      <span class="badge tag-exact">VERIFIED</span>
+      <span class="badge tag-withheld">WEBCAST OVERLAY TELEMETRY</span>
+    </div>
+    <h1>Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025)</h1>
+    <p class="sub">LC-36, Cape Canaveral SFS, FL | 2025-11-13T20:55:00Z | GCAT 2025-260 | Dual-stage dataset (T+00:00:00 to T+00:17:34)</p>
+    <div class="cta-row">
+      <a class="btn primary" href="/?flight=bo_newglenn_ng2&amp;cam=chase&amp;speed=1">Launch in Flight Simulator (Chase Cam, 1x)</a>
+      <a class="btn warm" href="/?flight=bo_newglenn_ng2&amp;cam=onboard&amp;speed=1">Onboard Fuselage Cam (1x)</a>
+      <a class="btn" href="/?flight=bo_newglenn_ng2&amp;speed=1">Open in Free 3D Globe (1x)</a>
+      <a class="btn dl" href="/flights/bo_newglenn_ng2/telemetry.csv" download="bo_newglenn_ng2-telemetry.csv">Download CSV</a>
+      <a class="btn" href="/data/bo_newglenn_ng2.json">Raw JSON</a>
+      <a class="btn" href="/compare/?a=bo_newglenn_ng2&amp;b=ss15">Compare with another flight</a>
+    </div>
+  </section>
+
+  <section class="stat-grid" aria-label="Flight summary statistics">
+    <div class="stat"><div class="lbl">Max Q</div><div class="val">27.8 kPa</div><div class="note">T+00:01:32</div></div>
+<div class="stat"><div class="lbl">MECO</div><div class="val">Stage 1</div><div class="note">T+00:03:03</div></div>
+<div class="stat"><div class="lbl">Booster Landing</div><div class="val">Jacklyn</div><div class="note">T+00:09:08</div></div>
+<div class="stat"><div class="lbl">SECO-1</div><div class="val">26,825 km/h</div><div class="note">T+00:13:01</div></div>
+
+  </section>
+
+  <section class="card" aria-label="Mission milestones">
+    <h2>Key Mission Milestones</h2>
+    <p class="scroll-hint">Swipe table horizontally to see all columns</p><div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Event</th><th>Vehicle</th><th class="num">Mission Time</th><th class="num">Value</th><th>Provenance</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Liftoff</strong></td><td>stage1</td><td class="num">T+00:00:00</td><td class="num">--</td><td><span class="badge tag-exact">DIRECT</span></td></tr>
+<tr><td><strong>Max Q</strong></td><td>stage1</td><td class="num">T+00:01:32</td><td class="num">27.77 kPa</td><td><span class="badge tag-exact">DERIVED</span></td></tr>
+<tr><td><strong>MECO</strong></td><td>stage1</td><td class="num">T+00:03:03</td><td class="num">Stage 1 cutoff</td><td><span class="badge tag-exact">DIRECT</span></td></tr>
+<tr><td><strong>Stage Separation</strong></td><td>stage1</td><td class="num">T+00:03:10</td><td class="num">76.6 km</td><td><span class="badge tag-exact">DIRECT</span></td></tr>
+<tr><td><strong>Booster Landing (Jacklyn)</strong></td><td>stage1</td><td class="num">T+00:09:08</td><td class="num">Touchdown</td><td><span class="badge tag-exact">DIRECT</span></td></tr>
+<tr><td><strong>SECO-1</strong></td><td>stage2</td><td class="num">T+00:13:01</td><td class="num">26,824.5 km/h</td><td><span class="badge tag-exact">DIRECT</span></td></tr>
+
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Source proof">
+    <!-- source-proof:start --><style>.sp-box{border:1px solid var(--line,rgba(130,165,215,.22));border-radius:10px;padding:14px;background:var(--panel,rgba(18,26,40,.6));margin:12px 0}.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:12px 0}.sp-fig{margin:0;border:1px solid var(--line,rgba(130,165,215,.22));border-radius:8px;padding:6px;background:rgba(5,8,15,.5)}.sp-fig img{display:block;width:100%;height:auto;border-radius:4px;background:#05080f;aspect-ratio:1100/200;object-fit:contain}.sp-placeholder{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1100/200;border-radius:4px;border:1px dashed rgba(150,185,255,.28);background:rgba(12,18,30,.75);color:#95adc9;font:500 12px/1.3 ui-monospace,Menlo,Consolas,monospace;text-align:center;padding:8px}.sp-fig figcaption{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--dim,#95adc9);margin-top:6px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}.sp-note{font:11px/1.4 system-ui,-apple-system,sans-serif;color:#ffd49c;margin-top:4px}.sp-btn{display:inline-flex;align-items:center;min-height:38px;padding:8px 14px;border-radius:8px;border:1px solid rgba(150,185,255,.3);background:rgba(255,255,255,.06);color:#dbe9ff;text-decoration:none;margin:0 6px 6px 0;font-size:13px}.sp-btn.sp-primary{background:#2d8cff;border-color:#2d8cff;color:#fff}.sp-ok{color:var(--ok,#5be0a5)}.sp-warn{color:#ffd49c}.sp-small{font-size:12px;color:var(--dim,#95adc9)}</style><h2 id="source-proof">Source Proof</h2><div class="sp-box"><p><strong>26 of 28 HUD fields verified</strong> against the public webcast overlay across 10 milestones (<strong>7 match, 1 not compared at T+00:00, 2 minor discrepancies documented below</strong>). 0 s clock offset from T+92 onward; HUD lags 1 s at T+2 to T+25. Telemetry was extracted with OCR from the public webcast overlay; this proof check was a separate digit-by-digit visual comparison by eye on static overlay crops (without re-running OCR).</p><p class="sp-small">HUD clock lags JSON by 1 s at T+2, T+5, T+10, T+15, T+20, T+25 (shows 01, 04, 09, 14, 19, 24). From T+92 onward every row matches. JSON itself records 30 clock mismatches for this flight.</p><p><a class="sp-btn sp-primary" href="/?flight=bo_newglenn_ng2&amp;proof=1">Open Source Proof in the 3D viewer</a> <a class="sp-btn" href="/?flight=bo_newglenn_ng2&amp;proof=video">Synced webcast video</a> <a class="sp-btn" href="https://www.youtube.com/watch?v=ecfxcTEl-1I" rel="noopener">Source webcast (YouTube)</a> <a class="sp-btn" href="/verify/bo_newglenn_ng2.json">Proof manifest (JSON)</a></p><div class="sp-grid"><figure class="sp-fig"><div class="sp-placeholder">HUD overlay not active at T+00:00 (not compared)</div><figcaption><span>T+00:00 Liftoff</span><span class="sp-warn">NOT COMPARED</span></figcaption></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m02_t0092.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+01:32 (Max Q)"><figcaption><span>T+01:32 Max Q</span><span class="sp-ok">MATCH</span></figcaption></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m03_t0183.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+03:03 (MECO)"><figcaption><span>T+03:03 MECO</span><span class="sp-ok">MATCH</span></figcaption></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m04_t0190.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+03:10 (Stage separation)"><figcaption><span>T+03:10 Stage separation</span><span class="sp-warn">DISCREPANCY</span></figcaption><div class="sp-note">Stage 1 alt: HUD 76.69 km (251,606 ft) vs JSON 76.61 km (filled)</div></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m05_t0233.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+03:53 (Data-quality flag: stage2 alt 101.4 to 111.0 km)"><figcaption><span>T+03:53 Data-quality check (stage2 alt)</span><span class="sp-ok">MATCH</span></figcaption></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m06_t0283.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+04:43 (Data-quality flag: stage2 alt 133.6 to 143.2 km)"><figcaption><span>T+04:43 Data-quality check (stage2 alt)</span><span class="sp-ok">MATCH</span></figcaption></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m07_t0349.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+05:49 (Data-quality flag: stage1 alt 127.1 to 117.5 km)"><figcaption><span>T+05:49 Data-quality check (stage1 alt)</span><span class="sp-ok">MATCH</span></figcaption></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m08_t0548.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+09:08 (Booster landing)"><figcaption><span>T+09:08 Booster landing</span><span class="sp-warn">DISCREPANCY</span></figcaption><div class="sp-note">Stage 2 speed: HUD 9,483 mph vs JSON 9,487 mph (4 mph diff)</div></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m09_t0781.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+13:01 (SECO)"><figcaption><span>T+13:01 SECO</span><span class="sp-ok">MATCH</span></figcaption></figure><figure class="sp-fig"><img src="/verify/bo_newglenn_ng2/m10_t0883.webp" width="1100" height="200" loading="lazy" decoding="async" alt="Webcast HUD crop at T+14:43 (Peak speed)"><figcaption><span>T+14:43 Peak speed</span><span class="sp-ok">MATCH</span></figcaption></figure></div><details open><summary>Documented differences (4)</summary><ul><li>T+190: stage1 HUD 76.69 km (251,606 ft) vs JSON 76.61 km (filled value).</li><li>T+548: stage2 HUD 9,483 mph vs JSON 9,487 mph (15,267.8 km/h), a difference of 4 mph.</li><li>T+2 to T+25: Early HUD clock lags the JSON clock by 1 s at T+2, T+5, T+10, T+15, T+20 and T+25. From T+92 onward every checked row agrees.</li><li>Before separation: Second stage JSON duplicates the stack values before separation while the HUD stage 2 readout shows 000,000.</li></ul></details><p class="sp-small">Cropped telemetry-overlay stills are shown strictly for independent verification, research, and educational reference. Telemetry is OCR-extracted from public webcasts and is not official provider data. Not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA. Method: <a href="https://github.com/egnaro9/flight-replay/blob/master/VERIFICATION_METHODOLOGY.md">VERIFICATION_METHODOLOGY.md</a>.</p></div><!-- source-proof:end -->
+  </section>
+
+  <section class="card" aria-label="Provenance and credits">
+    <h2>Provenance and Credits</h2>
+    <p>Public webcast overlay OCR only (Blue Origin YouTube broadcast). Not official Blue Origin telemetry and not affiliated with Blue Origin. Credits: shahar603, Jonathan McDowell GCAT (CC-BY-4.0), NASA Visible Earth, USGS/NAIP, Yale BSC5, Copernicus Sentinel-2 / EOX (CC-BY-4.0).</p>
+  </section>
+</div>
+</body>
+</html>

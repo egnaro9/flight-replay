@@ -1885,3 +1885,10 @@ Cache version bumped from ?v=20261219e to ?v=20261220a across all HTML/CSS/JS mo
 - Tuned Ship 42 body roll_deg in data/ss15.json and onboard/chase camera cues in verify/ss15.json (Earth limb aligned at T+48, T+140/T+149, and T+486).
 - Locked Proof Mode webcast sync in proof.js and app.js with YouTube as strict master clock before globe.update(), onStateChange play/buffer lock, visibilitychange resync, and automated Playwright sync test (<0.05s drift across 5 scenarios).
 - Ran 6 rounds of stateless side-by-side cold visual critic passes (Claude Sonnet 4.6 Rounds 1-2, Claude Opus 5.5 high-effort Rounds 3-6) via viewer_patches/bh100/cold_critic.py.
+
+### BH-101: Round 2 broader site polish, Galaxy S23 3x mobile support, Proof Mode sync overlay (?v=20261221g)
+- Added root 404.html and root-absolute viewer assets so unknown /flights/* and NASA-only report paths return real HTTP 404 with 0 MIME errors.
+- Reconciled 186 webcast reports + 2 NASA report replays (188 total) across catalog H1/lede/stat card, llms.txt, and 404.html; removed dead 2022 chip; set Catalog as active nav; shortened mobile search placeholder.
+- Upgraded rl_electron_n101 and bo_newglenn_ng2 to the full report template with complete OG, Twitter, and JSON-LD metadata (186/186 live report pages verified) and clarified Source Proof tallies and OCR vs visual proof copy.
+- Fixed Artemis I SLS twin 5-segment SRB orientation onto local Z so both SRBs flank the orange core stage in chase/pad views; verified Apollo 11 Saturn V silhouette; attenuated low-cam night horizon city-light streaks; switched to THREE.PCFShadowMap (0 console warnings).
+- Fixed mobile contrast (active camera button, HUD gauges, bright-plume clock/caption), raised mobile touch targets to >= 36-38px (and 26x26 Proof checkboxes), enabled native 3x DPR on mobile (<= 640px) for Galaxy S23, and added the unified Proof Mode loading/sync overlay.
