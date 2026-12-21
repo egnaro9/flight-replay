@@ -1,0 +1,639 @@
+--- /workspace/flight-replay-w/orig/sim_vehicles.js	2026-12-20 22:55:29.956344062 -0500
++++ /workspace/flight-replay-pages-deploy/sim_vehicles.js	2026-12-20 23:13:55.805883367 -0500
+@@ -1,7 +1,7 @@
+ // flightreplay viewer - high-detail PBR 3D rockets, volumetric plumes, Max-Q vapor, launchpad architecture & shadows.
+ import * as THREE from 'three';
+-import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial } from './sim_shaders.js?v=20261220v';
+-import { createAllWearMaps } from './sim_pbr_wear.js?v=20261220v';
++import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial } from './sim_shaders.js?v=20261220w';
++import { createAllWearMaps } from './sim_pbr_wear.js?v=20261220w';
+ import {
+   createStarshipSteelTextures,
+   createHeatShieldTextures,
+@@ -12,7 +12,7 @@
+   createConcreteApronTextures,
+   createContactShadowTexture,
+   createHorizonFadeAlphaMap,
+-} from './sim_textures.js?v=20261220v';
++} from './sim_textures.js?v=20261220w';
+ 
+ const DEG = Math.PI / 180;
+ const isNum = (x) => typeof x === 'number' && isFinite(x);
+@@ -21,14 +21,26 @@
+ 
+ // Visual scale in Earth-radius units for sim camera modes (chase, onboard, pad).
+ export const SIM_SCALE = {
+-  starship: { totalH: 0.0024, firstH: 0.00142, upperH: 0.00098, radius: 0.000095 },
++  starship: { totalH: 0.0024, firstH: 0.001394, upperH: 0.001006, radius: 0.000095 },
+   falcon:   { totalH: 0.0020, firstH: 0.00128, upperH: 0.00072, radius: 0.000058 },
+-  electron: { totalH: 0.00155, firstH: 0.00102, upperH: 0.00053, radius: 0.000036 },
++  electron: { totalH: 0.00155, firstH: 0.00102, upperH: 0.00053, radius: 0.0000517 },
+   newglenn: { totalH: 0.00235, firstH: 0.00148, upperH: 0.00087, radius: 0.000082 },
+   sls:      { totalH: 0.00238, firstH: 0.00152, upperH: 0.00086, radius: 0.000084 },
+   saturnv:  { totalH: 0.00255, firstH: 0.00105, upperH: 0.00150, radius: 0.000098 },
+ };
+ 
++// BH-98: public dimensional references the procedural geometry is checked against (metres). The height split and
++// the length to diameter ratio of every family come from this table. See docs/VEHICLE_REFERENCES.md for sources.
++// starship: V3 booster 72.3 m + ship 52.1 m = 124.4 m, 9 m diameter. The visual beam stays 9.4 percent wide on purpose:
++// the ss15 Proof Mode camera cues were calibrated against that hull width.
++// falcon: 70 m, 3.7 m, fairing 5.2 m. electron: 18 m, 1.2 m. newglenn: 98 m, 7 m, first stage 57.5 m, 7 m fairing.
++export const VEHICLE_REFERENCE = {
++  starship: { heightM: 124.4, diameterM: 9.0, firstM: 72.3, upperM: 52.1 },
++  falcon: { heightM: 70.0, diameterM: 3.7, fairingDiameterM: 5.2 },
++  electron: { heightM: 18.0, diameterM: 1.2 },
++  newglenn: { heightM: 98.0, diameterM: 7.0, firstM: 57.5 },
++};
++
+ // Shared cached procedural PBR textures (built once per session)
+ let _texCache = null;
+ export function getSoftTexture() { return getTextures().soft; }
+@@ -181,7 +193,7 @@
+   group.visible = false;
+   return {
+     mesh: group,
+-    update(qKpa, wall, mach, altKm) {
++    update(qKpa, wall, mach, altKm, camScale) {
+       // Transonic condensation peak around Mach 0.85..1.25 and/or Max-Q window below 26 km
+       const altMask = isNum(altKm) ? (1 - smooth(18, 28, altKm)) : 1;
+       const machPeak = isNum(mach)
+@@ -193,7 +205,8 @@
+       const inten = clamp(Math.max(machPeak * 1.0, qPeak * 0.92) * altMask, 0, 1);
+       group.visible = inten > 0.015;
+       if (!group.visible) return;
+-      mat.uniforms.uIntensity.value = inten;
++      // BH-98: the ONBOARD camera sits inside the cone, so it is thinned there to a faint haze (no white-out)
++      mat.uniforms.uIntensity.value = inten * (isNum(camScale) ? camScale : 1);
+       mat.uniforms.uTime.value = wall;
+       const s = 0.90 + 0.22 * inten;
+       group.scale.set(s, 0.92 + 0.16 * inten, s);
+@@ -427,6 +440,81 @@
+   return g;
+ }
+ 
++// BH-98: one draw call ring stacks and strut sets (InstancedMesh) so the added detail costs almost nothing.
++function instRings(parent, radius, y0, y1, n, tube, mat, seg = 40) {
++  const im = new THREE.InstancedMesh(new THREE.TorusGeometry(radius, tube, 4, seg), mat, n);
++  const m = new THREE.Matrix4();
++  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI * 0.5, 0, 0));
++  const one = new THREE.Vector3(1, 1, 1);
++  for (let i = 0; i < n; i++) {
++    const y = n === 1 ? (y0 + y1) * 0.5 : y0 + (y1 - y0) * (i / (n - 1));
++    m.compose(new THREE.Vector3(0, y, 0), q, one);
++    im.setMatrixAt(i, m);
++  }
++  im.instanceMatrix.needsUpdate = true;
++  im.frustumCulled = false;
++  parent.add(im);
++  return im;
++}
++
++// Thin struts between point pairs [[x,y,z],[x,y,z]] using one unit box scaled per instance.
++function instStruts(parent, pairs, thick, mat) {
++  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(thick, 1, thick), mat, pairs.length);
++  const m = new THREE.Matrix4();
++  const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), mid = new THREE.Vector3();
++  const q = new THREE.Quaternion();
++  const up = new THREE.Vector3(0, 1, 0);
++  for (let i = 0; i < pairs.length; i++) {
++    a.set(pairs[i][0][0], pairs[i][0][1], pairs[i][0][2]);
++    b.set(pairs[i][1][0], pairs[i][1][1], pairs[i][1][2]);
++    d.subVectors(b, a);
++    const len = d.length();
++    mid.addVectors(a, b).multiplyScalar(0.5);
++    q.setFromUnitVectors(up, d.normalize());
++    m.compose(mid, q, new THREE.Vector3(1, len, 1));
++    im.setMatrixAt(i, m);
++  }
++  im.instanceMatrix.needsUpdate = true;
++  im.frustumCulled = false;
++  parent.add(im);
++  return im;
++}
++
++// Radial boxes around the hull at the given angles (box local x is radial).
++function instRadialBoxes(parent, geo, mat, radius, y, angles) {
++  const im = new THREE.InstancedMesh(geo, mat, angles.length);
++  const m = new THREE.Matrix4();
++  const q = new THREE.Quaternion();
++  const ax = new THREE.Vector3(0, 1, 0);
++  const one = new THREE.Vector3(1, 1, 1);
++  for (let i = 0; i < angles.length; i++) {
++    q.setFromAxisAngle(ax, -angles[i]);
++    m.compose(new THREE.Vector3(Math.cos(angles[i]) * radius, y, Math.sin(angles[i]) * radius), q, one);
++    im.setMatrixAt(i, m);
++  }
++  im.instanceMatrix.needsUpdate = true;
++  im.frustumCulled = false;
++  parent.add(im);
++  return im;
++}
++
++function lettersTexture(text, w, h, color) {
++  const c = document.createElement('canvas');
++  c.width = w; c.height = h;
++  const ctx = c.getContext('2d');
++  ctx.clearRect(0, 0, w, h);
++  ctx.translate(w * 0.5, h * 0.5);
++  ctx.rotate(-Math.PI * 0.5);
++  ctx.fillStyle = color;
++  ctx.font = '700 ' + Math.round(w * 0.62) + 'px Arial, Helvetica, sans-serif';
++  ctx.textAlign = 'center';
++  ctx.textBaseline = 'middle';
++  ctx.fillText(text, 0, 0);
++  const tex = new THREE.CanvasTexture(c);
++  tex.anisotropy = 4;
++  return tex;
++}
++
+ function buildStarshipFirst(dim) {
+   const g = new THREE.Group();
+   const R = dim.radius, H = dim.firstH;
+@@ -497,14 +585,8 @@
+   body.position.y = bodyH * 0.5;
+   g.add(body);
+ 
+-  // Circumferential weld-ring bands along the stainless barrel
+-  const weldGeo = new THREE.TorusGeometry(R * 1.004, R * 0.008, 6, 36);
+-  for (let i = 1; i <= 10; i++) {
+-    const ring = new THREE.Mesh(weldGeo, weldMat);
+-    ring.rotation.x = Math.PI * 0.5;
+-    ring.position.y = bodyH * (i / 11);
+-    g.add(ring);
+-  }
++  // BH-98: V3 barrel is 36 stacked rings of about 1.8 m, so 35 shallow seam rings in one draw call
++  instRings(g, R * 1.003, H * 0.075 + bodyH * 0.01, bodyH * 0.995, 35, R * 0.0042, weldMat, 48);
+ 
+   // Subtle cryogenic frost bands around LOX (lower) and CH4 (upper) tank barrels
+   const frostLower = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.006, R * 1.006, bodyH * 0.34, 32, 1, true), frostMat);
+@@ -513,15 +595,14 @@
+   frostUpper.position.y = bodyH * 0.68;
+   g.add(frostLower, frostUpper);
+ 
+-  // Twin aerodynamic chines & COPV raceway spines along flanks
+-  for (const sx of [-1, 1]) {
+-    const chine = new THREE.Mesh(new THREE.BoxGeometry(R * 0.20, bodyH * 0.78, R * 0.24), steelMat);
+-    chine.position.set(sx * R * 0.97, bodyH * 0.44, 0);
+-    g.add(chine);
+-    const raceway = new THREE.Mesh(new THREE.BoxGeometry(R * 0.09, bodyH * 0.86, R * 0.12), darkMetal);
+-    raceway.position.set(0, bodyH * 0.48, sx * R * 0.99);
+-    g.add(raceway);
+-  }
++  // BH-98: V3 layout. Rudder grid fin on +Z (azimuth 0), catch fins on +X and -X, single external raceway on the
++  // tower side (-Z), four chines on the LOX tank mirrored about the rudder to tower line.
++  instRadialBoxes(g, new THREE.BoxGeometry(R * 0.20, bodyH * 0.47, R * 0.24), steelMat, R * 0.97, bodyH * 0.31,
++    [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]);
++  const raceway = new THREE.Mesh(new THREE.BoxGeometry(R * 0.09, bodyH * 0.52, R * 0.12), darkMetal);
++  raceway.position.set(0, bodyH * 0.73, -R * 0.99);
++  raceway.rotation.y = Math.PI * 0.5;
++  g.add(raceway);
+ 
+   // Aft engine skirt, reentry soot collar & recessed dark engine bay
+   const skirtH = H * 0.075;
+@@ -561,37 +642,58 @@
+     g.add(bell);
+   }
+ 
+-  // Vented hot-stage interstage ring (open vertical truss struts between lower & upper load rings)
++  // BH-98: open vented hot-stage truss (20 brackets, 20 ring points, 40 zig-zag struts), forward dome below it,
++  // and a staging ring with vent slots on top. V3 has no separate solid interstage.
+   const hsH = H * 0.095;
+   const hsBaseY = bodyH;
+-  const hsLower = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.015, R * 1.015, hsH * 0.22, 32), darkMetal);
+-  hsLower.position.y = hsBaseY + hsH * 0.11;
+-  const hsUpper = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.015, R * 1.015, hsH * 0.22, 32), darkMetal);
+-  hsUpper.position.y = hsBaseY + hsH * 0.89;
+-  const hsCore = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.88, R * 0.88, hsH * 0.86, 24), darkMetal);
+-  hsCore.position.y = hsBaseY + hsH * 0.5;
+-  g.add(hsLower, hsUpper, hsCore);
+-  const strutGeo = new THREE.BoxGeometry(R * 0.065, hsH * 0.72, R * 0.065);
+-  for (let i = 0; i < 16; i++) {
+-    const a = (i / 16) * Math.PI * 2;
+-    const st = new THREE.Mesh(strutGeo, titaniumMat);
+-    st.position.set(Math.cos(a) * R * 0.985, hsBaseY + hsH * 0.5, Math.sin(a) * R * 0.985);
+-    st.rotation.y = -a;
+-    g.add(st);
+-  }
+-
+-  // 4 detailed titanium waffle grid fins near the top of Super Heavy
+-  for (let i = 0; i < 4; i++) {
+-    const ang = (i * Math.PI) / 2 + Math.PI / 4;
+-    const fin = makeGridFin(R * 0.62, R * 0.54, R * 0.11, titaniumMat, darkMetal);
++  const hsDome = new THREE.Mesh(new THREE.SphereGeometry(R * 0.97, 28, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), darkMetal);
++  hsDome.scale.y = 0.30;
++  hsDome.position.y = hsBaseY;
++  g.add(hsDome);
++  const hsLower = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.012, R * 1.012, hsH * 0.10, 40), darkMetal);
++  hsLower.position.y = hsBaseY + hsH * 0.05;
++  const hsUpper = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.015, R * 1.015, hsH * 0.26, 40), titaniumMat);
++  hsUpper.position.y = hsBaseY + hsH * 0.87;
++  g.add(hsLower, hsUpper);
++  const pairs = [];
++  const yB = hsBaseY + hsH * 0.10, yT = hsBaseY + hsH * 0.74, rr = R * 0.985;
++  for (let k = 0; k < 20; k++) {
++    const a0 = (k / 20) * Math.PI * 2, a1 = ((k + 0.5) / 20) * Math.PI * 2, a2 = ((k + 1) / 20) * Math.PI * 2;
++    pairs.push([[Math.cos(a0) * rr, yB, Math.sin(a0) * rr], [Math.cos(a1) * rr, yT, Math.sin(a1) * rr]]);
++    pairs.push([[Math.cos(a1) * rr, yT, Math.sin(a1) * rr], [Math.cos(a2) * rr, yB, Math.sin(a2) * rr]]);
++  }
++  instStruts(g, pairs, R * 0.05, titaniumMat);
++  const slotAngles = [];
++  for (let k = 0; k < 20; k++) slotAngles.push(((k + 0.5) / 20) * Math.PI * 2);
++  instRadialBoxes(g, new THREE.BoxGeometry(R * 0.03, hsH * 0.15, R * 0.10), new THREE.MeshStandardMaterial({ color: 0x07090c, metalness: 0.3, roughness: 0.7 }),
++    R * 1.016, hsBaseY + hsH * 0.87, slotAngles);
++
++  // Aft skirt: 20 dark engine inlet housings
++  const housingAngles = [];
++  for (let k = 0; k < 20; k++) housingAngles.push((k / 20) * Math.PI * 2 + Math.PI / 20);
++  instRadialBoxes(g, new THREE.BoxGeometry(R * 0.05, skirtH * 0.55, R * 0.12), darkMetal, R * 1.03, skirtH * 0.55, housingAngles);
++
++  // V3: 3 grid fins about 1.5 times the old size, spaced 90, 90 and 180 degrees (T shape), mounted lower on the barrel.
++  // The two side fins (+X, -X) are the catch fins with a heavier root pod.
++  const finAngles = [Math.PI * 0.5, 0, Math.PI];
++  finAngles.forEach((ang, idx) => {
++    const fin = makeGridFin(R * 0.93, R * 0.81, R * 0.14, titaniumMat, darkMetal);
+     const pivot = new THREE.Group();
+-    pivot.position.set(Math.cos(ang) * R * 1.0, bodyH * 0.94, Math.sin(ang) * R * 1.0);
++    pivot.position.set(Math.cos(ang) * R * 1.0, bodyH * 0.86, Math.sin(ang) * R * 1.0);
+     pivot.rotation.y = -ang;
+-    fin.position.x = R * 0.34;
++    fin.position.x = R * 0.52;
+     fin.rotation.x = Math.PI * 0.5;
+     pivot.add(fin);
++    if (idx > 0) {
++      const pod = new THREE.Mesh(new THREE.BoxGeometry(R * 0.34, R * 0.26, R * 0.30), darkMetal);
++      pod.position.set(R * 0.10, 0, 0);
++      const pin = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.04, R * 0.04, R * 0.36, 8), titaniumMat);
++      pin.rotation.x = Math.PI * 0.5;
++      pin.position.set(R * 0.10, R * 0.20, 0);
++      pivot.add(pod, pin);
++    }
+     g.add(pivot);
+-  }
++  });
+ 
+   enableShadows(g, true, true);
+ 
+@@ -690,6 +792,7 @@
+     metalness: 0.2,
+   });
+ 
++  const darkMetalU = new THREE.MeshStandardMaterial({ color: 0x262c36, metalness: 0.72, roughness: 0.42 });
+   const cylH = H * 0.62;
+   const noseH = H * 0.38;
+ 
+@@ -752,21 +855,32 @@
+     aftHinge.position.set(sx * R * 0.97, H * 0.175, 0);
+     g.add(aftHinge);
+ 
+-    // Forward aerodynamic flaps (beveled, mounted slightly leeward near nosecone)
++  }
++
++  // BH-98: forward flaps about 140 degrees apart, shifted to the leeward (unshielded) side. In this hull texture the
++  // tile band centre sits at u 0.37 and the leeward centre at u 0.87, so the flaps go at 70 degrees either side of it.
++  const leewardTheta = 0.87 * Math.PI * 2;
++  for (const off of [-1, 1]) {
++    const th = leewardTheta + off * 70 * DEG;
++    const dx = Math.sin(th), dz = Math.cos(th);
++    const pivot = new THREE.Group();
++    pivot.rotation.y = Math.atan2(-dz, dx);
+     const fwdGroup = new THREE.Group();
+     const fwdSteel = makeStarshipFlap(H * 0.18, H * 0.09, R * 0.64, H * 0.05, R * 0.05, steelMat);
+     const fwdTps = makeStarshipFlap(H * 0.175, H * 0.085, R * 0.62, H * 0.05, R * 0.025, tileMat);
+     fwdTps.position.z = -R * 0.028;
+     fwdGroup.add(fwdSteel, fwdTps);
+-    fwdGroup.position.set(sx * R * 0.64, cylH + noseH * 0.22, R * 0.08);
+-    if (sx < 0) fwdGroup.scale.x = -1;
+-    fwdGroup.rotation.z = -sx * 0.26;
+-    g.add(fwdGroup);
+-
++    fwdGroup.position.set(R * 0.64, cylH + noseH * 0.22, 0);
++    fwdGroup.rotation.z = -0.26;
++    if (off < 0) fwdGroup.scale.z = -1;
++    pivot.add(fwdGroup);
+     const fwdHinge = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.08, R * 0.095, H * 0.19, 10), steelMat);
+-    fwdHinge.position.set(sx * R * 0.68, cylH + noseH * 0.31, R * 0.08);
+-    fwdHinge.rotation.z = sx * 0.22;
+-    g.add(fwdHinge);
++    fwdHinge.position.set(R * 0.68, cylH + noseH * 0.31, 0);
++    fwdHinge.rotation.z = 0.22;
++    const fwdActuator = new THREE.Mesh(new THREE.BoxGeometry(R * 0.16, H * 0.05, R * 0.14), darkMetalU);
++    fwdActuator.position.set(R * 0.93, cylH + noseH * 0.20, 0);
++    pivot.add(fwdHinge, fwdActuator);
++    g.add(pivot);
+   }
+ 
+   // Aft engine bay: 3 center sea-level Raptors + 3 large RVac bells
+@@ -849,6 +963,16 @@
+   const raceway = new THREE.Mesh(new THREE.BoxGeometry(R * 0.14, bodyH * 0.96, R * 0.14), blackMat);
+   raceway.position.set(R * 0.98, bodyH * 0.5, 0);
+   g.add(raceway);
++  // BH-98: panel seam rings on the white barrel, a grey reuse soot band above the octaweb, a second thin conduit
++  // beside the LOX raceway and a lower flange ring on the octaweb skirt.
++  instRings(g, R * 1.003, H * 0.09, bodyH * 0.985, 13, R * 0.0055, new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.5, roughness: 0.55 }), 40);
++  const sootBand = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.004, R * 1.004, bodyH * 0.14, 32, 1, true),
++    new THREE.MeshStandardMaterial({ color: 0x77726c, metalness: 0.1, roughness: 0.9 }));
++  sootBand.position.y = H * 0.068 + bodyH * 0.07;
++  g.add(sootBand);
++  const conduit = new THREE.Mesh(new THREE.BoxGeometry(R * 0.06, bodyH * 0.9, R * 0.06), blackMat);
++  conduit.position.set(R * 0.97, bodyH * 0.5, R * 0.17);
++  g.add(conduit);
+ 
+   // Sculpted Octaweb base shroud + 9 visible Merlin 1D engine bells (8 outer + 1 center)
+   const octaH = H * 0.068;
+@@ -898,6 +1022,14 @@
+     const hinge = new THREE.Mesh(new THREE.BoxGeometry(R * 0.22, R * 0.22, R * 0.38), titaniumMat);
+     hinge.position.set(R * 1.02, R * 0.22, 0);
+     legGroup.add(hinge);
++    // BH-98: A-frame brace and a feet pad so the folded leg reads as a tapered black carbon leg
++    const brace = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.03, R * 0.03, legH * 0.62, 6), strutMat);
++    brace.position.set(R * 1.0, legH * 0.42, R * 0.10);
++    brace.rotation.z = 0.10;
++    legGroup.add(brace);
++    const foot = new THREE.Mesh(new THREE.BoxGeometry(R * 0.20, R * 0.10, R * 0.20), titaniumMat);
++    foot.position.set(R * 1.08, legH * 0.02 + R * 0.12, 0);
++    legGroup.add(foot);
+     g.add(legGroup);
+   }
+ 
+@@ -993,6 +1125,16 @@
+   fairNose.position.y = s2H + fairBaseH + fairCylH;
+   g.add(fairNose);
+ 
++  // BH-98: stage 2 panel rings, fairing separation ring and a dark nose cap
++  instRings(g, R * 1.003, H * 0.04, s2H * 0.96, 3, R * 0.006, seamMat, 32);
++  const fairRing = new THREE.Mesh(new THREE.TorusGeometry(fR * 1.002, fR * 0.006, 4, 40), seamMat);
++  fairRing.rotation.x = Math.PI * 0.5;
++  fairRing.position.y = s2H + fairBaseH + fairCylH;
++  g.add(fairRing);
++  const fairCap = new THREE.Mesh(new THREE.SphereGeometry(fR * 0.11, 12, 8), new THREE.MeshStandardMaterial({ color: 0x2b2f36, metalness: 0.3, roughness: 0.5 }));
++  fairCap.position.y = s2H + fairBaseH + fairCylH + fairNoseH * 0.985;
++  g.add(fairCap);
++
+   // Subtle vertical fairing-half separation seam lines on +-X
+   for (const sx of [-1, 1]) {
+     const seam = new THREE.Mesh(new THREE.BoxGeometry(R * 0.03, fairCylH * 1.02, R * 0.03), seamMat);
+@@ -1014,6 +1156,244 @@
+   return { group: g, plume, nozzleMat: throatMat, rcs, reentry, height: H, isMethalox: false };
+ }
+ 
++// BH-98: dedicated Electron geometry. 1.2 m carbon composite body (matte black), Rutherford octaweb skirt with 9 small
++// nozzles, silver stage separation ring, white Rocket Lab band markings and vertical lettering.
++function buildElectronFirst(dim) {
++  const g = new THREE.Group();
++  const R = dim.radius, H = dim.firstH;
++  const carbon = new THREE.MeshStandardMaterial({ color: 0x15181d, metalness: 0.34, roughness: 0.46, envMapIntensity: 1.2 });
++  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe9edf0, metalness: 0.1, roughness: 0.5 });
++  const silver = new THREE.MeshStandardMaterial({ color: 0xa4acb6, metalness: 0.85, roughness: 0.3 });
++  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x20252c, metalness: 0.7, roughness: 0.4 });
++  const bellMat = new THREE.MeshStandardMaterial({ color: 0x353a42, metalness: 0.86, roughness: 0.3, side: THREE.DoubleSide });
++  const throatMat = new THREE.MeshStandardMaterial({ color: 0x22160c, emissive: new THREE.Color(0xffb454), emissiveIntensity: 0.0, roughness: 0.4, metalness: 0.2 });
++
++  const bodyH = H * 0.955;
++  const body = new THREE.Mesh(new THREE.CylinderGeometry(R, R, bodyH, 36), carbon);
++  body.position.y = bodyH * 0.5;
++  g.add(body);
++  instRings(g, R * 1.004, H * 0.10, bodyH * 0.97, 5, R * 0.01, darkMetal, 36);
++
++  const skirtH = H * 0.05;
++  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.01, R * 1.07, skirtH, 24), darkMetal);
++  skirt.position.y = skirtH * 0.5;
++  g.add(skirt);
++  const bellLen = R * 0.52;
++  const centerBell = makeEngineBell(R * 0.10, R * 0.21, bellLen, bellMat, throatMat);
++  centerBell.position.set(0, H * 0.008, 0);
++  g.add(centerBell);
++  for (let i = 0; i < 8; i++) {
++    const a = (i / 8) * Math.PI * 2;
++    const bell = makeEngineBell(R * 0.09, R * 0.19, bellLen, bellMat, throatMat);
++    bell.position.set(Math.cos(a) * R * 0.64, H * 0.010, Math.sin(a) * R * 0.64);
++    g.add(bell);
++  }
++
++  // White Rocket Lab markings: two bands and vertical lettering on opposite sides
++  for (const f of [0.90, 0.18]) {
++    const band = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.006, R * 1.006, H * 0.028, 36, 1, true), whiteMat);
++    band.position.y = bodyH * f;
++    g.add(band);
++  }
++  const letterTex = lettersTexture('ROCKET LAB', 128, 640, '#f4f6f8');
++  const letterMat = new THREE.MeshBasicMaterial({ map: letterTex, transparent: true, depthWrite: false, toneMapped: false });
++  for (const th0 of [Math.PI * 0.5 - 0.2, Math.PI * 1.5 - 0.2]) {
++    const letters = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.007, R * 1.007, bodyH * 0.5, 16, 1, true, th0, 0.4), letterMat);
++    letters.position.y = bodyH * 0.55;
++    letters.userData.noShadow = true;
++    letters.renderOrder = 3;
++    g.add(letters);
++  }
++
++  // Silver stage separation ring on top
++  const sepRing = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.012, R * 1.012, H * 0.045, 36), silver);
++  sepRing.position.y = bodyH + H * 0.0225;
++  g.add(sepRing);
++
++  enableShadows(g, true, true);
++  const plume = makePlume(R * 1.08, H * 1.85, 0xfff0cc, 0xff8224, false, throatMat);
++  plume.group.position.y = -bellLen * 0.55;
++  g.add(plume.group);
++  const rcs = makeRcsSystem(R, H, false);
++  g.add(rcs.group);
++  const reentry = makeReentryPlasma(R, H, false);
++  g.add(reentry.group);
++  return { group: g, plume, nozzleMat: throatMat, rcs, reentry, height: H, isMethalox: false };
++}
++
++function buildElectronUpper(dim) {
++  const g = new THREE.Group();
++  const R = dim.radius, H = dim.upperH;
++  const carbon = new THREE.MeshStandardMaterial({ color: 0x15181d, metalness: 0.34, roughness: 0.46, envMapIntensity: 1.2 });
++  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe9edf0, metalness: 0.1, roughness: 0.5 });
++  const silver = new THREE.MeshStandardMaterial({ color: 0xa4acb6, metalness: 0.85, roughness: 0.3 });
++  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x3b3532, metalness: 0.8, roughness: 0.38, side: THREE.DoubleSide });
++  const throatMat = new THREE.MeshStandardMaterial({ color: 0x2a140c, emissive: new THREE.Color(0xff9244), emissiveIntensity: 0.0, roughness: 0.4, metalness: 0.2 });
++
++  const s2H = H * 0.46;
++  const s2 = new THREE.Mesh(new THREE.CylinderGeometry(R, R, s2H, 32), carbon);
++  s2.position.y = s2H * 0.5;
++  g.add(s2);
++  // Rutherford vacuum bell
++  const mvacLen = R * 0.95;
++  const mvac = makeEngineBell(R * 0.20, R * 0.52, mvacLen, nozzleMat, throatMat);
++  g.add(mvac);
++  // Kick stage ring and carbon fairing (same 1.2 m diameter) with ogive nose
++  const kick = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.98, R * 1.0, H * 0.05, 32), silver);
++  kick.position.y = s2H + H * 0.025;
++  g.add(kick);
++  const fairCylH = H * 0.30, fairNoseH = H * 0.19;
++  const fairBase = s2H + H * 0.05;
++  const fairCyl = new THREE.Mesh(new THREE.CylinderGeometry(R, R, fairCylH, 32), carbon);
++  fairCyl.position.y = fairBase + fairCylH * 0.5;
++  g.add(fairCyl);
++  const pts = [];
++  for (let i = 0; i <= 14; i++) {
++    const f = i / 14;
++    pts.push(new THREE.Vector2(Math.max(0.000001, R * Math.pow(Math.cos(f * Math.PI * 0.5), 0.62)), f * fairNoseH));
++  }
++  const fairNose = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), carbon);
++  fairNose.position.y = fairBase + fairCylH;
++  g.add(fairNose);
++  const band = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.006, R * 1.006, H * 0.03, 32, 1, true), whiteMat);
++  band.position.y = s2H * 0.55;
++  g.add(band);
++  const fairRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.004, R * 0.01, 4, 32), silver);
++  fairRing.rotation.x = Math.PI * 0.5;
++  fairRing.position.y = fairBase + fairCylH * 0.04;
++  g.add(fairRing);
++
++  enableShadows(g, true, true);
++  const plume = makePlume(R * 0.92, H * 2.3, 0xffeed0, 0xff6e28, false, throatMat);
++  plume.group.position.y = -mvacLen * 0.65;
++  g.add(plume.group);
++  const rcs = makeRcsSystem(R, H, true);
++  g.add(rcs.group);
++  const reentry = makeReentryPlasma(R, H, false);
++  g.add(reentry.group);
++  return { group: g, plume, nozzleMat: throatMat, rcs, reentry, height: H, isMethalox: false };
++}
++
++// BH-98: dedicated New Glenn geometry. 7 m blue first stage with a white interstage band, four actuated aft fins,
++// two wing-like strakes, six folded landing legs on the aft module and 7 BE-4 bells; white 7 m fairing upper stack.
++function buildNewGlennFirst(dim) {
++  const g = new THREE.Group();
++  const R = dim.radius, H = dim.firstH;
++  const blue = new THREE.MeshStandardMaterial({ color: 0x1b3f86, metalness: 0.22, roughness: 0.42, envMapIntensity: 1.2 });
++  const deepBlue = new THREE.MeshStandardMaterial({ color: 0x0f2350, metalness: 0.3, roughness: 0.45 });
++  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe6eaee, metalness: 0.1, roughness: 0.48 });
++  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1b2028, metalness: 0.7, roughness: 0.42 });
++  const silver = new THREE.MeshStandardMaterial({ color: 0xa8b0ba, metalness: 0.85, roughness: 0.3 });
++  const bellMat = new THREE.MeshStandardMaterial({ color: 0x353b44, metalness: 0.85, roughness: 0.32, side: THREE.DoubleSide });
++  const throatMat = new THREE.MeshStandardMaterial({ color: 0x22160c, emissive: new THREE.Color(0xffb454), emissiveIntensity: 0.0, roughness: 0.4, metalness: 0.2 });
++
++  const bodyH = H * 0.92;
++  const body = new THREE.Mesh(new THREE.CylinderGeometry(R, R, bodyH, 40), blue);
++  body.position.y = bodyH * 0.5;
++  g.add(body);
++  instRings(g, R * 1.003, H * 0.16, bodyH * 0.985, 14, R * 0.0045, deepBlue, 48);
++  // White interstage and a white band low on the barrel
++  const inter = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.01, R * 1.01, H * 0.08, 40), whiteMat);
++  inter.position.y = bodyH + H * 0.04;
++  g.add(inter);
++  const sepRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.012, R * 0.012, 5, 48), silver);
++  sepRing.rotation.x = Math.PI * 0.5;
++  sepRing.position.y = bodyH;
++  g.add(sepRing);
++  const lowBand = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.006, R * 1.006, H * 0.03, 40, 1, true), whiteMat);
++  lowBand.position.y = H * 0.44;
++  g.add(lowBand);
++
++  // Aft module with 6 folded landing legs and 7 BE-4 bells
++  const aftH = H * 0.14;
++  const aft = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.02, R * 1.08, aftH, 40), darkMetal);
++  aft.position.y = aftH * 0.5;
++  g.add(aft);
++  const legGeo = new THREE.BoxGeometry(R * 0.10, aftH * 1.55, R * 0.20);
++  const legAngles = [];
++  for (let i = 0; i < 6; i++) legAngles.push((i / 6) * Math.PI * 2 + Math.PI / 6);
++  instRadialBoxes(g, legGeo, darkMetal, R * 1.10, aftH * 0.85, legAngles);
++  const bellLen = R * 0.34;
++  const centerBell = makeEngineBell(R * 0.12, R * 0.24, bellLen, bellMat, throatMat);
++  centerBell.position.set(0, H * 0.008, 0);
++  g.add(centerBell);
++  for (let i = 0; i < 6; i++) {
++    const a = (i / 6) * Math.PI * 2;
++    const bell = makeEngineBell(R * 0.12, R * 0.24, bellLen, bellMat, throatMat);
++    bell.position.set(Math.cos(a) * R * 0.60, H * 0.010, Math.sin(a) * R * 0.60);
++    g.add(bell);
++  }
++
++  // Four aft aerodynamic fins at 45 degrees and two wing-like strakes on +X and -X near the top of the barrel
++  const finGeo = new THREE.BoxGeometry(R * 0.78, H * 0.085, R * 0.07);
++  instRadialBoxes(g, finGeo, whiteMat, R * 1.30, H * 0.20, [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]);
++  const strakeGeo = new THREE.BoxGeometry(R * 0.42, H * 0.20, R * 0.06);
++  instRadialBoxes(g, strakeGeo, whiteMat, R * 1.14, H * 0.70, [0, Math.PI]);
++
++  enableShadows(g, true, true);
++  const plume = makePlume(R * 1.08, H * 1.85, 0xfff0cc, 0xff8224, false, throatMat);
++  plume.group.position.y = -bellLen * 0.55;
++  g.add(plume.group);
++  const rcs = makeRcsSystem(R, H, false);
++  g.add(rcs.group);
++  const reentry = makeReentryPlasma(R, H, false);
++  g.add(reentry.group);
++  return { group: g, plume, nozzleMat: throatMat, rcs, reentry, height: H, isMethalox: true };
++}
++
++function buildNewGlennUpper(dim) {
++  const g = new THREE.Group();
++  const R = dim.radius, H = dim.upperH;
++  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe6eaee, metalness: 0.1, roughness: 0.45 });
++  const blue = new THREE.MeshStandardMaterial({ color: 0x1b3f86, metalness: 0.22, roughness: 0.42 });
++  const seamMat = new THREE.MeshStandardMaterial({ color: 0x6c7582, metalness: 0.35, roughness: 0.6 });
++  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x3b3532, metalness: 0.8, roughness: 0.38, side: THREE.DoubleSide });
++  const throatMat = new THREE.MeshStandardMaterial({ color: 0x2a140c, emissive: new THREE.Color(0xff9244), emissiveIntensity: 0.0, roughness: 0.4, metalness: 0.2 });
++
++  const s2H = H * 0.36;
++  const s2 = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.98, R * 0.98, s2H, 40), whiteMat);
++  s2.position.y = s2H * 0.5;
++  g.add(s2);
++  const mvacLen = R * 0.50;
++  const mvac = makeEngineBell(R * 0.14, R * 0.40, mvacLen, nozzleMat, throatMat);
++  g.add(mvac);
++  // 7 m fairing: same diameter as the booster, white cylinder with a blue band and an ogive nose
++  const fairCylH = H * 0.40, fairNoseH = H * 0.24;
++  const fairCyl = new THREE.Mesh(new THREE.CylinderGeometry(R, R, fairCylH, 40), whiteMat);
++  fairCyl.position.y = s2H + fairCylH * 0.5;
++  g.add(fairCyl);
++  const pts = [];
++  for (let i = 0; i <= 16; i++) {
++    const f = i / 16;
++    pts.push(new THREE.Vector2(Math.max(0.000001, R * Math.pow(Math.cos(f * Math.PI * 0.5), 0.70)), f * fairNoseH));
++  }
++  const fairNose = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), whiteMat);
++  fairNose.position.y = s2H + fairCylH;
++  g.add(fairNose);
++  const blueBand = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.006, R * 1.006, H * 0.05, 40, 1, true), blue);
++  blueBand.position.y = s2H + fairCylH * 0.30;
++  g.add(blueBand);
++  const fairRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.004, R * 0.008, 4, 48), seamMat);
++  fairRing.rotation.x = Math.PI * 0.5;
++  fairRing.position.y = s2H + fairCylH * 0.02;
++  g.add(fairRing);
++  for (const sx of [-1, 1]) {
++    const seam = new THREE.Mesh(new THREE.BoxGeometry(R * 0.02, fairCylH * 1.0, R * 0.02), seamMat);
++    seam.position.set(sx * R * 1.004, s2H + fairCylH * 0.5, 0);
++    g.add(seam);
++  }
++
++  enableShadows(g, true, true);
++  const plume = makePlume(R * 0.92, H * 2.3, 0xffeed0, 0xff6e28, false, throatMat);
++  plume.group.position.y = -mvacLen * 0.65;
++  g.add(plume.group);
++  const rcs = makeRcsSystem(R, H, true);
++  g.add(rcs.group);
++  const reentry = makeReentryPlasma(R, H, false);
++  g.add(reentry.group);
++  return { group: g, plume, nozzleMat: throatMat, rcs, reentry, height: H, isMethalox: true };
++}
++
+ /**
+  * Helper to create a diagonal truss strut between two 3D points.
+  */
+@@ -2706,13 +3086,15 @@
+     } else if (this.family === 'saturnv') {
+       this.first = buildSaturnVFirst(this.dim);
+       this.upper = buildSaturnVUpper(this.dim);
++    } else if (this.family === 'electron') {
++      this.first = buildElectronFirst(this.dim);
++      this.upper = buildElectronUpper(this.dim);
++    } else if (this.family === 'newglenn') {
++      this.first = buildNewGlennFirst(this.dim);
++      this.upper = buildNewGlennUpper(this.dim);
+     } else {
+       this.first = buildFalconFirst(this.dim);
+       this.upper = buildFalconUpper(this.dim);
+-      if (this.family === 'electron' || this.family === 'newglenn') {
+-        applyFamilyStyling(this.first, this.family, this.dim);
+-        applyFamilyStyling(this.upper, this.family, this.dim);
+-      }
+     }
+ 
+     this.root.add(this.first.group);

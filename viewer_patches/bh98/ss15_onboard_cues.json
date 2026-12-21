@@ -1,0 +1,79 @@
+{
+ "3": {
+  "t": 32.3,
+  "cam": "onboard",
+  "note": "ship onboard camera BH-98: same physical Ship 42 onboard camera on all four onboard cues, mounted at the forward flap hinge (along 0.80), mount roll tuned to the webcast hull angle.",
+  "shot": {
+   "side": -1.4,
+   "fov": 85,
+   "sx": 0.22,
+   "sy": -0.36,
+   "gC": 1.1,
+   "roll": 50,
+   "along": 0.8
+  }
+ },
+ "5": {
+  "t": 91.5,
+  "cam": "onboard",
+  "note": "ship onboard camera BH-98: same physical Ship 42 onboard camera on all four onboard cues, mounted at the forward flap hinge (along 0.80), mount roll tuned to the webcast hull angle.",
+  "shot": {
+   "side": -1.4,
+   "fov": 85,
+   "gC": 1.1,
+   "k": [
+    {
+     "dt": 0,
+     "sx": 0.22,
+     "sy": -0.26
+    },
+    {
+     "dt": 53.0,
+     "sx": 0.22,
+     "sy": -0.26
+    },
+    {
+     "dt": 53.6,
+     "sx": 0.167,
+     "sy": -0.234
+    },
+    {
+     "dt": 111.3,
+     "sx": 0.167,
+     "sy": -0.234
+    }
+   ],
+   "roll": 50,
+   "along": 0.8
+  }
+ },
+ "9": {
+  "t": 404.3,
+  "cam": "onboard",
+  "note": "ship onboard camera BH-98: same physical Ship 42 onboard camera on all four onboard cues, mounted at the forward flap hinge (along 0.80), mount roll tuned to the webcast hull angle.",
+  "shot": {
+   "side": -1.4,
+   "fov": 85,
+   "sx": 0.167,
+   "sy": -0.234,
+   "gB": 1.08,
+   "roll": 15,
+   "along": 0.8
+  }
+ },
+ "11": {
+  "t": 413.3,
+  "cam": "onboard",
+  "note": "ship onboard camera BH-98: same physical Ship 42 onboard camera on all four onboard cues, mounted at the forward flap hinge (along 0.80), mount roll tuned to the webcast hull angle.",
+  "shot": {
+   "side": -1.4,
+   "fov": 85,
+   "sx": 0.167,
+   "sy": -0.234,
+   "gC": 1.1,
+   "gB": 1.06,
+   "roll": 15,
+   "along": 0.8
+  }
+ }
+}
