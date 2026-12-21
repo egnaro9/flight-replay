@@ -1,0 +1,114 @@
+--- /workspace/flight-replay/viewer_patches/bh91/before/sim_shaders.js	2026-12-20 19:24:43.221909817 -0500
++++ sim_shaders.js	2026-12-20 19:24:43.257909770 -0500
+@@ -294,6 +294,7 @@
+ uniform float uLiveSatMix;
+ uniform float uTelemetryBlue;
+ uniform float uShowNight;
++uniform float uCloudFade;
+ varying vec3 vW;
+ varying vec3 vNorm;
+ varying vec3 vViewPos;
+@@ -348,6 +349,9 @@
+   float ndl = dot(N, L);
+   float dayAmt = smoothstep(-0.12, 0.18, ndl);
+   float iceMask = smoothstep(66.0, 72.0, absLat);
++  // BH-91: at grazing view angles (low sim camera looking toward the horizon, or zoomed out CHASE) the sub-pixel land
++  // relief and tonal noise alias into long horizontal streaks. Fade that detail out as the view flattens.
++  float graze = smoothstep(0.04, 0.30, clamp(dot(N, V), 0.0, 1.0));
+ 
+   // Smooth distance-based weights for close-up procedural surface detail (1.0 = 6371 km)
+   float midDetailW = 1.0 - smoothstep(0.018, 0.068, camDist);     // fades in < ~430 km, full < ~115 km
+@@ -450,7 +454,7 @@
+       float hR = texture2D(uBumpMap, eqUv + du).r;
+       float hD = texture2D(uBumpMap, eqUv - dv).r;
+       float hU = texture2D(uBumpMap, eqUv + dv).r;
+-      float bumpStrength = 2.6 * land * (1.0 - iceMask * 0.6);
++      float bumpStrength = 2.6 * land * (1.0 - iceMask * 0.6) * mix(0.25, 1.0, graze);
+       Nsurf = normalize(N + T * (hL - hR) * bumpStrength + B * (hD - hU) * bumpStrength);
+     }
+ 
+@@ -465,12 +469,12 @@
+       float patchN = vnoise3(vW * 1100.0 + vec3(4.2, 11.8, 6.7)) - 0.5;
+       float gritN = vnoise3(vW * 12500.0 + vec3(9.1, 3.4, 19.2)) - 0.5;
+       float fineGrit = vnoise3(vW * 42000.0 + vec3(17.3, 6.2, 28.4)) - 0.5;
+-      float modAmt = (h0 * 0.68 + patchN * 0.24 * closeDetailW + gritN * 0.20 * closeDetailW + fineGrit * 0.16 * ultraDetailW) * land * (1.0 - iceMask * 0.7);
++      float modAmt = (h0 * 0.68 + patchN * 0.24 * closeDetailW + gritN * 0.20 * closeDetailW + fineGrit * 0.16 * ultraDetailW) * land * (1.0 - iceMask * 0.7) * graze;
+       vec3 warmTint = mix(vec3(0.90, 0.98, 0.88), vec3(1.12, 1.04, 0.90), smoothstep(-0.16, 0.20, h0 + patchN * 0.5));
+       albedo = mix(albedo, albedo * warmTint * clamp(1.0 + modAmt, 0.68, 1.32), land * (0.50 * midDetailW + 0.50 * closeDetailW) * (1.0 - padSatActive * 0.68));
+ 
+       // Analytical normal perturbation for crisp sunlit terrain micro-relief at 6-40 km altitude
+-      float microBump = (0.75 * midDetailW + 1.45 * closeDetailW + 0.95 * ultraDetailW) * land * (1.0 - iceMask * 0.65);
++      float microBump = (0.75 * midDetailW + 1.45 * closeDetailW + 0.95 * ultraDetailW) * land * (1.0 - iceMask * 0.65) * graze;
+       Nsurf = normalize(Nsurf + (T * (h0 - hT) + B * (h0 - hB)) * microBump * 3.6);
+     }
+ 
+@@ -481,11 +485,19 @@
+       float w2 = vnoise3(vW * 15500.0 + vec3(14.7, 3.9, 6.1)) - 0.5;
+       float wT = vnoise3((vW + T * 0.000045) * 15500.0 + vec3(14.7, 3.9, 6.1)) - 0.5;
+       float wB = vnoise3((vW + B * 0.000045) * 15500.0 + vec3(14.7, 3.9, 6.1)) - 0.5;
+-      float waveStrength = (0.14 * closeDetailW + 0.16 * ultraDetailW) * (1.0 - land) * (1.0 - iceMask);
++      float waveStrength = (0.14 * closeDetailW + 0.16 * ultraDetailW) * (1.0 - land) * (1.0 - iceMask) * mix(0.2, 1.0, graze);
+       Nocean = normalize(N + (T * (w2 - wT) + B * (w2 - wB)) * waveStrength * 1.45);
+       oceanBase *= (1.0 + (w1 * 0.055 + w2 * 0.04) * closeDetailW);
+     }
+     albedo = mix(oceanBase, albedo, land);
++
++    // BH-91: the NASA day texture has real clouds baked into it. Seen from a sim camera near the ground (vehicle
++    // below the cloud deck, uCloudFade 0) those blotches stretch into long white streaks across the sea and coast.
++    // Replace the white cloud pixels with plain ocean or land colour, fading back to the full texture by 6 km.
++    float baked = smoothstep(0.10, 0.34, min(albedo.r, min(albedo.g, albedo.b)));
++    vec3 clearCol = mix(vec3(0.010, 0.046, 0.115), vec3(0.075, 0.085, 0.045), land);
++    float deCloud = (1.0 - uCloudFade) * baked * (1.0 - iceMask) * (1.0 - padSatActive);
++    albedo = mix(albedo, clearCol, deCloud);
+   } else {
+     // Graceful procedural fallback while textures load or offline
+     float nLarge = fbm3(vW * 6.0);
+@@ -526,7 +538,7 @@
+   float diff = clamp(dot(Nsurf, L), 0.0, 1.0);
+   // BH-89: subtle broken cloud shadow on sunlit Earth surface + cleaner daylight balance
+   float cShadowNoise = fbm3(vW * 5.2 + vec3(0.04, 0.02, 0.03)) * 0.65 + fbm3(vW * 14.5) * 0.35;
+-  float cShadow = 1.0 - 0.22 * smoothstep(0.50, 0.74, cShadowNoise) * smoothstep(0.05, 0.30, ndl);
++  float cShadow = 1.0 - 0.22 * uCloudFade * smoothstep(0.50, 0.74, cShadowNoise) * smoothstep(0.05, 0.30, ndl);
+   vec3 sunCol = vec3(1.0, 0.98, 0.94);
+   vec3 lit = albedo * (diff * 1.82 * cShadow * sunCol + vec3(0.012, 0.022, 0.048));
+ 
+@@ -609,7 +621,8 @@
+       uLiveBounds: { value: new THREE.Vector4(0, 1, 0, 1) },
+       uLiveSatMix: { value: 0.0 },
+       uTelemetryBlue: { value: 0.0 },
+-      uShowNight: { value: 1.0 }
++      uShowNight: { value: 1.0 },
++      uCloudFade: { value: 1.0 }
+     },
+     vertexShader: EARTH_VERT,
+     fragmentShader: EARTH_FRAG,
+@@ -638,6 +651,7 @@
+ precision highp float;
+ uniform vec3 uSun;
+ uniform float uTime;
++uniform float uSimFade;
+ varying vec3 vW;
+ varying vec3 vNorm;
+ varying vec3 vPosW;
+@@ -662,7 +676,10 @@
+   float grazingFade = smoothstep(0.06, 0.30, ndv);
+   float camAlt = max(length(cameraPosition) - 1.0, 0.0);
+   float lowAltFade = smoothstep(0.00055, 0.0038, camAlt);
+-  float shellFade = grazingFade * lowAltFade;
++  // BH-91: the shell lives at the surface radius, so a zoomed-out CHASE camera several km above a vehicle that is
++  // still near the pad would see it as a stretched white sheet over the ground and sea. uSimFade (from the vehicle's
++  // real telemetry altitude in sim cameras, 1 in GLOBE and FREE) keeps it off until the vehicle is truly above it.
++  float shellFade = grazingFade * lowAltFade * uSimFade;
+   if (shellFade < 0.005) discard;
+ 
+   float ndl = dot(N, L);
+@@ -709,7 +726,8 @@
+   return new THREE.ShaderMaterial({
+     uniforms: {
+       uSun: asUniform(uSun, new THREE.Vector3(1, 0.3, 0.2)),
+-      uTime: { value: 0.0 }
++      uTime: { value: 0.0 },
++      uSimFade: { value: 1.0 }
+     },
+     vertexShader: CLOUD_VERT,
+     fragmentShader: CLOUD_FRAG,

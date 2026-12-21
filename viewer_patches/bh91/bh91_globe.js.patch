@@ -1,0 +1,151 @@
+--- /workspace/flight-replay/viewer_patches/bh91/before/globe.js	2026-12-20 19:24:43.217909822 -0500
++++ globe.js	2026-12-20 19:24:43.253909775 -0500
+@@ -1,9 +1,9 @@
+ // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
+ import * as THREE from 'three';
+ import { OrbitControls } from 'three/addons/OrbitControls.js';
+-import { padLiftFor } from './pad_lift.js?v=20261220p';
+-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261220p';
+-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261220p';
++import { padLiftFor } from './pad_lift.js?v=20261220q';
++import { AscentWake, ExhaustSmoke } from './wake.js?v=20261220q';
++import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261220q';
+ import {
+   createEarthMaterial,
+   createCloudMaterial,
+@@ -12,12 +12,12 @@
+   PLUME_GRADE,
+   createStarfieldMaterial,
+   createBloomMaterials,
+-} from './sim_shaders.js?v=20261220p';
+-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261220p';
+-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261220p';
+-import { SimVRController } from './sim_vr.js?v=20261220p';
+-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261220p';
+-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261220p';
++} from './sim_shaders.js?v=20261220q';
++import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261220q';
++import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261220q';
++import { SimVRController } from './sim_vr.js?v=20261220q';
++import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261220q';
++import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261220q';
+ 
+ const PAD_SAT_BOUNDS = {
+   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
+@@ -376,7 +376,7 @@
+       if (this.camMode !== 'globe') return;
+       e.preventDefault();
+       e.stopImmediatePropagation();
+-      if (!e.deltaY) return;
++      if (!e.deltaY || this._zoomIsLocked()) return;
+       this.setViewZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15);
+     }, { passive: false, capture: true });
+     this.controls = controls;
+@@ -861,7 +861,7 @@
+       } else if (fx.pointers.size === 2) {
+         const pts = [...fx.pointers.values()];
+         const pinch = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+-        if (fx.lastPinchDist > 4 && pinch > 4) {
++        if (fx.lastPinchDist > 4 && pinch > 4 && !this._zoomIsLocked()) {
+           const ratio = fx.lastPinchDist / pinch;
+           fx.targetDist = clamp(fx.targetDist * ratio, 0.0004, 60);
+         }
+@@ -879,6 +879,7 @@
+     el.addEventListener('wheel', (e) => {
+       if (this.camMode !== 'free') return;
+       e.preventDefault();
++      if (this._zoomIsLocked()) return;
+       const fx = this._fx;
+       fx.tween = null;
+       let delta = e.deltaY;
+@@ -944,6 +945,7 @@
+       const m = this.camMode;
+       if (m !== 'chase' && m !== 'pad' && m !== 'onboard') return;
+       e.preventDefault();
++      if (this._zoomIsLocked()) return;
+       const f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+       if (m === 'chase') this._ud.chaseDist = clamp(this._ud.chaseDist / f, 0.35, 6);
+       else this.setViewZoom(f);
+@@ -1388,7 +1390,24 @@
+     this._viewZoom = 1;
+   }
+ 
++  // BH-91: Proof Mode AUTO CAM owns the framing. app.js sets zoomLocked to a callback that is true while the split
++  // is open with AUTO CAM on, and every zoom path (wheel, pinch, + and - buttons, keys) checks it here.
++  _zoomIsLocked() {
++    try { return !!(this.zoomLocked && this.zoomLocked()); } catch (_) { return false; }
++  }
++
++  // Drop any user zoom back to the shot's own framing without touching drag orbit offsets or the shot itself.
++  clearZoom() {
++    this._viewZoom = 1;
++    if (this._ud) this._ud.chaseDist = 1;
++    this._globeDolly = 1;
++    if (this._globeShift) this._globeShift.set(0, 0, 0);
++    if (this._dollyHist) this._dollyHist = {};
++    if (this._fx && this.camMode === 'free') this._fx.targetDist = this._fx.dist;
++  }
++
+   setViewZoom(factor) {
++    if (this._zoomIsLocked()) return this.camMode === 'chase' && this._ud ? this._ud.chaseDist : (this._viewZoom || 1);
+     if (this.camMode === 'free') {
+       if (this._fx && Number.isFinite(factor) && factor > 0) {
+         this._fx.tween = null;
+@@ -3000,6 +3019,7 @@
+     const stackKm = REAL_STACK_H_KM[F.family] || REAL_STACK_H_KM.falcon;
+     const visualH = rig.dim.totalH;
+     let recess = 0;
++    let gapRatio = 1;   // BH-91: rendered gap over the true gap, see the structure scale below
+     this._padHeights = 0;
+     // v10.1: PAD view gets the same real-altitude recession, otherwise at 1.2 km the rocket still sits beside the tower
+     if ((this.camMode === 'onboard' || this.camMode === 'chase' || this.camMode === 'pad') && activeGroup) {
+@@ -3009,6 +3029,16 @@
+       this._padHeights = climbKm / stackKm;
+       // BH-76: monotone lift (see pad_lift.js). Rendered radius vehR + lift never decreases with altitude.
+       recess = padLiftFor(vehR, visualH, stackKm, this.exag);
++      // BH-91: the monotone lift caps the rendered gap at ~2 stack heights, while the true gap at 1 km is ~8. Without a
++      // correction the tower and OLM keep their full size right behind the exhaust (and in a zoomed out CHASE they
++      // sit at the horizon beside the rocket). Shrink the standing structures toward their base by the ratio of
++      // rendered gap to true gap so their angular size matches a pad that really is that far below. CHASE and
++      // ONBOARD only; PAD is a ground spectator view and keeps the full size pad.
++      if (this.camMode !== 'pad' && this._padHeights > 0.5) {
++        const trueGap = this._padHeights * visualH;
++        const renderedGap = (vehR - PAD_R) + recess;
++        gapRatio = clamp(renderedGap / Math.max(1e-9, trueGap), 0, 1);
++      }
+     }
+     // Grounded pad fix: never sink the pad or hide its coastal ground. Keep padGroup on the surface and
+     // give the stack the recession gap by lifting the vehicle groups along the site vertical instead.
+@@ -3054,6 +3084,14 @@
+     // Distance-based pad visibility: keep pad at true 1:1 scale while visible and hide once far below.
+     rig.padGroup.scale.setScalar(1);
+     rig.padScale = 1;
++    const structS = gapRatio >= 0.999 ? 1 : Math.max(0.02, gapRatio);
++    const steamGrp = rig.padSteam && rig.padSteam.group;
++    for (const ch of rig.padGroup.children) {
++      if (ch === padGroundGrp || ch === steamGrp) continue;
++      if (ch.scale.x !== structS) ch.scale.setScalar(structS);
++      ch.visible = structS > 0.035;
++    }
++    rig.padStructScale = structS;
+   }
+ 
+   _updateSim(s, active) {
+@@ -3922,10 +3960,16 @@
+       this.earthMat.uniforms.uCamPos.value.copy(cam.position);
+     }
+     if (this.coast) this.coast.visible = (this.camMode === 'globe');
++    const isGlobe = this._globeLike();
++    // BH-91: in sim cameras (CHASE, ONBOARD, PAD) the Earth cloud shell and its surface shadows only exist once the
++    // vehicle's real telemetry altitude is above the low cloud deck (3 to 6 km). Zooming out the chase camera at
++    // 1 km used to lift the camera into the shell's fade band and smear a streaked white sheet over the ground.
++    const simCloudFade = (!isGlobe && this.simInfo) ? smooth(3.0, 6.0, this.simInfo.altKm || 0) : 1;
+     if (this.cloudMat && this.cloudMat.uniforms) {
+       this.cloudMat.uniforms.uTime.value = wall * 0.08;
++      if (this.cloudMat.uniforms.uSimFade) this.cloudMat.uniforms.uSimFade.value = simCloudFade;
+     }
+-    const isGlobe = this._globeLike();
++    if (this.earthMat && this.earthMat.uniforms && this.earthMat.uniforms.uCloudFade) this.earthMat.uniforms.uCloudFade.value = simCloudFade;
+     // BH-66: above ~35 km the CHASE and ONBOARD views have no near reference, so the real coastlines and the
+     // 10 degree lat/lon graticule fade in (full by ~80 km). They are fixed to the Earth, so their drift under the
+     // vehicle is the true ground motion, and they sit at Earth scale so they never jitter against the surface.

@@ -1,0 +1,9 @@
+--- /workspace/flight-replay/viewer_patches/bh91/before/style.css	2026-12-20 19:24:43.225909812 -0500
++++ style.css	2026-12-20 19:24:43.257909770 -0500
+@@ -1578,3 +1578,6 @@
+     max-width: calc(100vw - 90px); font-size: 9.5px; padding: 4px 9px;
+   }
+ }
++
++/* BH-91: zoom buttons are inert while Proof Mode AUTO CAM owns the framing */
++body.zoom-locked #zoom-in, body.zoom-locked #zoom-out { opacity: 0.35; pointer-events: none; }

@@ -1,0 +1,11 @@
+0_start {"split": true, "auto": true, "cam": "chase", "chaseDist": 1, "viewZoom": 1, "locked": true, "bodyCls": true}
+1_locked_after_wheel_btn_key {"split": true, "auto": true, "cam": "chase", "chaseDist": 1, "viewZoom": 1, "locked": true, "bodyCls": true}
+2_autooff {"split": true, "auto": false, "cam": "chase", "chaseDist": 1, "viewZoom": 1, "locked": false, "bodyCls": false}
+3_wheel_unlocked {"split": true, "auto": false, "cam": "chase", "chaseDist": 1.12, "viewZoom": 1, "locked": false, "bodyCls": false}
+4_btn_unlocked {"split": true, "auto": false, "cam": "chase", "chaseDist": 0.8960000000000001, "viewZoom": 1, "locked": false, "bodyCls": false}
+5_auto_on_again {"split": true, "auto": true, "cam": "chase", "chaseDist": 1, "viewZoom": 1, "locked": true, "bodyCls": true}
+6_locked_again {"split": true, "auto": true, "cam": "chase", "chaseDist": 1, "viewZoom": 1, "locked": true, "bodyCls": true}
+7_free {"split": true, "auto": false, "cam": "free", "chaseDist": 1, "viewZoom": 1, "locked": false, "bodyCls": false}
+8_chase_manual {"split": true, "auto": false, "cam": "chase", "chaseDist": 1, "viewZoom": 1, "locked": false, "bodyCls": false}
+9_proof_closed {"split": false, "auto": false, "cam": "chase", "chaseDist": 1, "viewZoom": 1, "locked": false, "bodyCls": false}
+ERRORS 0 []

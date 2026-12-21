@@ -1,0 +1,55 @@
+--- /workspace/flight-replay/viewer_patches/bh91/before/app.js	2026-12-20 19:24:43.217909822 -0500
++++ app.js	2026-12-20 19:24:43.249909781 -0500
+@@ -1,16 +1,16 @@
+ // flightreplay viewer - main module: data loading, playback clock, wiring.
+-import { Globe } from './globe.js?v=20261220p';
+-import { initSkyUi } from './sim_sky_ui.js?v=20261220p';
+-import { Charts } from './charts.js?v=20261220p';
+-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261220p';
+-import { eventInfo } from './readout.js?v=20261220p';
+-import { SimHud } from './sim_hud.js?v=20261220p';
+-import { V10Hud } from './sim_v10_hud.js?v=20261220p';
+-import { SimAudio } from './sim_audio.js?v=20261220p';
+-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261220p';
+-import { initProof } from './proof.js?v=20261220p';
+-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261220p';
+-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261220p';
++import { Globe } from './globe.js?v=20261220q';
++import { initSkyUi } from './sim_sky_ui.js?v=20261220q';
++import { Charts } from './charts.js?v=20261220q';
++import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261220q';
++import { eventInfo } from './readout.js?v=20261220q';
++import { SimHud } from './sim_hud.js?v=20261220q';
++import { V10Hud } from './sim_v10_hud.js?v=20261220q';
++import { SimAudio } from './sim_audio.js?v=20261220q';
++import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261220q';
++import { initProof } from './proof.js?v=20261220q';
++import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261220q';
++import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261220q';
+ 
+ const SPEEDS = [1, 5, 10, 20, 50];
+ const EXAGS = [1, 3, 6, 12];
+@@ -1819,6 +1819,14 @@
+   if (skyUi) skyUi.update();
+   hud.update(snap);
+   if (proofApi) proofApi.tick();
++  {
++    const zl = !!(globe.zoomLocked && globe.zoomLocked());
++    if (zl !== S._zoomLockOn) {
++      S._zoomLockOn = zl;
++      document.body.classList.toggle('zoom-locked', zl);
++      if (zl && globe.clearZoom) globe.clearZoom();   // entering AUTO CAM drops any earlier zoom
++    }
++  }
+   charts.update(S.t);
+   if (S.customPlotter) S.customPlotter.update(S.t);
+   if (simHud && globe.simInfo) simHud.update(globe.simInfo);
+@@ -2081,6 +2089,8 @@
+   });
+   initResetPanelsButton();
+   window.__fr.proof = proofApi;
++  // BH-91: Proof Mode AUTO CAM locks user zoom (wheel, pinch, + and -) so the webcast matched framing cannot be broken.
++  if (globe) globe.zoomLocked = () => !!(proofApi && proofApi.isSplit() && proofApi.autoCam().on);
+   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
+   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));
+   // Split-Screen Webcast Mode re-roots #app to its half of the window; the zoom buttons live on <body>, so move them inside #app while it is open.
