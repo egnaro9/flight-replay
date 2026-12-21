@@ -1,0 +1,166 @@
+--- orig/sim_shaders.js	2026-12-20 21:13:48.940603851 -0500
++++ site/sim_shaders.js	2026-12-20 21:33:12.582966174 -0500
+@@ -102,6 +102,9 @@
+ }
+ `;
+ 
++// BH-94: shared orbital exposure (0 on the ground, 1 for the ONBOARD camera in orbit). Brightens the sunlit limb and widens the lit side past the terminator.
++export const ORBITAL_EXPOSURE = { value: 0 };
++
+ const PLUME_FRAG = `
+ precision highp float;
+ uniform vec3 uCoreColor;
+@@ -114,6 +117,7 @@
+ uniform float uIsMethalox;
+ uniform float uAltKm;
+ uniform float uOpacity;
++uniform float uLand;
+ varying vec2 vUv;
+ varying vec3 vNormalV;
+ varying vec3 vViewDir;
+@@ -200,11 +204,24 @@
+   vec3 baseOuter = mix(lowCol, outer2, altBlend);
+   vec3 col = mix(baseOuter, shearCol, 0.38 * turb);
+   col = mix(col, core2, clamp(core * 1.15, 0.0, 1.0));
+-  col = mix(col, hotWhite, clamp(core * core * 1.35, 0.0, 1.0));
++  float landK = clamp(uLand, 0.0, 1.0);
++  col = mix(col, hotWhite, clamp(core * core * 1.35, 0.0, 1.0) * (1.0 - 0.80 * landK));
+   col += diamondCol * diamonds * 1.4;
+ 
++  // BH-94: landing burn grade. Translucent blue-violet core inside an orange shear sheath, with mach diamonds repeating along the whole short jet.
++  float phL = (y - 0.28) * 15.0;
++  float cellL = abs(fract(phL) - 0.5) * 2.0;
++  float pinchL = pow(clamp(1.0 - cellL, 0.0, 1.0), 3.4);
++  float zoneL = smoothstep(0.28, 0.42, y) * (1.0 - smoothstep(0.97, 0.995, y));
++  float diaL = pinchL * zoneL * pow(clamp(ndv, 0.0, 1.0), 2.2) * (0.80 + 0.20 * sin(t * 51.0 + y * 40.0));
++  vec3 landCore = vec3(0.50, 0.64, 1.0);
++  vec3 landOuter = vec3(1.0, 0.46, 0.15);
++  vec3 landCol = mix(landOuter, landCore, clamp(core * 1.35, 0.0, 1.0));
++  col = mix(col, landCol, landK * 0.92);
++  col += vec3(0.62, 0.78, 1.0) * diaL * landK * 1.5;
++
+   float nozzleCore = smoothstep(0.76, 0.99, y) * radial;
+-  col += hotWhite * nozzleCore * mix(0.85, 0.45, vac);
++  col += hotWhite * nozzleCore * mix(0.85, 0.45, vac) * (1.0 - 0.72 * landK);
+ 
+   float alpha = (core * 0.86 + plasma * 0.72 + diamonds * 0.55) * fres * (0.55 + 0.45 * edgeErode);
+   alpha *= smoothstep(0.01, 0.14, thrust);
+@@ -212,6 +229,8 @@
+   alpha = clamp(alpha, 0.0, mix(0.96, 0.62, vac));
+   // Cap vacuum alpha tightly so vacuum exhaust stays a faint glow near the nozzle (no gray streaks)
+   alpha *= mix(1.0, 0.18, vac);
++  alpha += diaL * landK * 0.22;
++  alpha *= mix(1.0, 0.66, landK);
+   alpha *= uOpacity;
+ 
+   vec3 outc = col * mix(1.28 + 1.50 * core + 1.75 * diamonds, 0.52 + 0.48 * core + 0.35 * nozzleCore, vac);
+@@ -243,6 +262,7 @@
+       uIsMethalox: { value: isMethalox ? 1.0 : 0.0 },
+       uAltKm: { value: 0.0 },
+       uOpacity: { value: 1.0 },
++      uLand: { value: 0.0 },
+       uPlumeTint: PLUME_GRADE.tint
+     },
+     vertexShader: PLUME_VERT,
+@@ -298,6 +318,7 @@
+ uniform float uTelemetryBlue;
+ uniform float uShowNight;
+ uniform float uCloudFade;
++uniform float uOrb;
+ varying vec3 vW;
+ varying vec3 vNorm;
+ varying vec3 vViewPos;
+@@ -555,12 +576,12 @@
+   }
+ 
+   /* ---------------- Lighting (linear HDR) ---------------- */
+-  float diff = clamp(dot(Nsurf, L), 0.0, 1.0);
++  float diff = clamp(dot(Nsurf, L) + 0.15 * uOrb, 0.0, 1.0);
+   // BH-89: subtle broken cloud shadow on sunlit Earth surface + cleaner daylight balance
+   float cShadowNoise = fbm3(vW * 5.2 + vec3(0.04, 0.02, 0.03)) * 0.65 + fbm3(vW * 14.5) * 0.35;
+   float cShadow = 1.0 - 0.22 * uCloudFade * smoothstep(0.50, 0.74, cShadowNoise) * smoothstep(0.05, 0.30, ndl);
+   vec3 sunCol = vec3(1.0, 0.98, 0.94);
+-  vec3 lit = albedo * (diff * 1.82 * cShadow * sunCol + vec3(0.012, 0.022, 0.048));
++  vec3 lit = albedo * (diff * (1.82 + 0.55 * uOrb) * cShadow * sunCol + vec3(0.012, 0.022, 0.048));
+ 
+   // Ocean-only GGX specular sunglint (masked by coastline land mask so continents never shine)
+   vec3 H = normalize(L + V);
+@@ -580,11 +601,11 @@
+   vec3 twiOrange = vec3(0.95, 0.38, 0.14);
+   vec3 twiAmber = vec3(0.96, 0.62, 0.32);
+   float twiMask = smoothstep(-0.08, 0.02, ndl);
+-  lit += (twiOrange * twiCore * 0.09 + twiAmber * twiGold * 0.045) * (0.50 + 0.50 * land) * twiMask;
++  lit += (twiOrange * twiCore * 0.09 + twiAmber * twiGold * 0.045) * (0.50 + 0.50 * land) * twiMask * (1.0 - 0.6 * uOrb);
+   lit += twiOrange * twiCore * pow(1.0 - NdV, 2.8) * 0.07 * twiMask;
+ 
+   // Night city lights: real NASA Black Marble with procedural fallback
+-  float night = 1.0 - smoothstep(-0.04, 0.08, ndl);
++  float night = 1.0 - smoothstep(-0.04, 0.08, ndl + 0.20 * uOrb);
+   if (uShowNight > 0.5) {
+     if (uHasNight > 0.5) {
+       vec3 nightSrgb = texture2D(uNightMap, eqUv).rgb;
+@@ -600,9 +621,9 @@
+   }
+ 
+   // Smooth aerial perspective & Rayleigh Fresnel haze on the day side
+-  float rim = pow(1.0 - NdV, 3.0);
+-  vec3 limbCol = vec3(0.16, 0.42, 0.95);
+-  lit += limbCol * rim * 0.30 * smoothstep(-0.1, 0.4, ndl);
++  float rim = pow(1.0 - NdV, mix(3.0, 2.1, uOrb));
++  vec3 limbCol = mix(vec3(0.16, 0.42, 0.95), vec3(0.22, 0.52, 1.0), uOrb);
++  lit += limbCol * rim * (0.30 + 1.45 * uOrb) * smoothstep(-0.1 - 0.20 * uOrb, 0.4, ndl);
+   // Unified physical Rayleigh + forward Mie aerial perspective matching ATMO_FRAG and SKY_FRAG
+   float lowCam = 1.0 - smoothstep(0.004, 0.042, max(length(uCamPos) - 1.0, 0.0));
+   float horizHaze = pow(1.0 - NdV, 2.3) * lowCam * dayAmt;
+@@ -645,7 +666,8 @@
+       uLiveSatMix: { value: 0.0 },
+       uTelemetryBlue: { value: 0.0 },
+       uShowNight: { value: 1.0 },
+-      uCloudFade: { value: 1.0 }
++      uCloudFade: { value: 1.0 },
++      uOrb: ORBITAL_EXPOSURE
+     },
+     vertexShader: EARTH_VERT,
+     fragmentShader: EARTH_FRAG,
+@@ -781,6 +803,7 @@
+ precision highp float;
+ uniform vec3 uSun;
+ uniform float uAtmo;
++uniform float uOrb;
+ varying vec3 vNorm;
+ varying vec3 vViewDirW;
+ varying vec3 vPosW;
+@@ -840,7 +863,7 @@
+   if (intensity < 0.002) discard;
+ 
+   float sunDot = sunAccum / wAccum;
+-  float dayAmt = smoothstep(-0.24, 0.32, sunDot);
++  float dayAmt = smoothstep(-0.24 - 0.16 * uOrb, 0.32 - 0.16 * uOrb, sunDot);
+ 
+   // Smooth spectral Rayleigh gradient: deep royal blue high -> cobalt mid -> bright cyan-sky near surface
+   vec3 royal = vec3(0.012, 0.045, 0.26);
+@@ -858,11 +881,11 @@
+ 
+   // Sunset / sunrise terminator amber glow along the limb
+   float twi = exp(-pow(sunDot / 0.09, 2.0));
+-  col = mix(col, vec3(0.92, 0.44, 0.18), twi * 0.20 * smoothstep(0.20, 0.80, tauR));
++  col = mix(col, vec3(0.92, 0.44, 0.18), twi * 0.20 * (1.0 - 0.75 * uOrb) * smoothstep(0.20, 0.80, tauR));
+ 
+-  float alpha = intensity * mix(0.04, 0.88, dayAmt) * clamp(uAtmo, 0.0, 1.4);
++  float alpha = intensity * mix(0.04 + 0.22 * uOrb, 0.88 + 0.08 * uOrb, dayAmt) * clamp(uAtmo, 0.0, 1.4);
+   alpha = clamp(alpha, 0.0, 0.96);
+-  gl_FragColor = vec4(col * (0.62 + 0.55 * dayAmt) * alpha, alpha);
++  gl_FragColor = vec4(col * (0.62 + 0.55 * dayAmt) * (1.0 + 0.85 * uOrb) * alpha, alpha);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+ }`;
+@@ -871,7 +894,8 @@
+   return new THREE.ShaderMaterial({
+     uniforms: {
+       uSun: asUniform(uSun, new THREE.Vector3(1, 0.3, 0.2)),
+-      uAtmo: asUniform(uAtmo, 1.0)
++      uAtmo: asUniform(uAtmo, 1.0),
++      uOrb: ORBITAL_EXPOSURE
+     },
+     vertexShader: ATMO_VERT,
+     fragmentShader: ATMO_FRAG,

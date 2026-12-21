@@ -1839,3 +1839,18 @@ Cache version bumped from ?v=20261219e to ?v=20261220a across all HTML/CSS/JS mo
 - Cache bust ?v=20261220r to ?v=20261220s (index.html and all relative imports). Deployed to https://flightreplay.org.
 - Verified live with Playwright: /?proof=1&split=1 and / both load ss15 with 0 console errors, ng25 and rl_electron_n101 also 0 errors, all pad webp assets return 200 with ?v=20261220s, no tile server requests (only the existing Cloudflare beacon and the YouTube webcast embed in Proof Mode), IndexNow key file returns 200.
 - Files: viewer_patches/bh93 (patches, before/ copies, generator, capture scripts, assets_pads copy, before and after comparison screenshots).
+
+
+## BH-94: Round 3 realism pass (2026-12-20, ?v=20261220t)
+- Pad steam (sim_textures.js createCumulusTextures, sim_vehicles.js createLiftoffSteam): baked cumulus billow sprites lit from the upper left, perimeter puffs 36 to 56, new tall rising liftoff column (52 puffs) and brighter sunlit colour, so T-1 and T+7 read as dense billowing cloud with a column instead of a thin haze.
+- Landing burn plume (sim_shaders.js uLand): translucent blue violet core inside an orange shear sheath with mach diamonds along the short jet. Nozzle core is damped for landing.
+- Marine horizon (globe.js MarineBackdrop): flat, hazy sea and sky backdrop with a straight horizon for the booster landing chase, curved globe, clouds, atmosphere, sky dome and coastline hidden while it is active, ripples and glints only in Cue 10.
+- Splashdown (sim_vehicles.js createSplashdownCloud): low wide spray mound, tall turbulent white column, upper dark orange brown puff, normal blend orange fire sprites.
+- Orbital onboard exposure (sim_shaders.js ORBITAL_EXPOSURE, globe.js): brighter sunlit blue Earth limb, wider terminator, less amber glow, ramped in between 80 and 130 km in ONBOARD only.
+- Max Q (globe.js flare, wake.js): additive overexposed nozzle flare that scales with camera distance and a contrail fan about 4.6 times wider at Max Q.
+- S42 decal (sim_pbr_wear.js): bold white lettering with a faint dark backing and enabled on the nose hull, which is the surface the onboard camera sees.
+- Cue 3 ONBOARD reframe from Erik's phone screenshot (verify/ss15.json t=32.3): roll 35 to 50, sy -0.26 to -0.36. The hull now enters from the top-left and bottom-left edges, hugs the left half and tapers to the plume, with DONT PANIC / S42 legible on the upper side. A roll 62 variant and a closer side -1.2 variant were tried and rejected (hull too flat or too big). T+149, T+202.8, T+405, T+486 stay clean. Plume apex is still a little higher in frame than the webcast.
+- Known gaps: Cue 10 splash column is larger and whiter than the webcast low gray mound; Cue 8 landing burn is small; Max Q streak is pinker and thinner than the webcast.
+- Round 3 self audit (viewer_patches/bh94/ss15_audit_r3.md): 4.05 / 5 overall versus 3.91 in Round 2 (the Round 2 score came from a cold critic, this one is my own, so treat it as softer evidence).
+- Cache bust ?v=20261220s to ?v=20261220t. Deployed to https://flightreplay.org (Cloudflare Pages project flight-replay). Live checks: index references 20261220t, verify/ss15.json carries roll 50, IndexNow key file 200, 9 live frames captured with 0 console errors.
+- Files: viewer_patches/bh94 (patches, before copies, audit r3, grids, live frames, scripts).

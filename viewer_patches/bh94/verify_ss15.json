@@ -1,0 +1,903 @@
+{
+  "schema": "flightreplay-source-proof/1",
+  "flight_id": "ss15",
+  "title": "Starship Flight 15 (Nov 13 2026)",
+  "youtube_video_id": "yJl5iujO76g",
+  "source_url": "https://www.youtube.com/watch?v=yJl5iujO76g",
+  "layout": "starship",
+  "video_base_s": 0.0,
+  "json_clock_offset_s": 2594.0,
+  "t0_video_s": 2594.0,
+  "phase_s": 0.45,
+  "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
+  "matches": 19,
+  "compared": 19,
+  "rows_checked": 9,
+  "clock_offset_note": "0 s offset from T+1 to T+25 and at every row through T+532 (08:52). Countdown shows T-00:00:00 for about two sample points around liftoff. HUD T+00:00:01 first appears about video 2595.2 s, JSON t=0 is video 2594.0 s plus 0.45 s sample phase.",
+  "clock_badge": "0 s clock offset (T+1 to T+532)",
+  "discrepancies": [],
+  "not_comparable": [
+    "ship alt_km rows T+145, T+221, T+332: HUD shows an icon, JSON status is model (3 fields)",
+    "booster T+145: JSON missing, HUD booster gauge greyed"
+  ],
+  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by eye on static proof sheets. No video was watched and no OCR was used for this check. For matched fields the HUD digits equal the JSON value; hud_values lists the HUD value only where it differs.",
+  "generated": "2026-12-19T22:59:49-0500",
+  "milestones": [
+    {
+      "idx": 1,
+      "t_s": 0,
+      "label": "Liftoff",
+      "raw_label": "liftoff",
+      "video_t_s": 2594.45,
+      "img": "/verify/ss15/m01_t0000.webp",
+      "img_bytes": 13662,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 0,
+          "alt_km": 0.1,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 0,
+          "alt_km": 0.1,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 0,
+          "alt_km": 0.1,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 0,
+          "alt_km": 0.1,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:00:00",
+      "status": "match",
+      "differences": [],
+      "note": null
+    },
+    {
+      "idx": 2,
+      "t_s": 30,
+      "label": "Early ascent",
+      "raw_label": "early ascent",
+      "video_t_s": 2624.45,
+      "img": "/verify/ss15/m02_t0030.webp",
+      "img_bytes": 11864,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 515,
+          "alt_km": 1.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 515,
+          "alt_km": 1.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 515,
+          "alt_km": 1.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 515,
+          "alt_km": 1.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:00:30",
+      "status": "match",
+      "differences": [],
+      "note": null
+    },
+    {
+      "t_s": 47,
+      "label": "Mid ascent (onboard)",
+      "status": "match",
+      "webcast": {
+        "speed_kmh": 980,
+        "alt_km": 4.7,
+        "engines_lit": 33
+      },
+      "replay": {
+        "speed_kmh": 980,
+        "alt_km": 4.7,
+        "engines_lit": 33
+      },
+      "note": "Exact match on booster speed (980 km/h), altitude (4.7 km), and 33/33 Raptors lit at T+00:00:47."
+    },
+    {
+      "idx": 3,
+      "t_s": 64,
+      "label": "Max Q",
+      "raw_label": "max_q",
+      "video_t_s": 2658.45,
+      "img": "/verify/ss15/m03_t0064.webp",
+      "img_bytes": 11152,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 1545,
+          "alt_km": 9.7,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 1545,
+          "alt_km": 9.7,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 1545,
+          "alt_km": 9.7,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 1545,
+          "alt_km": 9.7,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:01:04",
+      "status": "match",
+      "differences": [],
+      "note": null
+    },
+    {
+      "idx": 4,
+      "t_s": 139,
+      "label": "MECO",
+      "raw_label": "meco",
+      "video_t_s": 2733.45,
+      "img": "/verify/ss15/m04_t0139.webp",
+      "img_bytes": 16068,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 5845,
+          "alt_km": 56.4,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 5845,
+          "alt_km": 56.4,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 5845,
+          "alt_km": 56.4,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 5845,
+          "alt_km": 56.4,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:02:19",
+      "status": "match",
+      "differences": [],
+      "note": null
+    },
+    {
+      "idx": 5,
+      "t_s": 145,
+      "label": "Stage separation",
+      "raw_label": "stage_sep",
+      "video_t_s": 2739.45,
+      "img": "/verify/ss15/m05_t0145.webp",
+      "img_bytes": 16102,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": null,
+          "alt_km": null,
+          "speed_status": "missing",
+          "alt_status": "missing"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 5874,
+          "alt_km": 61.67,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": null,
+          "alt_km": null,
+          "speed_status": "missing",
+          "alt_status": "missing"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 5874,
+          "alt_km": 61.67,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_clock_expected": "T+00:02:25",
+      "status": "partial",
+      "differences": [],
+      "note": "Ship altitude: HUD shows an icon instead of digits (JSON status model). Booster: JSON missing, HUD booster gauge greyed."
+    },
+    {
+      "idx": 6,
+      "t_s": 221,
+      "label": "First apogee",
+      "raw_label": "apogee (first)",
+      "video_t_s": 2815.45,
+      "img": "/verify/ss15/m06_t0221.webp",
+      "img_bytes": 11052,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 1565,
+          "alt_km": 92.3,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 7443,
+          "alt_km": 117.05,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 1565,
+          "alt_km": 92.3,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 7443,
+          "alt_km": 117.05,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_clock_expected": "T+00:03:41",
+      "status": "partial",
+      "differences": [],
+      "note": "Ship altitude: HUD shows an icon instead of digits (JSON status model)."
+    },
+    {
+      "idx": 7,
+      "t_s": 332,
+      "label": "Mid flight",
+      "raw_label": "mid-flight",
+      "video_t_s": 2926.45,
+      "img": "/verify/ss15/m07_t0332.webp",
+      "img_bytes": 11914,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 4102,
+          "alt_km": 34.2,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 12076,
+          "alt_km": 158.38,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 4102,
+          "alt_km": 34.2,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 12076,
+          "alt_km": 158.38,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_clock_expected": "T+00:05:32",
+      "status": "partial",
+      "differences": [],
+      "note": "Ship altitude: HUD shows an icon instead of digits (JSON status model)."
+    },
+    {
+      "t_s": 370,
+      "label": "Booster descent (wide)",
+      "status": "match",
+      "webcast": {
+        "booster_alt_km": 3.0,
+        "booster_engines_lit": 0,
+        "ship_speed_kmh": 14562,
+        "ship_engines_lit": 6
+      },
+      "replay": {
+        "booster_alt_km": 3.0,
+        "booster_engines_lit": 0,
+        "ship_speed_kmh": 14562,
+        "ship_engines_lit": 6
+      },
+      "note": "Exact match on booster altitude (3.0 km, 0 engines lit) and ship speed (14562 km/h, 6/6 lit) at T+00:06:10. Webcast HUD omits booster speed and ship altitude."
+    },
+    {
+      "t_s": 380,
+      "label": "Booster landing burn (13 engines)",
+      "status": "match",
+      "webcast": {
+        "booster_alt_km": 0.7,
+        "booster_engines_lit": 13,
+        "ship_speed_kmh": 15296,
+        "ship_engines_lit": 6
+      },
+      "replay": {
+        "booster_alt_km": 0.7,
+        "booster_engines_lit": 13,
+        "ship_speed_kmh": 15296,
+        "ship_engines_lit": 6
+      },
+      "note": "Exact match on booster altitude (0.7 km, 13 engines lit) and ship speed (15296 km/h, 6/6 lit) at T+00:06:20."
+    },
+    {
+      "t_s": 392,
+      "label": "Booster terminal burn (3 engines)",
+      "status": "match",
+      "webcast": {
+        "booster_alt_km": 0.1,
+        "booster_engines_lit": 3,
+        "ship_speed_kmh": 16228,
+        "ship_engines_lit": 6
+      },
+      "replay": {
+        "booster_alt_km": 0.1,
+        "booster_engines_lit": 3,
+        "ship_speed_kmh": 16228,
+        "ship_engines_lit": 6
+      },
+      "note": "Exact match on booster altitude (0.1 km, 3 center engines lit) and ship speed (16228 km/h, 6/6 lit) at T+00:06:32."
+    },
+    {
+      "t_s": 406,
+      "label": "Post-splashdown ship ascent",
+      "status": "match",
+      "webcast": {
+        "booster_alt_km": 0.0,
+        "booster_engines_lit": 0,
+        "ship_speed_kmh": 17388,
+        "ship_engines_lit": 6
+      },
+      "replay": {
+        "booster_alt_km": 0.0,
+        "booster_engines_lit": 0,
+        "ship_speed_kmh": 17388,
+        "ship_engines_lit": 6
+      },
+      "note": "Exact match on booster altitude (0.0 km, 0 engines lit) and ship speed (17388 km/h, 6/6 lit) at T+00:06:46."
+    },
+    {
+      "t_s": 411,
+      "label": "Booster splashdown plume",
+      "status": "match",
+      "webcast": {
+        "booster_alt_km": 0.0,
+        "booster_engines_lit": 0,
+        "ship_speed_kmh": 17819,
+        "ship_engines_lit": 6
+      },
+      "replay": {
+        "booster_alt_km": 0.0,
+        "booster_engines_lit": 0,
+        "ship_speed_kmh": 17819,
+        "ship_engines_lit": 6
+      },
+      "note": "Exact match on booster altitude (0.0 km, 0 engines lit) and ship speed (17819 km/h, 6/6 lit) at T+00:06:51."
+    },
+    {
+      "idx": 8,
+      "t_s": 491,
+      "label": "SECO",
+      "raw_label": "seco",
+      "video_t_s": 3085.45,
+      "img": "/verify/ss15/m08_t0491.webp",
+      "img_bytes": 10606,
+      "hud_values": {
+        "booster": null,
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 26508,
+          "alt_km": 162,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": null,
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 26508,
+          "alt_km": 162,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:08:11",
+      "status": "match",
+      "differences": [],
+      "note": null
+    },
+    {
+      "idx": 9,
+      "t_s": 532,
+      "label": "Late flight",
+      "raw_label": "late flight",
+      "video_t_s": 3126.45,
+      "img": "/verify/ss15/m09_t0532.webp",
+      "img_bytes": 11198,
+      "hud_values": {
+        "booster": null,
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 26491,
+          "alt_km": 170,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": null,
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 26491,
+          "alt_km": 170,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:08:52",
+      "status": "match",
+      "differences": [],
+      "note": null
+    }
+  ],
+  "camera_cues": [
+    {
+      "t": -10,
+      "cam": "pad",
+      "note": "fixed pad camera, liftoff",
+      "shot": {
+        "fov": 14,
+        "dist": 5.4,
+        "side": 0.4,
+        "height": 0.02,
+        "sy": -0.27,
+        "skyDeep": 0.9,
+        "gC": 1.1,
+        "gB": 0.95,
+        "tR": 0.738,
+        "tG": 0.497,
+        "tB": 0.21
+      }
+    },
+    {
+      "t": 5.8,
+      "cam": "chase",
+      "note": "aerial tracking shot of climbing Starship (BH-92 webcast-measured keyframes T+8..T+32)",
+      "shot": {
+        "k": [
+          {
+            "dt": 0,
+            "frame": "world",
+            "az": 75,
+            "el": 44.0,
+            "dist": 4.2,
+            "fov": 35,
+            "sy": -0.1,
+            "sx": 0.02
+          },
+          {
+            "dt": 2.2,
+            "frame": "world",
+            "az": 69.969,
+            "el": 37.369,
+            "dist": 4.38,
+            "fov": 33.984,
+            "sy": -0.084,
+            "sx": 0.018
+          },
+          {
+            "dt": 6.2,
+            "frame": "world",
+            "az": -9.2,
+            "el": 20,
+            "dist": 5.22,
+            "fov": 26,
+            "sx": -0.006,
+            "sy": -0.048
+          },
+          {
+            "dt": 9.2,
+            "frame": "world",
+            "az": -1.8,
+            "el": 2,
+            "dist": 6.34,
+            "fov": 14,
+            "sx": -0.008,
+            "sy": 0.064
+          },
+          {
+            "dt": 12.2,
+            "frame": "world",
+            "az": -0.2,
+            "el": -8,
+            "dist": 7.31,
+            "fov": 14,
+            "sx": -0.008,
+            "sy": 0.229
+          },
+          {
+            "dt": 15.2,
+            "frame": "world",
+            "az": -10.6,
+            "el": -12,
+            "dist": 11.49,
+            "fov": 18,
+            "sx": -0.028,
+            "sy": -0.219
+          },
+          {
+            "dt": 17.2,
+            "frame": "world",
+            "az": -27.5,
+            "el": -12,
+            "dist": 14.75,
+            "fov": 18,
+            "sx": -0.006,
+            "sy": -0.22
+          },
+          {
+            "dt": 20.2,
+            "frame": "world",
+            "az": -22.8,
+            "el": -12,
+            "dist": 16.05,
+            "fov": 19.5,
+            "sx": 0.041,
+            "sy": 0.199
+          },
+          {
+            "dt": 23.2,
+            "frame": "world",
+            "az": -13.1,
+            "el": -12,
+            "dist": 13.55,
+            "fov": 19.5,
+            "sx": 0.075,
+            "sy": 0.401
+          },
+          {
+            "dt": 26.2,
+            "frame": "world",
+            "az": -11.5,
+            "el": -12,
+            "dist": 12.26,
+            "fov": 19.5,
+            "sx": 0.134,
+            "sy": 0.564
+          },
+          {
+            "dt": 26.5,
+            "frame": "world",
+            "az": -11.5,
+            "el": -12,
+            "dist": 12.26,
+            "fov": 19.5,
+            "sx": 0.134,
+            "sy": 0.564
+          }
+        ],
+        "skyDeep": 0.9,
+        "pR": 1,
+        "pG": 0.4,
+        "pB": 0.65,
+        "gC": 1.1,
+        "gB": 0.95,
+        "tR": 1.07,
+        "tG": 0.511,
+        "tB": 0.252
+      }
+    },
+    {
+      "t": 32.3,
+      "cam": "onboard",
+      "note": "ship onboard camera",
+      "shot": {
+        "side": -1.4,
+        "fov": 85,
+        "sx": 0.22,
+        "sy": -0.36,
+        "gC": 1.1,
+        "roll": 50
+      }
+    },
+    {
+      "t": 62.2,
+      "cam": "chase",
+      "note": "long lens tracking of ship flame",
+      "shot": {
+        "skyGain": 0.12,
+        "skyDeep": 1,
+        "pR": 0.8,
+        "pG": 0.5,
+        "pB": 0.65,
+        "gC": 1.1,
+        "tR": 4.438,
+        "tG": 1.872,
+        "tB": 0.738,
+        "frame": "world",
+        "k": [
+          {
+            "dt": 1.0,
+            "az": 14,
+            "el": -13,
+            "dist": 29.5,
+            "fov": 12,
+            "sx": -0.04,
+            "sy": -0.018
+          },
+          {
+            "dt": 7.0,
+            "az": -18,
+            "el": -11,
+            "dist": 32.5,
+            "fov": 12,
+            "sx": -0.025,
+            "sy": -0.005
+          },
+          {
+            "dt": 14.6,
+            "az": -52,
+            "el": -9,
+            "dist": 35.5,
+            "fov": 12,
+            "sx": -0.015,
+            "sy": 0.008
+          }
+        ]
+      }
+    },
+    {
+      "t": 91.5,
+      "cam": "onboard",
+      "note": "ship onboard camera",
+      "shot": {
+        "side": -1.4,
+        "fov": 85,
+        "gC": 1.1,
+        "k": [
+          {
+            "dt": 0,
+            "sx": 0.22,
+            "sy": -0.26
+          },
+          {
+            "dt": 53.0,
+            "sx": 0.22,
+            "sy": -0.26
+          },
+          {
+            "dt": 53.6,
+            "sx": 0.167,
+            "sy": -0.234
+          },
+          {
+            "dt": 111.3,
+            "sx": 0.167,
+            "sy": -0.234
+          }
+        ]
+      }
+    },
+    {
+      "t": 206.8,
+      "cam": "globe",
+      "note": "dual-stage webcast"
+    },
+    {
+      "t": 368.4,
+      "cam": "chase",
+      "note": "booster return wide tracking",
+      "shot": {
+        "follow": "booster",
+        "frame": "world",
+        "az": -120.0,
+        "el": -34.0,
+        "dist": 6,
+        "fov": 24,
+        "skyDeep": 1,
+        "gB": 0.9,
+        "tR": 0.427,
+        "tG": 0.409,
+        "tB": 0.156,
+        "sx": -0.04,
+        "sy": -0.28
+      }
+    },
+    {
+      "t": 378.8,
+      "cam": "chase",
+      "note": "ground close tracking of booster landing (BH-92 fitted to webcast booster base position and width T+380..T+392)",
+      "shot": {
+        "follow": "booster",
+        "frame": "world",
+        "skyDeep": 0.5,
+        "gS": 0.7,
+        "gB": 0.9,
+        "tR": 0.712,
+        "tG": 0.53,
+        "tB": 0.135,
+        "k": [
+          {
+            "dt": 0,
+            "dist": 1.23,
+            "sx": -0.11,
+            "sy": 0.13,
+            "frame": "world",
+            "az": 90,
+            "el": -33.0,
+            "fov": 24,
+            "look": -0.35,
+            "roll": 0
+          },
+          {
+            "dt": 1.2,
+            "dist": 1.23,
+            "sx": -0.11,
+            "sy": 0.13,
+            "frame": "world",
+            "az": 90,
+            "el": -33.0,
+            "fov": 24,
+            "look": -0.35,
+            "roll": 0
+          },
+          {
+            "dt": 7.2,
+            "dist": 1.24,
+            "sx": 0.0,
+            "sy": 0.34,
+            "frame": "world",
+            "az": 90,
+            "el": -33.0,
+            "fov": 24,
+            "look": -0.35,
+            "roll": 0
+          },
+          {
+            "dt": 13.2,
+            "dist": 1.23,
+            "sx": -0.06,
+            "sy": 0.3,
+            "frame": "world",
+            "az": 90,
+            "el": -33.0,
+            "fov": 24,
+            "look": -0.35,
+            "roll": 0
+          },
+          {
+            "dt": 25.5,
+            "dist": 1.23,
+            "sx": -0.06,
+            "sy": 0.3,
+            "frame": "world",
+            "az": 90,
+            "el": -33.0,
+            "fov": 24,
+            "look": -0.35,
+            "roll": 0
+          }
+        ]
+      }
+    },
+    {
+      "t": 404.3,
+      "cam": "onboard",
+      "note": "ship onboard camera",
+      "shot": {
+        "side": -1.4,
+        "fov": 85,
+        "sx": 0.167,
+        "sy": -0.234,
+        "gB": 1.08
+      }
+    },
+    {
+      "t": 408.4,
+      "cam": "chase",
+      "note": "wide shot of booster splashdown",
+      "shot": {
+        "follow": "booster",
+        "frame": "world",
+        "az": 90,
+        "el": 4.5,
+        "dist": 10.5,
+        "fov": 26,
+        "look": 0.25,
+        "sx": 0.0,
+        "sy": -0.04,
+        "skyDeep": 0.35,
+        "gC": 1.0,
+        "gS": 0.65,
+        "gB": 0.92,
+        "tR": 0.85,
+        "tG": 0.92,
+        "tB": 0.98
+      }
+    },
+    {
+      "t": 413.3,
+      "cam": "onboard",
+      "note": "ship onboard camera",
+      "shot": {
+        "side": -1.4,
+        "fov": 85,
+        "sx": 0.167,
+        "sy": -0.234,
+        "gC": 1.1,
+        "gB": 1.06
+      }
+    }
+  ]
+}

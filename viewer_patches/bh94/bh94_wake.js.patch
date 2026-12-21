@@ -1,0 +1,49 @@
+--- orig/wake.js	2026-12-20 21:13:48.940603851 -0500
++++ site/wake.js	2026-12-20 21:31:52.371060070 -0500
+@@ -207,7 +207,7 @@
+     this._cFire = new THREE.Color(1.0, 0.62, 0.24);
+     this._cWarm = new THREE.Color(0.95, 0.88, 0.78);
+     this._cGray = new THREE.Color(0.76, 0.78, 0.82);
+-    this._cMaxQ = new THREE.Color(0.46, 0.48, 0.52);
++    this._cMaxQ = new THREE.Color(0.40, 0.42, 0.46);
+   }
+ 
+   hide() { this.group.visible = false; }
+@@ -258,7 +258,7 @@
+       }
+ 
+       const ph = tau * 1.9 + i * 2.39996;
+-      const driftR = radius * (0.4 + 3.4 * ageFrac);
++      const driftR = radius * (0.4 + 3.4 * ageFrac) * (1 + 2.6 * maxQ * ageFrac);
+       const dx = Math.sin(ph) * Math.cos(ph * 0.63) * driftR;
+       const dz = Math.cos(ph * 1.17) * Math.sin(ph * 0.51) * driftR;
+       const aft = radius * 1.6;
+@@ -267,7 +267,7 @@
+         .addScaledVector(this._driftA, dx)
+         .addScaledVector(this._driftB, dz);
+ 
+-      const puffR = radius * (1.9 + 7.2 * Math.pow(ageFrac, 0.78)) * (0.82 + 0.36 * Math.sin(i * 4.7));
++      const puffR = radius * (1.9 + 7.2 * Math.pow(ageFrac, 0.78)) * (0.82 + 0.36 * Math.sin(i * 4.7)) * (1 + 3.6 * maxQ * smoothstep(0.14, 0.85, ageFrac));
+       sp.scale.set(puffR * 2, puffR * 2, 1);
+ 
+       if (ageS < 2.2) {
+@@ -275,8 +275,8 @@
+       } else {
+         this._col.copy(this._cWarm).lerp(this._cGray, smoothstep(2.2, 10.0, ageS));
+       }
+-      if (maxQ > 0.01 && ageFrac < 0.35) {
+-        this._col.lerp(this._cMaxQ, maxQ * 0.45);
++      if (maxQ > 0.01) {
++        this._col.lerp(this._cMaxQ, maxQ * 0.85 * smoothstep(0.04, 0.3, ageFrac));
+       }
+       const selfLit = 1 - smoothstep(0.0, 2.5, ageS);
+       mat.color.copy(this._col).multiplyScalar(lit + (1 - lit) * selfLit);
+@@ -284,7 +284,7 @@
+       const headIn = smoothstep(0.0, 0.03, ageFrac);
+       const tailOut = 1 - smoothstep(0.35, 1.0, ageFrac);
+       const localAltFade = 1 - smoothstep(10, 26, alt);
+-      const op = (0.34 + 0.14 * maxQ) * headIn * tailOut * altFade * localAltFade * Math.min(1, thrust);
++      const op = (0.34 + 0.30 * maxQ) * headIn * tailOut * altFade * localAltFade * Math.min(1, thrust);
+       mat.opacity = op;
+       sp.visible = op > 0.008;
+     }

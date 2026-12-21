@@ -1,0 +1,7 @@
+--- verify/ss15.json (Cue 3, t=32.3 onboard shot)
++++ verify/ss15.json
+-        "sy": -0.26,
++        "sy": -0.36,
+         "gC": 1.1,
+-        "roll": 35
++        "roll": 50

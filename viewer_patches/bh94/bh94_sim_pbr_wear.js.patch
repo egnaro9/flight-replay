@@ -1,0 +1,63 @@
+--- orig/sim_pbr_wear.js	2026-12-20 21:13:48.940603851 -0500
++++ site/sim_pbr_wear.js	2026-12-20 21:37:12.114723223 -0500
+@@ -388,24 +388,33 @@
+   const albCanvas = rgbCanvas(alb, w, h);
+   if (withDecal) {
+     const ctx = albCanvas.getContext('2d');
+-    const px = Math.round(w * 0.655);
+-    const py = Math.round(h * 0.24);
+-    const pw = Math.round(w * 0.088);
+-    const ph = Math.round(h * 0.175);
+-    ctx.save();
+-    ctx.fillStyle = 'rgba(185, 192, 200, 0.82)';
+-    ctx.fillRect(px, py, pw, ph);
+-    ctx.strokeStyle = 'rgba(65, 72, 82, 0.75)';
+-    ctx.lineWidth = Math.max(1, Math.round(w / 512));
+-    ctx.strokeRect(px, py, pw, ph);
+-    ctx.fillStyle = '#f4f7fb';
+-    ctx.textAlign = 'center';
+-    ctx.textBaseline = 'middle';
+-    ctx.font = '700 ' + Math.round(ph * 0.14) + 'px sans-serif';
+-    ctx.fillText("DON'T PANIC", px + pw * 0.5, py + ph * 0.28);
+-    ctx.font = '800 ' + Math.round(ph * 0.44) + 'px sans-serif';
+-    ctx.fillText('S42', px + pw * 0.5, py + ph * 0.66);
+-    ctx.restore();
++    // BH-94: crisper S42 marking. Faint dark backing, bold white lettering with a thin outline, drawn on both sides of the leeward
++    // half so it reads from either onboard side.
++    const drawDecal = (fx) => {
++      const px = Math.round(w * fx);
++      const py = Math.round(h * 0.215);
++      const pw = Math.round(w * 0.074);
++      const ph = Math.round(h * 0.135);
++      ctx.save();
++      ctx.fillStyle = 'rgba(14, 17, 22, 0.52)';
++      ctx.fillRect(px, py, pw, ph);
++      ctx.textAlign = 'center';
++      ctx.textBaseline = 'middle';
++      ctx.lineJoin = 'round';
++      const label = (txt, cy, px2, weight) => {
++        ctx.font = weight + ' ' + px2 + 'px "Arial Black", Impact, Arial, sans-serif';
++        ctx.strokeStyle = 'rgba(0, 0, 0, 0.70)';
++        ctx.lineWidth = Math.max(2, Math.round(px2 * 0.10));
++        ctx.strokeText(txt, px + pw * 0.5, cy);
++        ctx.fillStyle = '#ffffff';
++        ctx.fillText(txt, px + pw * 0.5, cy);
++      };
++      label("DON'T PANIC", py + ph * 0.24, Math.round(ph * 0.150), '800');
++      label('S42', py + ph * 0.66, Math.round(ph * 0.50), '900');
++      ctx.restore();
++    };
++    drawDecal(0.640);
++    drawDecal(0.140);
+   }
+ 
+   const result = {
+@@ -552,7 +561,7 @@
+     starshipSteel: createStarshipSteelMaps(options),
+     starshipTiles: createStarshipTileMaps(options),
+     starshipHull: createStarshipHullMaps(options),
+-    starshipNoseHull: createStarshipHullMaps({ ...options, withDecal: false }),
++    starshipNoseHull: createStarshipHullMaps({ ...options, withDecal: true }),
+     falcon9: createFalcon9Maps(options),
+     padSteel: createPadSteelMaps(options),
+   };

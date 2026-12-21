@@ -1,0 +1,267 @@
+--- orig/globe.js	2026-12-20 21:13:48.940603851 -0500
++++ site/globe.js	2026-12-20 21:45:59.298267975 -0500
+@@ -1,23 +1,24 @@
+ // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
+ import * as THREE from 'three';
+ import { OrbitControls } from 'three/addons/OrbitControls.js';
+-import { padLiftFor } from './pad_lift.js?v=20261220s';
+-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261220s';
+-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261220s';
++import { padLiftFor } from './pad_lift.js?v=20261220t';
++import { AscentWake, ExhaustSmoke } from './wake.js?v=20261220t';
++import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261220t';
+ import {
+   createEarthMaterial,
+   createCloudMaterial,
+   createAtmosphereMaterial,
+   createSkyDomeMaterial,
+   PLUME_GRADE,
++  ORBITAL_EXPOSURE,
+   createStarfieldMaterial,
+   createBloomMaterials,
+-} from './sim_shaders.js?v=20261220s';
+-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261220s';
+-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261220s';
+-import { SimVRController } from './sim_vr.js?v=20261220s';
+-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261220s';
+-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261220s';
++} from './sim_shaders.js?v=20261220t';
++import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261220t';
++import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261220t';
++import { SimVRController } from './sim_vr.js?v=20261220t';
++import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261220t';
++import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261220t';
+ 
+ const PAD_SAT_BOUNDS = {
+   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
+@@ -38,7 +39,7 @@
+   starbase: { latMin: 25.96, latMax: 26.03, lonMin: -97.19, lonMax: -97.12 },
+   canaveral: { latMin: 28.525, latMax: 28.645, lonMin: -80.645, lonMax: -80.535 },
+ };
+-const PAD_ASSET_VER = '?v=20261220s';
++const PAD_ASSET_VER = '?v=20261220t';
+ 
+ // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
+ const PAD_GROUND = {
+@@ -66,6 +67,7 @@
+ const R_KM = 6371;
+ const REAL_STACK_H_KM = { starship: 0.121, falcon: 0.070, newglenn: 0.098, electron: 0.018, sls: 0.098, saturnv: 0.1106 };
+ const LIFTOFF_CLAMP_R = 1.00014;
++const MARINE_GAIN = 1.0;
+ const DEG = Math.PI / 180;
+ const TRAIL_N = 30;          // trail length in mission seconds
+ const SMOOTH_HALF = 4;       // render-only altitude smoothing: centred 9 s window, applied twice
+@@ -2650,6 +2652,7 @@
+ 
+   renderNow() {
+     const cam = this.camera;
++    this._updateMarine(cam);
+     const inVR = this.renderer.xr && this.renderer.xr.isPresenting;
+     if (inVR || !this._bloom) {
+       this.renderer.render(this.scene, cam);
+@@ -2659,6 +2662,131 @@
+     return this.renderer.domElement;
+   }
+ 
++  // BH-94: camera-ray marine backdrop. A flat sea and hazy sky split exactly at the local horizontal, so Super Heavy landing
++  // and splashdown close-ups read as a low, flat ocean horizon instead of the curved globe limb.
++  _ensureFlare() {
++    if (this._flare) return this._flare;
++    const grp = new THREE.Group();
++    grp.name = 'nozzleFlare';
++    const mk = (col, order) => {
++      const m = new THREE.SpriteMaterial({ map: getSoftTexture(), color: col, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
++      const sp = new THREE.Sprite(m);
++      sp.renderOrder = order;
++      sp.frustumCulled = false;
++      return sp;
++    };
++    grp.add(mk(new THREE.Color(1.0, 0.86, 0.52).multiplyScalar(1.5), 6));
++    grp.add(mk(new THREE.Color(1.0, 0.97, 0.86).multiplyScalar(3.2), 6.1));
++    grp.visible = false;
++    this.scene.add(grp);
++    this._flare = grp;
++    return grp;
++  }
++
++  _ensureMarine() {
++    if (this._marine) return this._marine;
++    const mat = new THREE.ShaderMaterial({
++      uniforms: {
++        uInvProj: { value: new THREE.Matrix4() },
++        uInvView: { value: new THREE.Matrix4() },
++        uUp: { value: new THREE.Vector3(0, 1, 0) },
++        uSkyHor: { value: new THREE.Vector3(1, 1, 1) },
++        uSkyZen: { value: new THREE.Vector3(1, 1, 1) },
++        uSeaFar: { value: new THREE.Vector3(0.3, 0.4, 0.4) },
++        uSeaNear: { value: new THREE.Vector3(0.2, 0.3, 0.35) },
++        uGain: { value: 1.0 },
++        uRip: { value: 1.0 },
++        uTime: { value: 0 },
++      },
++      vertexShader: 'varying vec2 vNdc;\nvoid main(){ vNdc = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }',
++      fragmentShader: [
++        'precision highp float;',
++        'uniform mat4 uInvProj; uniform mat4 uInvView; uniform vec3 uUp;',
++        'uniform vec3 uSkyHor; uniform vec3 uSkyZen; uniform vec3 uSeaFar; uniform vec3 uSeaNear;',
++        'uniform float uGain; uniform float uTime; uniform float uRip;',
++        'varying vec2 vNdc;',
++        'float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
++        'float vn(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);',
++        '  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }',
++        'void main(){',
++        '  vec4 vp = uInvProj * vec4(vNdc, 1.0, 1.0);',
++        '  vec3 dv = normalize(vp.xyz / vp.w);',
++        '  vec3 d = normalize((uInvView * vec4(dv, 0.0)).xyz);',
++        '  vec3 u = normalize(uUp);',
++        '  float e = dot(d, u);',
++        '  vec3 col;',
++        '  if (e >= 0.0) {',
++        '    float k = pow(smoothstep(0.0, 0.62, e), 0.75);',
++        '    col = mix(uSkyHor, uSkyZen, k);',
++        '    col += (uSkyHor - uSkyZen) * 0.10 * exp(-e * 26.0);',
++        '  } else {',
++        '    float ne = -e;',
++        '    float far = exp(-ne * 9.0);',
++        '    vec3 r1 = normalize(cross(u, abs(u.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)));',
++        '    vec3 f1 = cross(r1, u);',
++        '    vec2 q = vec2(dot(d, r1), dot(d, f1)) / max(ne, 0.012);',
++        '    float w = vn(q * 0.55 + vec2(uTime * 0.02, 0.0)) * 0.6 + vn(q * 1.7 - vec2(0.0, uTime * 0.03)) * 0.4;',
++        '    float ripple = (w - 0.5) * 0.16 * (1.0 - far * 0.85) * uRip;',
++        '    col = mix(uSeaNear, uSeaFar, far);',
++        '    col *= 1.0 + ripple;',
++        '    float glint = pow(max(w - 0.62, 0.0) * 2.6, 2.0) * (1.0 - far);',
++        '    col += uSkyHor * glint * 0.10 * uRip;',
++        '    col = mix(col, uSkyHor * 0.88, smoothstep(0.0, 0.05, 0.05 - ne) * 0.55 * uRip);',
++        '  }',
++        '  gl_FragColor = vec4(col * uGain, 1.0);',
++        '}',
++      ].join('\n'),
++      depthTest: false,
++      depthWrite: false,
++      transparent: false,
++    });
++    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
++    mesh.frustumCulled = false;
++    mesh.renderOrder = 1.2;
++    mesh.visible = false;
++    mesh.name = 'marineBackdrop';
++    this.scene.add(mesh);
++    this._marine = mesh;
++    return mesh;
++  }
++
++  _updateMarine(cam) {
++    const want = this._marineWant;
++    const m = want ? this._ensureMarine() : this._marine;
++    if (!m) return;
++    if (!want) {
++      if (m.visible) { m.visible = false; this.cloudMat.visible = true; this.atmoMat.visible = true; }
++      return;
++    }
++    const u = m.material.uniforms;
++    cam.updateMatrixWorld(true);
++    u.uInvProj.value.copy(cam.projectionMatrixInverse);
++    u.uInvView.value.copy(cam.matrixWorld);
++    u.uUp.value.copy(want.up);
++    u.uTime.value = want.t;
++    // Cue 8 landing burn: uniform olive-green marine haze; Cue 10 splashdown: pale grey-blue sky over a slate-teal sea
++    const k = smooth(402.0, 407.0, want.t);
++    const k7 = 1 - smooth(374.5, 378.5, want.t);
++    const hz = [0.292, 0.398, 0.357], hz10 = [0.405, 0.468, 0.470];
++    const slate = [0.13, 0.205, 0.275];
++    const zen10 = [0.43, 0.495, 0.49];
++    const far10 = [0.290, 0.420, 0.480], near10 = [0.235, 0.345, 0.400];
++    const L = (c) => [Math.pow(c[0], 2.2), Math.pow(c[1], 2.2), Math.pow(c[2], 2.2)];
++    const mix3 = (a, b, x) => [a[0] + (b[0] - a[0]) * x, a[1] + (b[1] - a[1]) * x, a[2] + (b[2] - a[2]) * x];
++    const sH = mix3(mix3(hz, slate, k7), hz10, k), sZ = mix3(mix3(hz, slate, k7), zen10, k), sF = mix3(mix3(hz, slate, k7), far10, k), sN = mix3(mix3(hz, slate, k7), near10, k);
++    const lH = L(sH), lZ = L(sZ), lF = L(sF), lN = L(sN);
++    u.uSkyHor.value.set(lH[0], lH[1], lH[2]);
++    u.uSkyZen.value.set(lZ[0], lZ[1], lZ[2]);
++    u.uSeaFar.value.set(lF[0], lF[1], lF[2]);
++    u.uSeaNear.value.set(lN[0], lN[1], lN[2]);
++    u.uRip.value = k;
++    u.uGain.value = MARINE_GAIN;
++    m.visible = true;
++    this.cloudMat.visible = false;
++    this.atmoMat.visible = false;
++    if (this.skyDome) this.skyDome.visible = false;
++  }
++
+   _makeSurfaceRing(dir, radiusRad, colorHex, opacity, rSurf) {
+     const segs = 48;
+     const pts = new Float32Array((segs + 1) * 3);
+@@ -3369,7 +3497,7 @@
+         ? rawSpdF
+         : (this._lastValidSpdF != null && Math.abs(t - this._lastValidSpdFT) <= 25 ? this._lastValidSpdF : 0);
+       const landShape = (separated && altF < 3.5 && firstThrust.engines > 0 && firstThrust.engines <= 15)
+-        ? { len: firstThrust.engines <= 5 ? 0.28 : 0.45, rad: firstThrust.engines <= 5 ? 0.32 : 0.56, op: firstThrust.engines <= 5 ? 0.52 : 0.68 }
++        ? { len: firstThrust.engines <= 5 ? 0.26 : 0.40, rad: firstThrust.engines <= 5 ? 0.30 : 0.50, op: firstThrust.engines <= 5 ? 0.62 : 0.74, land: 1 }
+         : undefined;
+       rig.first.plume.update(firstThrust.thrust, altF, wall, firstThrust.engines, landShape);
+       if (rig.first.updateSubStages) rig.first.updateSubStages(t, F, altF, wall, firstThrust.thrust);
+@@ -3644,6 +3772,11 @@
+       padGround.scale.setScalar(Math.max(0.01, gs));
+     }
+     rig.padSteam.update(t, firstThrust.thrust, dayEnvFactor);
++    // BH-94: flat hazy marine backdrop for the Super Heavy landing and splashdown close-ups (Starship family only)
++    {
++      const wantMarine = !!(this.camMode === 'chase' && F.family === 'starship' && separated && tvFirst && tvFirst.valid && isFinite(F.stagingT) && t > F.stagingT + 180 && altFHeld < 12);
++      this._marineWant = wantMarine ? { up: rig.first.group.position.clone().normalize(), t } : null;
++    }
+     if (rig.splashCloud) {
+       const isSplash = !!(separated && tvFirst && tvFirst.valid && altFHeld <= 0.08 && isFinite(F.stagingT) && t > F.stagingT + 180);
+       if (isSplash) {
+@@ -3733,6 +3866,26 @@
+       }
+     }
+ 
++    // BH-94: overexposed telephoto nozzle flare at Max Q (webcast shows a white-yellow circular flare on the ship nozzle)
++    {
++      const fl = this._ensureFlare();
++      const flOn = this.camMode === 'chase' && F.family === 'starship' && activeTv && activeTv.valid && t > 52 && t < 104 && activeTp.thrust > 0.2 && this.camera.fov < 22;
++      if (!flOn) {
++        fl.visible = false;
++      } else {
++        const amt = smooth(52, 60, t) * (1 - smooth(92, 103, t)) * clamp(activeTp.thrust, 0, 1);
++        const nz = activeGroup.position.clone().addScaledVector(activeAtt.nose, -rig.dim.totalH * 0.015);
++        const d = this.camera.position.distanceTo(nz);
++        fl.visible = amt > 0.02;
++        fl.position.copy(nz);
++        const pulse = 0.94 + 0.06 * Math.sin(wall * 23.0);
++        fl.children[0].scale.setScalar(d * 0.028 * pulse);
++        fl.children[0].material.opacity = 0.42 * amt;
++        fl.children[1].scale.setScalar(d * 0.013 * pulse);
++        fl.children[1].material.opacity = 0.98 * amt;
++      }
++    }
++
+     // Compute target camera pos, lookAt, up for chase / onboard / pad
+     // BH-84: resolve the per-cue shot once; 'follow: booster' aims the shot camera at the booster after separation
+     let shotNow = this._shotSpec && (this.camMode === 'chase' || this.camMode === 'onboard' || this.camMode === 'pad') ? resolveShot(this._shotSpec, t - this._shotT0) : null;
+@@ -3960,6 +4113,8 @@
+     if (this._skyGain !== undefined && this._skyGain !== 1) _skyCol.multiplyScalar(this._skyGain);
+     if (this._skyTint) { _skyCol.r *= this._skyTint[0]; _skyCol.g *= this._skyTint[1]; _skyCol.b *= this._skyTint[2]; }
+     this.renderer.setClearColor(_skyCol, 1);
++    // BH-94: brighter sunlit blue Earth limb for the orbital ONBOARD camera (T+405 to T+555 and the T+149 staging view)
++    ORBITAL_EXPOSURE.value = this.camMode === 'onboard' ? smooth(80, 130, camAltKm) : 0;
+ 
+     // Stars & planets shine crisply at night or above the bright atmosphere; washed out in daytime blue sky
+     const starVis = Math.max(smooth(35, 72, camAltKm), 1 - smooth(-12, 2, sunElevNow));
+@@ -4110,7 +4265,7 @@
+       this.graticuleLines.material.opacity = isGlobe ? 0.09 : 0.16 * simAltRef;
+     }
+     if (this.coastLines) {
+-      this.coastLines.visible = isGlobe || simAltRef > 0.01;
++      this.coastLines.visible = (isGlobe || simAltRef > 0.01) && !this._marineWant;
+       this.coastLines.material.opacity = isGlobe ? 0.16 : 0.42 * simAltRef;
+     }
+ 
+@@ -4165,6 +4320,7 @@
+     }
+ 
+     this._applySceneLayers();
++    this._updateMarine(cam);
+ 
+     const inVR = this.renderer.xr && this.renderer.xr.isPresenting;
+     if (inVR || !this._bloom) {
