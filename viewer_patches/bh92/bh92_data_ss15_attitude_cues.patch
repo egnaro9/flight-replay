@@ -1,0 +1,80 @@
+--- a/data/ss15.json
++++ b/data/ss15.json
+@@ -1,17 +1,5 @@
+ [
+  {
+-  "vehicle": "booster",
+-  "t": 370,
+-  "nose_elev_deg": -35,
+-  "source": "webcast frame T+6:10 (3.0 km descent, nose-down engines-up orientation)"
+- },
+- {
+-  "vehicle": "booster",
+-  "t": 378,
+-  "nose_elev_deg": 80,
+-  "source": "webcast frame T+6:20 (0.7 km, landing burn, engines down, nose up, BH-84)"
+- },
+- {
+   "vehicle": "ship",
+   "t": 33.3,
+   "roll_deg": 171.0,
+@@ -52,5 +40,59 @@
+   "t": 554.8,
+   "roll_deg": 230.0,
+   "source": "webcast onboard T+554.8 blue limb upper-left (roll_from_frames.py)"
++ },
++ {
++  "vehicle": "booster",
++  "t": 370,
++  "nose_elev_deg": -35,
++  "source": "webcast frame T+6:10 (3.0 km descent, nose-down engines-up orientation, BH-84; BH-92 re-check: sim silhouette matches the webcast within a few degrees)"
++ },
++ {
++  "vehicle": "booster",
++  "t": 378.4,
++  "nose_elev_deg": 90,
++  "source": "BH-92: upright through the landing-burn handoff (booster out of frame at T+6:18, telemetry heading flips here, so the lean is held at zero)"
++ },
++ {
++  "vehicle": "booster",
++  "t": 379.1,
++  "nose_elev_deg": 90,
++  "source": "BH-92: upright through the landing-burn handoff"
++ },
++ {
++  "vehicle": "booster",
++  "t": 380,
++  "nose_elev_deg": 106,
++  "source": "webcast T+6:20 booster axis leans 16 deg toward screen left (body edge mask fit, BH-92)"
++ },
++ {
++  "vehicle": "booster",
++  "t": 383,
++  "nose_elev_deg": 98,
++  "source": "webcast T+6:23 axis lean 8 deg toward screen left (BH-92)"
++ },
++ {
++  "vehicle": "booster",
++  "t": 386,
++  "nose_elev_deg": 89,
++  "source": "webcast T+6:26 axis near vertical, 1 deg lean toward screen right (BH-92)"
++ },
++ {
++  "vehicle": "booster",
++  "t": 389,
++  "nose_elev_deg": 91,
++  "source": "webcast T+6:29 axis lean 1 deg toward screen left (BH-92)"
++ },
++ {
++  "vehicle": "booster",
++  "t": 392,
++  "nose_elev_deg": 93,
++  "source": "webcast T+6:32 axis lean about 3 deg toward screen left, dust partly hides the edge (BH-92)"
++ },
++ {
++  "vehicle": "booster",
++  "t": 396,
++  "nose_elev_deg": 90,
++  "source": "BH-92: vertical hover before touchdown, smoke hides the body"
+  }
+ ]

@@ -1,0 +1,18 @@
+--- a/style.css
++++ b/style.css
+@@ -1581,3 +1581,15 @@
+ 
+ /* BH-91: zoom buttons are inert while Proof Mode AUTO CAM owns the framing */
+ body.zoom-locked #zoom-in, body.zoom-locked #zoom-out { opacity: 0.35; pointer-events: none; }
++
++/* BH-92: hidden ?tune=1 shot-tuning HUD. The element only exists when the URL has tune=1. */
++.tune-hud { position: fixed; left: 10px; top: 64px; z-index: 70; width: 250px; padding: 8px 10px; border-radius: 8px;
++  background: rgba(8, 12, 20, 0.82); border: 1px solid rgba(120, 200, 255, 0.45); color: #dff3ff;
++  font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; pointer-events: auto; }
++.tune-hud .tune-head { display: flex; justify-content: space-between; letter-spacing: 0.14em; color: #7fd0ff; }
++.tune-hud .tune-cue { margin: 4px 0 2px; color: #b8c7d6; max-height: 3.9em; overflow: hidden; }
++.tune-hud .tune-mode { color: #fff; font-weight: 700; }
++.tune-hud .tune-vals { margin: 4px 0 6px; white-space: pre; columns: 2; column-gap: 12px; font: inherit; }
++.tune-hud .tune-copy { width: 100%; padding: 5px 0; border-radius: 6px; border: 1px solid #7fd0ff; background: rgba(60, 140, 200, 0.35); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
++.tune-hud .tune-copy.ok { background: rgba(60, 200, 120, 0.45); border-color: #7fffb0; }
++.tune-hud .tune-copy:disabled { opacity: 0.4; cursor: default; }

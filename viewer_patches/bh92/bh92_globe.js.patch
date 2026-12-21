@@ -1,0 +1,123 @@
+--- a/globe.js
++++ b/globe.js
+@@ -1,9 +1,9 @@
+ // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
+ import * as THREE from 'three';
+ import { OrbitControls } from 'three/addons/OrbitControls.js';
+-import { padLiftFor } from './pad_lift.js?v=20261220q';
+-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261220q';
+-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261220q';
++import { padLiftFor } from './pad_lift.js?v=20261220r';
++import { AscentWake, ExhaustSmoke } from './wake.js?v=20261220r';
++import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261220r';
+ import {
+   createEarthMaterial,
+   createCloudMaterial,
+@@ -12,12 +12,12 @@
+   PLUME_GRADE,
+   createStarfieldMaterial,
+   createBloomMaterials,
+-} from './sim_shaders.js?v=20261220q';
+-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261220q';
+-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261220q';
+-import { SimVRController } from './sim_vr.js?v=20261220q';
+-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261220q';
+-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261220q';
++} from './sim_shaders.js?v=20261220r';
++import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261220r';
++import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261220r';
++import { SimVRController } from './sim_vr.js?v=20261220r';
++import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261220r';
++import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261220r';
+ 
+ const PAD_SAT_BOUNDS = {
+   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
+@@ -925,6 +925,7 @@
+       if (m !== 'chase' && m !== 'onboard' && m !== 'pad') { this._udDrag = null; return; }
+       const dx = e.clientX - d.x, dy = e.clientY - d.y;
+       d.x = e.clientX; d.y = e.clientY;
++      if (this.tuneOn && this._tnActive) { this._tuneDrag(m, dx, dy); return; }
+       const U = this._ud;
+       if (m === 'chase') {
+         U.chaseAz -= dx * 0.006;
+@@ -947,6 +948,7 @@
+       e.preventDefault();
+       if (this._zoomIsLocked()) return;
+       const f = e.deltaY < 0 ? 1.12 : 1 / 1.12;
++      if (this.tuneOn && this._tnActive) { this._tuneZoom(m, f); return; }
+       if (m === 'chase') this._ud.chaseDist = clamp(this._ud.chaseDist / f, 0.35, 6);
+       else this.setViewZoom(f);
+     }, { passive: false });
+@@ -954,6 +956,22 @@
+ 
+   _resetUserDrag() {
+     if (this._ud) this._ud = { chaseAz: 0, chaseEl: 0, chaseDist: 1, yaw: 0, pitch: 0, padYaw: 0, padPitch: 0 };
++    if (this.tuneOn) this._tn = { az: 0, el: 0, dist: 1, sx: 0, sy: 0, fov: null };
++  }
++
++  enableTune() { this.tuneOn = true; this._tn = { az: 0, el: 0, dist: 1, sx: 0, sy: 0, fov: null }; this._tuneState = null; }
++
++  // BH-92 (?tune=1 only): drag and wheel edit the resolved shot. CHASE orbits (az, el, dist); ONBOARD and PAD pan the aim point
++  // with sx, sy (the scene follows the pointer) and the wheel changes fov.
++  _tuneDrag(m, dx, dy) {
++    const T = this._tn;
++    if (m === 'chase') { T.az -= dx * 0.006 * 57.2958; T.el = clamp(T.el - dy * 0.005 * 57.2958, -85, 85); }
++    else { T.sx += 2 * dx / Math.max(1, this.w || 1); T.sy -= 2 * dy / Math.max(1, this.h || 1); }
++  }
++  _tuneZoom(m, f) {
++    const T = this._tn;
++    if (m === 'chase') T.dist = clamp(T.dist / f, 0.05, 40);
++    else { const base = T.fov !== null ? T.fov : (this._tuneState && this._tuneState.shot && isFinite(this._tuneState.shot.fov) ? this._tuneState.shot.fov : this.camera.fov); T.fov = clamp(base / f, 2, 110); }
+   }
+ 
+   // Apply the user drag offsets on top of the default sim camera framing.
+@@ -1407,6 +1425,7 @@
+   }
+ 
+   setViewZoom(factor) {
++    if (this.tuneOn && this._tnActive && (this.camMode === 'chase' || this.camMode === 'onboard' || this.camMode === 'pad')) { this._tuneZoom(this.camMode, factor); return 1; }
+     if (this._zoomIsLocked()) return this.camMode === 'chase' && this._ud ? this._ud.chaseDist : (this._viewZoom || 1);
+     if (this.camMode === 'free') {
+       if (this._fx && Number.isFinite(factor) && factor > 0) {
+@@ -2841,6 +2860,7 @@
+     this._shotSpec = spec && typeof spec === 'object' ? spec : null;
+     this._shotT0 = isFinite(cueT) ? cueT : 0;
+     this._snap = true;
++    if (this.tuneOn) this._tn = { az: 0, el: 0, dist: 1, sx: 0, sy: 0, fov: null };
+   }
+   setViewShift(x, y) { this.shiftTarget.set(x || 0, y || 0); }
+ 
+@@ -3621,7 +3641,23 @@
+ 
+     // Compute target camera pos, lookAt, up for chase / onboard / pad
+     // BH-84: resolve the per-cue shot once; 'follow: booster' aims the shot camera at the booster after separation
+-    const shotNow = this._shotSpec && (this.camMode === 'chase' || this.camMode === 'onboard' || this.camMode === 'pad') ? resolveShot(this._shotSpec, t - this._shotT0) : null;
++    let shotNow = this._shotSpec && (this.camMode === 'chase' || this.camMode === 'onboard' || this.camMode === 'pad') ? resolveShot(this._shotSpec, t - this._shotT0) : null;
++    // BH-92: ?tune=1 only. The user drag and zoom edit the shot numbers themselves so the HUD can copy exactly what is on screen.
++    this._tnActive = false;
++    if (this.tuneOn) {
++      if (shotNow && this._tn) {
++        const T = this._tn;
++        shotNow = Object.assign({}, shotNow);
++        if (this.camMode === 'chase') {
++          shotNow.az = shotNum(shotNow.az, 30) + T.az; shotNow.el = shotNum(shotNow.el, 10) + T.el;
++          shotNow.dist = shotNum(shotNow.dist, 2.9) * T.dist;
++        }
++        shotNow.sx = shotNum(shotNow.sx, 0) + T.sx; shotNow.sy = shotNum(shotNow.sy, 0) + T.sy;
++        if (this.camMode !== 'chase' && T.fov !== null) shotNow.fov = T.fov;
++        this._tnActive = true;
++      }
++      this._tuneState = { t, mode: this.camMode, cueT: this._shotT0 || 0, shot: shotNow, fov: this.camera.fov, hasShot: !!shotNow };
++    }
+     const folBoost = !!(shotNow && shotNow.follow === 'booster' && separated && rig.first && rig.first.group && (rig.first.group.visible || (rig.splashCloud && rig.splashCloud.group.visible)));
+     const camGroup = folBoost ? rig.first.group : activeGroup;
+     // the booster pose can differ from its telemetry attitude (CG flip, attitude cues), so a follow shot reads the nose from the group itself
+@@ -3790,7 +3826,7 @@
+       }
+       cam.up.copy(this.simCamUp);
+       cam.lookAt(_shakeLook);
+-      this._applyUserDrag(cam, activeAtt);
++      if (!this._tnActive) this._applyUserDrag(cam, activeAtt);
+     }
+ 
+     // BH-84: per-cue colour grade (webcast look): CSS filter on the canvas plus sky clarity/gain uniforms

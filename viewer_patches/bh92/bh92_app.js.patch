@@ -1,0 +1,45 @@
+--- a/app.js
++++ b/app.js
+@@ -1,16 +1,16 @@
+ // flightreplay viewer - main module: data loading, playback clock, wiring.
+-import { Globe } from './globe.js?v=20261220q';
+-import { initSkyUi } from './sim_sky_ui.js?v=20261220q';
+-import { Charts } from './charts.js?v=20261220q';
+-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261220q';
+-import { eventInfo } from './readout.js?v=20261220q';
+-import { SimHud } from './sim_hud.js?v=20261220q';
+-import { V10Hud } from './sim_v10_hud.js?v=20261220q';
+-import { SimAudio } from './sim_audio.js?v=20261220q';
+-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261220q';
+-import { initProof } from './proof.js?v=20261220q';
+-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261220q';
+-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261220q';
++import { Globe } from './globe.js?v=20261220r';
++import { initSkyUi } from './sim_sky_ui.js?v=20261220r';
++import { Charts } from './charts.js?v=20261220r';
++import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261220r';
++import { eventInfo } from './readout.js?v=20261220r';
++import { SimHud } from './sim_hud.js?v=20261220r';
++import { V10Hud } from './sim_v10_hud.js?v=20261220r';
++import { SimAudio } from './sim_audio.js?v=20261220r';
++import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261220r';
++import { initProof } from './proof.js?v=20261220r';
++import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261220r';
++import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261220r';
+ 
+ const SPEEDS = [1, 5, 10, 20, 50];
+ const EXAGS = [1, 3, 6, 12];
+@@ -2090,7 +2090,12 @@
+   initResetPanelsButton();
+   window.__fr.proof = proofApi;
+   // BH-91: Proof Mode AUTO CAM locks user zoom (wheel, pinch, + and -) so the webcast matched framing cannot be broken.
+-  if (globe) globe.zoomLocked = () => !!(proofApi && proofApi.isSplit() && proofApi.autoCam().on);
++  if (globe) globe.zoomLocked = () => !!(!globe.tuneOn && proofApi && proofApi.isSplit() && proofApi.autoCam().on);
++  // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
++  if (globe && Q.get('tune') === '1') {
++    globe.enableTune();
++    import('./tune.js?v=20261220r').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
++  }
+   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
+   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));
+   // Split-Screen Webcast Mode re-roots #app to its half of the window; the zoom buttons live on <body>, so move them inside #app while it is open.

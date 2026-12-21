@@ -1,0 +1,239 @@
+--- a/verify/ss15.json
++++ b/verify/ss15.json
+@@ -533,7 +533,7 @@
+     {
+       "t": 5.8,
+       "cam": "chase",
+-      "note": "aerial tracking shot of climbing Starship",
++      "note": "aerial tracking shot of climbing Starship (BH-92 webcast-measured keyframes T+8..T+32)",
+       "shot": {
+         "k": [
+           {
+@@ -547,54 +547,104 @@
+             "sx": 0.02
+           },
+           {
+-            "dt": 13,
++            "dt": 2.2,
+             "frame": "world",
+-            "az": 9.0,
+-            "el": -43.0,
+-            "dist": 6.5625,
+-            "fov": 21.675,
+-            "sy": 0.11,
+-            "sx": 0
++            "az": 69.969,
++            "el": 37.369,
++            "dist": 4.38,
++            "fov": 33.984,
++            "sy": -0.084,
++            "sx": 0.018
++          },
++          {
++            "dt": 6.2,
++            "frame": "world",
++            "az": -9.2,
++            "el": 20,
++            "dist": 5.22,
++            "fov": 26,
++            "sx": -0.006,
++            "sy": -0.048
++          },
++          {
++            "dt": 9.2,
++            "frame": "world",
++            "az": -1.8,
++            "el": 2,
++            "dist": 6.34,
++            "fov": 14,
++            "sx": -0.008,
++            "sy": 0.064
++          },
++          {
++            "dt": 12.2,
++            "frame": "world",
++            "az": -0.2,
++            "el": -8,
++            "dist": 7.31,
++            "fov": 14,
++            "sx": -0.008,
++            "sy": 0.229
++          },
++          {
++            "dt": 15.2,
++            "frame": "world",
++            "az": -10.6,
++            "el": -12,
++            "dist": 11.49,
++            "fov": 18,
++            "sx": -0.028,
++            "sy": -0.219
+           },
+           {
+             "dt": 17.2,
+             "frame": "world",
+-            "az": 9.0,
+-            "el": -43.0,
+-            "dist": 6.5625,
+-            "fov": 21.675,
+-            "sy": 0.11,
+-            "sx": 0
++            "az": -27.5,
++            "el": -12,
++            "dist": 14.75,
++            "fov": 18,
++            "sx": -0.006,
++            "sy": -0.22
+           },
+           {
+             "dt": 20.2,
+             "frame": "world",
+-            "az": 9.0,
+-            "el": -43.0,
+-            "dist": 11.5,
+-            "fov": 21.675,
+-            "sy": 0.16,
+-            "sx": 0
+-          },
+-          {
+-            "dt": 22.2,
+-            "frame": "world",
+-            "az": 9.0,
+-            "el": -43.0,
+-            "dist": 16,
+-            "fov": 21.675,
+-            "sy": 0.2,
+-            "sx": 0
++            "az": -22.8,
++            "el": -12,
++            "dist": 16.05,
++            "fov": 19.5,
++            "sx": 0.041,
++            "sy": 0.199
++          },
++          {
++            "dt": 23.2,
++            "frame": "world",
++            "az": -13.1,
++            "el": -12,
++            "dist": 13.55,
++            "fov": 19.5,
++            "sx": 0.075,
++            "sy": 0.401
++          },
++          {
++            "dt": 26.2,
++            "frame": "world",
++            "az": -11.5,
++            "el": -12,
++            "dist": 12.26,
++            "fov": 19.5,
++            "sx": 0.134,
++            "sy": 0.564
+           },
+           {
+             "dt": 26.5,
+             "frame": "world",
+-            "az": 9.0,
+-            "el": -43.0,
+-            "dist": 26,
+-            "fov": 21.675,
+-            "sy": 0.24,
+-            "sx": 0
++            "az": -11.5,
++            "el": -12,
++            "dist": 12.26,
++            "fov": 19.5,
++            "sx": 0.134,
++            "sy": 0.564
+           }
+         ],
+         "skyDeep": 0.9,
+@@ -726,24 +776,78 @@
+     {
+       "t": 378.8,
+       "cam": "chase",
+-      "note": "ground close tracking of booster landing (shot follows the booster)",
++      "note": "ground close tracking of booster landing (BH-92 fitted to webcast booster base position and width T+380..T+392)",
+       "shot": {
+         "follow": "booster",
+         "frame": "world",
+-        "az": 90,
+-        "el": -33.0,
+-        "dist": 1.65,
+-        "fov": 24,
+-        "look": -0.35,
+-        "sy": -0.12,
+-        "roll": 13.0,
+         "skyDeep": 0.5,
+         "gS": 0.7,
+         "gB": 0.9,
+         "tR": 0.712,
+         "tG": 0.53,
+         "tB": 0.135,
+-        "sx": 0
++        "k": [
++          {
++            "dt": 0,
++            "dist": 1.23,
++            "sx": -0.11,
++            "sy": 0.13,
++            "frame": "world",
++            "az": 90,
++            "el": -33.0,
++            "fov": 24,
++            "look": -0.35,
++            "roll": 0
++          },
++          {
++            "dt": 1.2,
++            "dist": 1.23,
++            "sx": -0.11,
++            "sy": 0.13,
++            "frame": "world",
++            "az": 90,
++            "el": -33.0,
++            "fov": 24,
++            "look": -0.35,
++            "roll": 0
++          },
++          {
++            "dt": 7.2,
++            "dist": 1.24,
++            "sx": 0.0,
++            "sy": 0.34,
++            "frame": "world",
++            "az": 90,
++            "el": -33.0,
++            "fov": 24,
++            "look": -0.35,
++            "roll": 0
++          },
++          {
++            "dt": 13.2,
++            "dist": 1.23,
++            "sx": -0.06,
++            "sy": 0.3,
++            "frame": "world",
++            "az": 90,
++            "el": -33.0,
++            "fov": 24,
++            "look": -0.35,
++            "roll": 0
++          },
++          {
++            "dt": 25.5,
++            "dist": 1.23,
++            "sx": -0.06,
++            "sy": 0.3,
++            "frame": "world",
++            "az": 90,
++            "el": -33.0,
++            "fov": 24,
++            "look": -0.35,
++            "roll": 0
++          }
++        ]
+       }
+     },
+     {
