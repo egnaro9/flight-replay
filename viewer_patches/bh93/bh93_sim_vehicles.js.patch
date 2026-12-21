@@ -1,0 +1,93 @@
+--- a/sim_vehicles.js
++++ b/sim_vehicles.js
+@@ -1,7 +1,7 @@
+ // flightreplay viewer - high-detail PBR 3D rockets, volumetric plumes, Max-Q vapor, launchpad architecture & shadows.
+ import * as THREE from 'three';
+-import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial } from './sim_shaders.js?v=20261220r';
+-import { createAllWearMaps } from './sim_pbr_wear.js?v=20261220r';
++import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial } from './sim_shaders.js?v=20261220s';
++import { createAllWearMaps } from './sim_pbr_wear.js?v=20261220s';
+ import {
+   createStarshipSteelTextures,
+   createHeatShieldTextures,
+@@ -11,7 +11,7 @@
+   createConcreteApronTextures,
+   createContactShadowTexture,
+   createHorizonFadeAlphaMap,
+-} from './sim_textures.js?v=20261220r';
++} from './sim_textures.js?v=20261220s';
+ 
+ const DEG = Math.PI / 180;
+ const isNum = (x) => typeof x === 'number' && isFinite(x);
+@@ -1060,6 +1060,11 @@
+ 
+   const texSet = getTextures();
+   const groundFadeUniform = { value: 1.0 };
++  // BH-93: static baked aerial imagery (+-1 km around the pad) draped 1:1 on this terrain disc. Off until
++  // globe.js hands over a texture through userData.setGroundImagery, so pads without imagery are unchanged.
++  const gImg = {
++    tex: { value: null }, mix: { value: 0.0 }, k: { value: 1.0 }, azCS: { value: new THREE.Vector2(0, 1) }, half: { value: 1.0 },
++  };
+ 
+   // Richer, warmer natural coastal sand & scrub palette with tiled 1024x1024 PBR micro-detail + seamless radial horizon fade
+   const seg = 128, rings = 48;
+@@ -1123,18 +1128,33 @@
+   terrainMat.onBeforeCompile = (shader) => {
+     shader.uniforms.uRmax = { value: Rmax };
+     shader.uniforms.uGroundFade = groundFadeUniform;
++    shader.uniforms.uGndTex = gImg.tex;
++    shader.uniforms.uGndMix = gImg.mix;
++    shader.uniforms.uGndK = gImg.k;
++    shader.uniforms.uGndAS = gImg.azCS;
++    shader.uniforms.uGndHalf = gImg.half;
+     shader.vertexShader = shader.vertexShader
+       .replace('#include <common>', '#include <common>\nvarying vec2 vPadLocalXZ;')
+       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPadLocalXZ = position.xz;');
+     shader.fragmentShader = shader.fragmentShader
+-      .replace('#include <common>', '#include <common>\nuniform float uRmax;\nuniform float uGroundFade;\nvarying vec2 vPadLocalXZ;')
++      .replace('#include <common>', '#include <common>\nuniform float uRmax;\nuniform float uGroundFade;\nvarying vec2 vPadLocalXZ;\nuniform sampler2D uGndTex;\nuniform float uGndMix;\nuniform float uGndK;\nuniform vec2 uGndAS;\nuniform float uGndHalf;')
++      .replace('#include <color_fragment>', `#include <color_fragment>
++        if (uGndMix > 0.001) {
++          // local frame: +Z is opposite the launch azimuth, +X is right of it. uGndAS = (cos az, sin az); uGndK = km per local unit.
++          float gFwd = -vPadLocalXZ.y, gRt = vPadLocalXZ.x;
++          float gEast = (gFwd * uGndAS.y + gRt * uGndAS.x) * uGndK;
++          float gNorth = (gFwd * uGndAS.x - gRt * uGndAS.y) * uGndK;
++          vec2 gUv = clamp(vec2(0.5 + gEast / (2.0 * uGndHalf), 0.5 + gNorth / (2.0 * uGndHalf)), 0.002, 0.998);
++          vec3 gLin = pow(max(texture2D(uGndTex, gUv).rgb, vec3(0.0)), vec3(2.2)) * 0.5;
++          diffuseColor.rgb = mix(diffuseColor.rgb, gLin, clamp(uGndMix, 0.0, 1.0));
++        }`)
+       .replace(
+         '#include <dithering_fragment>',
+         `float padRadFrac = length(vPadLocalXZ) / max(uRmax, 1e-6);
+-        float rimFade = 1.0 - smoothstep(0.40, 0.92, padRadFrac);
+-        rimFade = rimFade * rimFade * rimFade;
++        float rimFade = 1.0 - smoothstep(mix(0.40, 0.66, clamp(uGndMix, 0.0, 1.0)), 0.96, padRadFrac);
++        rimFade = mix(rimFade * rimFade * rimFade, rimFade * rimFade, clamp(uGndMix, 0.0, 1.0));
+         // Natural coastal aerial-perspective haze near outer horizon so ground dissolves seamlessly into sky/ocean
+-        float hazeAmt = smoothstep(0.20, 0.80, padRadFrac) * 0.78;
++        float hazeAmt = smoothstep(0.20, 0.80, padRadFrac) * mix(0.78, 0.12, clamp(uGndMix, 0.0, 1.0));
+         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.50, 0.61, 0.72), hazeAmt);
+         gl_FragColor.a *= rimFade * clamp(uGroundFade, 0.0, 1.0);
+         if (gl_FragColor.a < 0.01) discard;
+@@ -1292,11 +1312,19 @@
+ 
+   g.add(ground);
+   g.userData.ground = ground;
++  g.userData.setGroundImagery = (tex, azRad, kmPerLocal, halfKm) => {
++    gImg.tex.value = tex;
++    gImg.azCS.value.set(Math.cos(azRad), Math.sin(azRad));
++    gImg.k.value = kmPerLocal;
++    gImg.half.value = halfKm;
++    gImg.mix.value = tex ? 1.0 : 0.0;
++  };
+   g.userData.setGroundFade = (v) => {
+     const f = clamp(v, 0, 1);
+     groundFadeUniform.value = f;
+-    seaMat.opacity = 0.80 * f;
+-    foamMat.opacity = 0.38 * f;
++    const seaK = gImg.mix.value > 0.5 ? 0.0 : 1.0;   // real imagery already shows the real sea and surf
++    seaMat.opacity = 0.80 * f * seaK;
++    foamMat.opacity = 0.38 * f * seaK;
+     asphaltMat.opacity = 0.88 * f;
+     ground.visible = f > 0.015;
+   };

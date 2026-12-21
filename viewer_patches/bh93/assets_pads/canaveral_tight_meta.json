@@ -1,0 +1,23 @@
+{
+ "site": "canaveral",
+ "file": "canaveral_tight_2048.webp",
+ "width": 2048,
+ "height": 2048,
+ "mode": "RGBA",
+ "bbox": {
+  "latMin": 28.525,
+  "latMax": 28.645,
+  "lonMin": -80.645,
+  "lonMax": -80.535
+ },
+ "bytes": 378746,
+ "extentKm": {
+  "eastWest": 10.74,
+  "northSouth": 13.34
+ },
+ "metersPerPixel": 5.24,
+ "projection": "equirectangular, linear in latitude and longitude, north up, row 0 = latMax",
+ "alpha": "aerial coverage mask x smooth 8 percent border feather",
+ "source": "USGS National Agriculture Imagery Program (NAIP) via imagery.nationalmap.gov, public domain",
+ "nodataFraction": 0.156
+}

@@ -1,0 +1,45 @@
+--- a/sim_shaders.js
++++ b/sim_shaders.js
+@@ -286,6 +286,9 @@
+ uniform sampler2D uPadSatTex;
+ uniform vec4 uPadBounds;
+ uniform float uPadSatMix;
++uniform sampler2D uTightSatTex;
++uniform vec4 uTightBounds;
++uniform float uTightSatMix;
+ uniform sampler2D uRegSatTex;
+ uniform vec4 uRegBounds;
+ uniform float uRegSatMix;
+@@ -446,6 +449,22 @@
+       }
+     }
+ 
++    // BH-93 sharp inner tier (3 to 6 m/px RGBA, alpha already carries aerial coverage x border feather).
++    // Same lat/lon equirect mapping as the 27 km patch; blends over it so there is no seam.
++    if (uTightSatMix > 0.001) {
++      vec2 tUv = vec2(
++        (lon - uTightBounds.z) / max(uTightBounds.w - uTightBounds.z, 1e-6),
++        (lat - uTightBounds.x) / max(uTightBounds.y - uTightBounds.x, 1e-6)
++      );
++      if (tUv.x > 0.0 && tUv.x < 1.0 && tUv.y > 0.0 && tUv.y < 1.0) {
++        vec4 tS = texture2D(uTightSatTex, tUv);
++        float tW = clamp(tS.a * uTightSatMix, 0.0, 1.0);
++        vec3 tLin = pow(max(tS.rgb, vec3(0.0)), vec3(2.2));
++        albedo = mix(albedo, tLin, tW);
++        padSatActive = max(padSatActive, tW);
++      }
++    }
++
+     // Real NASA global elevation bump normal perturbation on land
+     if (uHasBump > 0.5 && land > 0.05) {
+       vec2 du = vec2(1.0 / 2048.0, 0.0);
+@@ -615,6 +634,9 @@
+       uPadSatTex: { value: null },
+       uPadBounds: { value: new THREE.Vector4(0, 1, 0, 1) },
+       uPadSatMix: { value: 0.0 },
++      uTightSatTex: { value: null },
++      uTightBounds: { value: new THREE.Vector4(0, 1, 0, 1) },
++      uTightSatMix: { value: 0.0 },
+       uRegSatTex: { value: null },
+       uRegBounds: { value: new THREE.Vector4(0, 1, 0, 1) },
+       uRegSatMix: { value: 0.0 },
