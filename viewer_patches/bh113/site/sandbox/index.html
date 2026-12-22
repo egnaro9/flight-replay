@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascent Physics Sandbox &amp; Flight Envelope Detector - Flight Replay</title>
+<meta name="description" content="Educational 2-stage RK4 rocket ascent sandbox overlaid against public webcast-read and NASA flight-report telemetry, plus an empirical family profile deviation checker. Not SpaceX data.">
+<link rel="canonical" href="https://flightreplay.org/sandbox/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flight Replay">
+<meta property="og:title" content="Ascent Physics Sandbox &amp; Flight Envelope Detector - Flight Replay">
+<meta property="og:description" content="Interactive educational 2-stage RK4 ascent simulator and public webcast profile deviation checker.">
+<meta property="og:url" content="https://flightreplay.org/sandbox/">
+<meta property="og:image" content="https://flightreplay.org/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root {
+  --bg: #04060b; --panel: #0a101d; --panel2: #0f1728; --ink: #e6eefb; --dim: #8fa0bc; --faint: #63738e;
+  --line: rgba(150, 185, 255, 0.16); --accent: #54c7ff; --warm: #ffa63d; --ok: #5be0a5; --warn: #ff7b72;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.16em; font-size: 13px; color: var(--ink); }
+.brand span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 600 12px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--panel2); border-color: rgba(150, 185, 255, 0.42); text-decoration: none; }
+.btn.primary { background: rgba(84, 199, 255, 0.14); border-color: var(--accent); color: var(--accent); }
+.btn.warm { background: rgba(255, 166, 61, 0.14); border-color: var(--warm); color: #ffd49c; }
+.btn.active { background: rgba(84, 199, 255, 0.22); border-color: var(--accent); color: #ffffff; }
+.hero { margin: 24px 0 16px; }
+.kicker { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font: 700 10px/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; background: var(--accent); color: #03131d; white-space: nowrap; }
+.badge.modelled { background: rgba(255, 166, 61, 0.18); color: #ffd49c; border: 1px solid rgba(255, 166, 61, 0.45); }
+.badge.read { background: rgba(91, 224, 165, 0.16); color: var(--ok); border: 1px solid rgba(91, 224, 165, 0.35); }
+.badge.muted { background: rgba(150, 185, 255, 0.12); color: var(--dim); border: 1px solid var(--line); }
+.badge.warn { background: rgba(255, 123, 114, 0.16); color: #ff9c95; border: 1px solid rgba(255, 123, 114, 0.4); }
+h1 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 34px); line-height: 1.18; font-weight: 700; }
+h2 { margin: 26px 0 10px; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.sub { color: var(--dim); margin: 0 0 12px; max-width: 82ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.tab-btn { padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--dim); font: 700 12px/1.1 var(--sans); letter-spacing: 0.09em; text-transform: uppercase; cursor: pointer; }
+.tab-btn:hover { background: var(--panel2); color: var(--ink); }
+.tab-btn.on { background: rgba(84, 199, 255, 0.16); border-color: var(--accent); color: var(--ink); }
+.section-banner { background: rgba(255, 166, 61, 0.08); border: 1px solid rgba(255, 166, 61, 0.35); border-radius: 9px; padding: 11px 14px; margin: 0 0 16px; font-size: 13px; color: #ffdba8; }
+.section-banner strong { color: #ffbe66; letter-spacing: 0.04em; }
+.section-banner.env { background: rgba(84, 199, 255, 0.08); border-color: rgba(84, 199, 255, 0.35); color: #cdeeff; }
+.section-banner.env strong { color: var(--accent); }
+.controls-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.top-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
+.field label { display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.field select { width: 100%; padding: 9px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: 500 14px/1.3 var(--sans); min-width: 0; }
+.sliders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.slider-box { background: var(--panel2); border: 1px solid rgba(150, 185, 255, 0.12); border-radius: 8px; padding: 10px 12px; }
+.slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--dim); }
+.slider-head b { font-family: var(--mono); color: var(--ink); font-size: 13px; white-space: nowrap; }
+.slider-box input[type="range"] { width: 100%; accent-color: var(--warm); cursor: pointer; margin: 2px 0; }
+.slider-range { display: flex; justify-content: space-between; font: 500 10.5px/1 var(--mono); color: var(--faint); margin-top: 2px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 0; color: var(--dim); font-size: 13px; }
+.toggles label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.metrics-wrap { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; margin: 14px 0; }
+.metric-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.metric-card h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--dim); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.stat { background: var(--panel2); border: 1px solid rgba(150, 185, 255, 0.12); border-radius: 7px; padding: 9px 10px; min-width: 0; }
+.stat .lbl { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.stat .val { font: 700 16px/1.25 var(--mono); color: var(--ink); margin-top: 3px; }
+.stat .val.ok { color: var(--ok); }
+.stat .val.warn { color: var(--warn); }
+.stat .val.warm { color: var(--warm); }
+.stat .note { font-size: 11px; color: var(--faint); margin-top: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 8px; font-size: 12.5px; color: var(--dim); }
+.legend .item { display: inline-flex; align-items: center; gap: 7px; }
+.legend svg { flex: none; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 6px; min-width: 0; }
+.chart h3 { margin: 2px 4px 4px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.chart h3 small { color: var(--faint); font-weight: 500; letter-spacing: 0.04em; text-transform: none; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.readout { min-height: 3.1em; margin: 6px 4px 2px; font: 500 11.5px/1.45 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+.readout b { color: var(--ink); }
+.env-controls { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 12px; align-items: end; }
+.flags-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.flag-card { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; min-width: 0; }
+.flag-card.elevated { border-color: rgba(255, 166, 61, 0.45); background: rgba(255, 166, 61, 0.05); }
+.flag-card.nominal { border-color: rgba(91, 224, 165, 0.3); }
+.flag-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.flag-title { font-weight: 700; font-size: 13.5px; color: var(--ink); }
+.flag-body { font-size: 13px; color: var(--dim); margin: 0; }
+.flag-meta { font: 500 11.5px/1.4 var(--mono); color: var(--ink); margin-top: 6px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: var(--dim); font-size: 13px; margin-top: 14px; }
+.panel strong { color: var(--ink); }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-top: 24px; color: var(--dim); font-size: 13px; }
+.box strong { color: var(--ink); }
+.hidden { display: none !important; }
+.status { color: var(--warm); font-size: 13px; min-height: 1.2em; margin: 6px 0; }
+code { font-family: var(--mono); font-size: 12px; color: var(--ink); background: rgba(150, 185, 255, 0.07); padding: 1px 5px; border-radius: 4px; }
+footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+@media (max-width: 900px) {
+  .metrics-wrap { grid-template-columns: 1fr; }
+  .charts { grid-template-columns: 1fr; }
+  .flags-list { grid-template-columns: 1fr; }
+  .top-controls { grid-template-columns: 1fr; }
+  .env-controls { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 16px 12px 48px; }
+  .btn { padding: 8px 10px; font-size: 11px; }
+  .tab-btn { flex: 1 1 100%; text-align: center; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span></span>FLIGHT REPLAY</a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a class="btn" href="/">Replay</a>
+      <a class="btn" href="/flights/">Catalog</a>
+      <a class="btn" href="/compare/">Compare</a>
+      <a class="btn primary" href="/sandbox/">Sandbox</a>
+      <a class="btn" href="/sim/">Sim</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">
+      <span class="badge">STUDY LAB</span>
+      <span class="badge modelled">MODELLED RK4 SANDBOX</span>
+      <span class="badge read">WEBCAST PROFILE CHECK</span>
+    </div>
+    <h1>Ascent Physics Sandbox &amp; Envelope Detector</h1>
+    <p class="sub">Experiment with a 2-stage RK4 gravity-turn simulator overlaid against public webcast-read and NASA flight-report telemetry, or inspect how any verified launch departs from its vehicle family envelope. Flight Replay reads public webcast overlays, is not SpaceX data, and is not affiliated with or endorsed by SpaceX.</p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Sandbox tools">
+    <button type="button" class="tab-btn on" id="tab-btn-sandbox" role="tab" aria-selected="true" aria-controls="panel-sandbox">1. Educational 2-Stage Ascent Sandbox</button>
+    <button type="button" class="tab-btn" id="tab-btn-envelope" role="tab" aria-selected="false" aria-controls="panel-envelope">2. Off-Nominal Flight Envelope Detector</button>
+  </div>
+
+  <div class="status" id="status" role="status"></div>
+
+  <section id="panel-sandbox" role="tabpanel" aria-labelledby="tab-btn-sandbox">
+    <div class="section-banner">
+      <strong>MODELLED EDUCATIONAL SANDBOX (NOT SPACEX DATA):</strong> The solid orange curves below come from a simplified 2D spherical-Earth RK4 physics model using approximate public-domain educational parameters. They are overlaid against verified public webcast OCR reads (cyan/green) so students can see how thrust-to-weight, pitch-over angle, staging time, and drag affect gravity loss, Max Q, and orbit insertion.
+    </div>
+
+    <div class="controls-panel">
+      <div class="top-controls">
+        <div class="field">
+          <label for="sb-preset">Vehicle Preset (approximate educational parameters)</label>
+          <select id="sb-preset">
+            <option value="starship">Starship-class (educational preset)</option>
+            <option value="falcon9">Falcon 9-class (educational preset)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sb-overlay">Flight Telemetry Overlay (webcast reads &amp; NASA flight reports)</label>
+          <select id="sb-overlay"></select>
+        </div>
+        <button type="button" class="btn warm" id="sb-reset">Reset Preset</button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-box">
+          <div class="slider-head"><span>Liftoff TWR</span><b id="val-twr">1.42</b></div>
+          <input type="range" id="sl-twr" min="1.10" max="1.90" step="0.01" value="1.42" aria-label="Liftoff Thrust to Weight Ratio">
+          <div class="slider-range"><span>1.10</span><span>1.90</span></div>
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>Pitch-over kick angle</span><b id="val-kick-deg">9.0 deg</b></div>
+          <input type="range" id="sl-kick-deg" min="1.0" max="18.0" step="0.5" value="9.0" aria-label="Pitch over kick angle in degrees">
+          <div class="slider-range"><span>1.0 deg</span><span>18.0 deg</span></div>
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>Pitch-over start time</span><b id="val-kick-t">16 s</b></div>
+          <input type="range" id="sl-kick-t" min="5" max="40" step="1" value="16" aria-label="Pitch over start time in seconds">
+          <div class="slider-range"><span>T+5 s</span><span>T+40 s</span></div>
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>Stage 1 MECO / staging</span><b id="val-meco">142 s</b></div>
+          <input type="range" id="sl-meco" min="100" max="200" step="1" value="142" aria-label="Stage 1 MECO staging time in seconds">
+          <div class="slider-range"><span>T+100 s</span><span>T+200 s</span></div>
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>Drag coefficient (Cd)</span><b id="val-cd">0.40</b></div>
+          <input type="range" id="sl-cd" min="0.10" max="1.00" step="0.05" value="0.40" aria-label="Aerodynamic drag coefficient">
+          <div class="slider-range"><span>0.10</span><span>1.00</span></div>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label><input type="checkbox" id="sb-tainted"> Include tainted or modelled webcast overlay samples</label>
+      </div>
+    </div>
+
+    <div class="metrics-wrap">
+      <div class="metric-card">
+        <h3><span>Simulated RK4 Metrics</span><span class="badge modelled">MODELLED</span></h3>
+        <div class="stat-grid" id="sb-sim-stats"></div>
+      </div>
+      <div class="metric-card">
+        <h3><span id="sb-ov-title">Flight Telemetry Overlay</span><span id="sb-ov-badge" class="badge read">WEBCAST READ</span></h3>
+        <div class="stat-grid" id="sb-ov-stats"></div>
+      </div>
+    </div>
+
+    <div class="legend" id="sb-legend" aria-label="Sandbox chart legend"></div>
+    <div class="charts" id="sb-charts" aria-label="Sandbox comparison charts"></div>
+
+    <div class="panel">
+      <p><strong>Physics model notes:</strong> Uses a 4th-order Runge-Kutta (RK4) integrator (<code>dt = 0.5 s</code>) over a spherical Earth (<code>R = 6371 km</code>, <code>mu = 3.986e14 m^3/s^2</code>) with U.S. Standard Atmosphere 1976 density (<code>0</code> to <code>86 km</code> plus exponential upper tail), zero wind, sea-level to vacuum Isp blending on Stage 1, a gravity turn after the initial pitch-over kick, and a simple upper-stage altitude-keeping pitch law. Earth rotation eastward velocity at the preset launch latitude is included in specific orbital energy (<code>eps = 0.5 * v_inertial^2 - mu / r</code>) and perigee calculation. This is an educational model, not a flight-certified trajectory solver or SpaceX data.</p>
+    </div>
+  </section>
+
+  <section id="panel-envelope" class="hidden" role="tabpanel" aria-labelledby="tab-btn-envelope">
+    <div class="section-banner env">
+      <strong>PUBLIC WEBCAST PROFILE DEVIATION CHECK (NOT AN INTERNAL VEHICLE FAILURE PROBABILITY):</strong> Compares clean OCR-read samples of one verified launch against the empirical min / median / max envelope of other flights in the same vehicle family. Profile departures most often reflect different target orbits, payload masses, or booster recovery modes (such as RTLS vs drone ship landing), not propulsion or avionics faults.
+    </div>
+
+    <div class="controls-panel">
+      <div class="env-controls">
+        <div class="field">
+          <label for="env-family">Vehicle Family</label>
+          <select id="env-family">
+            <option value="starship" id="opt-fam-starship">Starship</option>
+            <option value="falcon" id="opt-fam-falcon">Falcon 9</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="env-stage">Stage Track</label>
+          <select id="env-stage"></select>
+        </div>
+        <div class="field">
+          <label for="env-flight">Selected Flight</label>
+          <select id="env-flight"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend" id="env-legend" aria-label="Envelope chart legend"></div>
+    <div class="charts" id="env-charts" aria-label="Family envelope charts"></div>
+
+    <h2>Profile Deviation Flags</h2>
+    <p class="sub">Quantitative comparison of the selected flight against the empirical family median and min-max range using clean (<code>read</code>, non-tainted) webcast samples only. These are profile differences from public webcast reads (often caused by different target orbits or payloads), not internal failure probabilities.</p>
+    <div class="flags-list" id="env-flags"></div>
+  </section>
+
+  <div class="box">
+    <strong>Disclaimer &amp; Credits:</strong> Independent open-telemetry project, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA. Inspired by shahar603's SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.</div>
+
+  <footer class="foot">
+    <span>Flight Replay by Erik Hill</span>
+    <span><a href="/">3D App</a> | <a href="/flights/">All Flights</a> | <a href="/compare/">Compare</a> | <a href="/llms.txt">llms.txt</a> | <a href="https://github.com/egnaro9/flight-replay" rel="noopener">GitHub</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var R_E = 6371000;
+  var MU = 3.986004418e14;
+  var G0 = 9.80665;
+  var OMEGA_E = 7.2921159e-5;
+
+  var PRESETS = {
+    starship: {
+      label: 'Starship-class (educational preset)',
+      defaultOverlay: 'ss15',
+      m0: 5000000, m1Dry: 300000, m1Prop: 3350000, m2Dry: 150000, m2Prop: 1200000,
+      twr: 1.42, isp1Sl: 327, isp1Vac: 350, t2Vac: 13800000, isp2Vac: 378,
+      area: 63.6, cd: 0.40, kickDeg: 9.0, kickTime: 16, mecoTime: 142, coastTime: 2,
+      maxG: 3.2, latDeg: 26.0, azDeg: 97, maxSimT: 600
+    },
+    falcon9: {
+      label: 'Falcon 9-class (educational preset)',
+      defaultOverlay: 'f9b',
+      m0: 549000, m1Dry: 28000, m1Prop: 405000, m2Dry: 20000, m2Prop: 96000,
+      twr: 1.38, isp1Sl: 282, isp1Vac: 311, t2Vac: 934000, isp2Vac: 348,
+      area: 10.75, cd: 0.35, kickDeg: 7.5, kickTime: 14, mecoTime: 150, coastTime: 5,
+      maxG: 3.8, latDeg: 28.5, azDeg: 90, maxSimT: 560
+    }
+  };
+
+  var METRICS = [
+    { key: 'alt_km', title: 'Altitude', unit: 'km', digits: 1 },
+    { key: 'speed_kmh', title: 'Speed', unit: 'km/h', digits: 0 },
+    { key: 'proper_g', title: 'Proper G', unit: 'g', digits: 2 },
+    { key: 'q_kpa', title: 'Dynamic pressure q', unit: 'kPa', digits: 1 }
+  ];
+
+  var FAMILY_STAGES = {
+    starship: [
+      { key: 'ship', label: 'Ship (Upper Stage, ascent through SECO)' },
+      { key: 'booster', label: 'Booster (Stage 1, liftoff through hot staging)' }
+    ],
+    falcon: [
+      { key: 'stage1', label: 'Stage 1 (Booster)' },
+      { key: 'stage2', label: 'Stage 2 (Upper Stage, 3 flights with Stage 2 reads)' }
+    ]
+  };
+
+  var state = {
+    tab: 'sandbox',
+    index: [],
+    flights: {},
+    presetKey: 'starship',
+    overlayKey: 'ss15',
+    includeTainted: false,
+    sbCursorT: null,
+    simResult: null,
+    envFamily: 'starship',
+    envStage: 'ship',
+    envFlight: 'ss14',
+    envCursorT: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function roundHalfUp(v, d) { var p = Math.pow(10, d || 0); return Math.round((v + (v >= 0 ? 1e-9 : -1e-9)) * p) / p; }
+  function fmtNum(v, digits) {
+    if (v == null || !isFinite(v)) return '--';
+    return Number(v).toFixed(digits);
+  }
+  function fmtT(sec) {
+    if (sec == null || !isFinite(sec)) return '--';
+    var neg = sec < 0;
+    var s = Math.round(Math.abs(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return 'T' + (neg ? '-' : '+') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function rhoUssa76(h) {
+    if (h < 0) h = 0;
+    if (h >= 150000) return 0;
+    if (h > 86000) return 6.958e-6 * Math.exp(-(h - 86000) / 5800);
+    var layers = [
+      [0, 1.225, 288.15, -0.0065],
+      [11000, 0.363918, 216.65, 0.0],
+      [20000, 0.088035, 216.65, 0.001],
+      [32000, 0.013225, 228.65, 0.0028],
+      [47000, 0.0014275, 270.65, 0.0],
+      [51000, 0.0008616, 270.65, -0.0028],
+      [71000, 0.0000642, 214.65, -0.002]
+    ];
+    var idx = 0;
+    for (var i = layers.length - 1; i >= 0; i--) {
+      if (h >= layers[i][0]) { idx = i; break; }
+    }
+    var L = layers[idx][3], Tb = layers[idx][2], rhob = layers[idx][1], dh = h - layers[idx][0];
+    var Rspec = 287.05287;
+    if (Math.abs(L) < 1e-10) return rhob * Math.exp(-G0 * dh / (Rspec * Tb));
+    var T = Tb + L * dh;
+    return rhob * Math.pow(T / Tb, -(G0 / (Rspec * L) + 1));
+  }
+
+  function runAscentSim(params) {
+    var dt = 0.5;
+    var T1sl = params.twr * params.m0 * G0;
+    var T1vac = T1sl * (params.isp1Vac / params.isp1Sl);
+    var r = R_E, th = 0, vr = 0, vt = 0, m = params.m0;
+    var stage = 1, sepDone = false;
+    var s1PropLeft = params.m1Prop, s2PropLeft = params.m2Prop;
+    var dvGrav = 0, dvDrag = 0, maxQ = 0, maxQT = 0, peakG = 0, peakGT = 0;
+    var vRot = OMEGA_E * R_E * Math.cos(params.latDeg * Math.PI / 180) * Math.sin(params.azDeg * Math.PI / 180);
+    var series = { t: [], alt_km: [], speed_kmh: [], proper_g: [], q_kpa: [] };
+    var mecoSpeed = null, mecoAlt = null, secoT = params.maxSimT;
+
+    function deriv(t, st) {
+      var rr = st[0], vrr = st[2], vtt = st[3], mm = st[4];
+      var h = Math.max(0, rr - R_E);
+      var rho = rhoUssa76(h);
+      var pRatio = Math.min(1, rho / 1.225);
+      var v = Math.hypot(vrr, vtt);
+      var g = MU / (rr * rr);
+
+      var thrust = 0, mdot = 0;
+      if (stage === 1 && t < params.mecoTime && s1PropLeft > 0) {
+        var isp = params.isp1Vac - (params.isp1Vac - params.isp1Sl) * pRatio;
+        var Tnom = T1vac - (T1vac - T1sl) * pRatio;
+        thrust = Math.min(Tnom, params.maxG * G0 * mm);
+        mdot = thrust / (isp * G0);
+      } else if (stage === 2 && t >= params.mecoTime + params.coastTime && s2PropLeft > 0) {
+        thrust = Math.min(params.t2Vac, params.maxG * G0 * mm);
+        mdot = thrust / (params.isp2Vac * G0);
+      }
+
+      var pitch = Math.PI / 2;
+      var kickRad = params.kickDeg * Math.PI / 180;
+      if (t < params.kickTime) {
+        pitch = Math.PI / 2;
+      } else if (t < params.kickTime + 8) {
+        pitch = Math.PI / 2 - kickRad * ((t - params.kickTime) / 8);
+      } else if (stage === 1) {
+        var gamma1 = v > 15 ? Math.atan2(vrr, vtt) : (Math.PI / 2 - kickRad);
+        pitch = Math.max(0.15, Math.min(Math.PI / 2 - kickRad * 0.4, gamma1));
+      } else {
+        var hTarget = 185000;
+        var altErr = (hTarget - h) / 60000;
+        var targetVr = Math.max(-50, Math.min(450, altErr * 260));
+        var pitchCmdDeg = Math.max(-8, Math.min(28, 6 + (targetVr - vrr) * 0.045));
+        var t2 = Math.max(0, t - (params.mecoTime + params.coastTime));
+        var gamma2 = v > 15 ? Math.atan2(vrr, vtt) : 0.3;
+        var blend = Math.min(1, t2 / 45);
+        pitch = gamma2 * (1 - blend) + (pitchCmdDeg * Math.PI / 180) * blend;
+      }
+
+      var drag = 0.5 * rho * v * v * params.cd * params.area;
+      var aDragR = v > 0.1 ? -(drag / mm) * (vrr / v) : 0;
+      var aDragT = v > 0.1 ? -(drag / mm) * (vtt / v) : 0;
+      var aThrR = (thrust / mm) * Math.sin(pitch);
+      var aThrT = (thrust / mm) * Math.cos(pitch);
+      return {
+        d: [vrr, vtt / rr, aThrR + aDragR - g + (vtt * vtt) / rr, aThrT + aDragT - (vrr * vtt) / rr, -mdot],
+        thrust: thrust, drag: drag, g: g, rho: rho, v: v, aThrR: aThrR, aThrT: aThrT, aDragR: aDragR, aDragT: aDragT
+      };
+    }
+
+    for (var step = 0; step <= Math.round(params.maxSimT / dt); step++) {
+      var t = step * dt;
+      if (stage === 1 && (t >= params.mecoTime || s1PropLeft <= 0)) {
+        if (!sepDone) {
+          mecoSpeed = Math.hypot(vr, vt) * 3.6;
+          mecoAlt = (r - R_E) / 1000;
+          stage = 2; sepDone = true;
+          m = params.m2Dry + params.m2Prop;
+        }
+      }
+      var cur = deriv(t, [r, th, vr, vt, m]);
+      var hKm = Math.max(0, (r - R_E) / 1000);
+      var vKmh = cur.v * 3.6;
+      var qKpa = 0.5 * cur.rho * cur.v * cur.v / 1000;
+      var propG = Math.hypot(cur.aThrR + cur.aDragR, cur.aThrT + cur.aDragT) / G0;
+
+      if (step % 2 === 0) {
+        series.t.push(Math.round(t));
+        series.alt_km.push(hKm);
+        series.speed_kmh.push(vKmh);
+        series.proper_g.push(propG);
+        series.q_kpa.push(qKpa);
+      }
+
+      if (qKpa > maxQ) { maxQ = qKpa; maxQT = t; }
+      if (propG > peakG) { peakG = propG; peakGT = t; }
+      if (cur.thrust > 0) {
+        var gm = cur.v > 1 ? Math.atan2(vr, vt) : Math.PI / 2;
+        dvGrav += cur.g * Math.sin(gm) * dt;
+        dvDrag += (cur.drag / m) * dt;
+      }
+
+      var vInertNow = Math.hypot(vr, vt + vRot);
+      if (stage === 2 && (s2PropLeft <= 0 || (vInertNow >= 7840 && (r - R_E) >= 150000))) {
+        secoT = t;
+        break;
+      }
+
+      var y0 = [r, th, vr, vt, m];
+      var k1 = cur.d;
+      var k2 = deriv(t + 0.5 * dt, [y0[0] + 0.5 * dt * k1[0], y0[1] + 0.5 * dt * k1[1], y0[2] + 0.5 * dt * k1[2], y0[3] + 0.5 * dt * k1[3], y0[4] + 0.5 * dt * k1[4]]).d;
+      var k3 = deriv(t + 0.5 * dt, [y0[0] + 0.5 * dt * k2[0], y0[1] + 0.5 * dt * k2[1], y0[2] + 0.5 * dt * k2[2], y0[3] + 0.5 * dt * k2[3], y0[4] + 0.5 * dt * k2[4]]).d;
+      var k4 = deriv(t + dt, [y0[0] + dt * k3[0], y0[1] + dt * k3[1], y0[2] + dt * k3[2], y0[3] + dt * k3[3], y0[4] + dt * k3[4]]).d;
+
+      r += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      th += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      vr += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+      vt += (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+      var dmStep = (dt / 6) * (k1[4] + 2 * k2[4] + 2 * k3[4] + k4[4]);
+      m += dmStep;
+      if (stage === 1) s1PropLeft += dmStep;
+      else if (t >= params.mecoTime + params.coastTime) s2PropLeft += dmStep;
+
+      if (r < R_E) {
+        r = R_E;
+        secoT = t;
+        break;
+      }
+    }
+
+    var vInert = Math.hypot(vr, vt + vRot);
+    var eps = 0.5 * vInert * vInert - MU / r;
+    var hAng = r * (vt + vRot);
+    var perigeeKm = -6371;
+    var orbitStatus = 'Suborbital';
+    var orbitClass = 'warn';
+    if (eps >= 0) {
+      orbitStatus = 'Escape / Hyperbolic';
+      orbitClass = 'ok';
+      perigeeKm = (r - R_E) / 1000;
+    } else {
+      var sma = -MU / (2 * eps);
+      var ecc = Math.sqrt(Math.max(0, 1 + (2 * eps * hAng * hAng) / (MU * MU)));
+      perigeeKm = (sma * (1 - ecc) - R_E) / 1000;
+      if (perigeeKm >= 100) {
+        orbitStatus = 'Orbital';
+        orbitClass = 'ok';
+      } else if (perigeeKm >= 0 && (r - R_E) / 1000 >= 130) {
+        orbitStatus = 'Near-orbital';
+        orbitClass = 'warm';
+      } else {
+        orbitStatus = 'Suborbital';
+        orbitClass = 'warn';
+      }
+    }
+
+    return {
+      series: series,
+      maxQ: maxQ, maxQT: maxQT,
+      peakG: peakG, peakGT: peakGT,
+      dvGrav: dvGrav, dvDrag: dvDrag,
+      epsMJ: eps / 1e6,
+      perigeeKm: perigeeKm,
+      orbitStatus: orbitStatus,
+      orbitClass: orbitClass,
+      finalAltKm: Math.max(0, (r - R_E) / 1000),
+      finalSpeedKmh: Math.hypot(vr, vt) * 3.6,
+      mecoSpeed: mecoSpeed,
+      mecoAlt: mecoAlt,
+      secoT: secoT
+    };
+  }
+
+  function isCleanPoint(v, i, includeTainted) {
+    if (!v || !v.t || i < 0 || i >= v.t.length) return false;
+    if (v.alt_km[i] == null || v.speed_kmh[i] == null) return false;
+    if (includeTainted) return true;
+    var as = v.alt_status ? v.alt_status[i] : 'read';
+    var ss = v.speed_status ? v.speed_status[i] : 'read';
+    return as === 'read' && ss === 'read';
+  }
+
+  function extractTrack(v, key, includeTainted, maxT) {
+    var pts = [];
+    if (!v || !v.t || !v[key]) return pts;
+    for (var i = 0; i < v.t.length; i++) {
+      var t = v.t[i];
+      if (t < 0 || (maxT != null && t > maxT)) continue;
+      var val = v[key][i];
+      if (val == null || !isFinite(val) || !isCleanPoint(v, i, includeTainted)) {
+        pts.push(null);
+      } else {
+        pts.push({ t: t, v: val });
+      }
+    }
+    return pts;
+  }
+
+  function sampleAtT(arrT, arrV, tQuery) {
+    if (!arrT || !arrT.length) return null;
+    var bestIdx = -1, bestDist = 3;
+    for (var i = 0; i < arrT.length; i++) {
+      var d = Math.abs(arrT[i] - tQuery);
+      if (d < bestDist && arrV[i] != null && isFinite(arrV[i])) {
+        bestDist = d; bestIdx = i;
+      }
+    }
+    return bestIdx >= 0 ? arrV[bestIdx] : null;
+  }
+
+  function buildPolylineSegments(pts, xOf, yOf) {
+    var paths = [];
+    var cur = [];
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (!p) {
+        if (cur.length >= 2) paths.push(cur);
+        cur = [];
+      } else {
+        if (cur.length && (p.t - cur[cur.length - 1].t) > 6) {
+          if (cur.length >= 2) paths.push(cur);
+          cur = [];
+        }
+        cur.push(p);
+      }
+    }
+    if (cur.length >= 2) paths.push(cur);
+    return paths.map(function (seg) {
+      return seg.map(function (p, idx) {
+        return (idx === 0 ? 'M' : 'L') + xOf(p.t).toFixed(1) + ',' + yOf(p.v).toFixed(1);
+      }).join(' ');
+    }).join(' ');
+  }
+
+  function niceTicks(maxVal, count) {
+    if (!isFinite(maxVal) || maxVal <= 0) return [0, 1];
+    var rough = maxVal / count;
+    var pow = Math.pow(10, Math.floor(Math.log10(rough)));
+    var norm = rough / pow;
+    var step = norm <= 1.5 ? 1 : norm <= 3 ? 2 : norm <= 7 ? 5 : 10;
+    step *= pow;
+    var ticks = [];
+    for (var v = 0; v <= maxVal + step * 0.01; v += step) ticks.push(v);
+    return ticks;
+  }
+
+  function renderSvgAxes(W, H, pad, tMax, yMax, yDigits) {
+    var plotW = W - pad.l - pad.r;
+    var plotH = H - pad.t - pad.b;
+    function xOf(t) { return pad.l + (t / tMax) * plotW; }
+    function yOf(v) { return pad.t + plotH - (Math.max(0, v) / yMax) * plotH; }
+
+    var yTicks = niceTicks(yMax, 4);
+    var tTicks = niceTicks(tMax, 5);
+    var out = [];
+    for (var i = 0; i < yTicks.length; i++) {
+      var yv = yTicks[i];
+      if (yv > yMax * 1.001) continue;
+      var yy = yOf(yv);
+      out.push('<line x1="' + pad.l + '" y1="' + yy.toFixed(1) + '" x2="' + (W - pad.r) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(150,185,255,0.12)" stroke-width="1"/>');
+      var lbl = yv >= 1000 ? (yv / 1000).toFixed(yv % 1000 === 0 ? 0 : 1) + 'k' : yv.toFixed(yDigits === 0 ? 0 : Math.min(1, yDigits));
+      out.push('<text x="' + (pad.l - 6) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" fill="#7f93b2" font-size="10.5" font-family="var(--mono)">' + lbl + '</text>');
+    }
+    for (var j = 0; j < tTicks.length; j++) {
+      var tv = tTicks[j];
+      if (tv > tMax * 1.001) continue;
+      var xx = xOf(tv);
+      out.push('<line x1="' + xx.toFixed(1) + '" y1="' + pad.t + '" x2="' + xx.toFixed(1) + '" y2="' + (H - pad.b) + '" stroke="rgba(150,185,255,0.08)" stroke-width="1"/>');
+      out.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#7f93b2" font-size="10.5" font-family="var(--mono)">T+' + Math.round(tv) + 's</text>');
+    }
+    return { svg: out.join(''), xOf: xOf, yOf: yOf, plotW: plotW, plotH: plotH };
+  }
+
+  function loadFlight(name) {
+    if (state.flights[name]) return Promise.resolve(state.flights[name]);
+    return fetch('/data/' + encodeURIComponent(name) + '.json').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + name);
+      return r.json();
+    }).then(function (data) {
+      state.flights[name] = data;
+      return data;
+    });
+  }
+
+  function getSliderParams() {
+    var base = PRESETS[state.presetKey];
+    return {
+      label: base.label,
+      m0: base.m0, m1Dry: base.m1Dry, m1Prop: base.m1Prop, m2Dry: base.m2Dry, m2Prop: base.m2Prop,
+      isp1Sl: base.isp1Sl, isp1Vac: base.isp1Vac, t2Vac: base.t2Vac, isp2Vac: base.isp2Vac,
+      area: base.area, coastTime: base.coastTime, maxG: base.maxG,
+      latDeg: base.latDeg, azDeg: base.azDeg, maxSimT: base.maxSimT,
+      twr: parseFloat($('sl-twr').value),
+      kickDeg: parseFloat($('sl-kick-deg').value),
+      kickTime: parseFloat($('sl-kick-t').value),
+      mecoTime: parseFloat($('sl-meco').value),
+      cd: parseFloat($('sl-cd').value)
+    };
+  }
+
+  function syncSlidersToPreset(key) {
+    var p = PRESETS[key];
+    $('sl-twr').value = p.twr;
+    $('sl-kick-deg').value = p.kickDeg;
+    $('sl-kick-t').value = p.kickTime;
+    $('sl-meco').value = p.mecoTime;
+    $('sl-cd').value = p.cd;
+    updateSliderLabels();
+  }
+
+  function updateSliderLabels() {
+    $('val-twr').textContent = parseFloat($('sl-twr').value).toFixed(2);
+    $('val-kick-deg').textContent = parseFloat($('sl-kick-deg').value).toFixed(1) + ' deg';
+    $('val-kick-t').textContent = 'T+' + Math.round(parseFloat($('sl-kick-t').value)) + ' s';
+    $('val-meco').textContent = 'T+' + Math.round(parseFloat($('sl-meco').value)) + ' s';
+    $('val-cd').textContent = parseFloat($('sl-cd').value).toFixed(2);
+  }
+
+  function summarizeOverlayFlight(flight) {
+    var out = { maxQ: null, maxQT: null, peakSpeed: null, peakAlt: null, peakG: null, mecoSpeed: null, mecoBound: false, apogeeBound: false, isNasa: false };
+    if (!flight) return out;
+    out.isNasa = !!(flight.meta && (flight.meta.data_source_type === 'nasa_flight_report' || flight.meta.name === 'apollo11' || flight.meta.name === 'artemis1'));
+    var evs = flight.events || [];
+    for (var i = 0; i < evs.length; i++) {
+      if (evs[i].key === 'max_q' && evs[i].value != null) { out.maxQ = evs[i].value; out.maxQT = evs[i].t; }
+      if (evs[i].key === 'meco' && evs[i].value != null) {
+        out.mecoSpeed = evs[i].value;
+        out.mecoBound = (evs[i].bound === 'lower' || String(evs[i].tag || '').toLowerCase().indexOf('bound') >= 0);
+      }
+      if (evs[i].key === 'apogee') {
+        out.apogeeBound = (evs[i].bound === 'lower' || String(evs[i].tag || '').toLowerCase().indexOf('bound') >= 0);
+      }
+    }
+    var vehicles = flight.vehicles || {};
+    Object.keys(vehicles).forEach(function (vk) {
+      var v = vehicles[vk];
+      for (var j = 0; j < v.t.length; j++) {
+        if (!out.isNasa && !isCleanPoint(v, j, state.includeTainted)) continue;
+        if (v.speed_kmh && v.speed_kmh[j] != null && (out.peakSpeed == null || v.speed_kmh[j] > out.peakSpeed)) out.peakSpeed = v.speed_kmh[j];
+        if (v.alt_km && v.alt_km[j] != null && (out.peakAlt == null || v.alt_km[j] > out.peakAlt)) out.peakAlt = v.alt_km[j];
+        if (v.proper_g && v.proper_g[j] != null && (out.peakG == null || v.proper_g[j] > out.peakG)) out.peakG = v.proper_g[j];
+      }
+    });
+    return out;
+  }
+
+  function renderSandbox() {
+    updateSliderLabels();
+    var params = getSliderParams();
+    var sim = runAscentSim(params);
+    state.simResult = sim;
+    var ov = state.flights[state.overlayKey];
+    var ovStats = summarizeOverlayFlight(ov);
+
+    $('sb-sim-stats').innerHTML = [
+      '<div class="stat"><div class="lbl">Orbit Status</div><div class="val ' + sim.orbitClass + '">' + esc(sim.orbitStatus) + '</div><div class="note">Perigee ' + fmtNum(sim.perigeeKm, 0) + ' km</div></div>',
+      '<div class="stat"><div class="lbl">Simulated Max Q</div><div class="val">' + fmtNum(sim.maxQ, 1) + ' kPa</div><div class="note">at ' + fmtT(sim.maxQT) + '</div></div>',
+      '<div class="stat"><div class="lbl">Peak Proper G</div><div class="val">' + fmtNum(sim.peakG, 2) + ' g</div><div class="note">at ' + fmtT(sim.peakGT) + '</div></div>',
+      '<div class="stat"><div class="lbl">Gravity Loss</div><div class="val">' + fmtNum(sim.dvGrav, 0) + ' m/s</div><div class="note">Integrated thrusting</div></div>',
+      '<div class="stat"><div class="lbl">Drag Loss</div><div class="val">' + fmtNum(sim.dvDrag, 0) + ' m/s</div><div class="note">USSA76 zero-wind</div></div>',
+      '<div class="stat"><div class="lbl">Orbital Energy</div><div class="val">' + fmtNum(sim.epsMJ, 2) + ' MJ/kg</div><div class="note">SECO ' + fmtT(sim.secoT) + '</div></div>'
+    ].join('');
+
+    $('sb-ov-title').textContent = ov ? (ov.meta.title + ' (Overlay)') : 'Flight Telemetry Overlay';
+    var ovBadge = $('sb-ov-badge');
+    if (ovBadge) ovBadge.textContent = ovStats.isNasa ? 'NASA FLIGHT REPORT' : 'WEBCAST READ';
+    var mecoPrefix = ovStats.mecoBound ? '&gt;= ' : '';
+    var altPrefix = ovStats.apogeeBound ? '&gt;= ' : '';
+    var srcLabel = ovStats.isNasa ? 'NASA flight report' : 'Webcast read';
+    $('sb-ov-stats').innerHTML = [
+      '<div class="stat"><div class="lbl">Derived Max Q</div><div class="val">' + (ovStats.maxQ != null ? Math.round(roundHalfUp(ovStats.maxQ, 0)) + ' kPa' : '--') + '</div><div class="note">' + (ovStats.maxQT != null ? 'at ' + fmtT(ovStats.maxQT) + ' (std atmo, no wind)' : 'Not reported') + '</div></div>',
+      '<div class="stat"><div class="lbl">Derived Peak G</div><div class="val">' + (ovStats.peakG != null ? fmtNum(ovStats.peakG, 2) + ' g' : '--') + '</div><div class="note">Derived from speed &amp; altitude</div></div>',
+      '<div class="stat"><div class="lbl">Read Peak Speed</div><div class="val">' + (ovStats.peakSpeed != null ? Math.round(ovStats.peakSpeed) + ' km/h' : '--') + '</div><div class="note">' + (ovStats.mecoSpeed != null ? 'MECO ' + mecoPrefix + Math.round(ovStats.mecoSpeed) + ' km/h' : 'Max read track') + '</div></div>',
+      '<div class="stat"><div class="lbl">' + (ovStats.apogeeBound ? 'Last Altitude Read' : 'Read Peak Alt') + '</div><div class="val">' + (ovStats.peakAlt != null ? altPrefix + fmtNum(ovStats.peakAlt, 1) + ' km' : '--') + '</div><div class="note">' + srcLabel + '</div></div>'
+    ].join('');
+
+    $('sb-legend').innerHTML =
+      '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#ffa63d" stroke-width="2.6"/></svg>Modelled RK4 Sandbox (not provider data)</span>' +
+      '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#54c7ff" stroke-width="2.2" stroke-dasharray="5 3"/></svg>' + srcLabel + ': Stage 1 / Booster</span>' +
+      '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#5be0a5" stroke-width="2.2" stroke-dasharray="3 3"/></svg>' + srcLabel + ': Stage 2 / Ship</span>';
+
+    var tMax = Math.max(sim.secoT, 540);
+    var vehicles = ov ? (ov.vehicles || {}) : {};
+    var vKeys = Object.keys(vehicles);
+    var lowerV = vehicles.booster || vehicles.stage1 || (vKeys.length ? vehicles[vKeys[0]] : null);
+    var upperV = vehicles.ship || vehicles.stage2 || (vKeys.length > 1 ? vehicles[vKeys[1]] : null);
+
+    var html = [];
+    METRICS.forEach(function (m) {
+      var simPts = sim.series.t.map(function (t, i) { return { t: t, v: sim.series[m.key][i] }; });
+      var lowPts = extractTrack(lowerV, m.key, state.includeTainted, tMax);
+      var upPts = extractTrack(upperV, m.key, state.includeTainted, tMax);
+
+      var yMax = 0;
+      simPts.forEach(function (p) { if (p && p.v > yMax) yMax = p.v; });
+      lowPts.forEach(function (p) { if (p && p.v > yMax) yMax = p.v; });
+      upPts.forEach(function (p) { if (p && p.v > yMax) yMax = p.v; });
+      if (yMax <= 0) yMax = 10;
+      yMax *= 1.1;
+
+      var W = 540, H = 260, pad = { l: 50, r: 14, t: 14, b: 28 };
+      var ax = renderSvgAxes(W, H, pad, tMax, yMax, m.digits);
+      var pSim = buildPolylineSegments(simPts, ax.xOf, ax.yOf);
+      var pLow = buildPolylineSegments(lowPts, ax.xOf, ax.yOf);
+      var pUp = buildPolylineSegments(upPts, ax.xOf, ax.yOf);
+
+      var cursorSvg = '';
+      var readoutText = 'Hover or tap chart to compare Modelled RK4 vs Webcast Read at the same T+.';
+      if (state.sbCursorT != null && state.sbCursorT >= 0 && state.sbCursorT <= tMax) {
+        var cx = ax.xOf(state.sbCursorT);
+        cursorSvg = '<line x1="' + cx.toFixed(1) + '" y1="' + pad.t + '" x2="' + cx.toFixed(1) + '" y2="' + (H - pad.b) + '" stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-dasharray="3 3"/>';
+        var sv = sampleAtT(sim.series.t, sim.series[m.key], state.sbCursorT);
+        var lv = lowerV ? sampleAtT(lowerV.t, lowerV[m.key], state.sbCursorT) : null;
+        var uv = upperV ? sampleAtT(upperV.t, upperV[m.key], state.sbCursorT) : null;
+        readoutText = '<b>' + fmtT(state.sbCursorT) + '</b> | Modelled: <b>' + fmtNum(sv, m.digits) + ' ' + m.unit + '</b>' +
+          (lv != null ? ' | Read S1: <b>' + fmtNum(lv, m.digits) + '</b>' : '') +
+          (uv != null ? ' | Read S2: <b>' + fmtNum(uv, m.digits) + '</b>' : '');
+      }
+
+      html.push(
+        '<div class="chart">' +
+          '<h3><span>' + esc(m.title) + ' (' + esc(m.unit) + ')</span><small>Modelled RK4 vs Read</small></h3>' +
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" data-chart-group="sb" data-tmax="' + tMax + '" role="img" aria-label="' + esc(m.title) + ' sandbox vs overlay">' +
+            ax.svg +
+            (pLow ? '<path d="' + pLow + '" fill="none" stroke="#54c7ff" stroke-width="2" stroke-dasharray="5 3" opacity="0.9"/>' : '') +
+            (pUp ? '<path d="' + pUp + '" fill="none" stroke="#5be0a5" stroke-width="2" stroke-dasharray="3 3" opacity="0.9"/>' : '') +
+            (pSim ? '<path d="' + pSim + '" fill="none" stroke="#ffa63d" stroke-width="2.5"/>' : '') +
+            cursorSvg +
+          '</svg>' +
+          '<div class="readout">' + readoutText + '</div>' +
+        '</div>'
+      );
+    });
+
+    $('sb-charts').innerHTML = html.join('');
+    bindChartHover('sb-charts', 'sbCursorT', renderSandbox);
+  }
+
+  function median(arr) {
+    if (!arr.length) return null;
+    var s = arr.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  function getFamilyFlights(familyKey) {
+    return state.index.filter(function (item) { return item.family === familyKey; });
+  }
+
+  function populateEnvelopeSelectors() {
+    var stages = FAMILY_STAGES[state.envFamily] || [];
+    var stageSel = $('env-stage');
+    stageSel.innerHTML = stages.map(function (s) {
+      return '<option value="' + esc(s.key) + '">' + esc(s.label) + '</option>';
+    }).join('');
+    if (!stages.some(function (s) { return s.key === state.envStage; })) {
+      state.envStage = stages[0].key;
+    }
+    stageSel.value = state.envStage;
+
+    var famFlights = getFamilyFlights(state.envFamily);
+    var flightSel = $('env-flight');
+    flightSel.innerHTML = famFlights.map(function (f) {
+      var loaded = state.flights[f.name];
+      var hasStage = loaded && loaded.vehicles && loaded.vehicles[state.envStage];
+      var suffix = (loaded && !hasStage) ? ' (no ' + state.envStage + ' track)' : '';
+      return '<option value="' + esc(f.name) + '">' + esc(f.title + suffix) + '</option>';
+    }).join('');
+    if (!famFlights.some(function (f) { return f.name === state.envFlight; })) {
+      state.envFlight = famFlights[0].name;
+    }
+    flightSel.value = state.envFlight;
+  }
+
+  function renderEnvelope() {
+    var famItems = getFamilyFlights(state.envFamily);
+    var promises = famItems.map(function (item) { return loadFlight(item.name); });
+    Promise.all(promises).then(function () {
+      populateEnvelopeSelectors();
+      var stageKey = state.envStage;
+      var activeFlights = famItems.map(function (item) { return state.flights[item.name]; })
+        .filter(function (f) { return f && f.vehicles && f.vehicles[stageKey]; });
+
+      if (!activeFlights.length) {
+        $('env-charts').innerHTML = '<div class="panel">No clean tracks available for this stage.</div>';
+        $('env-flags').innerHTML = '';
+        return;
+      }
+
+      var selected = state.flights[state.envFlight];
+      if (!selected || !selected.vehicles || !selected.vehicles[stageKey]) {
+        selected = activeFlights[0];
+        state.envFlight = selected.meta.name;
+        $('env-flight').value = state.envFlight;
+      }
+
+      var tMax = stageKey === 'booster' ? 220 : stageKey === 'stage1' ? 200 : 560;
+      if (stageKey === 'ship') tMax = 560;
+
+      $('env-legend').innerHTML =
+        '<span class="item"><svg width="26" height="12"><rect x="0" y="2" width="26" height="8" fill="rgba(84,199,255,0.22)" stroke="rgba(84,199,255,0.5)" stroke-width="1"/></svg>Family Min-Max Envelope (' + activeFlights.length + ' flights, clean reads)</span>' +
+        '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#8fa0bc" stroke-width="1.8" stroke-dasharray="4 3"/></svg>Family Median</span>' +
+        '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#ffa63d" stroke-width="2.6"/></svg>Selected Flight: ' + esc(selected.meta.title) + '</span>';
+
+      var flags = [];
+      var chartsHtml = [];
+
+      METRICS.forEach(function (m) {
+        var bins = {};
+        activeFlights.forEach(function (fl) {
+          var v = fl.vehicles[stageKey];
+          for (var i = 0; i < v.t.length; i++) {
+            var ti = Math.round(v.t[i]);
+            if (ti < 0 || ti > tMax) continue;
+            var val = v[m.key] ? v[m.key][i] : null;
+            if (val == null || !isFinite(val) || !isCleanPoint(v, i, false)) continue;
+            if (!bins[ti]) bins[ti] = [];
+            bins[ti].push(val);
+          }
+        });
+
+        var envMin = [], envMax = [], envMed = [];
+        var medByT = {}, minByT = {}, maxByT = {};
+        for (var t = 0; t <= tMax; t++) {
+          var arr = bins[t];
+          if (arr && arr.length >= 2) {
+            var mn = Math.min.apply(null, arr);
+            var mx = Math.max.apply(null, arr);
+            var md = median(arr);
+            envMin.push({ t: t, v: mn });
+            envMax.push({ t: t, v: mx });
+            envMed.push({ t: t, v: md });
+            medByT[t] = md; minByT[t] = mn; maxByT[t] = mx;
+          } else {
+            envMed.push(null);
+          }
+        }
+
+        var selTrack = extractTrack(selected.vehicles[stageKey], m.key, false, tMax);
+        var yMax = 0;
+        envMax.forEach(function (p) { if (p.v > yMax) yMax = p.v; });
+        selTrack.forEach(function (p) { if (p && p.v > yMax) yMax = p.v; });
+        if (yMax <= 0) yMax = 10;
+        yMax *= 1.1;
+
+        var W = 540, H = 260, pad = { l: 50, r: 14, t: 14, b: 28 };
+        var ax = renderSvgAxes(W, H, pad, tMax, yMax, m.digits);
+
+        var bandPaths = [];
+        var curUpper = [], curLower = [];
+        for (var b = 0; b < envMax.length; b++) {
+          if (curUpper.length && (envMax[b].t - curUpper[curUpper.length - 1].t) > 5) {
+            if (curUpper.length >= 2) bandPaths.push([curUpper, curLower]);
+            curUpper = []; curLower = [];
+          }
+          curUpper.push(envMax[b]);
+          curLower.push(envMin[b]);
+        }
+        if (curUpper.length >= 2) bandPaths.push([curUpper, curLower]);
+
+        var bandSvg = bandPaths.map(function (pair) {
+          var top = pair[0].map(function (p, idx) {
+            return (idx === 0 ? 'M' : 'L') + ax.xOf(p.t).toFixed(1) + ',' + ax.yOf(p.v).toFixed(1);
+          }).join(' ');
+          var bot = pair[1].slice().reverse().map(function (p) {
+            return 'L' + ax.xOf(p.t).toFixed(1) + ',' + ax.yOf(p.v).toFixed(1);
+          }).join(' ');
+          return '<path d="' + top + ' ' + bot + ' Z" fill="rgba(84,199,255,0.18)" stroke="rgba(84,199,255,0.38)" stroke-width="0.8"/>';
+        }).join('');
+
+        var pMed = buildPolylineSegments(envMed, ax.xOf, ax.yOf);
+        var pSel = buildPolylineSegments(selTrack, ax.xOf, ax.yOf);
+
+        var maxDev = 0, maxDevT = null, maxDevVal = null, maxDevMed = null, maxDevPct = 0;
+        var excursionStart = null, excursionEnd = null, bestSpanLen = 0, curStart = null, curCount = 0;
+        selTrack.forEach(function (p) {
+          if (!p) { curStart = null; curCount = 0; return; }
+          var ti = Math.round(p.t);
+          var md = medByT[ti];
+          if (md == null) { curStart = null; curCount = 0; return; }
+          var diff = p.v - md;
+          var absDiff = Math.abs(diff);
+          var absThresh = m.key === 'speed_kmh' ? 350 : m.key === 'alt_km' ? 5.0 : m.key === 'q_kpa' ? 4.0 : 0.35;
+          var pct = Math.abs(md) > 1e-3 ? (absDiff / Math.abs(md)) * 100 : 0;
+          var inBurnPhase = (m.key !== 'proper_g') || (p.v > 0.35 && md > 0.35);
+          if (inBurnPhase && absDiff > absThresh && pct > 8) {
+            if (curStart == null) { curStart = ti; curCount = 1; } else { curCount++; }
+            if (curCount > bestSpanLen) { bestSpanLen = curCount; excursionStart = curStart; excursionEnd = ti; }
+          } else {
+            curStart = null; curCount = 0;
+          }
+          if (absDiff > maxDev && ti >= 20) {
+            maxDev = absDiff; maxDevT = ti; maxDevVal = p.v; maxDevMed = md; maxDevPct = (diff / Math.max(Math.abs(md), 0.1)) * 100;
+          }
+        });
+
+        var nBaseline = activeFlights ? Math.max(0, activeFlights.length - 1) : 0;
+        var isElevated = (nBaseline >= 5) && (bestSpanLen >= 8);
+        var badgeTxt = nBaseline < 5 ? ('INSUFFICIENT BASELINE (N=' + nBaseline + ')') : (isElevated ? 'PROFILE SHIFT' : 'NOMINAL BAND');
+        if (maxDevT != null) {
+          var dispDiff = roundHalfUp(roundHalfUp(maxDevVal, m.digits) - roundHalfUp(maxDevMed, m.digits), m.digits);
+          var sign = dispDiff >= 0 ? '+' : '';
+          flags.push({
+            elevated: isElevated,
+            title: m.title + (nBaseline < 5 ? ' (small baseline, N<5)' : (isElevated ? ' profile departure' : ' within typical family spread')),
+            badge: badgeTxt,
+            body: isElevated
+              ? 'Departed from the family median across ' + fmtT(excursionStart) + ' to ' + fmtT(excursionEnd) + ' (' + bestSpanLen + ' s span). Peak offset at ' + fmtT(maxDevT) + ' (' + sign + fmtNum(maxDevVal - maxDevMed, m.digits) + ' ' + m.unit + ', ' + sign + fmtNum(maxDevPct, 1) + '% vs median).'
+              : 'Tracked close to the family median across clean read spans. Largest offset was ' + sign + fmtNum(maxDevVal - maxDevMed, m.digits) + ' ' + m.unit + ' at ' + fmtT(maxDevT) + '.',
+            meta: 'Selected at ' + fmtT(maxDevT) + ': ' + fmtNum(maxDevVal, m.digits) + ' ' + m.unit + ' | Family median: ' + fmtNum(maxDevMed, m.digits) + ' ' + m.unit
+          });
+        }
+
+        var cursorSvg = '';
+        var readoutText = 'Hover or tap chart to inspect Selected Flight vs Family Median and Min-Max band.';
+        if (state.envCursorT != null && state.envCursorT >= 0 && state.envCursorT <= tMax) {
+          var cx = ax.xOf(state.envCursorT);
+          cursorSvg = '<line x1="' + cx.toFixed(1) + '" y1="' + pad.t + '" x2="' + cx.toFixed(1) + '" y2="' + (H - pad.b) + '" stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-dasharray="3 3"/>';
+          var tiQ = Math.round(state.envCursorT);
+          var svQ = sampleAtT(selected.vehicles[stageKey].t, selected.vehicles[stageKey][m.key], tiQ);
+          var mdQ = medByT[tiQ], mnQ = minByT[tiQ], mxQ = maxByT[tiQ];
+          readoutText = '<b>' + fmtT(tiQ) + '</b> | Selected: <b>' + fmtNum(svQ, m.digits) + ' ' + m.unit + '</b>' +
+            (mdQ != null ? ' | Median: <b>' + fmtNum(mdQ, m.digits) + '</b> (Band ' + fmtNum(mnQ, m.digits) + ' to ' + fmtNum(mxQ, m.digits) + ')' : '');
+        }
+
+        chartsHtml.push(
+          '<div class="chart">' +
+            '<h3><span>' + esc(m.title) + ' (' + esc(m.unit) + ')</span><small>' + esc(stageKey.toUpperCase()) + ' family envelope</small></h3>' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" data-chart-group="env" data-tmax="' + tMax + '" role="img" aria-label="' + esc(m.title) + ' family envelope">' +
+              ax.svg + bandSvg +
+              (pMed ? '<path d="' + pMed + '" fill="none" stroke="#8fa0bc" stroke-width="1.7" stroke-dasharray="4 3"/>' : '') +
+              (pSel ? '<path d="' + pSel + '" fill="none" stroke="#ffa63d" stroke-width="2.5"/>' : '') +
+              cursorSvg +
+            '</svg>' +
+            '<div class="readout">' + readoutText + '</div>' +
+          '</div>'
+        );
+      });
+
+      var famMaxQ = [], selMaxQ = null, famMeco = [], selMeco = null;
+      activeFlights.forEach(function (fl) {
+        (fl.events || []).forEach(function (ev) {
+          if (ev.key === 'max_q' && ev.value != null) {
+            famMaxQ.push(ev.value);
+            if (fl.meta.name === selected.meta.name) selMaxQ = ev.value;
+          }
+          if (ev.key === 'meco' && ev.value != null) {
+            famMeco.push(ev.value);
+            if (fl.meta.name === selected.meta.name) selMeco = ev.value;
+          }
+        });
+      });
+      if (selMeco != null && famMeco.length >= 2) {
+        var medMeco = median(famMeco);
+        var dMeco = Math.round(selMeco) - Math.round(medMeco);
+        var elevMeco = Math.abs(dMeco) > 600;
+        flags.unshift({
+          elevated: elevMeco,
+          title: 'MECO staging speed vs family median',
+          badge: elevMeco ? 'RECOVERY / ORBIT PROFILE' : 'NOMINAL MECO',
+          body: elevMeco
+            ? 'Staging speed differs notably from the family median (on Falcon 9, Return-to-Launch-Site flights stage near 6,100 km/h while drone-ship landings stage near 8,000 km/h).'
+            : 'MECO staging speed is consistent with other flights in this family.',
+          meta: 'Selected MECO: ' + Math.round(selMeco) + ' km/h | Family median: ' + Math.round(medMeco) + ' km/h (delta ' + (dMeco >= 0 ? '+' : '') + Math.round(dMeco) + ' km/h)'
+        });
+      }
+      if (selMaxQ != null && famMaxQ.length >= 2) {
+        var medQ = median(famMaxQ);
+        var dQ = roundHalfUp(roundHalfUp(selMaxQ, 1) - roundHalfUp(medQ, 1), 1);
+        var elevQ = Math.abs(dQ) > 5.0;
+        flags.push({
+          elevated: elevQ,
+          title: 'Max Q dynamic pressure vs family median',
+          badge: elevQ ? 'ELEVATED DELTA' : 'NOMINAL MAX Q',
+          body: 'Derived from USSA76 zero-wind density and read speed/altitude. Differences reflect throttle profile, atmospheric density, or pitch-over timing.',
+          meta: 'Selected Max Q: ' + fmtNum(selMaxQ, 1) + ' kPa | Family median: ' + fmtNum(medQ, 1) + ' kPa (delta ' + (dQ >= 0 ? '+' : '') + fmtNum(dQ, 1) + ' kPa)'
+        });
+      }
+
+      $('env-charts').innerHTML = chartsHtml.join('');
+      $('env-flags').innerHTML = flags.map(function (fl) {
+        return '<article class="flag-card ' + (fl.elevated ? 'elevated' : 'nominal') + '">' +
+          '<div class="flag-head"><span class="flag-title">' + esc(fl.title) + '</span><span class="badge ' + (fl.elevated ? 'modelled' : 'read') + '">' + esc(fl.badge) + '</span></div>' +
+          '<p class="flag-body">' + esc(fl.body) + '</p>' +
+          '<div class="flag-meta">' + esc(fl.meta) + '</div>' +
+        '</article>';
+      }).join('');
+
+      bindChartHover('env-charts', 'envCursorT', renderEnvelope);
+      window.__envelopeReady = true;
+    }).catch(function (err) {
+      $('status').textContent = 'Error loading family data: ' + err.message;
+    });
+  }
+
+  function bindChartHover(containerId, cursorField, rerender) {
+    var svgs = $(containerId).querySelectorAll('svg[data-tmax]');
+    svgs.forEach(function (svg) {
+      function handleMove(ev) {
+        var rect = svg.getBoundingClientRect();
+        var clientX = ev.touches && ev.touches.length ? ev.touches[0].clientX : ev.clientX;
+        var relX = ((clientX - rect.left) / rect.width) * 540;
+        var plotW = 540 - 50 - 14;
+        var frac = Math.max(0, Math.min(1, (relX - 50) / plotW));
+        var tMax = parseFloat(svg.getAttribute('data-tmax'));
+        state[cursorField] = Math.round(frac * tMax);
+        rerender();
+      }
+      svg.addEventListener('mousemove', handleMove);
+      svg.addEventListener('touchstart', handleMove, { passive: true });
+      svg.addEventListener('mouseleave', function () {
+        if (state[cursorField] != null) {
+          state[cursorField] = null;
+          rerender();
+        }
+      });
+    });
+  }
+
+  function setTab(tabName) {
+    state.tab = tabName;
+    var isSb = tabName === 'sandbox';
+    $('panel-sandbox').classList.toggle('hidden', !isSb);
+    $('panel-envelope').classList.toggle('hidden', isSb);
+    $('tab-btn-sandbox').classList.toggle('on', isSb);
+    $('tab-btn-envelope').classList.toggle('on', !isSb);
+    $('tab-btn-sandbox').setAttribute('aria-selected', isSb ? 'true' : 'false');
+    $('tab-btn-envelope').setAttribute('aria-selected', isSb ? 'false' : 'true');
+    if (!isSb) renderEnvelope();
+    else renderSandbox();
+  }
+
+  $('tab-btn-sandbox').addEventListener('click', function () { setTab('sandbox'); });
+  $('tab-btn-envelope').addEventListener('click', function () { setTab('envelope'); });
+
+  $('sb-preset').addEventListener('change', function () {
+    state.presetKey = this.value;
+    syncSlidersToPreset(state.presetKey);
+    var defOv = PRESETS[state.presetKey].defaultOverlay;
+    if (state.index.some(function (x) { return x.name === defOv; })) {
+      state.overlayKey = defOv;
+      $('sb-overlay').value = defOv;
+      loadFlight(defOv).then(renderSandbox);
+    } else {
+      renderSandbox();
+    }
+  });
+
+  $('sb-overlay').addEventListener('change', function () {
+    state.overlayKey = this.value;
+    loadFlight(state.overlayKey).then(renderSandbox);
+  });
+
+  $('sb-reset').addEventListener('click', function () {
+    syncSlidersToPreset(state.presetKey);
+    renderSandbox();
+  });
+
+  ['sl-twr', 'sl-kick-deg', 'sl-kick-t', 'sl-meco', 'sl-cd'].forEach(function (id) {
+    $(id).addEventListener('input', renderSandbox);
+  });
+
+  $('sb-tainted').addEventListener('change', function () {
+    state.includeTainted = !!this.checked;
+    renderSandbox();
+  });
+
+  $('env-family').addEventListener('change', function () {
+    state.envFamily = this.value;
+    state.envStage = FAMILY_STAGES[state.envFamily][0].key;
+    var fam = getFamilyFlights(state.envFamily);
+    state.envFlight = state.envFamily === 'starship' ? 'ss14' : (fam[0] ? fam[0].name : '');
+    renderEnvelope();
+  });
+
+  $('env-stage').addEventListener('change', function () {
+    state.envStage = this.value;
+    renderEnvelope();
+  });
+
+  $('env-flight').addEventListener('change', function () {
+    state.envFlight = this.value;
+    renderEnvelope();
+  });
+
+  var qs = new URLSearchParams(window.location.search);
+  if (qs.get('tab') === 'envelope') state.tab = 'envelope';
+  if (qs.get('preset') === 'falcon9') state.presetKey = 'falcon9';
+
+  fetch('/data/index.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' loading index.json');
+    return r.json();
+  }).then(function (list) {
+    state.index = list;
+    $('sb-overlay').innerHTML = list.map(function (item) {
+      return '<option value="' + esc(item.name) + '">' + esc(item.title) + '</option>';
+    }).join('');
+    $('sb-preset').value = state.presetKey;
+    syncSlidersToPreset(state.presetKey);
+    state.overlayKey = PRESETS[state.presetKey].defaultOverlay;
+    $('sb-overlay').value = state.overlayKey;
+    return loadFlight(state.overlayKey);
+  }).then(function () {
+    setTab(state.tab);
+    window.__sandboxReady = true;
+  }).catch(function (err) {
+    $('status').textContent = 'Failed to initialize sandbox: ' + err.message;
+  });
+})();
+</script>
+</body>
+</html>

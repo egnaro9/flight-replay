@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flightreplay"
-version = "0.1.0"
+version = "1.1.0"
 description = "Recover launch telemetry (speed, altitude, G, Max Q, ground track) from the on-screen overlay of a launch webcast video."
 readme = "README.md"
 license = {text = "MIT"}
