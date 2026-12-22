@@ -5,26 +5,14 @@
   Referrer-Policy: no-referrer
   Cross-Origin-Resource-Policy: same-origin
 
-/*.js
+/sim/*
   Cache-Control: public, max-age=0, must-revalidate
 
-/*.css
+/compare/*
   Cache-Control: public, max-age=0, must-revalidate
 
-/sim/*.js
+/sandbox/*
   Cache-Control: public, max-age=0, must-revalidate
 
-/sim/*.css
-  Cache-Control: public, max-age=0, must-revalidate
-
-/compare/*.js
-  Cache-Control: public, max-age=0, must-revalidate
-
-/compare/*.css
-  Cache-Control: public, max-age=0, must-revalidate
-
-/sandbox/*.js
-  Cache-Control: public, max-age=0, must-revalidate
-
-/sandbox/*.css
+/vendor/*
   Cache-Control: public, max-age=0, must-revalidate

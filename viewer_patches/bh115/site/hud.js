@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261222e';
+import { createFeedback } from './feedback.js?v=20261222f';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -49,7 +49,6 @@ const PLAIN_DISCLAIMER = 'Independent open-source project. Telemetry is OCR-extr
 // BH-57: plain-language explanations for badges, labels and signal-processing terms.
 const TIP_EXAG = 'Altitude is drawn exaggerated (x6 by default) relative to Earth radius so the trajectory arc is visible above the globe. Press X to change it. The HUD and charts always show the real, unscaled altitude in km.';
 export const GLOSSARY = [
-  ['VERIFIED', 'Every baseline check ran and none found a deviation from comparable flights of the same family.'],
   ['NOT FULLY ASSESSED', 'Full baseline assessment could not be completed (fewer than 5 baseline flights or overlay gaps); any low-confidence deviations are listed in the flight data, for example because telemetry coverage or the number of comparable flights was too small. It is not a failure, and it is not a full pass.'],
   ['ANOMALY', 'A data-quality or trajectory baseline deviation flag (not a mission failure): one or more checks found a deviation from comparable flights of the same family. Low confidence means the baseline has only a few flights.'],
   ['ALTITUDE x6', 'Altitude is drawn 6 times larger than true scale relative to Earth radius so the arc is visible above the globe. HUD and chart values are the real altitude in km.'],

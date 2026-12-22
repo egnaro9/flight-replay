@@ -1,16 +1,16 @@
 // Dual-vehicle 3D comparison globe for Flight Replay (/compare/).
 // Uses read-only shared shaders/textures from the root bundle without modifying globe.js.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261222f';
 import {
   createEarthMaterial,
   createCloudMaterial,
   createAtmosphereMaterial,
   createStarfieldMaterial,
-} from '../sim_shaders.js?v=20261222e';
-import { createDefaultEarthMaskTexture } from '../sim_textures.js?v=20261222e';
-import { computeSunForFlight, resolveSite } from '../sim_sun.js?v=20261222e';
-import { computeSkyForFlight } from '../sim_sky_ephemeris.js?v=20261222e';
+} from '../sim_shaders.js?v=20261222f';
+import { createDefaultEarthMaskTexture } from '../sim_textures.js?v=20261222f';
+import { computeSunForFlight, resolveSite } from '../sim_sun.js?v=20261222f';
+import { computeSkyForFlight } from '../sim_sky_ephemeris.js?v=20261222f';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
