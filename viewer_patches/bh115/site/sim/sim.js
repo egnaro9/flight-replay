@@ -1,7 +1,7 @@
 // Flight Replay /sim/ - 3D Scene, Ghost Overlay, Navball, and Controls
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
-import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261222c";
+import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261222d";
 
 const DEG = Math.PI / 180;
 const EARTH_R = R_E / 1000.0; // 6371 scene units (1 unit = 1 km)
@@ -1094,7 +1094,7 @@ loadGhost("ss15");
 requestAnimationFrame(updateScene);
 
 // F-40 & R-19: Export simulated run as 1 Hz CSV with full reproducible run settings and physics SHA-256
-const PHYSICS_SHA256 = "be82e1f6f0c27be802b28a534ab61488294bfc5ecf34b89f13d6b349b2cf1784";
+const PHYSICS_SHA256 = "782922da1cb4c659c64fe3c820c40dad6d3bea6b2ae855d164822d786683002b";
 let _simLog = [];
 let _lastLogSec = -1;
 const _origReset = sim.reset.bind(sim);

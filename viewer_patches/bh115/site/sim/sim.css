@@ -508,3 +508,7 @@ input[type="range"] {
   #status-banner, .status-banner { bottom: 60px !important; max-width: calc(100vw - 24px); font-size: 11px; }
   #mobile-sheet-bar, .mobile-sheet-bar { bottom: 10px !important; z-index: 35 !important; }
 }
+
+@media (max-width: 640px) {
+  #bottom-hud { bottom: 64px !important; }
+}

@@ -326,6 +326,13 @@ export class AscentSimulator {
     this.reset();
   }
 
+  setSite(site) {
+    if (site && typeof site.lat === 'number' && typeof site.lon === 'number') {
+      this.site = { name: site.name || this.site.name, lat: site.lat, lon: site.lon, azimuth_deg: typeof site.azimuth_deg === 'number' ? site.azimuth_deg : this.site.azimuth_deg };
+      if (this.status === 'pad') this.reset();
+    }
+  }
+
   reset() {
     const lat = this.site.lat * DEG;
     const lon = this.site.lon * DEG;
