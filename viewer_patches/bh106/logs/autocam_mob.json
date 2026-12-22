@@ -1,0 +1,64 @@
+{
+ "dev": "mob",
+ "warm": true,
+ "rows": [
+  {
+   "cue": 8,
+   "cam": "chase",
+   "new_programs": 0,
+   "mode": "chase",
+   "programs": 124
+  },
+  {
+   "cue": 34,
+   "cam": "onboard",
+   "new_programs": 0,
+   "mode": "onboard",
+   "programs": 124
+  },
+  {
+   "cue": 62,
+   "cam": "chase",
+   "new_programs": 0,
+   "mode": "chase",
+   "programs": 124
+  },
+  {
+   "cue": 95,
+   "cam": "onboard",
+   "new_programs": 0,
+   "mode": "onboard",
+   "programs": 124
+  },
+  {
+   "cue": 195,
+   "cam": "globe",
+   "new_programs": 0,
+   "mode": "globe",
+   "programs": 124
+  },
+  {
+   "cue": 360,
+   "cam": "chase",
+   "new_programs": 0,
+   "mode": "chase",
+   "programs": 124
+  },
+  {
+   "cue": 376,
+   "cam": "chase",
+   "new_programs": 0,
+   "mode": "chase",
+   "programs": 124
+  },
+  {
+   "cue": 408,
+   "cam": "onboard",
+   "new_programs": 0,
+   "mode": "onboard",
+   "programs": 124
+  }
+ ],
+ "new_programs": 0,
+ "errs": []
+}
