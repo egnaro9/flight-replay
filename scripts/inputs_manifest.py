@@ -24,7 +24,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = "data/INPUTS.sha256"
 # sha256 of data/INPUTS.sha256; edited by hand only (round 22), never by --write
-PINNED_SHA256 = "36a21c35c830cd7e1f38b192536dd7bca0ca83664b7ec25f5586e120907477b9"
+PINNED_SHA256 = "af1f5cf92743fe898f02ab2578cbaec3681aaa802203e90d043432a8c96f8688"
 GLOBS = (
     "data/glyphs/*",               # the glyph readings of each webcast (pipeline input)
     "data/launches.json",          # titles, sites and azimuths of the launches

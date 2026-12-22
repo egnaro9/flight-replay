@@ -2463,7 +2463,7 @@ void main() {
       arc[i] = acc;
       if (rb[i] === rb[i]) lastAlt = Math.max(0, rb[i]);
       alt[i] = lastAlt;
-      model[i] = st[i] === 'model' ? 1 : 0;
+      const ts_m = Array.isArray(v.d.track_status) ? v.d.track_status : []; model[i] = (st[i] === 'model' || ts_m[i] === 'model' || !(typeof (v.d.alt_km && v.d.alt_km[i]) === 'number' && isFinite(v.d.alt_km[i]))) ? 1 : 0;
     }
     const segs = Math.max(1, n - 1);
     const colV = hexVec(v.color);

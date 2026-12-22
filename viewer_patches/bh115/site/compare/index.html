@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Flights Side by Side - Flight Replay</title>
+<meta name="description" content="Overlay any two Flight Replay launches on shared mission time: altitude, speed, proper G, and dynamic pressure, with a side-by-side verified events table. Telemetry read from public webcast overlays; not SpaceX data.">
+<link rel="canonical" href="https://flightreplay.org/compare/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flight Replay">
+<meta property="og:title" content="Compare Flights Side by Side - Flight Replay">
+<meta property="og:description" content="Overlay any two launches on shared mission time and compare verified mission events.">
+<meta property="og:url" content="https://flightreplay.org/compare/">
+<meta property="og:image" content="https://flightreplay.org/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script type="importmap">
+{"imports": {"three": "/vendor/three.module.js?v=20261222c", "three/addons/": "/vendor/addons/"}}
+</script>
+<style>
+:root {
+  --bg: #04060b; --panel: #0a101d; --panel2: #0f1728; --ink: #e6eefb; --dim: #8fa0bc; --faint: #63738e;
+  --line: rgba(150, 185, 255, 0.16); --accent: #54c7ff; --warm: #ffa63d; --ok: #5be0a5;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.16em; font-size: 13px; color: var(--ink); }
+.brand span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 600 12px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--panel2); border-color: rgba(150, 185, 255, 0.42); text-decoration: none; }
+.btn.primary { background: rgba(84, 199, 255, 0.14); border-color: var(--accent); color: var(--accent); }
+.btn.dl { background: rgba(91, 224, 165, 0.14); border-color: var(--ok); color: var(--ok); }
+.hero { margin: 26px 0 18px; }
+.kicker { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font: 700 10px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; background: var(--accent); color: #03131d; white-space: nowrap; }
+.badge.tag-exact { background: rgba(91, 224, 165, 0.16); color: var(--ok); border: 1px solid rgba(91, 224, 165, 0.35); }
+.badge.tag-bound { background: rgba(255, 166, 61, 0.16); color: #ffd49c; border: 1px solid rgba(255, 166, 61, 0.38); }
+.badge.tag-withheld { background: rgba(150, 185, 255, 0.12); color: var(--dim); border: 1px solid var(--line); }
+h1 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 34px); line-height: 1.18; font-weight: 700; }
+h2 { margin: 30px 0 12px; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.sub { color: var(--dim); margin: 0 0 12px; max-width: 80ch; }
+.picker { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 10px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.picker label { display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.picker .swatch { display: inline-block; width: 22px; height: 0; border-top: 3px solid currentColor; vertical-align: middle; margin-right: 6px; }
+.picker select { width: 100%; padding: 9px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: 500 14px/1.3 var(--sans); min-width: 0; }
+.picker .vs { color: var(--faint); font: 700 12px/1 var(--sans); letter-spacing: 0.14em; padding-bottom: 12px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 4px; color: var(--dim); font-size: 13px; }
+.toggles label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 6px; font-size: 12.5px; color: var(--dim); }
+.legend .item { display: inline-flex; align-items: center; gap: 7px; }
+.legend svg { flex: none; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 6px; min-width: 0; }
+.chart h3 { margin: 2px 4px 4px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.chart h3 small { color: var(--faint); font-weight: 500; letter-spacing: 0.04em; text-transform: none; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.readout { min-height: 3.2em; margin: 6px 4px 2px; font: 500 12px/1.45 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+.readout b { color: var(--ink); }
+.status { color: var(--warm); font-size: 13px; min-height: 1.2em; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; min-width: 720px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(150, 185, 255, 0.1); vertical-align: top; font-size: 13px; }
+th { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); background: rgba(150, 185, 255, 0.05); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .sub2 { display: block; color: var(--dim); font-size: 11.5px; margin-top: 3px; }
+.reason { display: block; margin-top: 3px; font-size: 11px; color: var(--faint); max-width: 40ch; }
+.links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: var(--dim); font-size: 13px; min-width: 0; }
+.panel strong { color: var(--ink); }
+.panel h3 { margin: 0 0 8px; font-size: 15px; color: var(--ink); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-top: 24px; color: var(--dim); font-size: 13px; }
+.box strong { color: var(--ink); }
+code { font-family: var(--mono); font-size: 12.5px; color: var(--ink); background: rgba(150, 185, 255, 0.07); padding: 1px 5px; border-radius: 4px; }
+footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+@media (max-width: 820px) {
+  .charts { grid-template-columns: 1fr; }
+  .links-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 16px 12px 48px; }
+  .picker { grid-template-columns: 1fr; }
+  .picker .vs { padding: 0; text-align: center; }
+  .btn { padding: 8px 10px; font-size: 11px; }
+}
+
+/* 3D Dual-Vehicle Comparison Panel */
+.c3d-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 14px 0 22px;
+}
+.c3d-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(15, 23, 40, 0.82);
+  border-bottom: 1px solid var(--line);
+}
+.c3d-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.c3d-title {
+  font: 700 12px/1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.c3d-clock {
+  font: 700 13px/1 var(--mono);
+  color: var(--accent);
+  background: rgba(84, 199, 255, 0.12);
+  border: 1px solid rgba(84, 199, 255, 0.35);
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+.c3d-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.c3d-pill {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--dim);
+  font: 700 11px/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.c3d-pill:hover { color: var(--ink); border-color: rgba(150, 185, 255, 0.42); }
+.c3d-pill.on {
+  background: rgba(84, 199, 255, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.c3d-stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 450px;
+  background: #03060c;
+  overflow: hidden;
+}
+#compare-3d-stage {
+  width: 100%;
+  height: 100%;
+}
+#compare-3d-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.c3d-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font: 700 11px/1.2 var(--mono);
+  white-space: nowrap;
+  background: rgba(4, 6, 11, 0.82);
+  border: 1px solid var(--line);
+  margin: -22px 0 0 10px;
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+.c3d-tag-a { color: #38bdf8; border-color: rgba(56, 189, 248, 0.65); margin: -36px 0 0 12px; }
+.c3d-tag-b { color: #f59e0b; border-color: rgba(245, 158, 11, 0.65); margin: 10px 0 0 12px; }
+.c3d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  background: rgba(10, 16, 29, 0.94);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.c3d-scrub-wrap {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.c3d-scrub-wrap span {
+  font: 600 11px/1 var(--mono);
+  color: var(--faint);
+  white-space: nowrap;
+}
+#c3d-scrub {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+.c3d-readout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 16px 14px;
+  background: var(--bg);
+}
+.c3d-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.c3d-card-a { border-left: 3px solid #38bdf8; }
+.c3d-card-b { border-left: 3px solid #f59e0b; }
+.c3d-card-d { border-left: 3px solid var(--ok); }
+.c3d-card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.c3d-card-lbl {
+  font: 700 11px/1.2 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c3d-card-stg {
+  font: 600 10px/1 var(--mono);
+  color: var(--faint);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.c3d-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.c3d-m span {
+  display: block;
+  font: 700 10px/1.1 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 3px;
+}
+.c3d-m b {
+  font: 700 14px/1.2 var(--mono);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.c3d-card-a .c3d-m b { color: #bae6fd; }
+.c3d-card-b .c3d-m b { color: #fde68a; }
+.c3d-card-d .c3d-m b { color: var(--ok); }
+@media (max-width: 820px) {
+  .c3d-stage-wrap { height: 360px; }
+  .c3d-readout { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .c3d-stage-wrap { height: 300px; }
+  .c3d-head, .c3d-controls, .c3d-readout { padding-left: 12px; padding-right: 12px; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span></span>FLIGHT REPLAY</a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a class="btn" href="/">Replay</a>
+      <a class="btn" href="/flights/">Catalog</a>
+      <a class="btn primary" href="/compare/">Compare</a>
+      <a class="btn" href="/sandbox/">Sandbox</a>
+      <a class="btn" href="/sim/">Sim</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="kicker"><span class="badge">STUDY TOOL</span><span class="badge tag-withheld">WEBCAST OVERLAY TELEMETRY</span></div>
+    <h1>Compare flights side by side</h1>
+    <p class="sub">Pick any two flights and overlay them on a shared mission time (T+) axis: altitude, speed, proper G, and dynamic pressure. Hover or tap a chart to read values at the same T+. Flight Replay reads public webcast overlays, is not SpaceX data, and is not affiliated with or endorsed by SpaceX.</p>
+  </section>
+
+  <section class="picker" aria-label="Choose flights">
+    <div>
+      <label for="sel-a"><span class="swatch" style="color:#38bdf8"></span>Flight A</label>
+      <select id="sel-a"></select>
+    </div>
+    <div class="vs">VS</div>
+    <div>
+      <label for="sel-b"><span class="swatch" style="color:#f59e0b"></span>Flight B</label>
+      <select id="sel-b"></select>
+    </div>
+    <button type="button" class="btn" id="btn-swap">Swap A / B</button>
+  </section>
+  <div class="toggles">
+    <label><input type="checkbox" id="tg-tainted"> Include tainted or modelled samples (filled, modelled, frozen, recovering)</label>
+      <label class="btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px" title="Load an exported 9-column Sim or Flight Replay CSV">Load Sim CSV<input id="load-sim-csv" type="file" accept=".csv,text/csv" style="display:none"></label>
+    <label><input type="checkbox" id="tg-events" checked> Show event markers</label>
+  </div>
+  <div class="status" id="status" role="status"></div>
+  <section class="c3d-panel" id="compare-3d-panel" aria-label="3D dual-vehicle comparison globe">
+    <div class="c3d-head">
+      <div class="c3d-title-wrap">
+        <span class="c3d-title">3D Dual-Vehicle Globe</span>
+        <span class="c3d-clock" id="c3d-clock">T+00:00:00</span>
+      </div>
+      <div class="c3d-seg" role="group" aria-label="3D camera preset">
+        <button type="button" class="c3d-pill on" data-c3d-cam="orbit" aria-pressed="true">Orbit</button>
+        <button type="button" class="c3d-pill" data-c3d-cam="chase" aria-pressed="false">Chase A</button>
+        <button type="button" class="c3d-pill" data-c3d-cam="pad" aria-pressed="false">Pad</button>
+      </div>
+    </div>
+    <div class="c3d-stage-wrap">
+      <div id="compare-3d-stage"></div>
+      <div id="compare-3d-labels"></div>
+    </div>
+    <div class="c3d-controls">
+      <button type="button" class="btn primary" id="c3d-play" aria-pressed="true">Pause</button>
+      <div class="c3d-scrub-wrap">
+        <span id="c3d-t0">T+00:00:00</span>
+        <input type="range" id="c3d-scrub" min="0" max="600" step="1" value="150" aria-label="Synchronized mission time">
+        <span id="c3d-t1">T+00:10:00</span>
+      </div>
+      <div class="c3d-seg" role="group" aria-label="Playback speed">
+        <button type="button" class="c3d-pill" data-c3d-speed="1" aria-pressed="false">1x</button>
+        <button type="button" class="c3d-pill on" data-c3d-speed="5" aria-pressed="true">5x</button>
+        <button type="button" class="c3d-pill" data-c3d-speed="10" aria-pressed="false">10x</button>
+        <button type="button" class="c3d-pill" data-c3d-speed="20" aria-pressed="false">20x</button>
+      </div>
+    </div>
+    <div class="c3d-readout" id="c3d-readout" aria-label="Synchronized live telemetry readout">
+      <div class="c3d-card c3d-card-a">
+        <div class="c3d-card-hd">
+          <span class="c3d-card-lbl">A: <span id="c3d-name-a">Flight A</span></span>
+          <span class="c3d-card-stg" id="c3d-stg-a">--</span>
+        </div>
+        <div class="c3d-metrics">
+          <div class="c3d-m"><span>Speed</span><b id="c3d-spd-a">--</b></div>
+          <div class="c3d-m"><span>Altitude</span><b id="c3d-alt-a">--</b></div>
+        </div>
+      </div>
+      <div class="c3d-card c3d-card-b">
+        <div class="c3d-card-hd">
+          <span class="c3d-card-lbl">B: <span id="c3d-name-b">Flight B</span></span>
+          <span class="c3d-card-stg" id="c3d-stg-b">--</span>
+        </div>
+        <div class="c3d-metrics">
+          <div class="c3d-m"><span>Speed</span><b id="c3d-spd-b">--</b></div>
+          <div class="c3d-m"><span>Altitude</span><b id="c3d-alt-b">--</b></div>
+        </div>
+      </div>
+      <div class="c3d-card c3d-card-d">
+        <div class="c3d-card-hd">
+          <span class="c3d-card-lbl">Delta (B - A)</span>
+          <span class="c3d-card-stg">LIVE</span>
+        </div>
+        <div class="c3d-metrics">
+          <div class="c3d-m"><span>Delta Speed</span><b id="c3d-delta-spd">--</b></div>
+          <div class="c3d-m"><span>Delta Altitude</span><b id="c3d-delta-alt">--</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <div class="legend" id="legend" aria-label="Legend"></div>
+
+  <section class="charts" id="charts" aria-label="Overlay charts"></section>
+
+  <h2>Detected mission events</h2>
+  <p class="sub">Delta is Flight B minus Flight A. A delta marked * involves a lower-bound event, so treat it as indicative only. Events tagged withheld are not timed.</p>
+  <div class="table-wrap">
+    <table id="events">
+      <thead>
+        <tr><th>Event</th><th id="th-a">Flight A</th><th id="th-b">Flight B</th><th>Delta time (B - A)</th><th>Delta value (B - A)</th></tr>
+      </thead>
+      <tbody><tr><td colspan="5">Loading...</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>Open or download</h2>
+  <div class="links-grid" id="links"></div>
+
+  <h2>How to read these charts</h2>
+  <div class="panel">
+    <p><strong>Read:</strong> speed and altitude come from OCR of the public webcast overlay. <strong>Derived:</strong> proper G and dynamic pressure q = 0.5 * rho(h) * v^2 (U.S. Standard Atmosphere 1976, no wind) are computed from the read values. <strong>Modelled:</strong> some Starship upper stage altitude samples are a model fill across an overlay gap; they are hidden unless you tick "Include tainted or modelled samples".</p>
+    <p>By default only clean samples are drawn (speed and altitude both genuine overlay reads and derived values present), so lines break where data is missing, filled, frozen, or modelled. Lower stages (booster, stage 1) are solid lines; upper stages (ship, stage 2) are dashed lines. Falcon stage 2 tracks start at liftoff time in the data but only carry stage 2 overlay readings after the overlay switches.</p>
+    <p>Each flight page explains the calculations and event badges in its "How this is calculated" section, and has a BibTeX citation.</p>
+  </div>
+
+  <div class="box">
+    <strong>Disclaimer:</strong> Independent open-telemetry project, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA. Inspired by shahar603's SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.</div>
+
+  <footer class="foot">
+    <span>Flight Replay by Erik Hill</span>
+    <span><a href="/">3D App</a> | <a href="/flights/">All Flights</a> | <a href="/sandbox/">Sandbox</a> | <a href="/llms.txt">llms.txt</a> | <a href="https://github.com/egnaro9/flight-replay" rel="noopener">GitHub</a></span>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  var LOWER = { booster: 1, stage1: 1 };
+  var STAGE_ORDER = ['booster', 'stage1', 'ship', 'stage2'];
+  var FLIGHT_COLORS = {
+    a: { lower: '#4cc9f0', upper: '#80ed99' },
+    b: { lower: '#ffb703', upper: '#f28482' }
+  };
+  var METRICS = [
+    { key: 'alt_km', title: 'Altitude', unit: 'km', kind: 'read', digits: 1 },
+    { key: 'speed_kmh', title: 'Speed', unit: 'km/h', kind: 'read', digits: 0 },
+    { key: 'proper_g', title: 'Proper G', unit: 'g', kind: 'derived', digits: 2 },
+    { key: 'q_kpa', title: 'Dynamic pressure q', unit: 'kPa', kind: 'derived', digits: 1 }
+  ];
+  var EVENT_ROWS = [
+    { key: 'max_q', label: 'Max Q', unit: 'kPa', digits: 1 },
+    { key: 'meco', label: 'MECO', unit: 'km/h', digits: 0 },
+    { key: 'stage_sep', label: 'Staging', unit: 'km/h', digits: 0 },
+    { key: 'seco', label: 'SECO', unit: 'km/h', digits: 0 },
+    { key: 'apogee', label: 'Last altitude read', unit: 'km', digits: 1 }
+  ];
+  var state = { index: [], a: 'ss15', b: 'ss14', flights: {}, includeTainted: false, showEvents: true, cursorT: null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtClock(t) {
+    if (t === null || t === undefined || isNaN(t)) return '--';
+    var sec = Math.round(t), sign = sec < 0 ? '-' : '+', a = Math.abs(sec);
+    var h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), s = a % 60;
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return 'T' + sign + p(h) + ':' + p(m) + ':' + p(s);
+  }
+  function roundHalfUp(v, d) { var p = Math.pow(10, d || 0); return Math.round((v + (v >= 0 ? 1e-9 : -1e-9)) * p) / p; }
+  function fmtNum(v, digits) {
+    if (v === null || v === undefined || isNaN(v)) return '--';
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function fmtDelta(v, digits, unit) {
+    if (v === null || v === undefined || isNaN(v)) return '--';
+    var sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+    return sign + fmtNum(Math.abs(v), digits) + (unit ? ' ' + unit : '');
+  }
+  function shortTitle(t) { return String(t).replace(/\s*\(.*\)\s*$/, ''); }
+  function stageLabel(s) { return { booster: 'booster', ship: 'ship', stage1: 'stage 1', stage2: 'stage 2' }[s] || s; }
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + url);
+      return r.json();
+    });
+  }
+
+  function loadFlight(name) {
+    if (state.flights[name]) return Promise.resolve(state.flights[name]);
+    return Promise.all([
+      getJSON('/data/' + encodeURIComponent(name) + '.json'),
+      getJSON('/data/' + encodeURIComponent(name) + '.insights.json').catch(function () { return {}; })
+    ]).then(function (res) {
+      var entry = state.index.filter(function (e) { return e.name === name; })[0] || {};
+      var f = { name: name, title: (res[0].meta && res[0].meta.title) || entry.title || name, tel: res[0], ins: res[1] };
+      state.flights[name] = f;
+      return f;
+    });
+  }
+
+  function cleanSample(v, i) {
+    return v.speed_status[i] === 'read' && v.alt_status[i] === 'read';
+  }
+
+  // Build drawable series for one flight and metric.
+  function seriesFor(flight, metricKey) {
+    var out = [];
+    var vehicles = flight.tel.vehicles || {};
+    var stages = STAGE_ORDER.filter(function (s) { return vehicles[s]; }).concat(Object.keys(vehicles).filter(function (s) { return STAGE_ORDER.indexOf(s) < 0; }));
+    stages.forEach(function (stage) {
+      var v = vehicles[stage];
+      var pts = [];
+      for (var i = 0; i < v.t.length; i++) {
+        var val = v[metricKey] ? v[metricKey][i] : null;
+        var clean = cleanSample(v, i) && val !== null && val !== undefined;
+        if (metricKey === 'alt_km' && v.alt_status[i] === 'model') clean = false;
+        pts.push({ t: v.t[i], v: (val === null || val === undefined) ? null : val, clean: clean, ss: v.speed_status[i], as: v.alt_status[i] });
+      }
+      out.push({ stage: stage, lower: !!LOWER[stage], pts: pts });
+    });
+    return out;
+  }
+
+  function niceStep(range, target) {
+    var raw = range / target;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+    var norm = raw / mag;
+    var step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+    return step * mag;
+  }
+
+  var chartEls = {};
+
+  function buildChartDom() {
+    var host = $('charts');
+    host.innerHTML = '';
+    METRICS.forEach(function (m) {
+      var div = document.createElement('div');
+      div.className = 'chart';
+      div.innerHTML = '<h3><span>' + esc(m.title) + ' (' + esc(m.unit) + ')</span><small>' + (m.kind === 'read' ? 'read from overlay' : 'derived') + '</small></h3>' +
+        '<svg viewBox="0 0 560 300" role="img" aria-label="' + esc(m.title) + ' versus mission time for both flights" data-metric="' + m.key + '"></svg>' +
+        '<div class="readout" data-readout="' + m.key + '">Hover or tap the chart to read values at a shared T+.</div>';
+      host.appendChild(div);
+      var svg = div.querySelector('svg');
+      chartEls[m.key] = { svg: svg, readout: div.querySelector('.readout') };
+      function onPointer(ev) {
+        var rect = svg.getBoundingClientRect();
+        var cx = (ev.clientX - rect.left) / rect.width * 560;
+        var L = svg._layout;
+        if (!L) return;
+        var t = L.t0 + (cx - L.left) / (L.right - L.left) * (L.t1 - L.t0);
+        t = Math.max(L.t0, Math.min(L.t1, Math.round(t)));
+        state.cursorT = t;
+        drawAll();
+      }
+      svg.addEventListener('pointermove', onPointer);
+      svg.addEventListener('pointerdown', onPointer);
+      svg.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { state.cursorT = null; drawAll(); } });
+    });
+  }
+
+  function svgEl(name, attrs, text) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function usable(p) { return p.v !== null && (state.includeTainted || p.clean); }
+
+  function drawChart(m, fa, fb) {
+    var c = chartEls[m.key], svg = c.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = 560, H = 300, left = 52, right = 548, top = 12, bottom = 262;
+    var groups = [];
+    if (fa) seriesFor(fa, m.key).forEach(function (s) { groups.push({ side: 'a', flight: fa, s: s }); });
+    if (fb) seriesFor(fb, m.key).forEach(function (s) { groups.push({ side: 'b', flight: fb, s: s }); });
+    var t0 = 0, t1 = 1, vmin = Infinity, vmax = -Infinity;
+    groups.forEach(function (g) {
+      g.s.pts.forEach(function (p) {
+        if (p.t > t1) t1 = p.t;
+        if (p.t < t0) t0 = p.t;
+        if (usable(p)) { if (p.v < vmin) vmin = p.v; if (p.v > vmax) vmax = p.v; }
+      });
+    });
+    if (!isFinite(vmin)) { vmin = 0; vmax = 1; }
+    if (m.key !== 'proper_g') vmin = Math.min(0, vmin);
+    var pad = (vmax - vmin) * 0.06 || 1;
+    vmax += pad; if (vmin < 0 || m.key === 'proper_g') vmin -= pad;
+    var yStep = niceStep(vmax - vmin, 5);
+    vmin = Math.floor(vmin / yStep) * yStep; vmax = Math.ceil(vmax / yStep) * yStep;
+    function X(t) { return left + (t - t0) / (t1 - t0) * (right - left); }
+    function Y(v) { return bottom - (v - vmin) / (vmax - vmin) * (bottom - top); }
+    svg._layout = { t0: t0, t1: t1, left: left, right: right };
+
+    for (var yv = vmin; yv <= vmax + 1e-9; yv += yStep) {
+      var yy = Y(yv);
+      svg.appendChild(svgEl('line', { x1: left, x2: right, y1: yy, y2: yy, stroke: 'rgba(150,185,255,0.10)' }));
+      svg.appendChild(svgEl('text', { x: left - 6, y: yy + 4, 'text-anchor': 'end', fill: '#8fa0bc', 'font-size': 11, 'font-family': 'JetBrains Mono, monospace' }, fmtNum(yv, yStep < 1 ? 1 : 0)));
+    }
+    var tStep = niceStep(t1 - t0, 6);
+    for (var tv = Math.ceil(t0 / tStep) * tStep; tv <= t1; tv += tStep) {
+      var xx = X(tv);
+      svg.appendChild(svgEl('line', { x1: xx, x2: xx, y1: top, y2: bottom, stroke: 'rgba(150,185,255,0.06)' }));
+      svg.appendChild(svgEl('text', { x: xx, y: bottom + 16, 'text-anchor': 'middle', fill: '#8fa0bc', 'font-size': 11, 'font-family': 'JetBrains Mono, monospace' }, String(Math.round(tv))));
+    }
+    svg.appendChild(svgEl('text', { x: (left + right) / 2, y: H - 6, 'text-anchor': 'middle', fill: '#63738e', 'font-size': 11 }, 'Mission time T+ (s)'));
+    svg.appendChild(svgEl('line', { x1: left, x2: right, y1: bottom, y2: bottom, stroke: 'rgba(150,185,255,0.35)' }));
+    svg.appendChild(svgEl('line', { x1: left, x2: left, y1: top, y2: bottom, stroke: 'rgba(150,185,255,0.35)' }));
+
+    if (state.showEvents) {
+      // F-19: Merge nearby events (<36 px apart) on each flight and stagger vertically so zero labels overlap
+      var placedBoxes = [];
+      [['a', fa], ['b', fb]].forEach(function (pair) {
+        var f = pair[1];
+        if (!f) return;
+        var rawEvs = (f.ins.events || []).filter(function (ev) {
+          return ev.t !== null && ev.t !== undefined && ['max_q', 'meco', 'stage_sep', 'seco'].indexOf(ev.key) >= 0;
+        }).sort(function (u, v) { return u.t - v.t; });
+        var merged = [];
+        rawEvs.forEach(function (ev) {
+          var lbl = { max_q: 'Max Q', meco: 'MECO', stage_sep: 'Staging', seco: 'SECO' }[ev.key];
+          var x = X(ev.t);
+          if (merged.length && Math.abs(x - merged[merged.length - 1].x) < 28) {
+            if (merged[merged.length - 1].label.indexOf(lbl) < 0) merged[merged.length - 1].label += '/' + lbl;
+          } else {
+            merged.push({ x: x, label: lbl });
+          }
+        });
+        merged.forEach(function (item) {
+          var col = pair[0] === 'a' ? 'rgba(76,201,240,0.45)' : 'rgba(255,183,3,0.45)';
+          svg.appendChild(svgEl('line', { x1: item.x, x2: item.x, y1: top, y2: bottom, stroke: col, 'stroke-dasharray': '2 4' }));
+          var w = Math.max(32, item.label.length * 5.8 + 4);
+          var lx = Math.min(item.x + 3, right - w);
+          var baseRow = pair[0] === 'a' ? 0 : 1;
+          var y = top + 10 + baseRow * 12;
+          for (var attempt = 0; attempt < 5; attempt++) {
+            var clash = placedBoxes.some(function (b) {
+              return Math.abs(b.y - y) < 10 && !(lx + w < b.x || lx > b.x + b.w);
+            });
+            if (!clash) break;
+            y += 12;
+          }
+          placedBoxes.push({ x: lx, y: y, w: w });
+          svg.appendChild(svgEl('text', { x: lx, y: y, fill: pair[0] === 'a' ? '#4cc9f0' : '#ffb703', 'font-size': 9.5 }, item.label));
+        });
+      });
+    }
+
+    groups.forEach(function (g) {
+      var color = FLIGHT_COLORS[g.side][g.s.lower ? 'lower' : 'upper'];
+      var d = '', pen = false;
+      g.s.pts.forEach(function (p) {
+        if (!usable(p)) { pen = false; return; }
+        d += (pen ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1) + ' ';
+        pen = true;
+      });
+      if (d) svg.appendChild(svgEl('path', { d: d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': g.s.lower ? '' : '7 4' }));
+    });
+
+    var lines = [];
+    if (state.cursorT !== null) {
+      var cx = X(state.cursorT);
+      svg.appendChild(svgEl('line', { x1: cx, x2: cx, y1: top, y2: bottom, stroke: '#e6eefb', 'stroke-opacity': 0.7 }));
+      lines.push('<b>' + fmtClock(state.cursorT) + '</b>');
+      groups.forEach(function (g) {
+        var p = null;
+        for (var i = 0; i < g.s.pts.length; i++) { if (g.s.pts[i].t === state.cursorT) { p = g.s.pts[i]; break; } }
+        var color = FLIGHT_COLORS[g.side][g.s.lower ? 'lower' : 'upper'];
+        var txt;
+        if (!p || p.v === null) txt = 'no data';
+        else if (!usable(p)) txt = fmtNum(p.v, m.digits) + ' ' + m.unit + ' (tainted: speed ' + p.ss + ', alt ' + p.as + '; hidden)';
+        else {
+          txt = fmtNum(p.v, m.digits) + ' ' + m.unit + (p.clean ? '' : ' (tainted: speed ' + p.ss + ', alt ' + p.as + ')');
+          svg.appendChild(svgEl('circle', { cx: cx, cy: Y(p.v), r: 4, fill: color, stroke: '#04060b', 'stroke-width': 1.5 }));
+        }
+        lines.push('<span style="color:' + color + '">' + g.side.toUpperCase() + ' ' + esc(stageLabel(g.s.stage)) + '</span>: ' + esc(txt));
+      });
+    } else {
+      lines.push('Hover or tap the chart to read values at a shared T+.');
+    }
+    c.readout.innerHTML = lines.join(' &nbsp;|&nbsp; ');
+  }
+
+  function drawAll() {
+    var fa = state.flights[state.a], fb = state.flights[state.b];
+    METRICS.forEach(function (m) { drawChart(m, fa, fb); });
+  }
+
+  function legendLine(color, dashed) {
+    return '<svg width="30" height="8" aria-hidden="true"><line x1="1" x2="29" y1="4" y2="4" stroke="' + color + '" stroke-width="3"' + (dashed ? ' stroke-dasharray="7 4"' : '') + '/></svg>';
+  }
+
+  function renderLegend() {
+    var fa = state.flights[state.a], fb = state.flights[state.b];
+    var html = '';
+    [['a', fa], ['b', fb]].forEach(function (pair) {
+      var f = pair[1];
+      if (!f) return;
+      var veh = f.tel.vehicles || {};
+      Object.keys(veh).sort(function (x, y) { return STAGE_ORDER.indexOf(x) - STAGE_ORDER.indexOf(y); }).forEach(function (st) {
+        var lower = !!LOWER[st];
+        html += '<span class="item">' + legendLine(FLIGHT_COLORS[pair[0]][lower ? 'lower' : 'upper'], !lower) + pair[0].toUpperCase() + ': ' + esc(shortTitle(f.title)) + ', ' + esc(stageLabel(st)) + ' (' + (lower ? 'lower stage' : 'upper stage') + ')</span>';
+      });
+    });
+    html += '<span class="item">Solid: lower stage. Dashed: upper stage. Altitude and speed are read from the overlay; proper G and q are derived.</span>';
+    $('legend').innerHTML = html;
+  }
+
+  function pickEvent(f, key) {
+    var evs = (f.ins.events || []).filter(function (e) { return e.key === key; });
+    if (!evs.length) return null;
+    if (key === 'apogee') {
+      var upper = evs.filter(function (e) { return e.vehicle === 'ship' || e.vehicle === 'stage2'; });
+      if (upper.length) return upper[upper.length - 1];
+    }
+    return evs[0];
+  }
+
+  function tagOf(ev) {
+    var t = String((ev && ev.tag) || 'exact').toLowerCase();
+    if (t === 'exact') return 'exact';
+    if (t.indexOf('bound') >= 0) return 'bound';
+    return 'withheld';
+  }
+
+  function badge(ev, row) {
+    if (!ev) return '<span class="badge tag-withheld">NOT LISTED</span>';
+    var tg = tagOf(ev);
+    if (tg === 'exact') {
+      if (row && (row.key === 'max_q' || row.key === 'peak_g')) return '<span class="badge tag-withheld">DERIVED</span>';
+      return '<span class="badge tag-exact">DETECTED (+/-3 s)</span>';
+    }
+    if (tg === 'bound') return '<span class="badge tag-bound">&gt;= LOWER BOUND</span>';
+    return '<span class="badge tag-withheld">WITHHELD</span>';
+  }
+
+  function eventCell(ev, row) {
+    if (!ev) return '<span class="sub2">Not listed for this flight</span>' + badge(null);
+    var tg = tagOf(ev);
+    var t = (tg === 'withheld' || ev.t === null || ev.t === undefined) ? '--' : fmtClock(ev.t);
+    var val = (tg === 'withheld' || ev.value === null || ev.value === undefined) ? '--' : (tg === 'bound' ? '&gt;= ' : '') + fmtNum(ev.value, row.digits) + ' ' + row.unit;
+    var veh = ev.vehicle ? '<span class="sub2">' + esc(stageLabel(ev.vehicle)) + (ev.label && ev.label !== row.label ? ': ' + esc(ev.label) : '') + '</span>' : '';
+    var reason = ev.reason ? '<span class="reason">' + esc(ev.reason) + '</span>' : '';
+    return '<span class="num">' + t + '</span> &nbsp; ' + val + '<br>' + badge(ev, row) + veh + reason;
+  }
+
+  function renderEvents() {
+    var fa = state.flights[state.a], fb = state.flights[state.b];
+    $('th-a').textContent = 'A: ' + (fa ? shortTitle(fa.title) : state.a);
+    $('th-b').textContent = 'B: ' + (fb ? shortTitle(fb.title) : state.b);
+    var tb = $('events').querySelector('tbody');
+    if (!fa || !fb) { tb.innerHTML = '<tr><td colspan="5">Loading...</td></tr>'; return; }
+    var html = '';
+    // F-20: Sort event rows by time
+    var sortedRows = EVENT_ROWS.map(function (row) {
+      var ea = pickEvent(fa, row.key), eb = pickEvent(fb, row.key);
+      var tSort = (ea && ea.t != null) ? ea.t : ((eb && eb.t != null) ? eb.t : 1e9);
+      return { row: row, ea: ea, eb: eb, tSort: tSort };
+    }).sort(function (u, v) { return u.tSort - v.tSort; });
+    sortedRows.forEach(function (item) {
+      var row = item.row, ea = item.ea, eb = item.eb;
+      var ta = ea ? tagOf(ea) : 'withheld', tbb = eb ? tagOf(eb) : 'withheld';
+      var label = row.label;
+      if (row.key === 'apogee' && ta !== 'bound' && tbb !== 'bound') label = 'Apogee (upper stage)';
+      var dt = '--', dv = '--';
+      if (ea && eb) {
+        // F-38: Never show a delta between two lower bounds
+        var bothBounds = (ta === 'bound' && tbb === 'bound');
+        var star = (!bothBounds && (ta === 'bound' || tbb === 'bound')) ? ' *' : '';
+        if (!bothBounds && ta !== 'withheld' && tbb !== 'withheld' && ea.t != null && eb.t != null) {
+          dt = fmtDelta(Math.round(eb.t) - Math.round(ea.t), 0, 's') + star;
+        }
+        if (!bothBounds && ta !== 'withheld' && tbb !== 'withheld' && ea.value != null && eb.value != null) {
+          var va = roundHalfUp(ea.value, row.digits), vb = roundHalfUp(eb.value, row.digits);
+          dv = fmtDelta(roundHalfUp(vb - va, row.digits), row.digits, row.unit) + star;
+        }
+      }
+      html += '<tr><td><strong>' + esc(label) + '</strong></td><td>' + eventCell(ea, row) + '</td><td>' + eventCell(eb, row) + '</td><td class="num">' + dt + '</td><td class="num">' + dv + '</td></tr>';
+    });
+    tb.innerHTML = html;
+  }
+
+  function renderLinks() {
+    var html = '';
+    [['A', state.a], ['B', state.b]].forEach(function (pair) {
+      var f = state.flights[pair[1]];
+      var n = esc(pair[1]);
+      html += '<div class="panel"><h3>' + pair[0] + ': ' + esc(f ? f.title : pair[1]) + '</h3>' +
+        '<div class="cta-row">' +
+        '<a class="btn primary" href="/?flight=' + n + '&amp;cam=chase&amp;speed=1">Open in 3D Chase Sim</a>' +
+        '<a class="btn dl" href="/flights/' + n + '/telemetry.csv" download="' + n + '-telemetry.csv">Download CSV</a>' +
+        '<a class="btn" href="/flights/' + n + '/">Flight report</a>' +
+        '</div></div>';
+    });
+    $('links').innerHTML = html;
+  }
+
+  function syncUrl() {
+    var u = new URL(window.location.href);
+    u.searchParams.set('a', state.a);
+    u.searchParams.set('b', state.b);
+    try { window.history.replaceState(null, '', u.pathname + '?' + u.searchParams.toString()); } catch (e) { /* ignore */ }
+  }
+
+  function refresh() {
+    $('status').textContent = '';
+    return Promise.all([loadFlight(state.a), loadFlight(state.b)]).then(function () {
+      renderLegend(); drawAll(); renderEvents(); renderLinks(); syncUrl();
+      window.__compareFlightsPair = { a: state.flights[state.a], b: state.flights[state.b] };
+      window.dispatchEvent(new CustomEvent('compare:flights-ready', { detail: window.__compareFlightsPair }));
+      window.__compareReady = true;
+    }).catch(function (err) {
+      $('status').textContent = 'Could not load flight data: ' + err.message;
+    });
+  }
+
+  function validName(n) { return state.index.some(function (e) { return e.name === n; }); }
+
+  function init() {
+    buildChartDom();
+    getJSON('/data/index.json').then(function (idx) {
+      state.index = idx;
+      var params = new URLSearchParams(window.location.search);
+      var a = params.get('a'), b = params.get('b');
+      state.a = validName(a) ? a : (validName('ss15') ? 'ss15' : idx[0].name);
+      state.b = validName(b) ? b : (validName('ss14') ? 'ss14' : idx[Math.min(1, idx.length - 1)].name);
+      if ((a && !validName(a)) || (b && !validName(b))) $('status').textContent = 'Unknown flight in URL; showing defaults.';
+      ['sel-a', 'sel-b'].forEach(function (id) {
+        var sel = $(id);
+        sel.innerHTML = idx.map(function (e) { return '<option value="' + esc(e.name) + '">' + esc(e.title) + '</option>'; }).join('');
+      });
+      $('sel-a').value = state.a;
+      $('sel-b').value = state.b;
+      $('sel-a').addEventListener('change', function () { state.a = this.value; state.cursorT = null; refresh(); });
+      $('sel-b').addEventListener('change', function () { state.b = this.value; state.cursorT = null; refresh(); });
+      $('btn-swap').addEventListener('click', function () { var t = state.a; state.a = state.b; state.b = t; $('sel-a').value = state.a; $('sel-b').value = state.b; refresh(); });
+      $('tg-tainted').addEventListener('change', function () { state.includeTainted = this.checked; drawAll(); if (window.__compare3d && window.__compare3d.setIncludeTainted) window.__compare3d.setIncludeTainted(this.checked); });
+      $('tg-events').addEventListener('change', function () { state.showEvents = this.checked; drawAll(); });
+      return refresh();
+    }).catch(function (err) { $('status').textContent = 'Could not load flight index: ' + err.message; });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script type="module" src="/compare/compare3d.js?v=20261222c"></script>
+
+<script>
+(function(){
+  var inp = document.getElementById('load-sim-csv');
+  if (!inp) return;
+  inp.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var lines = String(reader.result || '').split(/\r?\n/).filter(function(l){ return l.trim() && l.trim()[0] !== '#'; });
+      if (lines.length < 2) return;
+      var hdr = lines[0].split(',').map(function(s){ return s.trim(); });
+      var iT = hdr.indexOf('t_s'), iSt = hdr.indexOf('stage'), iSp = hdr.indexOf('speed_kmh'), iAl = hdr.indexOf('alt_km'), iG = hdr.indexOf('proper_g'), iQ = hdr.indexOf('q_kpa');
+      if (iT < 0 || iSp < 0 || iAl < 0) { alert('Expected 9-column Flight Replay CSV header (t_s,stage,speed_kmh,alt_km,...)'); return; }
+      var veh = { booster: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] }, ship: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] } };
+      for (var i = 1; i < lines.length; i++) {
+        var c = lines[i].split(',');
+        var st = (c[iSt] || 'booster').trim().toLowerCase();
+        var k = (st === 'ship' || st === 'stage2') ? 'ship' : 'booster';
+        veh[k].t.push(Number(c[iT]));
+        veh[k].speed_kmh.push(Number(c[iSp]));
+        veh[k].alt_km.push(Number(c[iAl]));
+        veh[k].proper_g.push(iG >= 0 ? Number(c[iG]) : null);
+        veh[k].q_kpa.push(iQ >= 0 ? Number(c[iQ]) : null);
+        veh[k].alt_status.push('read');
+        veh[k].speed_status.push('read');
+        veh[k].tainted.push(0);
+      }
+      window.__loadedSimCsv = { file: file.name, vehicles: veh };
+      var stEl = document.getElementById('status');
+      if (stEl) stEl.textContent = 'Loaded Sim CSV: ' + file.name + ' (' + (lines.length - 1) + ' rows) ready for comparison.';
+    };
+    reader.readAsText(file);
+  });
+})();
+<\/script>
+</body>
+</html>

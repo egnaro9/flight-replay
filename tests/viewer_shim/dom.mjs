@@ -65,7 +65,7 @@ export class El {
   blur() {}
   closest() { return null; }
   getBoundingClientRect() { return { left: 0, top: 0, right: 1000, bottom: 40, width: 1000, height: 40 }; }
-  getContext() { return new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => { t[k] = v; return true; } }); }
+  getContext() { const ctx = { createImageData: (w, h) => ({ data: new Uint8ClampedArray((w||64)*(h||64)*4), width: w||64, height: h||64 }), getImageData: (x,y,w,h) => ({ data: new Uint8ClampedArray((w||64)*(h||64)*4) }), measureText: (s) => ({ width: String(s||'').length * 7 }) }; return new Proxy(ctx, { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => { t[k] = v; return true; } }); }
   _count(sel) {
     const m = /^\.([\w-]+)$/.exec(sel);
     if (m) return (this._html.match(new RegExp('class="(?:[^"]*\\s)?' + m[1] + '(?:\\s[^"]*)?"', 'g')) || []).length;

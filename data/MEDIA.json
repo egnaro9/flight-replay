@@ -365,5 +365,1245 @@
     "sha256": "d8e265a329cc9ef64edbec3a1c9929419cc31038b236cd7fbaa805abcb448c68",
     "what": "cropped webcast HUD still (telemetry overlay only) for Source Proof, flight ng25; shows the on-screen values that are compared with the telemetry JSON in proof/verify/ng25.json",
     "current": true
+  },
+  "docs/VEHICLE_REFERENCES.md": {
+    "sha256": "19e67fd8c3098665d6981f8fbe80e7e6c0f824c7d2a06bf5ba6bedccf084436b",
+    "what": "Vehicle geometry and reference specifications used by the 3D viewer and Sim models",
+    "current": true
+  },
+  "viewer/verify/ss16/m01_t0000.webp": {
+    "sha256": "3aff8147f225a33546981a593f1d0940405be44760c6e314615d439384682f69",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer/verify/ss16/m02_t0030.webp": {
+    "sha256": "3ac9a332bf1cd0e896e44dea9faaa956763881516c9c962c1d94138e968f0fb4",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer/verify/ss16/m03_t0067.webp": {
+    "sha256": "1171a9be4af9cf169cdcda21a5c14c9d0d02e17de059f30a64ca9cf912299649",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer/verify/ss16/m04_t0138.webp": {
+    "sha256": "15e0743b0afc64cce22aef6e2a9199003b45923fec9b0e86050a0825ec27461b",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer/verify/ss16/m05_t0145.webp": {
+    "sha256": "d6417c6e3a42ed84efa1a162ff174de88c0f33f19604a8a7dbcc7b40b6272f4d",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer/verify/ss16/m06_t0220.webp": {
+    "sha256": "3c0f390536ae2238018710cdc765259988c2d5acef858b5f515df2d5cc1044fb",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer/verify/ss16/m07_t0335.webp": {
+    "sha256": "5e2fc430e0cc74569ca5e70ff88e733c6438ef84ea1db8422ddc6e159a9aa15c",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer/verify/ss16/m08_t0487.webp": {
+    "sha256": "09878081a65711fcfe19ca967c7a554843644ad474cc3a8b6ab787cab8e57ad4",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer/verify/ss16/m09_t0542.webp": {
+    "sha256": "23f7431f51aa1880f8dfea95653ddabb2cd6383918c2cb5e6e8bad6d2b17491c",
+    "what": "Cropped webcast HUD still for Source Proof verification in the viewer",
+    "current": true
+  },
+  "viewer_patches/bh100/shots/plate_T+149_onboard.png": {
+    "sha256": "7ef3ab19904e2bd5ae67a7a5fe2ea7f25418523b903a9bcc6418ba7d3c1fc01a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh100/shots/plate_T+25_chase.png": {
+    "sha256": "38f286d96a7dc816b5395f1673606f0bec06b633773b95a2559558708109cff8",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh100/shots/plate_T+409_splash.png": {
+    "sha256": "d6cc70f8bea64b0fecadc92b9bc9a4ffdbc5a24a0a6aed9c95ef18d6825a4f9e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh100/shots/plate_T+42_onboard.png": {
+    "sha256": "f103187dd34a938502c207f2f9d354585994847a74bfcf33fc8a22671ec99733",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh100/shots/plate_T+486_onboard.png": {
+    "sha256": "62155c10ff1bc897ff901903d1996c5a809d9ca585f9cc9258063108faca4e0b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh100/shots/plate_T+48_onboard.png": {
+    "sha256": "159a8f7a834586af9b799e6d265b7143fce3019ef1ae860c9f8c69d9358e75c8",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh100/shots/plate_T+63_chase.png": {
+    "sha256": "20f5aa5ee22dcbb214c209ebe68a0c8249e2ae3fdcd4288be61b5603264c30d3",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh106/shots/desk_ss16_T145_chase.png": {
+    "sha256": "6b646c2b5b4c7280b59cb23aaa58791e43c5339abbd354274574bd250972fd59",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh106/shots/desk_ss16_T190_chase.png": {
+    "sha256": "a2f0834cbdbf0a8192fde143a47e8054f4273d3594c572a4b0a8b915be859496",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh106/shots/desk_ss16_T20_pad.png": {
+    "sha256": "315f99bc474615584301cfa0eb69e74da60228ca1dfa9201f7cbd786dbbe5564",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh106/shots/desk_ss16_T62_chase.png": {
+    "sha256": "fae446d737467d4081e1c9240b7c4a44d2219a3507df5b19dcd66416dc0cd120",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh106/shots/f9b_T165_chase.png": {
+    "sha256": "2af89bb00628fb68a08b0dd0acc86c0d0048e7f39f50bff45651ea7f6bc8b9ea",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh106/shots/f9b_T18_pad.png": {
+    "sha256": "645e1b1127e0ca0ede795453d20d56f82ef4b91aa1f5f1510e8ed0b927103902",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh106/shots/mob_ss16_T145_chase.png": {
+    "sha256": "fa630cc0fef1dc715a8930ece75c733feb3b4dac91f0cbb03a00b824bcbd21b7",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh106/shots/mob_ss16_T62_chase.png": {
+    "sha256": "104e66c39512bcebfe5c097e93b347e7fa47dffb4d0821dfd61c7855e2649efb",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh111/logs/local3_s23_2_analysis_on.png": {
+    "sha256": "153637ca94ffd6441fac94a51555939a1dfd7e914cbb14037e8f4a6104b27b80",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh72/verify/artemis1/m01_t0000.webp": {
+    "sha256": "bbb14fd14a7f47c99f23980aeb1a19542c5af552062c6fc45c9ccb376389998e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh72/verify/artemis1/m02_t0070.webp": {
+    "sha256": "1ccf1d983b10f90674ccb0031375f7e2864a1f0beb8515677754aad22d340467",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh72/verify/artemis1/m03_t0132.webp": {
+    "sha256": "521a0ee79c5a9964ce3413d1ecf47e259c49f13a59f91b40537c0e090a3e77c9",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh72/verify/artemis1/m04_t0196.webp": {
+    "sha256": "c4256dfcc84b995f26008220dc6c5018ad4e8857b30de23579fbb7d1f8d0e034",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh72/verify/artemis1/m05_t0483.webp": {
+    "sha256": "25b4c961b3d9534b01d6c7d4cd68031c1f85217768565059fe1ab61b5e311484",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh72/verify/artemis1/m06_t0495.webp": {
+    "sha256": "1720636faab54268650b5fe4ca6e9c13d24fdb84e08d0631130e3fd0808226c3",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livef_desktop_1440x900_controls_open.png": {
+    "sha256": "7157d51a98c1a16a585cf756bd37718acdd9516f62f3d2c6abf99bb725fcaafa",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livef_desktop_1440x900_fill_default.png": {
+    "sha256": "50f260f8351231f7e2cc82523fb12133c8b12a6e004e31b7eef9cccde80aac74",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livef_desktop_1440x900_fit.png": {
+    "sha256": "0b67fb3724fbbf40ea59f746524e797bbc27b560a3c5eb8101289d8e16ef9d07",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livef_erik_860x900_controls_open.png": {
+    "sha256": "5487491933fc1f12db30696cd2bc43ded8fb01e365635d40e07e7bbef9f86b11",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livef_erik_860x900_fill_default.png": {
+    "sha256": "578a9e6d35de51bc3f3a9fde6f7ecf6c01107eef805a0ad94926c51908459722",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livef_narrow_740x820_controls_open.png": {
+    "sha256": "b1cbc834913185a2f87107a00dacbfff8857ec3bab5f181fd914fc60a3ffb2aa",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livef_narrow_740x820_fill_default.png": {
+    "sha256": "7ddd63b6e2f7e5d4de784d2fad084e41f5bdfc4ad023306b8dab6ec1bd6cad0a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livep7_default_3.png": {
+    "sha256": "06460ea9a3f52a46eabe3ae1550b6ced30bf85501e706d6948deaac55338086b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh75/livep7_hover_3.png": {
+    "sha256": "406531133cc9d7feff7fb9308fb69d394cb26b4000c06aac08a3062584047000",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_chase_chase_T010.png": {
+    "sha256": "1758d44c18ac966527fbda82eda9004c2a82ed182f010d73f121ee4a4260f142",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_chase_chase_T035.png": {
+    "sha256": "ece14a044adfd4d6bfd61a0b11157be03c4194be30e4db54600451e8bd2149ab",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_chase_chase_T045.png": {
+    "sha256": "c63184c7b4d6b18a6db0d9a9e9aad334706254af45c9d72d952f32a2420b7c6f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_chase_chase_T055.png": {
+    "sha256": "47945fbf9348f6b2f520ed59a6b9c25a22c8aab012dc5d95514515d03beff849",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_onboard_onboard_T010.png": {
+    "sha256": "4fe690b90c4b7b6bec6ece9f10b88ee81f751c1ac8564eb164f222fb11816a8b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_onboard_onboard_T035.png": {
+    "sha256": "4d4c70b9fb7f4aca7147cd996610eecb029c509418ae912144c8a04e54314842",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_onboard_onboard_T041.png": {
+    "sha256": "9416fdba330fa940b94b7821a871e4aef6edaef9610d697078c78c108341f326",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_onboard_onboard_T043.png": {
+    "sha256": "768f146e9bf64e5562f73db365b33309a6e87f076da70d6f2702c39feeef6303",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_onboard_onboard_T044.png": {
+    "sha256": "fc5ca6b34bb086dd640450dcccda162b8a1b2554e0756a34e91f3bdaf006ea91",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_onboard_onboard_T045.png": {
+    "sha256": "fd07ccaf8ac7cac51efc5ee547343af3b0c415635b32348adf5d1a1fa9a5cbef",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh76/live_onboard_onboard_T055.png": {
+    "sha256": "60dacae6aefd20d8bd124fb249451273a97938fb13f54bf8668d0e880aa0743b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh78/live1_1440x900_header.png": {
+    "sha256": "d313788507d6d7ecdd50d109334ef8845abc20d6459e024c2e5c939bc4f5f513",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh78/live1_360x780_bare_root.png": {
+    "sha256": "444c25a7f99b93e2774b97ce762be8f40e930a5e8af2bbb11c974c92b77dde16",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh78/live1_360x780_header.png": {
+    "sha256": "97f29504ccfda604e55a36f7876b26c32c6c1e5ad157994f30e69c518ba7f049",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh78/live1_360x780_more.png": {
+    "sha256": "424012e67468791402dd81f5f69e7d65ff1016b80e99265618924552112336b9",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh78/live2_1440x900_header.png": {
+    "sha256": "25a36b657aa7c435ebbbbea88bd93e78087f48f3775c281ce7e5665330a1dba4",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh78/live2_360x780_header.png": {
+    "sha256": "f3b6c577c59e0e256ab1cb1ee7d4ae65a5fe85f4dbc61aa2da21f3ecb33374b8",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh78/live2_360x780_more.png": {
+    "sha256": "7fb9e00a68863075829cd10b70367e6c70312ffd89af4a52c98fd20a8774889b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh81/before/before_onboard_T045.png": {
+    "sha256": "03425f6d5054af2317ec6338e652e7e71c5da414cde7e5a74bf60a94c8e0adf2",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh81/before/before_onboard_T070.png": {
+    "sha256": "915d68fb6fb49f19e18e4e21813f69129c28d05395b96e94d3bf6b1b19b6008f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh81/live/live_chase_T056.png": {
+    "sha256": "5b9adc9faedaa9cb8ba853c51b3b453ae1898b985a00df7bd09e40c084e8cc7a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh81/live/live_onboard_T035.png": {
+    "sha256": "3ce95ae13d611180732d5977eb52141ce0c6113a966208cdfd815e89ada5bead",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh81/live/live_onboard_T045.png": {
+    "sha256": "7803ce6b3fa0b483d33d21786777754de885fb57b8bcb9e7520309bd9e1e6696",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh81/live/live_onboard_T056.png": {
+    "sha256": "9ac20767b2dc165144482351aba77ceab6d5922ab5adcb6e675bd950d01562ce",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh81/live/live_onboard_T070.png": {
+    "sha256": "4c678c7e751889a845df384963bcd3ae85f71dcfb1795b38fa6e166c95d667b9",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh81/live/live_split_onboard_T056.png": {
+    "sha256": "ac71915a18f38ac0a90147860d09d46cfc9faeacdd772500d9fba9a5a24f45e5",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/before/before_chase_T083.png": {
+    "sha256": "cb27d8c213f7e90781f62d757a14df65f6b03d804aa1470303d9427a78aa73b4",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/before/before_chase_T149.png": {
+    "sha256": "ace0c0a3dea9914bce23bb2184ac28846f038320c98b2d13354730eba9cb841e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/before/before_onboard_T083.png": {
+    "sha256": "76fcada67e1b0b0a8098cdacd6cbe769b08e754596662a50ed301332da7df446",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/live/live_chase_T083.png": {
+    "sha256": "5b1c9e2c0591fd1fcb241a7fc317589544bba347e65edc2c31de6059a28f606e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/live/live_chase_T149.png": {
+    "sha256": "0eb4d8d0e503dfedc8c125a1f918ed4dd0417d3a2074469ae4b907652cd66478",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/live/live_onboard_T083.png": {
+    "sha256": "b96126cf9d9c8df0afaba011c016703ef410cd6140c1715e99600b6a5f125350",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/shots/final_chase_T045.png": {
+    "sha256": "1772cf0d8c465516c270bd41756246ce28f91000c57d8cafcdd4271eeccb84d6",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/shots/final_chase_T083.png": {
+    "sha256": "37c7d5c4d738f4a34ea127b261845cc58c874225ffb246e9710d245c6ca92d2c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/shots/final_chase_T149.png": {
+    "sha256": "55d24bc7ad75ee1c323dcdb54cd90aabb4e3aa9bf88714671e3c212e52aaaf52",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh83/shots/final_onboard_T083.png": {
+    "sha256": "5120a75f22bab92805eb35e76df7e0d36d2e166714fd14c8104d441de56cf72c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_ALL_real_before_after.png": {
+    "sha256": "ffdb3b9707cad4ecd5699ea6e9f073fa63912fdbdd2b0dda40ba03a6b4fcb193",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c01_pad_mid_T-0001.0.png": {
+    "sha256": "166f0bb4373bd9c7bae36f9fdec142f2037387da2d99603af051036240472033",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c02_chase_mid_T+0019.0.png": {
+    "sha256": "22b952ef5be89d826c3d96a0f1fa1ba67bb6a6baa9e5ed421bd1ea0ff5965712",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c02_chase_start_T+0006.8.png": {
+    "sha256": "57de3544c56cde50a00b5a2e56700095e07a769021782397a98f098f7349dd11",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c03_onboard_start_T+0033.3.png": {
+    "sha256": "c70cfa1dcf1c51c8fa79bf76b18e5a13fbbe297535532e4dafa33eb846b4ea87",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c04_chase_mid_T+0076.8.png": {
+    "sha256": "fd0409e3f7c10246a89185ba7c57a0347df580cafe6b3ac9f9ef5847dd1f7768",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c04_chase_start_T+0063.2.png": {
+    "sha256": "17c6bb26b4b14f244aa1cc55402d53da3b2631222f6f5b26d295928620c03b9a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c05_onboard_mid_T+0149.2.png": {
+    "sha256": "fe1752fd8131b51d0e0214d143559758807b5796291c7742c46e831a67d28ddb",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c07_chase_start_T+0369.4.png": {
+    "sha256": "795a1614d93ac410c3d7c97a6676ad856967fbb486b8a9894a7fb6dda45231a0",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c08_pad_start_T+0379.8.png": {
+    "sha256": "4347dad377dfab96ba0d60bc0b3229aca43be5ce7407dd1cb974bc4f4a3d93c9",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh84/compare/compare_c10_chase_start_T+0409.4.png": {
+    "sha256": "af21a177b7795944a55e2463d77faa6e6993f5c7f8454a3bc3e4544efb403312",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/after2_chase_T173.png": {
+    "sha256": "b0af182d78af1ac3f146095a3995fbc8814d202a0cb716796ea488fe717e0cd3",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/before_chase_T063.png": {
+    "sha256": "c9a099b33ad76d33a24b03a49e833e4330993fbab87871da92c7467aee117e53",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/before_chase_T173.png": {
+    "sha256": "9c6dfbffea1fb53f082dad80d0e8b1e730ab74bf5b52d41263890f98c5c33085",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/fam_bo_newglenn_ng2_chase_T92.png": {
+    "sha256": "9b3b51563230e5d33c83a2c6616259457d477cdd63ceb6e57821b508b75f10d4",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/fam_f9b_chase_T71.png": {
+    "sha256": "e829e46b6123f097e7a13ae90eee39807d3a72d36dde3b40e4f0177393b4287b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/fam_rl_electron_n101_chase_T69.png": {
+    "sha256": "842f8b87842f4335f4c0b630f3efc0d492d2c9e6535e7a9f61f434b1e8bc8016",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/fam_ss15_onboard_T64.png": {
+    "sha256": "ee070f27dd0d30fa00703643f7548a5620c3d4b0264d86537a33d16fd5d65010",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/live_chase_T063.png": {
+    "sha256": "40c9ad983a1833d0305e7f2e9bb0f301c9353568b7fe3ee2e0e3e4d2f021d8c8",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/live_chase_T083.png": {
+    "sha256": "12f31f0af7cade7185c3e619bc44180cfa0a076bcb346be0fe28dcdf834ef610",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh86/shots/live_chase_T173.png": {
+    "sha256": "32740df6a77140c204c3ac7cfb9084924e87b3b8b9251f01f88cc8e461b6a0f2",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh87/audio_split.png": {
+    "sha256": "be1ee340eeddb2a8762e11a0aa402df3affd872bbdcbc6f853766f33df4ae4e1",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh87/hover_center_open.png": {
+    "sha256": "2b244b89c5943109ceab363859aa6f213283570ad095a7faa0c82722ada59ebc",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh87/hover_idle.png": {
+    "sha256": "2f43430576e3e29be0e240a6d620ecb19527f5f95f49e6dbdc6b1cece693ea8d",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/grid_live_1.png": {
+    "sha256": "a28d332bf9389c07dc1c59a838e2db972945d8747f7facfdd0342b68aeb2bd45",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/grid_live_2.png": {
+    "sha256": "83fabe1a86d9516607df86ff1e4b7fb75404ca904677fda2d598c0de83d1ada4",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/roll_measurement_diag.png": {
+    "sha256": "dc8e7b1dd90c05a4ddc52920f28a741bb7d11cd2ea009394e66b2675379efaf2",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/sbs_live_T+149_onboard.png": {
+    "sha256": "9ae2d8adf73fa5f4e0799ab6e9bbe8998eb24cbea60f9e563225b7701485e9ff",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/sbs_live_T+25_chase.png": {
+    "sha256": "15abbc070b1da648bf6e47f11791670a19fa3c9bef70534c1d95dd212d47a8c3",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/sbs_live_T+409_cue10.png": {
+    "sha256": "b861ece5e702a901dc1b95a258f4a668828a15b0b227edef4ae8efa7517dd878",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/sbs_live_T+42_onboard.png": {
+    "sha256": "a5ce2b9d640d651f76030d777b5bdebce91aa90585e5df25d0c1d1c5d3dc3132",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/sbs_live_T+486_onboard.png": {
+    "sha256": "6944f9a64e074ea7ee275bd915fb2b36d499a3f6ca4806414bcb2a3521ac61c3",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/sbs_live_T+49_onboard.png": {
+    "sha256": "9716146780f920ddfec5ff244c9238704e06f018eca1d09dc00a6e09fedc107e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/sbs_live_T+63_chase_maxq.png": {
+    "sha256": "5d0c25b67c99af9b0d06e16bbebaf024b52200141766a7a546be38a7e7507358",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh88/shots/sbs_live_T+77_chase_maxq.png": {
+    "sha256": "68da88101dd0f0c91af5a2cb58d755117aed5aec6fc18a69d34bf8180b7a96b6",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh89/shots/grid_live_r2_1.png": {
+    "sha256": "3c232848518812340a112c111958ff46303c2d662fedae20591027f52827d23c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh89/shots/grid_live_r2_2.png": {
+    "sha256": "7ff5ac753287e487161ed1af2f3d2e969b2c68c8226b8d40094d318a19a83c3f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh89/shots/grid_live_r2_3.png": {
+    "sha256": "feb2b7d9e5c2f2c42227b641d0655fccdb66f537318e539fa2c01cfa75a7ba59",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_0_load.png": {
+    "sha256": "e1f474b166ea5ced0b5dbc4a5c835226d0d437008e23fb9cbf9d77089b1d2f59",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_1_click_proof.png": {
+    "sha256": "f968f3077155590cb2287fd6dab6f4a82bfca9f2c1cc34e543cd44d77ad97057",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_2_reload.png": {
+    "sha256": "db3331f8f58b0ca02dd88ab13ee718872587e9c56346776d2708d3608d71d35f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_3_proof1.png": {
+    "sha256": "d76b14c9240fcde2ebb3fb15c40d905675b9d86618adfc9b28825e3958c49307",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_4_proof1split1.png": {
+    "sha256": "d76b14c9240fcde2ebb3fb15c40d905675b9d86618adfc9b28825e3958c49307",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_5_onboard.png": {
+    "sha256": "db3331f8f58b0ca02dd88ab13ee718872587e9c56346776d2708d3608d71d35f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_6_hud.png": {
+    "sha256": "12201615a1acd90d6c1cf9d944c54ebd45e944d78f680e4074f9b45d012f5549",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_frames_0.png": {
+    "sha256": "80faa33926d44c2421bfd29d79656c74dc473bcc47f1b921a7ecb6f0940a84c0",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_frames_1.png": {
+    "sha256": "f916334dde1436c04222e14e48b1f71d51ce0f514f7ca4b2d341d9fb6fb47edc",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_frames_2.png": {
+    "sha256": "ca90b9702c25c6f65c9e2ccafda95c65a21c9aa5c1568ae13e065ba49625504a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_frames_3.png": {
+    "sha256": "91aca73efc9d6939900a0242d449e04f9e0d6b48af98f34bd9bbfa466fee56dc",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_frames_4.png": {
+    "sha256": "9c5501ac985709acbbd9b03c060c66890ba80ffaea03817e88dc9d00f2b0df53",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_frames_5.png": {
+    "sha256": "1b71e4f7976576b3fe80372fed61459c507b390c67007fc065375049c4c7eb76",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_after_hud_tab.png": {
+    "sha256": "c8414337ab89a3d619131c363ee5ba124d1b6e33c0f1c8ed3d8ec55b6f457fd2",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_before_0_load.png": {
+    "sha256": "0e2f7b1d7129439a76a4ec47ecb2ed9ced10762c7dcab1d288aadcfc0e6fe047",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_before_1_click_proof.png": {
+    "sha256": "631cca2aaaf9cb81943fea52aeae57b95cc63e41b2f7ab00ffcb110628bf731d",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_before_2_reload.png": {
+    "sha256": "e1f474b166ea5ced0b5dbc4a5c835226d0d437008e23fb9cbf9d77089b1d2f59",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_before_3_proof1.png": {
+    "sha256": "e8e39bdb13616be5188a36295111a7cd0a1e820e3d91f7efde58f95ac859eff6",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_before_4_proof1split1.png": {
+    "sha256": "edd527910df2e197ff686a8640792699d50a879ef9296025b49fead98d54b66e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_before_5_onboard.png": {
+    "sha256": "85714f0926fcfb798766e1ef4cca5d58e08c40e2d8f4ac032349cba97f1123bc",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/live_before_6_hud.png": {
+    "sha256": "c5b7a34bfc667af1553c82d92f015babf86caeeffe5e8354dfea524fb5fda081",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/local_after_0_load.png": {
+    "sha256": "a632abd4cb4a1b32bb54643ce4c9a20c6a58e7654244d3fa967c1e4788ad9185",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/local_after_1_click_proof.png": {
+    "sha256": "1072f99796b190e9748eb7a60c7ba4d11ace2c6ca7837065e4eb720305aeaecf",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/local_after_2_reload.png": {
+    "sha256": "6ceeb0d968522a639c3ab7e7ca35a745fa9f31647b40626d2d1592cc371b350a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/local_after_3_proof1.png": {
+    "sha256": "6ceeb0d968522a639c3ab7e7ca35a745fa9f31647b40626d2d1592cc371b350a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/local_after_4_proof1split1.png": {
+    "sha256": "fcada91768fd8f080f1f3b8b67e493712cde58241b0a02a15763940a8d1bcbcd",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/local_after_5_onboard.png": {
+    "sha256": "ef09e5f6051e58bbe9d2e88e2e715bf3c364f5657847e2983d183a9879f60d4e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/local_after_6_hud.png": {
+    "sha256": "1f78340430634ba314803e9c11344d67b133199d43f9a867d69e7351519aeada",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/yt_autoplaypolicynousergesturerequired.png": {
+    "sha256": "f93d04bea3dd2cd321cd142560ba2f8df6b6f916c36e2c1d94c4696332753f6b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/yt_default.png": {
+    "sha256": "45f54eaf4ddc72fbf6eee5f7a31397967462079973b55a39fb7ffad021758da0",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh90/yt_iframe_before.png": {
+    "sha256": "c9ca3717b0fd267c1ff350c343d56754184b2f9ef3194ab17fe6942d3b904854",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/before_T+23_default.png": {
+    "sha256": "fa57f99ff020f3b60869279c6acf25cd5c64416db75c4643d1e8d575dcdcecd6",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/before_T+23_zoomed_out.png": {
+    "sha256": "9886dd0a9b136fd7f5861eef8c548094c72e4f228fd220a5c940fb28c2cbbf14",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/before_T+7_zoomed_out.png": {
+    "sha256": "7d4299369df75feeb091bcd50c3baf2b5b7df4caa05f8f9753be281af65ecf20",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/cue2_framing_webcast_vs_replay_iter2.png": {
+    "sha256": "907f62888c97d2b32756dfe01a9f3cbd9ddc9f611a05ee2eae6a62bafc6cdd71",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T+0007.0.png": {
+    "sha256": "9c77aa1c3d5991e13144bfba567a26c108e9886852653596f2a3200dd8157d87",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T+0019.0.png": {
+    "sha256": "52a6cfa785dfaf964e3a042417a27bd8e7fdd408e1668c7589a9f60e8fe32d0c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T+0025.0.png": {
+    "sha256": "1781c1a6591722efa20386c17a52dc803dbcb5587e694e4f2678aaa456fa92b3",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T+0032.0.png": {
+    "sha256": "8f041b136f7ef9885d9299a3631d20108b6276d22cd12dd73e7378eaf05e8be8",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T+0063.2.png": {
+    "sha256": "91b56eaa458a66a873b638436a7ac7974229473cab9b3f27b12ce4387b9dbd7d",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T+0486.0.png": {
+    "sha256": "80e7465ac8324254b039b1c612058565e55a7c895829350cd3ea7190740cf10e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T+23_default.png": {
+    "sha256": "401efc0852146ae0b0abdbf3792b7d55415a7ae1f8f5238d391065fc9048730e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T+23_zoomed_out.png": {
+    "sha256": "df33450a701db4c1ffe4768a953483db17c792a107d43e1484ce23e0382732b0",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh91/shots/live_after_T-1.png": {
+    "sha256": "edc74bdd9c7458b72847f33d986db91b9315c618cdf8418001283feca4d20aa1",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/booster_T380_T392_webcast_vs_after.png": {
+    "sha256": "1538447da43568270285d79924c7e1f95c520e985e226fdc06862f15284e3568",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/booster_T380_T392_webcast_vs_before_lean_only.png": {
+    "sha256": "3a1f7e1badfeb9d78fba58adbd16d3e3ba61d8e424a030e33f42980213b1c496",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/cmp_booster_boostback_T150_T230.png": {
+    "sha256": "80a75c0e31b7a9b73d23fe6d0ed34ac5085ed39facf4862327ec8c087703593d",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/cmp_booster_descent_landing_T330_T404.png": {
+    "sha256": "84ccc19c94810932971d30d32fb89fd2ca5777f04e436c596c0f5f15d013db45",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/cmp_onboard_refit_rejected_before_vs_refit.png": {
+    "sha256": "877b47885bad7f242207b13dc7523e925e08ecbd2a4a78bb88dc31405c093486",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/cmp_padchase_T12_T32.png": {
+    "sha256": "80665360ba6e958d13549d3277c48e0e326d6ff5f736bb24a2f9b7b63e5901ac",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/live_cmp_chase_T23_T32_booster_T380_T392.png": {
+    "sha256": "121571cbed83909b2b7b4132ce35fb0f4b98bae06c9fd1850abc842839e79493",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/live_normal_proof_split.png": {
+    "sha256": "8e723d5983aedf667e7f3cc8abb1a4ed9e0aede5980d7c962fd2bce731ed4427",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/live_tune1_overlay.png": {
+    "sha256": "22a01bfced5b79bfa330941048e3692fb24fd65b06b70634ed9729bb73bca0a3",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/shots/live_r/live_T+0023.0.png": {
+    "sha256": "0b225efe2e7226d37868bc974894c646433597c7dac12af1698384372ea2ac89",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/shots/live_r/live_T+0026.0.png": {
+    "sha256": "9e35da9bb70a7a2b2fd1022133d7a292670f79dddd3b0ea7802daebe0a34a34c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/shots/live_r/live_T+0029.0.png": {
+    "sha256": "e86ca583d851fcba7404e68c261d37712f6a7175269ba1bf850a8b278ba3ab23",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/shots/live_r/live_T+0032.0.png": {
+    "sha256": "c5ba383226051262b8104c7702bafbf85f05b91b1c34a78f251c44f2aadce2a8",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/shots/live_r/live_T+0380.0.png": {
+    "sha256": "4fe8b713517fc47296563fce62dd03bd63bfda957608f56f55e79ed480151248",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/shots/live_r/live_T+0386.0.png": {
+    "sha256": "9c2b0f9949ef7b8db1fdc9c71dfea6eab6cadda41850656224e12b17d0639257",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh92/shots/live_r/live_T+0392.0.png": {
+    "sha256": "69fa46ab7527f73e128224397dadc73698db35ee8a34ae5b7f811a61ebaf0622",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/canaveral_tight_2048.webp": {
+    "sha256": "68b05a74b149d51babc21477f13ee5abde270a172bc8929c716e1b5a9b5c8c85",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/lc36_ground_2048.webp": {
+    "sha256": "dbbf2e2469fe1e1beb09d7ec4aea99719813d9c542ec06d6cd56f330180f8d6f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/lc39a_ground_2048.webp": {
+    "sha256": "8732b80046f4db1faf31ee69d3affeb7f7438cb62f58263c4c1657cf10497237",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/lc39b_ground_2048.webp": {
+    "sha256": "0c28c0e0554cbbd836a4323a0cae56c704db9d3c691211eb795ec05e5094df6d",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/mahia_regional_2048.webp": {
+    "sha256": "90816a6c5f3a38b3f2cf6e34800a5cbf83338c262e3170723be653f6f225c1c5",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/mahia_sat_2048.webp": {
+    "sha256": "68d1dd982da4589105561c3d323b558ecb11bb591125b21b8857997acb61bfa6",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/slc40_ground_2048.webp": {
+    "sha256": "e96adcfec7c0aa7a037f61350aedf56fe06f4734fb03ae8ec283c44cc5faaf96",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/starbase_ground_2048.webp": {
+    "sha256": "41dca3a38c703811ceda6cb0f1391bb5ddc764764816a121d2e4515d11eb8f84",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/assets_pads/starbase_tight_2048.webp": {
+    "sha256": "b64aaf10c8940998bba06f5dd3e8ad433c0976ed0c24b7a80dac9530737b3c2e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/baked_ground_sheet.jpg": {
+    "sha256": "4b615685d362057158a4a26211a3205fcc79035c75d0ff878a26b4c56d68e939",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/baked_tiles_sheet.jpg": {
+    "sha256": "7edf1f84e625fd17a8cb3ae0705a516ae5bfcd0fa1e2e6a40bc81bc5b28aadab",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_capecanaveral_slc40_chase_T7_before_after.png": {
+    "sha256": "18296b06a24e7be1b41facfa1709af20d7c7fa4c3511a795ff265538663878c8",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_capecanaveral_slc40_pad_Tm1_before_after.png": {
+    "sha256": "4cd65081a387eac4fbc030b24a802d49780b3ef41e5ab862898cc9dd84167785",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_ksc_lc39a_pad_Tm1_before_after.png": {
+    "sha256": "ebbfa8c7f51d1674e66532e8dcf12fe421861827a157fad29debf9a93e2be41c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_mahia_chase_T7_before_after.png": {
+    "sha256": "b4ab1f5c7a8895a4b1f38e10883ec7dec583eb49b7151a26eb50714c5c1f78f4",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_starbase_T23_before_after.png": {
+    "sha256": "710dd1ab8b93a1cd6807aa67d968201a39fc8c91ef464cccc008a2c0e577b2d0",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_starbase_T32_before_after.png": {
+    "sha256": "91c8e843f161a6cb8397cea67a1bf9fcdad8dd8f8d0b86868c8b15c6e8040ea7",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_starbase_T486_before_after.png": {
+    "sha256": "53d30bbe2d2e7ba7fe66e3209036e97728f8fcb239ae29f929f617cdac113849",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_starbase_T63_before_after.png": {
+    "sha256": "6c790bbc570df14b71e08b05a26e17be7af9e070de7fa4497463f2c91ccb3085",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_starbase_T7_before_after.png": {
+    "sha256": "3cff5a8cbff7ec0e9030f2349df558ecbbe1dee5352444595d4ce7353cd561a4",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh93/shots/live_cmp_starbase_Tm1_before_after.png": {
+    "sha256": "48f26001ed40f932444c36b0886fc9efb4188c8111f13dc0a431fe388dac38e2",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T+0007.0.png": {
+    "sha256": "d8b8cb05b839806f2b16175bd1391a81354bd76f8bc33e9db86065b51f084cbe",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T+0047.2.png": {
+    "sha256": "18fc69cb9b5250756183d67ccaf8a10645d25869d632ba5c3f5267dec825bb60",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T+0063.2.png": {
+    "sha256": "09155c4d3ac03e537d78ecfbac339337127cd65516665f1205975d9187bd350b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T+0149.2.png": {
+    "sha256": "16fd66332b054c1319f2e3ebdf517b759da3a6dff1f9690001e6c834a9222bd1",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T+0202.8.png": {
+    "sha256": "ade42982068fb10d085f7ee958f7b87e8f8cfa8da80e75aee7174d333ea1892e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T+0405.3.png": {
+    "sha256": "5c52a12c2f2194593b51355f9b8c09d6ae24afae2ab785f4d49b444d7d228f28",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T+0410.9.png": {
+    "sha256": "43c549f766ac574899d3e0388342be4f5de13051ade143c72d127a4f314d6547",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T+0486.0.png": {
+    "sha256": "5d689ae9a9a8a2aea199cc08f7c6f546efb6757bbbc50c88bc3c1197844a60a1",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/live/live_T-0001.0.png": {
+    "sha256": "1e5aa1c713d8e6922c56bad5812653cbe8be5ede1d37fb35b4996b02e8476441",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_live_1.png": {
+    "sha256": "293f4ee731f8c8ca9f44a73edee0d5cfe351057fb580f92a4ee079ebeddaec1f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_live_2.png": {
+    "sha256": "0b43ca579fd3823758eca7375a007c47a4452042c902e37d8677bf34ca1219ed",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_ob1.png": {
+    "sha256": "4ed86bbaa406cc298a84594db53723d0f930bf08f95a58013038c9724b941d4e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_ob2.png": {
+    "sha256": "a303f77732f76ef3e409afafeaa362455a6d2199c8501b4b564669c1b6d7b577",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_ob2b.png": {
+    "sha256": "ca40a44cd18c9781243fe75cc0d862e09415aabb652f1da1b2411213bb0ed4ef",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_ob3.png": {
+    "sha256": "67468ece6792f72f6fc9ecfbbb88ee80e53e6635d388f932aa68ff505ed1c2d3",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_ob4.png": {
+    "sha256": "ba219329d3acf2cd1b4c141fb32ddcf1e7fe89e5bcabe5ce5fe88059f997d06b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_r3_1.png": {
+    "sha256": "24cf1e81e18bbba7bba470bf55bf85e0c3042fbdfcef30783fab7cea7043cb04",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_r3_2.png": {
+    "sha256": "296779156e75ad279f3c2f6d3287fb38904a911bae988f36f28e3c364a8a77ea",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_r3_3.png": {
+    "sha256": "a70e78840718ec757b0b8579a22d6d0afed14cfcda4596949752beca544f9d50",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_r3_4.png": {
+    "sha256": "82ebba51243017af9c804b4710945106f193fb328e296932a3e5b1d3a20ab6a0",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_r3_5.png": {
+    "sha256": "97f389a873f28dd2520d129276d740732baa7161701cc0b4fbe06f82a73f483f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh94/shots/g_r3_6.png": {
+    "sha256": "247d3b043e4bafb1217e04ea6fff0fe8caa6f48cec24638e86eb7d4604206e3c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh96/chk2.png": {
+    "sha256": "55ea37c623318a12412b7f59a08261fe05713fa41906ddb51e6b16e5d6e821f8",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh96/desktop_grid.png": {
+    "sha256": "dc4829340de78ff7fef1d6b75199446ff58362cb473c52329c474a85bf56055d",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh96/hdr_T+032.0.png": {
+    "sha256": "aaf502ff6155069b2613e8456581658e52612e0225907fa1b5717d1a76612c60",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh96/live_desktop_T32.png": {
+    "sha256": "6ccea37a3da944f5a84caae473ee2246dbede88cf6807b56d55719e2fb74358b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh96/live_mobile_T32.png": {
+    "sha256": "f9bee14f038cbf827820ee9578d4baf455932d92389edf2626d2de1b22603f3b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh96/mobile_grid.png": {
+    "sha256": "f8d27aeaea0a195de8029d6846032c915a3d5336fa5f9be852d2ef6737286cf2",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh96/sheet_p7.png": {
+    "sha256": "3e73f5d6f54c0650e599b29840a49c4516a341d1bbae40aedfe5800079002eba",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh96/webcast_ref.png": {
+    "sha256": "82f5c990a67f640a23a6538ffa988351410570fb443f48f70f840c482dccba1e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/assets_pads/canaveral_mid_2048.webp": {
+    "sha256": "3e8e3575616b392e69d5c04852cbdf7667206c4d134fdc6726f9e7f6e5361c2e",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/assets_pads/mahia_mid_2048.webp": {
+    "sha256": "fcda6b2de5ff369a376c7b5334c7c8273d6793c8b279c09229877c181b13f94b",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/assets_pads/starbase_mid_2048.webp": {
+    "sha256": "f3af0754782092f4bed53ed11b0ef9d9f5e286917706db28ec325fb76f0bdaf2",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/assets_pads/vandenberg_mid_2048.webp": {
+    "sha256": "f14d29e3e5010bba9ecb7f6770113f8328b4931110c3eef7e702b9886b717022",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/shots/cape_m1.png": {
+    "sha256": "557a59f893b67af06d740110059258bce162e0af9d5285a880b902d250098d34",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/shots/mahia_m0.png": {
+    "sha256": "3565360f16c60919ff489babb60a05c764ede7bc22b30f2ceae3dd44b6c18345",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/shots/mahia_m1.png": {
+    "sha256": "4d79dc8d69fe78eb738a63639dbc67f46bef1bf1cad2b77399ed9569d72cfbbb",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/shots/sbw_m0.png": {
+    "sha256": "0976c2620e8856c42d0bee7ca73366f966f1e205298a8cf21451619aac9044fd",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/shots/sbw_m1.png": {
+    "sha256": "da040129c5c5d9846ff6634d1c3b6e22e8e94992703920b88654293f593871f1",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/shots/sheet0.png": {
+    "sha256": "44ce0001b76bda78c3936cb2506a6bd609da7e310aaf0ba3c51c5434b8a59e0a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh97/shots/sheet1.png": {
+    "sha256": "363d64e24831af15739fcd1ad20f7101b50fe1f240b515ee2eda496fc91cb94f",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/cue_T140.png": {
+    "sha256": "26a9e42fa6a97d051408c462fc68b24abefacb070d3cf4ca204fc2dc9e01272c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/cue_T46.png": {
+    "sha256": "15e9299c5d8c7d834f9ba811de55ee31cec6f89cf8ca77da9b717e86ada9e511",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/cue_T486.png": {
+    "sha256": "baa835a4928d6bd5839a23a54f16e0a2702535782f2d38f2b82187f8b87e597c",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/g_el.png": {
+    "sha256": "715770318d89a0b560af821988039d215edcc9da9a1ea607a8b5773044d1772a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/g_f9_day.png": {
+    "sha256": "03c00d9a455b83c710f75b4f0b33e2f7202d327154f0343f99cdee556e465063",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/g_f9_night.png": {
+    "sha256": "5693c6baae72502a702ffc66be8e494f04d0c65d4c9f0139d4548143569a03d5",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/g_f9_twi.png": {
+    "sha256": "08c2c8792462ce5445db25d2176e1b412aad520b03c19af6f4ea23b85f742668",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/g_ng.png": {
+    "sha256": "09ee4261f8882b6de7edab69afeb0cced93e5181ba2cb9c748b9ad6e0923097a",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/g_ss15.png": {
+    "sha256": "beb14e314096080880b49b7df715d09897309da3692dc3e55c192432c56863f5",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/live_proof.png": {
+    "sha256": "4ffed41fed6ed2e5924a84945ff01a453d44e1e0827cb92e8aff97eb296c8054",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
+  },
+  "viewer_patches/bh98/shots/live_root.png": {
+    "sha256": "9df6f24092dffb08314fc1a237bd0c134690060325ea669f0c3e5bf611f055ac",
+    "what": "Archived viewer patch verification screenshot or visual regression capture",
+    "current": true
   }
 }
