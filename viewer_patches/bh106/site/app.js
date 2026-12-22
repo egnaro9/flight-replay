@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
 import { Globe } from './globe.js?v=20261222a';
-import { initSkyUi } from './sim_sky_ui.js?v=20261221l';
-import { Charts } from './charts.js?v=20261221l';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261221l';
-import { eventInfo } from './readout.js?v=20261221l';
-import { SimHud } from './sim_hud.js?v=20261221l';
-import { V10Hud } from './sim_v10_hud.js?v=20261221l';
-import { SimAudio } from './sim_audio.js?v=20261221l';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261221l';
-import { TlmPanel } from './tlm_panel.js?v=20261221l';
-import { SimOverlay } from './sim_overlay.js?v=20261221l';
-import { initProof } from './proof.js?v=20261221l';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261221l';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261221l';
+import { initSkyUi } from './sim_sky_ui.js?v=20261221m';
+import { Charts } from './charts.js?v=20261221m';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261221m';
+import { eventInfo } from './readout.js?v=20261221m';
+import { SimHud } from './sim_hud.js?v=20261221m';
+import { V10Hud } from './sim_v10_hud.js?v=20261221m';
+import { SimAudio } from './sim_audio.js?v=20261221m';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261221m';
+import { TlmPanel } from './tlm_panel.js?v=20261221m';
+import { SimOverlay } from './sim_overlay.js?v=20261221m';
+import { initProof } from './proof.js?v=20261221m';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261221m';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261221m';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -753,10 +753,67 @@ function csvCell(v) {
   return s;
 }
 
-function buildFlightCsv(F) {
+// BH-110: video_t_s = source webcast video timestamp (seconds) that Proof Mode seeks to at mission time t
+// (fine-tune offset at its default 0). Same segment rule as segOffsetForReplay in proof.js.
+const proofManifestCache = new Map();
+function loadProofManifest(id) {
+  if (!id || S.isLocalCsv) return Promise.resolve(null);
+  if (proofManifestCache.has(id)) return proofManifestCache.get(id);
+  // Only flights listed in verify/index.json have a manifest; skip the request otherwise (no 404 noise).
+  if (!proofManifestCache.has('__index')) {
+    proofManifestCache.set('__index', fetch('verify/index.json', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((idx) => new Set(((idx && idx.flights) || []).map((f) => f.flight_id)))
+      .catch(() => new Set()));
+  }
+  const p = proofManifestCache.get('__index').then((ids) => (ids.has(id)
+    ? fetch('verify/' + encodeURIComponent(id) + '.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    : null));
+  proofManifestCache.set(id, p);
+  return p;
+}
+function segOffsetForMissionT(segs, t) {
+  const good = segs.filter((s) => s && isNum(s.offset));
+  if (!good.length) return null;
+  for (let i = good.length - 1; i >= 0; i--) {
+    if (isNum(good[i].mt0) && t >= good[i].mt0) return good[i].offset;
+  }
+  return good[0].offset;
+}
+function videoOffsetForT(F, man, t) {
+  const meta = (F && F.meta) || {};
+  if (meta.isLocalCsv || S.isLocalCsv) return null;
+  const src = String(meta.source_url || '');
+  const webcast = !!((man && man.youtube_video_id) || src.includes('youtube.com') || src.includes('youtu.be'));
+  if (meta.data_source_type === 'nasa_flight_report' && !webcast) return null;
+  if (man) {
+    if (Array.isArray(man.timebase_segments) && man.timebase_segments.length) {
+      const off = segOffsetForMissionT(man.timebase_segments, t);
+      if (isNum(off)) return off;
+    }
+    if (isNum(man.t0_video_s)) return man.t0_video_s;
+  }
+  const tb = meta.timebase;
+  if (tb && Array.isArray(tb.segments) && tb.segments.length) {
+    const off = segOffsetForMissionT(tb.segments, t);
+    if (isNum(off)) return off;
+  }
+  return isNum(meta.clock_offset_s) ? meta.clock_offset_s : null;
+}
+function fmtVideoT(v) {
+  const r = Math.round(v * 1000) / 1000;
+  return String(r);
+}
+function videoTsCell(F, man, t) {
+  if (!isNum(t)) return '';
+  const off = videoOffsetForT(F, man, t);
+  return isNum(off) ? fmtVideoT(t + off) : '';
+}
+
+function buildFlightCsv(F, man) {
   if (!F) return '';
   const lines = [];
-  lines.push('t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance');
+  lines.push('t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s');
   for (const v of F.vehicles) {
     const d = v.d || {};
     const t = d.t || [];
@@ -772,7 +829,7 @@ function buildFlightCsv(F) {
       const tainted = (sSt !== 'read' || aSt !== 'read' || pg[i] == null || qq[i] == null) ? 1 : 0;
       const prov = 'speed:' + sSt + ';alt:' + aSt;
       lines.push([
-        t[i], v.id, sp[i], al[i], pg[i], qq[i], tainted, prov,
+        t[i], v.id, sp[i], al[i], pg[i], qq[i], tainted, prov, videoTsCell(F, man || null, t[i]),
       ].map(csvCell).join(','));
     }
   }
@@ -1152,9 +1209,12 @@ function ensureExportPanel() {
   addItem('exp-csv', 'Download CSV', 'RFC-4180 telemetry table', () => {
     const F = S.flight;
     if (!F) return;
-    const csv = buildFlightCsv(F);
-    triggerDownload('flight-replay_' + F.name + '.csv', csv, 'text/csv;charset=utf-8');
-    hud.notice('CSV DOWNLOADED', 'flight-replay_' + F.name + '.csv', '#6df2b4', S.wall);
+    loadProofManifest(S.isLocalCsv ? null : F.name).then((man) => {
+      const csv = buildFlightCsv(F, man);
+      triggerDownload('flight-replay_' + F.name + '.csv', csv, 'text/csv;charset=utf-8');
+      hud.notice('CSV DOWNLOADED', 'flight-replay_' + F.name + '.csv', '#6df2b4', S.wall);
+    });
+    return;
   });
 
   addItem('exp-json', 'Download JSON', 'Verified flight JSON payload', () => {
@@ -2116,7 +2176,9 @@ window.__fr = {
   setCam: (m) => setCamMode(m, false),
   setSimHud: (on) => setSimHud(on),
   setTrack: (on) => setTrackVisible(on),
-  buildCsv: () => buildFlightCsv(S.flight),
+  buildCsv: (man) => buildFlightCsv(S.flight, man || null),
+  buildCsvAsync: () => loadProofManifest(S.isLocalCsv ? null : (S.flight && S.flight.name)).then((man) => buildFlightCsv(S.flight, man)),
+  videoTs: (t, man) => videoTsCell(S.flight, man || null, +t),
   captureSnapshot: () => captureSnapshot(),
   loadCsvText: (text, name) => loadLocalCsvText(text, name),
   exitLocalCsv: () => exitLocalCsv(),
@@ -2242,7 +2304,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20261221l').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20261221m').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));

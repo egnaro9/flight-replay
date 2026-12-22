@@ -1,0 +1,232 @@
+{
+ "ss16": {
+  "download_name": "flight-replay_ss16.csv",
+  "header": [
+   "t_s",
+   "stage",
+   "speed_kmh",
+   "alt_km",
+   "proper_g",
+   "q_kpa",
+   "tainted",
+   "provenance",
+   "video_t_s"
+  ],
+  "rows": 953,
+  "sample": [
+   [
+    "0",
+    "booster",
+    "0",
+    "0.1",
+    "0.899",
+    "0",
+    "0",
+    "speed:read;alt:read",
+    "35"
+   ],
+   [
+    "1",
+    "booster",
+    "0",
+    "0.1",
+    "0.995",
+    "0",
+    "0",
+    "speed:read;alt:read",
+    "36"
+   ]
+  ],
+  "static_header": [
+   "vehicle",
+   "t",
+   "speed_kmh_raw",
+   "alt_km_raw",
+   "speed_kmh",
+   "alt_km",
+   "speed_status",
+   "alt_status",
+   "g_overlay",
+   "g_status",
+   "source_slot",
+   "accel_g",
+   "gamma_deg",
+   "proper_g",
+   "q_kpa",
+   "downrange_km",
+   "lat",
+   "lon",
+   "track_status",
+   "video_t_s"
+  ],
+  "static_vs_client_video_t_s_diffs": 0,
+  "diff_sample": [],
+  "overlay_load": true,
+  "overlay_msg": "Loaded ss16-telemetry.csv",
+  "overlay_stats": "FIELD\tRMSE\tBIAS\tMAX\tN | ALT km\t0.00\t+0.00\t0.00\t152 | SPEED km/h\t4358\t-2823\t9181\t353",
+  "reload_export": "ok",
+  "errs": [],
+  "http_errors": []
+ },
+ "f9a": {
+  "download_name": "flight-replay_f9a.csv",
+  "header": [
+   "t_s",
+   "stage",
+   "speed_kmh",
+   "alt_km",
+   "proper_g",
+   "q_kpa",
+   "tainted",
+   "provenance",
+   "video_t_s"
+  ],
+  "rows": 512,
+  "sample": [
+   [
+    "0",
+    "stage1",
+    "0",
+    "0.1",
+    "1.033",
+    "0",
+    "0",
+    "speed:read;alt:read",
+    "856"
+   ],
+   [
+    "1",
+    "stage1",
+    "0",
+    "0.1",
+    "1.083",
+    "0",
+    "0",
+    "speed:read;alt:read",
+    "857"
+   ]
+  ],
+  "static_header": [
+   "t_s",
+   "stage",
+   "speed_kmh",
+   "alt_km",
+   "proper_g",
+   "q_kpa",
+   "tainted",
+   "provenance",
+   "video_t_s"
+  ],
+  "static_vs_client_video_t_s_diffs": 0,
+  "diff_sample": [],
+  "overlay_load": true,
+  "overlay_msg": "Loaded f9a-telemetry.csv",
+  "overlay_stats": "FIELD\tRMSE\tBIAS\tMAX\tN | ALT km\t0.00\t+0.00\t0.00\t510 | SPEED km/h\t0\t+0\t0\t445 | ACCEL g\t0.00\t+0.00\t0.00\t433",
+  "reload_export": "ok",
+  "errs": [],
+  "http_errors": []
+ },
+ "apollo11": {
+  "download_name": "flight-replay_apollo11.csv",
+  "header": [
+   "t_s",
+   "stage",
+   "speed_kmh",
+   "alt_km",
+   "proper_g",
+   "q_kpa",
+   "tainted",
+   "provenance",
+   "video_t_s"
+  ],
+  "rows": 1125,
+  "sample": [
+   [
+    "0",
+    "stage1",
+    "0",
+    "0",
+    "1.172",
+    "0",
+    "1",
+    "speed:report;alt:report",
+    ""
+   ],
+   [
+    "1",
+    "stage1",
+    "6.1",
+    "0.001",
+    "1.18",
+    "0.002",
+    "1",
+    "speed:report;alt:report",
+    ""
+   ]
+  ],
+  "overlay_load": true,
+  "overlay_msg": "Loaded ss16-telemetry.csv",
+  "overlay_stats": "FIELDRMSEBIASMAXN",
+  "reload_export": "ok",
+  "errs": [],
+  "http_errors": []
+ },
+ "ng25": {
+  "download_name": "flight-replay_ng25.csv",
+  "header": [
+   "t_s",
+   "stage",
+   "speed_kmh",
+   "alt_km",
+   "proper_g",
+   "q_kpa",
+   "tainted",
+   "provenance",
+   "video_t_s"
+  ],
+  "rows": 1004,
+  "sample": [
+   [
+    "0",
+    "stage1",
+    "0",
+    "0",
+    "1.013",
+    "0",
+    "0",
+    "speed:read;alt:read",
+    "1634"
+   ],
+   [
+    "1",
+    "stage1",
+    "2",
+    "0",
+    "1.083",
+    "0",
+    "0",
+    "speed:read;alt:read",
+    "1635"
+   ]
+  ],
+  "static_header": [
+   "t_s",
+   "stage",
+   "speed_kmh",
+   "alt_km",
+   "proper_g",
+   "q_kpa",
+   "tainted",
+   "provenance",
+   "video_t_s"
+  ],
+  "static_vs_client_video_t_s_diffs": 0,
+  "diff_sample": [],
+  "overlay_load": true,
+  "overlay_msg": "Loaded ng25-telemetry.csv",
+  "overlay_stats": "FIELD\tRMSE\tBIAS\tMAX\tN | ALT km\t149.29\t-115.15\t252.00\t355 | SPEED km/h\t6961\t-5893\t15145\t277 | ACCEL g\t0.04\t+0.01\t0.14\t17",
+  "reload_export": "ok",
+  "errs": [],
+  "http_errors": []
+ }
+}
