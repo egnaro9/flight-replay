@@ -962,6 +962,12 @@ class _LocalViewHTTPServer(http.server.ThreadingHTTPServer):
         self.session_token = session_token
         super().__init__(server_address, handler_cls)
 
+    def handle_error(self, request, client_address) -> None:
+        _, exc, _ = sys.exc_info()
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
     def server_close(self) -> None:
         self.telemetry_state.close()
         super().server_close()

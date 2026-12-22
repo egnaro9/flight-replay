@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
-import { Globe } from './globe.js?v=20261222c';
-import { initSkyUi } from './sim_sky_ui.js?v=20261222c';
-import { Charts } from './charts.js?v=20261222c';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261222c';
-import { eventInfo } from './readout.js?v=20261222c';
-import { SimHud } from './sim_hud.js?v=20261222c';
-import { V10Hud } from './sim_v10_hud.js?v=20261222c';
-import { SimAudio } from './sim_audio.js?v=20261222c';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261222c';
-import { TlmPanel } from './tlm_panel.js?v=20261222c';
-import { SimOverlay } from './sim_overlay.js?v=20261222c';
-import { initProof } from './proof.js?v=20261222c';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261222c';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261222c';
+import { Globe } from './globe.js?v=20261222e';
+import { initSkyUi } from './sim_sky_ui.js?v=20261222e';
+import { Charts } from './charts.js?v=20261222e';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261222e';
+import { eventInfo } from './readout.js?v=20261222e';
+import { SimHud } from './sim_hud.js?v=20261222e';
+import { V10Hud } from './sim_v10_hud.js?v=20261222e';
+import { SimAudio } from './sim_audio.js?v=20261222e';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261222e';
+import { TlmPanel } from './tlm_panel.js?v=20261222e';
+import { SimOverlay } from './sim_overlay.js?v=20261222e';
+import { initProof } from './proof.js?v=20261222e';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261222e';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261222e';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -919,7 +919,17 @@ function explainAnomalyStatus(an, flags, inc, F) {
   }
   const nCmp = isNum(an.n_event_compared) ? an.n_event_compared : null;
   if (flags.length) {
-    out.push(flags.length + ' measurement(s) differ from comparable flights of the same rocket family. This is a data and trajectory flag, not a statement that the mission failed.');
+    const details = flags.map((fl) => {
+      const label = explainName(fl.key || fl.metric || fl.kind || 'measurement') + (fl.vehicle ? ' (' + fl.vehicle + ')' : '');
+      const val = isNum(fl.delta) ? fl.delta : (isNum(fl.diff) ? fl.diff : (isNum(fl.z) ? fl.z : null));
+      const unit = fl.unit ? ' ' + fl.unit : (isNum(fl.z) && !isNum(fl.delta) && !isNum(fl.diff) ? ' sigma' : '');
+      if (val !== null) {
+        const rounded = Number(val.toFixed(2));
+        return label + ': ' + (rounded > 0 ? '+' : '') + rounded + unit;
+      }
+      return label;
+    });
+    out.push(flags.length + ' measurement(s) differ from comparable flights of the same rocket family (' + details.join('; ') + '). This is a data and trajectory flag, not a statement that the mission failed.');
   } else if (inc.length) {
     out.push('Nothing looked wrong: no measurement was flagged as different from comparable flights.' +
       (nCmp != null ? ' ' + nCmp + ' event comparison(s) were completed.' : ''));
@@ -2314,7 +2324,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20261222c').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20261222e').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));

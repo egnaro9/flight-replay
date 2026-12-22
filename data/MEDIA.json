@@ -1091,11 +1091,6 @@
     "what": "Archived viewer patch verification screenshot or visual regression capture",
     "current": true
   },
-  "viewer_patches/bh90/yt_iframe_before.png": {
-    "sha256": "c9ca3717b0fd267c1ff350c343d56754184b2f9ef3194ab17fe6942d3b904854",
-    "what": "Archived viewer patch verification screenshot or visual regression capture",
-    "current": true
-  },
   "viewer_patches/bh91/shots/before_T+23_default.png": {
     "sha256": "fa57f99ff020f3b60869279c6acf25cd5c64416db75c4643d1e8d575dcdcecd6",
     "what": "Archived viewer patch verification screenshot or visual regression capture",

@@ -2,9 +2,9 @@
 // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
 // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
 // the browser (URL.createObjectURL, no upload).
-import { fmtClock, isNum } from './hud.js?v=20261222c';
-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261222c';
-import { createFeedback } from './feedback.js?v=20261222c';
+import { fmtClock, isNum } from './hud.js?v=20261222e';
+import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261222e';
+import { createFeedback } from './feedback.js?v=20261222e';
 
 const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
