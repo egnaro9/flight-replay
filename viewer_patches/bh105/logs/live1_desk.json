@@ -1,0 +1,311 @@
+[
+ {
+  "state": "ss16",
+  "title": "Starship Flight 16 (Dec 21 2026) - flightreplay",
+  "errs": [],
+  "http": [],
+  "clashes": [],
+  "off": [],
+  "shown": [
+   "#top-header",
+   "#v10-navball",
+   "#tlm-panel",
+   "#veh-first",
+   "#veh-upper",
+   "#center",
+   "#timeline",
+   "#zoom-ctl"
+  ],
+  "dev": "desk",
+  "sc": "default-page"
+ },
+ {
+  "default_on": true,
+  "on": true,
+  "text": "LIVE DATA | Starship | \u00d7 | SPEED | 5879 | km/h | READ | ALTITUDE | 64.6 | km | MODEL | MACH | 5.37 | MODEL | DYN PRESSURE | 0.2 | kPa | DERIVED MODEL | ACCEL | -- | g | WITHHELD | MISSION T | T+2:30 | CLOCK | BOOSTER | 13/33 | read T+2:25 | SHIP | 6/6 | read T",
+  "rings": [
+   [
+    -3,
+    "-- --",
+    0
+   ],
+   [
+    50,
+    "33/33 0/6",
+    33
+   ],
+   [
+    100,
+    "33/33 0/6",
+    33
+   ],
+   [
+    139,
+    "33/33 0/6",
+    33
+   ],
+   [
+    150,
+    "13/33 6/6",
+    19
+   ],
+   [
+    300,
+    "0/33 6/6",
+    6
+   ],
+   [
+    380,
+    "13/33 6/6",
+    19
+   ],
+   [
+    420,
+    "13/33 6/6",
+    19
+   ],
+   [
+    500,
+    "0/33 0/6",
+    0
+   ]
+  ],
+  "clashes": [],
+  "off": [],
+  "errs": [],
+  "dev": "desk",
+  "sc": "tlm-ring"
+ },
+ {
+  "clashes": [],
+  "off": [],
+  "cls": "tlm-panel glass tlm-has-rings",
+  "dev": "desk",
+  "sc": "tlm+simhud"
+ },
+ {
+  "off": true,
+  "on_again": true,
+  "dev": "desk",
+  "sc": "tlm-toggle"
+ },
+ {
+  "opened": true,
+  "panel_clashes": [],
+  "info": {
+   "loaded": true,
+   "msg": "Loaded sim_trajectory.csv",
+   "stats": "FIELD\tRMSE\tBIAS\tMAX\tN\nALT km\t66.33\t-66.33\t67.29\t41\nSPEED km/h\t15368\t+14110\t20184\t290",
+   "legend": true,
+   "chartLegendHidden": false,
+   "charts": true,
+   "track": true
+  },
+  "after_load_clashes": [],
+  "badcsv_msg": "Sim overlay CSV needs a time column named t_s, time_s, time or met_s (seconds from liftoff).",
+  "kept_overlay_after_bad": true,
+  "shift": 5,
+  "overlay_pixels": 857,
+  "cleared": {
+   "loaded": false,
+   "chartOv": false,
+   "legendHidden": true,
+   "track": false,
+   "simSpans": 0
+  },
+  "pixels_after_clear": 0,
+  "errs": [],
+  "http": [],
+  "dev": "desk",
+  "sc": "sim-vs-real"
+ },
+ {
+  "warm": false,
+  "state": "{\"open\":true,\"split\":true,\"layout\":\"stacked\",\"stacked\":true,\"videoFit\":\"fill\",\"splitWPct\":50,\"splitHPct\":50,\"swap\":false,\"autoCam\":true,\"tab\":\"video\",\"flight\":\"",
+  "rows": [
+   {
+    "cue": 8,
+    "cam": "chase",
+    "frames": 1,
+    "switch_ms": 190,
+    "mode": "chase",
+    "new_programs": 0
+   },
+   {
+    "cue": 34,
+    "cam": "onboard",
+    "frames": 1,
+    "switch_ms": 75,
+    "mode": "onboard",
+    "new_programs": 0
+   },
+   {
+    "cue": 62,
+    "cam": "chase",
+    "frames": 1,
+    "switch_ms": 1963,
+    "mode": "chase",
+    "new_programs": 0
+   },
+   {
+    "cue": 95,
+    "cam": "onboard",
+    "frames": 1,
+    "switch_ms": 1049,
+    "mode": "onboard",
+    "new_programs": 0
+   },
+   {
+    "cue": 195,
+    "cam": "globe",
+    "frames": 1,
+    "switch_ms": 36,
+    "mode": "globe",
+    "new_programs": 0
+   },
+   {
+    "cue": 360,
+    "cam": "chase",
+    "frames": 1,
+    "switch_ms": 62,
+    "mode": "chase",
+    "new_programs": 0
+   },
+   {
+    "cue": 376,
+    "cam": "chase",
+    "frames": 0,
+    "switch_ms": 0,
+    "mode": "chase",
+    "new_programs": 0
+   },
+   {
+    "cue": 408,
+    "cam": "onboard",
+    "frames": 1,
+    "switch_ms": 958,
+    "mode": "onboard",
+    "new_programs": 0
+   }
+  ],
+  "errs": [],
+  "dev": "desk",
+  "sc": "autocam"
+ },
+ {
+  "pre_drift": 0,
+  "results": [
+   {
+    "i": 0,
+    "path": "btn",
+    "closed_bad": [],
+    "open_drift": 0,
+    "close_drift": 0
+   },
+   {
+    "i": 1,
+    "path": "exit",
+    "closed_bad": [],
+    "open_drift": 0,
+    "close_drift": 0
+   },
+   {
+    "i": 2,
+    "path": "x",
+    "closed_bad": [
+     "sync-overlay-visible"
+    ],
+    "open_drift": 0,
+    "close_drift": 0
+   },
+   {
+    "i": 3,
+    "path": "esc",
+    "closed_bad": [],
+    "open_drift": 0,
+    "close_drift": 0
+   },
+   {
+    "i": 4,
+    "path": "btn",
+    "closed_bad": [],
+    "open_drift": 0,
+    "close_drift": 0
+   },
+   {
+    "i": 5,
+    "path": "exit",
+    "closed_bad": [],
+    "open_drift": 0,
+    "close_drift": 0
+   },
+   {
+    "i": 6,
+    "path": "esc",
+    "closed_bad": [],
+    "open_drift": 0,
+    "close_drift": 0
+   },
+   {
+    "i": 7,
+    "path": "x",
+    "closed_bad": [],
+    "open_drift": 0,
+    "close_drift": 0
+   }
+  ],
+  "errs": [],
+  "dev": "desk",
+  "sc": "proof-cycles"
+ },
+ {
+  "flight": "f9b",
+  "tlm_on": true,
+  "rings_hidden": true,
+  "text": "LIVE DATA | \u00d7 | SPEED | -- | km/h | ALTITUDE | -- | km | MACH | -- | DYN PRESSURE | -- | kPa | ACCEL | -- | g | MISSION T | -- | READ is from the webcast overlay, MODEL is computed. Propellant is not ",
+  "clashes": [],
+  "overlay_ok": true,
+  "stats": "FIELDRMSEBIASMAXNALT km80.56-78.9097.71335SPEED km/h13105+1227018026335ACCEL g1.22+0.961.883",
+  "errs": [],
+  "http": [],
+  "dev": "desk",
+  "sc": "flight-f9b"
+ },
+ {
+  "flight": "artemis1",
+  "tlm_on": true,
+  "rings_hidden": true,
+  "text": "LIVE DATA | SLS Core + SRBs | \u00d7 | SPEED | -- | km/h | WITHHELD | ALTITUDE | -- | km | WITHHELD | MACH | -- | WITHHELD | DYN PRESSURE | -- | kPa | WITHHELD | ACCEL | -- | g | WITHHELD | MISSION T | T+1",
+  "clashes": [],
+  "overlay_ok": true,
+  "stats": "FIELDRMSEBIASMAXN",
+  "errs": [],
+  "http": [],
+  "dev": "desk",
+  "sc": "flight-artemis1"
+ },
+ {
+  "csv": [
+   200,
+   125703,
+   "vehicle,t,speed_kmh_raw,alt_km_raw,speed_kmh,alt_km,speed_status,alt_status,g_overlay,g_status,source_slot,accel_g,gamma_deg,proper_g,q_kpa,downrange_km,lat,lon,track_status"
+  ],
+  "indexnow": [
+   200,
+   "0b161ec8a737edbe715b715d3d2864c5"
+  ],
+  "llms": [
+   200,
+   true,
+   false
+  ],
+  "meta": [
+   "Starship Flight 16 (Dec 21 2026) - flightreplay",
+   "Flight Replay: Verified Orbital Launch Telemetry, 189 Flights",
+   "Flight Replay: Verified Orbital Launch Telemetry, 189 Flights",
+   "Verify orbital launch telemetry for 189 flights from SpaceX,"
+  ],
+  "dev": "desk",
+  "sc": "static"
+ }
+]

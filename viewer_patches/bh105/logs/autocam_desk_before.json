@@ -1,0 +1,110 @@
+{
+ "rows": [
+  {
+   "t": 10,
+   "cam": "chase",
+   "switch_ms": 108,
+   "next_ms": 929,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 40,
+   "cam": "onboard",
+   "switch_ms": 2984,
+   "next_ms": 9,
+   "link_ms": 2649,
+   "new_programs": 13
+  },
+  {
+   "t": 12,
+   "cam": "pad",
+   "switch_ms": 2053,
+   "next_ms": 6,
+   "link_ms": 1943,
+   "new_programs": 3
+  },
+  {
+   "t": 200,
+   "cam": "globe",
+   "switch_ms": 3024,
+   "next_ms": 5,
+   "link_ms": 2494,
+   "new_programs": 7
+  },
+  {
+   "t": 365,
+   "cam": "chase",
+   "switch_ms": 491,
+   "next_ms": 858,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 410,
+   "cam": "onboard",
+   "switch_ms": 3338,
+   "next_ms": 10,
+   "link_ms": 2878,
+   "new_programs": 1
+  },
+  {
+   "t": 15,
+   "cam": "pad",
+   "switch_ms": 1866,
+   "next_ms": 2908,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 200,
+   "cam": "globe",
+   "switch_ms": 292,
+   "next_ms": 2664,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 20,
+   "cam": "chase",
+   "switch_ms": 4582,
+   "next_ms": 18,
+   "link_ms": 4271,
+   "new_programs": 3
+  },
+  {
+   "t": 50,
+   "cam": "onboard",
+   "switch_ms": 248,
+   "next_ms": 673,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 380,
+   "cam": "chase",
+   "switch_ms": 1216,
+   "next_ms": 196,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 100,
+   "cam": "onboard",
+   "switch_ms": 41,
+   "next_ms": 1204,
+   "link_ms": 0,
+   "new_programs": 0
+  }
+ ],
+ "summary": {
+  "tag": "autocam_desk_before",
+  "warm": false,
+  "total_switch_ms": 20243,
+  "median_switch_ms": 1541.0,
+  "worst_switch_ms": 4582,
+  "total_link_ms": 14235,
+  "new_programs": 27,
+  "errs": []
+ }
+}

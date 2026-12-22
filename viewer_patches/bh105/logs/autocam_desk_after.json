@@ -1,0 +1,110 @@
+{
+ "rows": [
+  {
+   "t": 10,
+   "cam": "chase",
+   "switch_ms": 765,
+   "next_ms": 1088,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 40,
+   "cam": "onboard",
+   "switch_ms": 496,
+   "next_ms": 1602,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 12,
+   "cam": "pad",
+   "switch_ms": 307,
+   "next_ms": 11,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 200,
+   "cam": "globe",
+   "switch_ms": 728,
+   "next_ms": 1171,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 365,
+   "cam": "chase",
+   "switch_ms": 1281,
+   "next_ms": 976,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 410,
+   "cam": "onboard",
+   "switch_ms": 287,
+   "next_ms": 1238,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 15,
+   "cam": "pad",
+   "switch_ms": 952,
+   "next_ms": 575,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 200,
+   "cam": "globe",
+   "switch_ms": 1578,
+   "next_ms": 741,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 20,
+   "cam": "chase",
+   "switch_ms": 167,
+   "next_ms": 666,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 50,
+   "cam": "onboard",
+   "switch_ms": 9,
+   "next_ms": 644,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 380,
+   "cam": "chase",
+   "switch_ms": 448,
+   "next_ms": 1308,
+   "link_ms": 0,
+   "new_programs": 0
+  },
+  {
+   "t": 100,
+   "cam": "onboard",
+   "switch_ms": 849,
+   "next_ms": 743,
+   "link_ms": 0,
+   "new_programs": 0
+  }
+ ],
+ "summary": {
+  "tag": "autocam_desk_after",
+  "warm": true,
+  "total_switch_ms": 7867,
+  "median_switch_ms": 612.0,
+  "worst_switch_ms": 1578,
+  "total_link_ms": 0,
+  "new_programs": 0,
+  "errs": []
+ }
+}
