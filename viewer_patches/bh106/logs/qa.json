@@ -1,0 +1,33 @@
+{
+ "desktop": {
+  "viewport": "1440x900",
+  "dpr": 1,
+  "vapor_qdot": 1,
+  "vapor_dist": 0.00144,
+  "proof_open_close": true,
+  "console_errors": [],
+  "warm": true,
+  "autocam_new_programs": 0
+ },
+ "mobile": {
+  "viewport": "360x780",
+  "dpr": 3,
+  "vapor_qdot": 1,
+  "vapor_dist": 0.00144,
+  "proof_open_close": true,
+  "console_errors": [],
+  "warm": true,
+  "autocam_new_programs": 0
+ },
+ "indexnow": [
+  200,
+  "0b161ec8a737edbe715b715d3d2864c5"
+ ],
+ "labels": [
+  "READ",
+  "MODEL",
+  "DERIVED",
+  "WITHHELD",
+  "CLOCK"
+ ]
+}
