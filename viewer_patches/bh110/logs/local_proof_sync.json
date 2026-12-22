@@ -1,0 +1,415 @@
+{
+ "ss16": {
+  "header": "t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s",
+  "rows": 953,
+  "proof_open": true,
+  "n_checked": 607,
+  "mismatches": 0,
+  "checks": [
+   [
+    0,
+    "35",
+    35,
+    true
+   ],
+   [
+    30,
+    "65",
+    65,
+    true
+   ],
+   [
+    100,
+    "135",
+    135,
+    true
+   ],
+   [
+    395,
+    "430",
+    430,
+    true
+   ],
+   [
+    396,
+    "431",
+    431,
+    true
+   ],
+   [
+    430,
+    "465",
+    465,
+    true
+   ],
+   [
+    439,
+    "474",
+    474,
+    true
+   ],
+   [
+    440,
+    "478",
+    478,
+    true
+   ],
+   [
+    441,
+    "479",
+    479,
+    true
+   ],
+   [
+    455,
+    "493",
+    493,
+    true
+   ],
+   [
+    487,
+    "525",
+    525,
+    true
+   ],
+   [
+    542,
+    "580",
+    580,
+    true
+   ]
+  ],
+  "blank_rows": 0,
+  "errs": [
+   "console:Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "ng25": {
+  "header": "t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s",
+  "rows": 1004,
+  "proof_open": true,
+  "n_checked": 526,
+  "mismatches": 0,
+  "checks": [
+   [
+    0,
+    "1634",
+    1634,
+    true
+   ],
+   [
+    30,
+    "1664",
+    1664,
+    true
+   ],
+   [
+    100,
+    "1734",
+    1734,
+    true
+   ],
+   [
+    395,
+    "2029",
+    2029,
+    true
+   ],
+   [
+    396,
+    "2030",
+    2030,
+    true
+   ],
+   [
+    430,
+    "2064",
+    2064,
+    true
+   ],
+   [
+    439,
+    "2073",
+    2073,
+    true
+   ],
+   [
+    440,
+    "2074",
+    2074,
+    true
+   ],
+   [
+    441,
+    "2075",
+    2075,
+    true
+   ],
+   [
+    455,
+    "2089",
+    2089,
+    true
+   ],
+   [
+    487,
+    "2121",
+    2121,
+    true
+   ]
+  ],
+  "blank_rows": 0,
+  "errs": [
+   "console:Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "f9b": {
+  "header": "t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s",
+  "rows": 1042,
+  "proof_open": true,
+  "n_checked": 531,
+  "mismatches": 0,
+  "checks": [
+   [
+    0,
+    "759",
+    759,
+    true
+   ],
+   [
+    30,
+    "789",
+    789,
+    true
+   ],
+   [
+    100,
+    "859",
+    859,
+    true
+   ],
+   [
+    395,
+    "1154",
+    1154,
+    true
+   ],
+   [
+    396,
+    "1155",
+    1155,
+    true
+   ],
+   [
+    430,
+    "1189",
+    1189,
+    true
+   ],
+   [
+    439,
+    "1198",
+    1198,
+    true
+   ],
+   [
+    440,
+    "1199",
+    1199,
+    true
+   ],
+   [
+    441,
+    "1200",
+    1200,
+    true
+   ],
+   [
+    455,
+    "1214",
+    1214,
+    true
+   ],
+   [
+    487,
+    "1246",
+    1246,
+    true
+   ]
+  ],
+  "blank_rows": 0,
+  "errs": [
+   "console:Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "ss15": {
+  "header": "t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s",
+  "rows": 1078,
+  "proof_open": true,
+  "n_checked": 666,
+  "mismatches": 0,
+  "checks": [
+   [
+    0,
+    "2594",
+    2594,
+    true
+   ],
+   [
+    30,
+    "2624",
+    2624,
+    true
+   ],
+   [
+    100,
+    "2694",
+    2694,
+    true
+   ],
+   [
+    395,
+    "2989",
+    2989,
+    true
+   ],
+   [
+    396,
+    "2990",
+    2990,
+    true
+   ],
+   [
+    430,
+    "3024",
+    3024,
+    true
+   ],
+   [
+    439,
+    "3033",
+    3033,
+    true
+   ],
+   [
+    440,
+    "3034",
+    3034,
+    true
+   ],
+   [
+    441,
+    "3035",
+    3035,
+    true
+   ],
+   [
+    455,
+    "3049",
+    3049,
+    true
+   ],
+   [
+    487,
+    "3081",
+    3081,
+    true
+   ],
+   [
+    542,
+    "3136",
+    3136,
+    true
+   ]
+  ],
+  "blank_rows": 0,
+  "errs": [
+   "console:Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "artemis1": {
+  "header": "t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s",
+  "rows": 602,
+  "proof_open": true,
+  "n_checked": 601,
+  "mismatches": 0,
+  "checks": [
+   [
+    0,
+    "11826",
+    11826,
+    true
+   ],
+   [
+    30,
+    "11856",
+    11856,
+    true
+   ],
+   [
+    100,
+    "11926",
+    11926,
+    true
+   ],
+   [
+    395,
+    "12221",
+    12221,
+    true
+   ],
+   [
+    396,
+    "12222",
+    12222,
+    true
+   ],
+   [
+    430,
+    "12256",
+    12256,
+    true
+   ],
+   [
+    439,
+    "12265",
+    12265,
+    true
+   ],
+   [
+    440,
+    "12266",
+    12266,
+    true
+   ],
+   [
+    441,
+    "12267",
+    12267,
+    true
+   ],
+   [
+    455,
+    "12281",
+    12281,
+    true
+   ],
+   [
+    487,
+    "12313",
+    12313,
+    true
+   ],
+   [
+    542,
+    "12368",
+    12368,
+    true
+   ]
+  ],
+  "blank_rows": 0,
+  "errs": [
+   "console:Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+}
