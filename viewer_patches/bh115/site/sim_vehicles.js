@@ -1,7 +1,7 @@
 // flightreplay viewer - high-detail PBR 3D rockets, volumetric plumes, Max-Q vapor, launchpad architecture & shadows.
 import * as THREE from 'three';
-import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261222f';
-import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261222f';
+import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261222g';
+import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261222g';
 import {
   createStarshipSteelTextures,
   createHeatShieldTextures,
@@ -12,7 +12,7 @@ import {
   createConcreteApronTextures,
   createContactShadowTexture,
   createHorizonFadeAlphaMap,
-} from './sim_textures.js?v=20261222f';
+} from './sim_textures.js?v=20261222g';
 
 const DEG = Math.PI / 180;
 const isNum = (x) => typeof x === 'number' && isFinite(x);

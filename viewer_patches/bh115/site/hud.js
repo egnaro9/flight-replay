@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261222f';
+import { createFeedback } from './feedback.js?v=20261222g';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -60,13 +60,14 @@ export const GLOSSARY = [
   ['Savitzky-Golay', 'A smoothing filter that fits a small polynomial to neighbouring samples. Here it estimates acceleration from the speed curve over a 7 s window, which reduces OCR jitter while keeping the overall trend.'],
   ['clockless_jump', 'A quality flag for a run of overlay readings whose on-screen clock could not be read and whose speed or altitude does not continue the trend of the clocked readings around it. Such runs are not used, because they can be a replay or a mismatched overlay.'],
 ];
-const TIP_Q = GLOSSARY[5][1];
-const TIP_G = GLOSSARY[8][1];
+const tipOf = (k) => (GLOSSARY.find((g) => g[0] === k) || ['', ''])[1];
+const TIP_Q = tipOf('Q (dynamic pressure)');
+const TIP_G = tipOf('G-LOAD');
 const EVENT_TIPS = {
   'LIFTOFF': 'Liftoff: the vehicle leaves the pad.',
-  'MAX Q': GLOSSARY[4][1],
-  'MECO': GLOSSARY[6][1],
-  'SECO': GLOSSARY[7][1],
+  'MAX Q': tipOf('Max Q'),
+  'MECO': tipOf('MECO'),
+  'SECO': tipOf('SECO'),
   'BB START': 'Boostback start: the booster flips and fires its engines to reverse course toward the landing zone.',
   'BB END': 'Boostback end: the booster shuts down its boostback burn and coasts toward atmospheric entry.',
   'HOT STAGING': 'Hot staging: the upper stage ignites its engines while separating from the booster.',
@@ -102,7 +103,7 @@ export function applyTermTips(root = document) {
     else if (t === 'MACH') set(el, 'Speed relative to the local speed of sound (US Standard Atmosphere 1976).', true);
   });
   set(root.querySelector('#qrow .q-label'), TIP_Q, true);
-  set(root.querySelector('#q-tag'), GLOSSARY[4][1], false);
+  set(root.querySelector('#q-tag'), tipOf('Max Q'), false);
   set(root.querySelector('#lg-exag'), TIP_EXAG, true);
   root.querySelectorAll('#tl-flags .tl-flag').forEach((el) => {
     const sp = el.querySelector('span');
@@ -112,9 +113,9 @@ export function applyTermTips(root = document) {
   });
   root.querySelectorAll('#endcard .ec-l').forEach((el) => {
     const t = el.textContent.trim();
-    if (t === 'MAX Q') set(el, GLOSSARY[4][1], false);
-    else if (t === 'MECO') set(el, GLOSSARY[6][1], false);
-    else if (t === 'SECO') set(el, GLOSSARY[7][1], false);
+    if (t === 'MAX Q') set(el, tipOf('Max Q'), false);
+    else if (t === 'MECO') set(el, tipOf('MECO'), false);
+    else if (t === 'SECO') set(el, tipOf('SECO'), false);
   });
   // About modal: explain the raw term names that appear inside the assumptions list.
   root.querySelectorAll('#info-body h3').forEach((h) => {
@@ -123,8 +124,8 @@ export function applyTermTips(root = document) {
     if (!ul) return;
     ul.querySelectorAll('li').forEach((li) => {
       const t = li.textContent;
-      if (t.includes('Savitzky-Golay')) li.title = GLOSSARY[9][1];
-      else if (t.includes('clockless_jump')) li.title = GLOSSARY[10][1];
+      if (t.includes('Savitzky-Golay')) li.title = tipOf('Savitzky-Golay');
+      else if (t.includes('clockless_jump')) li.title = tipOf('clockless_jump');
     });
   });
 }
