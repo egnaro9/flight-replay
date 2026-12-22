@@ -1,0 +1,30 @@
+{
+  "site": "vandenberg",
+  "name": "Vandenberg, Central/Southern California Coast",
+  "file": "vandenberg_regional_2048.webp",
+  "width": 2048,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 523086,
+  "sha256": "130886c92c6d374edcdf9f3df2a7000770e1d1d5f86d024a73c445e2473686d5",
+  "projection": "equirectangular, linear in latitude and longitude, north up",
+  "bbox": {
+    "latMin": 32.8321,
+    "latMax": 36.4321,
+    "lonMin": -122.4106,
+    "lonMax": -118.8106
+  },
+  "center": {
+    "lat": 34.6321,
+    "lon": -120.6106
+  },
+  "extentKm": {
+    "northSouth": 400.1,
+    "eastWest": 329.7
+  },
+  "sources": {
+    "regionalDetail": "Sentinel-2 cloudless 2024 (https://s2maps.eu by EOX IT Services GmbH, CC-BY-4.0; Contains modified Copernicus Sentinel data 2024)",
+    "borderFeather": "NASA Blue Marble Shaded Relief + Bathymetry 8K via NASA GIBS (public domain), used for low-frequency color match and outer 15 percent feather"
+  },
+  "attribution": "Sentinel-2 cloudless 2024 by EOX IT Services GmbH (CC-BY-4.0, Contains modified Copernicus Sentinel data 2024); NASA Blue Marble"
+}

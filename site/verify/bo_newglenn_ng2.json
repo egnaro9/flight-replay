@@ -1,0 +1,537 @@
+{
+  "schema": "flightreplay-source-proof/1",
+  "flight_id": "bo_newglenn_ng2",
+  "title": "Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025)",
+  "youtube_video_id": "ecfxcTEl-1I",
+  "source_url": "https://www.youtube.com/watch?v=ecfxcTEl-1I",
+  "layout": "newglenn",
+  "video_base_s": 0.0,
+  "json_clock_offset_s": 6197.0,
+  "t0_video_s": 6197.0,
+  "phase_s": 0.45,
+  "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
+  "matches": 26,
+  "compared": 28,
+  "rows_checked": 10,
+  "clock_offset_note": "HUD clock lags JSON by 1 s at T+2, T+5, T+10, T+15, T+20, T+25 (shows 01, 04, 09, 14, 19, 24). From T+92 onward every row matches. At sample phase 0.0 s the T+92 row also lagged by 1 s. JSON itself records 30 clock mismatches for this flight.",
+  "clock_badge": "0 s from T+92; HUD 1 s behind at T+2 to T+25",
+  "discrepancies": [
+    {
+      "kind": "value",
+      "t_s": 190,
+      "vehicle": "stage1",
+      "field": "alt_km",
+      "hud": 76.69,
+      "json": 76.61,
+      "json_status": "filled",
+      "note": "HUD 251,606 ft = 76.69 km; JSON 76.61 km is a filled value (status filled).",
+      "severity": "filled_value"
+    },
+    {
+      "kind": "value",
+      "t_s": 548,
+      "vehicle": "stage2",
+      "field": "speed_mph",
+      "hud": 9483,
+      "json": 9487,
+      "json_status": null,
+      "note": "HUD 9,483 mph; JSON 9,487 mph (15,267.8 km/h). Difference of 4 mph.",
+      "severity": "rounding_or_phase"
+    },
+    {
+      "kind": "clock",
+      "t_s": "2 to 25",
+      "note": "Early HUD clock lags the JSON clock by 1 s at T+2, T+5, T+10, T+15, T+20 and T+25 (HUD shows 01, 04, 09, 14, 19, 24). From T+92 onward every checked row agrees. The JSON itself records 30 clock mismatches for this flight.",
+      "severity": "clock_lag_1s"
+    },
+    {
+      "kind": "not_comparable",
+      "t_s": "before separation",
+      "note": "Second stage JSON duplicates the stack values before separation while the HUD stage 2 readout shows 000,000.",
+      "severity": "json_duplicate_before_sep"
+    }
+  ],
+  "not_comparable": [
+    "T+0: HUD not shown (JSON status filled)",
+    "stage2 JSON duplicates stack values before separation while HUD stage 2 reads 000,000"
+  ],
+  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and manual frame spot-check (Erik Hill) on static proof sheets. For matched fields the HUD digits equal the JSON value; hud_values lists the HUD value only where it differs.",
+  "generated": "2026-12-19T22:59:49-0500",
+  "milestones": [
+    {
+      "idx": 1,
+      "t_s": 0,
+      "label": "Liftoff",
+      "raw_label": "liftoff",
+      "video_t_s": 6197.45,
+      "img": "/verify/bo_newglenn_ng2/m01_t0000.webp",
+      "img_bytes": 8552,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 0.0,
+          "alt_km": 0.02,
+          "speed_status": "filled",
+          "alt_status": "filled"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 0.0,
+          "alt_km": 0.02,
+          "speed_status": "filled",
+          "alt_status": "filled"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 0.0,
+          "alt_km": 0.02,
+          "speed_status": "filled",
+          "alt_status": "filled"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 0.0,
+          "alt_km": 0.02,
+          "speed_status": "filled",
+          "alt_status": "filled"
+        }
+      },
+      "json_clock_expected": "T+00:00:00",
+      "status": "not_compared",
+      "differences": [],
+      "note": "HUD not shown at T+0 (JSON status filled), so this row is not compared.",
+      "fields_compared": 0,
+      "fields_matched": 0,
+      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+    },
+    {
+      "idx": 2,
+      "t_s": 92,
+      "label": "Max Q",
+      "raw_label": "max_q",
+      "video_t_s": 6289.45,
+      "img": "/verify/bo_newglenn_ng2/m02_t0092.webp",
+      "img_bytes": 7562,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1438.8,
+          "alt_km": 11.31,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 1438.8,
+          "alt_km": 11.31,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1438.8,
+          "alt_km": 11.31,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 1438.8,
+          "alt_km": 11.31,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:01:32",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 3,
+      "t_s": 183,
+      "label": "MECO",
+      "raw_label": "meco",
+      "video_t_s": 6380.45,
+      "img": "/verify/bo_newglenn_ng2/m03_t0183.webp",
+      "img_bytes": 7370,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 7433.6,
+          "alt_km": 69.87,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 7433.6,
+          "alt_km": 69.87,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 7433.6,
+          "alt_km": 69.87,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 7433.6,
+          "alt_km": 69.87,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:03:03",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 4,
+      "t_s": 190,
+      "label": "Stage separation",
+      "raw_label": "stage_sep",
+      "video_t_s": 6387.45,
+      "img": "/verify/bo_newglenn_ng2/m04_t0190.webp",
+      "img_bytes": 8058,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 7525.3,
+          "alt_km": 76.69,
+          "speed_status": "read",
+          "alt_status": "filled",
+          "hud_override_alt_km": true
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 7544.6,
+          "alt_km": 76.73,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 7525.3,
+          "alt_km": 76.61,
+          "speed_status": "read",
+          "alt_status": "filled"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 7544.6,
+          "alt_km": 76.73,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:03:10",
+      "status": "discrepancy",
+      "differences": [
+        {
+          "vehicle": "stage1",
+          "field": "alt_km",
+          "hud": 76.69,
+          "json": 76.61,
+          "json_status": "filled"
+        }
+      ],
+      "note": null,
+      "fields_compared": 3,
+      "fields_matched": 3,
+      "match_label": "MATCH (3 of 3 fields)"
+    },
+    {
+      "idx": 5,
+      "t_s": 233,
+      "label": "Data-quality flag: stage2 alt 101.4 to 111.0 km",
+      "raw_label": "JUMP stage2 alt 101.4 to 111.0 km",
+      "video_t_s": 6430.45,
+      "img": "/verify/bo_newglenn_ng2/m05_t0233.webp",
+      "img_bytes": 15636,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 6976.5,
+          "alt_km": 109.44,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 7655.6,
+          "alt_km": 111.04,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 6976.5,
+          "alt_km": 109.44,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 7655.6,
+          "alt_km": 111.04,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:03:53",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 6,
+      "t_s": 283,
+      "label": "Data-quality flag: stage2 alt 133.6 to 143.2 km",
+      "raw_label": "JUMP stage2 alt 133.6 to 143.2 km",
+      "video_t_s": 6480.45,
+      "img": "/verify/bo_newglenn_ng2/m06_t0283.webp",
+      "img_bytes": 7984,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 6664.3,
+          "alt_km": 127.14,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 8284.9,
+          "alt_km": 143.23,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 6664.3,
+          "alt_km": 127.14,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 8284.9,
+          "alt_km": 143.23,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:04:43",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 7,
+      "t_s": 349,
+      "label": "Data-quality flag: stage1 alt 127.1 to 117.5 km",
+      "raw_label": "JUMP stage1 alt 127.1 to 117.5 km",
+      "video_t_s": 6546.45,
+      "img": "/verify/bo_newglenn_ng2/m07_t0349.webp",
+      "img_bytes": 8136,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 6793.0,
+          "alt_km": 117.48,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 9488.7,
+          "alt_km": 172.2,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 6793.0,
+          "alt_km": 117.48,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 9488.7,
+          "alt_km": 172.2,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:05:49",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 8,
+      "t_s": 548,
+      "label": "Booster landing",
+      "raw_label": "landing",
+      "video_t_s": 6745.45,
+      "img": "/verify/bo_newglenn_ng2/m08_t0548.webp",
+      "img_bytes": 9488,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 8.0,
+          "alt_km": 0.0,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 15261.4,
+          "alt_km": 196.34,
+          "speed_status": "read",
+          "alt_status": "read",
+          "hud_override_speed_kmh": true
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 8.0,
+          "alt_km": 0.0,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 15267.8,
+          "alt_km": 196.34,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:09:08",
+      "status": "discrepancy",
+      "differences": [
+        {
+          "vehicle": "stage2",
+          "field": "speed_kmh",
+          "hud": 15261.4,
+          "json": 15267.8,
+          "json_status": null
+        }
+      ],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 3,
+      "match_label": "PARTIAL (3 of 4 fields)"
+    },
+    {
+      "idx": 9,
+      "t_s": 781,
+      "label": "SECO",
+      "raw_label": "seco",
+      "video_t_s": 6978.45,
+      "img": "/verify/bo_newglenn_ng2/m09_t0781.webp",
+      "img_bytes": 6862,
+      "hud_values": {
+        "stage1": null,
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 26824.5,
+          "alt_km": 160.93,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": null,
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 26824.5,
+          "alt_km": 160.93,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:13:01",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 2,
+      "fields_matched": 2,
+      "match_label": "MATCH (2 of 2 fields)"
+    },
+    {
+      "idx": 10,
+      "t_s": 883,
+      "label": "Peak speed",
+      "raw_label": "peak_speed (last)",
+      "video_t_s": 7080.45,
+      "img": "/verify/bo_newglenn_ng2/m10_t0883.webp",
+      "img_bytes": 7072,
+      "hud_values": {
+        "stage1": null,
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 26835.8,
+          "alt_km": 159.33,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": null,
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 26835.8,
+          "alt_km": 159.33,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:14:43",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 2,
+      "fields_matched": 2,
+      "match_label": "MATCH (2 of 2 fields)"
+    }
+  ],
+  "checker": "Automated OCR pipeline + manual frame spot-check by Erik Hill"
+}

@@ -120,7 +120,9 @@ def media_files(root=ROOT):
         for d, dirs, files in os.walk(root):
             dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not x.startswith(("venv", ".venv"))]
             rels += [os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/") for f in files]
-    return sorted(r for r in rels if not r.startswith("runs/") and os.path.isfile(os.path.join(root, r))
+    # F-32: site/ is the committed copy of the deployed public site; its imagery is checked by
+    # scripts/build_site.py and the site tests, not by the results-figure list in data/MEDIA.json.
+    return sorted(r for r in rels if not r.startswith(("runs/", "site/", "site_build/")) and os.path.isfile(os.path.join(root, r))
                   and _is_media(root, r))
 
 

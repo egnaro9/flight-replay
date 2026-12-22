@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight Replay /sim/ - 3-DOF Orbital Ascent Simulator (Fly vs. Real Flight)</title>
+<meta name="description" content="Opt-in 3-DOF orbital ascent physics simulator. Fly Starship, Falcon 9, Electron, or New Glenn against real launch trajectory ghosts.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="./sim.css?v=20261222h">
+<script type="importmap">
+{"imports": {"three": "../vendor/three.module.js?v=20261222h", "three/addons/": "../vendor/addons/"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="stage"></div>
+  <div id="shade"></div>
+
+  <!-- Top Bar -->
+  <header id="topbar">
+    <div class="top-left glass">
+      <span class="brand">FLIGHTREPLAY <span class="brand-sub">/SIM</span></span>
+      <span class="sep">|</span>
+      <nav class="sim-nav" aria-label="Site navigation">
+        <a class="nav-a" href="/">Replay</a>
+        <a class="nav-a" href="/flights/">Catalog</a>
+        <a class="nav-a" href="/compare/">Compare</a>
+        <a class="nav-a" href="/sandbox/">Sandbox</a>
+        <a class="nav-a active" aria-current="page" href="/sim/">Sim</a>
+      </nav>
+    </div>
+
+    <div id="sim-banner" role="status" aria-live="polite">
+      <span class="sim-dot"></span>
+      <span>SIMULATION &middot; USER CONTROLLED &middot; NOT REAL FLIGHT DATA</span>
+    </div>
+
+    <div class="top-right">
+      <div class="pill-group glass" id="cam-group" aria-label="Camera Mode">
+        <button class="pill active" data-cam="chase" type="button">CHASE</button>
+        <button class="pill" data-cam="pad" type="button">PAD</button>
+        <button class="pill" data-cam="globe" type="button">GLOBE</button>
+      </div>
+      <div class="pill-group glass" id="warp-group" aria-label="Time Warp">
+        <button class="pill active" data-warp="1" type="button">1x</button>
+        <button class="pill" data-warp="2" type="button">2x</button>
+        <button class="pill" data-warp="5" type="button">5x</button>
+        <button class="pill" data-warp="10" type="button">10x</button>
+        <button class="pill" data-warp="50" type="button">50x</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Left Panel: Vehicle, Ghost, Guidance, Controls -->
+  <aside id="left-panel" class="panel glass">
+    <section class="card">
+      <div class="card-title">VEHICLE &amp; BENCHMARK GHOST</div>
+      <label class="field">
+        <span>Vehicle Preset (Public Ref. Estimate)</span>
+        <select id="sel-vehicle">
+          <option value="starship">Starship + Super Heavy</option>
+          <option value="falcon9">Falcon 9 Block 5</option>
+          <option value="electron">Rocket Lab Electron</option>
+          <option value="newglenn">Blue Origin New Glenn</option>
+        </select>
+      </label>
+      <div id="vehicle-note" class="tiny-note"></div>
+
+      <label class="field">
+        <span>Real Flight Ghost Overlay</span>
+        <select id="sel-ghost">
+          <option value="ss15">Starship Flight 15 (Nov 13 2026 UTC)</option>
+          <option value="f9b">Falcon 9 Starlink 15-18 (Oct 31 2026 UTC)</option>
+          <option value="ng25">Falcon 9 NG-25 (Nov 29 2026 UTC)</option>
+          <option value="f9a">Falcon 9 USSF-627 (Nov 12 2026 UTC)</option>
+          <option value="ss14">Starship Flight 14 (Sep 28 2026 UTC)</option>
+          <option value="none">None (Solo Simulation)</option>
+        </select>
+      </label>
+      <div id="site-readout" class="tiny-note"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title-row">
+        <span class="card-title">GUIDANCE MODE</span>
+        <button id="btn-autopilot" class="mode-toggle on" type="button">AUTOPILOT: ON</button>
+      </div>
+      <div id="ap-params">
+        <div class="slider-row">
+          <span>Kick Alt <strong id="val-kick-alt">500 m</strong></span>
+          <input id="rng-kick-alt" type="range" min="200" max="2000" step="50" value="500">
+        </div>
+        <div class="slider-row">
+          <span>Pitch Kick <strong id="val-kick-deg">13.5 deg</strong></span>
+          <input id="rng-kick-deg" type="range" min="4" max="24" step="0.5" value="13.5">
+        </div>
+        <div class="slider-row">
+          <span>Target Apogee <strong id="val-target-ap">195 km</strong></span>
+          <input id="rng-target-ap" type="range" min="150" max="400" step="5" value="195">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">FLIGHT CONTROLS</div>
+      <div class="action-row">
+        <button id="btn-launch" class="btn-primary" type="button">LAUNCH [Space]</button>
+        <button id="btn-pause" class="btn-sec" type="button">PAUSE [P]</button>
+        <button id="btn-reset" class="btn-sec" type="button">RESET [R]</button>
+      </div>
+
+      <div class="slider-row throttle-row">
+        <span>Throttle <strong id="val-throttle">0%</strong></span>
+        <input id="rng-throttle" type="range" min="0" max="100" step="1" value="0">
+      </div>
+
+      <div class="steer-grid" aria-label="Manual Steering Pad">
+        <button class="steer-btn" data-steer="pitchUp" type="button" title="Pitch Up (W / Up)">W &uarr;<br><small>PIT+</small></button>
+        <button class="steer-btn" data-steer="yawLeft" type="button" title="Heading Left (A / Left)">A &larr;<br><small>HDG-</small></button>
+        <button class="steer-btn" data-steer="pitchDown" type="button" title="Pitch Down (S / Down)">S &darr;<br><small>PIT-</small></button>
+        <button class="steer-btn" data-steer="yawRight" type="button" title="Heading Right (D / Right)">D &rarr;<br><small>HDG+</small></button>
+      </div>
+      <div class="tiny-note keys-hint">Keys: W/S Pitch, A/D Heading, Shift/Ctrl Throttle, Space Launch/Stage, P Pause, R Reset</div>
+    </section>
+  </aside>
+
+  <!-- Right Panel: Telemetry & Ghost Comparison -->
+  <aside id="right-panel" class="panel glass">
+    <section class="card">
+      <div class="card-title-row">
+        <span class="card-title">SIMULATED TELEMETRY</span>
+        <span id="met-clock" class="met-clock">T+00:00.0</span>
+      </div>
+      <div class="stage-bar">
+        <span id="stage-label">STAGE 1</span>
+        <div class="prop-track"><div id="prop-fill"></div></div>
+        <span id="prop-pct">100%</span>
+      </div>
+
+      <div class="telem-grid">
+        <div class="kv"><span>ALTITUDE</span><strong id="t-alt">0.0 km</strong></div>
+        <div class="kv"><span>DOWNRANGE</span><strong id="t-dr">0.0 km</strong></div>
+        <div class="kv"><span>VEL (REL)</span><strong id="t-vrel">0 m/s</strong></div>
+        <div class="kv"><span>VEL (ECI)</span><strong id="t-veci">0 m/s</strong></div>
+        <div class="kv"><span>MACH</span><strong id="t-mach">0.00</strong></div>
+        <div class="kv"><span>DYN PRESS q</span><strong id="t-q">0.0 kPa</strong></div>
+        <div class="kv"><span>AXIAL G</span><strong id="t-g">0.00 g</strong></div>
+        <div class="kv"><span>DELTA-V</span><strong id="t-dv">0 m/s</strong></div>
+        <div class="kv"><span>APOGEE</span><strong id="t-ap">0.0 km</strong></div>
+        <div class="kv"><span>PERIGEE</span><strong id="t-pe">--</strong></div>
+      </div>
+    </section>
+
+    <section class="card" id="ghost-card">
+      <div class="card-title-row">
+        <span class="card-title">VS. REAL FLIGHT GHOST</span>
+        <span class="ghost-swatch">WEBCAST READ</span>
+      </div>
+      <div id="ghost-title" class="tiny-note">Loading webcast-read ghost...</div>
+      <div class="telem-grid delta-grid">
+        <div class="kv"><span>dALT (Sim-Real)</span><strong id="g-dalt">--</strong></div>
+        <div class="kv"><span>dVEL (Sim-Real)</span><strong id="g-dvel">--</strong></div>
+        <div class="kv"><span>MAX-Q (Sim / Real)</span><strong id="g-maxq">--</strong></div>
+        <div class="kv"><span>MECO (Sim / Real)</span><strong id="g-meco">--</strong></div>
+        <div class="kv"><span>Apogee Miss</span><strong id="g-ap-miss">--</strong></div>
+        <div class="kv wide"><span>PEAK ALT / APOGEE (Sim / Real)</span><strong id="g-ap">--</strong></div>
+      </div>
+    </section>
+      <section class="card">
+      <div class="card-title">EXPORT &amp; COMPARE</div>
+      <button id="btn-export-sim-csv" class="btn-export" type="button">EXPORT RUN CSV</button>
+      <div class="tiny-note" style="margin-top:6px">Independent open-telemetry simulator, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.</div>
+    </section>
+  </aside>
+
+  <div id="mob-dock" class="mob-dock">
+    <button id="btn-mob-left" class="pill" type="button">CONTROLS</button>
+    <button id="btn-mob-right" class="pill" type="button">TELEMETRY</button>
+  </div>
+
+  <!-- Bottom Center: Navball & Status -->
+  <div id="bottom-hud">
+    <div id="status-pill" class="glass">ON PAD - READY FOR LIFTOFF</div>
+    <div id="navball-wrap" class="glass">
+      <canvas id="navball" width="152" height="152" aria-label="Navball pitch and heading indicator"></canvas>
+      <div class="nav-readouts">
+        <span>PIT <strong id="nb-pit">90.0&deg;</strong></span>
+        <span>HDG <strong id="nb-hdg">97.0&deg;</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./sim.js?v=20261222h"></script>
+</body>
+</html>

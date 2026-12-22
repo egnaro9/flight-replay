@@ -1,0 +1,23 @@
+{
+ "site": "lc39b",
+ "file": "lc39b_ground_2048.webp",
+ "width": 2048,
+ "height": 2048,
+ "bbox": {
+  "latMin": 28.618206385466316,
+  "latMax": 28.63619361453368,
+  "lonMin": -80.63104614853346,
+  "lonMax": -80.61055385146655
+ },
+ "quality": 68,
+ "center": {
+  "lat": 28.6272,
+  "lon": -80.6208
+ },
+ "halfKm": 1.0,
+ "metersPerPixel": 0.977,
+ "bytes": 265936,
+ "nodataFraction": 0.0,
+ "projection": "equirectangular, linear in latitude and longitude, north up, row 0 = latMax",
+ "source": "USGS NAIP, public domain"
+}

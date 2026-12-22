@@ -1,0 +1,30 @@
+{
+  "site": "starbase",
+  "name": "Starbase, South Texas Gulf Coast",
+  "file": "starbase_regional_2048.webp",
+  "width": 2048,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 490860,
+  "sha256": "09eba04c29e6f13928da62acbc08f15c1066f95a6006889e2b0a2f099b11d6ee",
+  "projection": "equirectangular, linear in latitude and longitude, north up",
+  "bbox": {
+    "latMin": 24.1972,
+    "latMax": 27.7972,
+    "lonMin": -98.9561,
+    "lonMax": -95.3561
+  },
+  "center": {
+    "lat": 25.9972,
+    "lon": -97.1561
+  },
+  "extentKm": {
+    "northSouth": 400.1,
+    "eastWest": 360.2
+  },
+  "sources": {
+    "regionalDetail": "Sentinel-2 cloudless 2024 (https://s2maps.eu by EOX IT Services GmbH, CC-BY-4.0; Contains modified Copernicus Sentinel data 2024)",
+    "borderFeather": "NASA Blue Marble Shaded Relief + Bathymetry 8K via NASA GIBS (public domain), used for low-frequency color match and outer 15 percent feather"
+  },
+  "attribution": "Sentinel-2 cloudless 2024 by EOX IT Services GmbH (CC-BY-4.0, Contains modified Copernicus Sentinel data 2024); NASA Blue Marble"
+}

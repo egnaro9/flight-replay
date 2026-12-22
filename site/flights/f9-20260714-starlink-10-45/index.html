@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falcon 9 Starlink 10-45 (Jul 14 2026 UTC) Telemetry &amp; 3D Replay - Flight Replay</title>
+<meta name="description" content="Falcon 9 Starlink 10-45 (Jul 14 2026 UTC) webcast-read launch telemetry from public webcast overlays. Max Q 35 kPa. Replay in 3D globe or chase mode.">
+<link rel="canonical" href="https://flightreplay.org/flights/f9-20260714-starlink-10-45/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Flight Replay">
+<meta property="og:title" content="Falcon 9 Starlink 10-45 (Jul 14 2026 UTC) Telemetry &amp; 3D Replay">
+<meta property="og:description" content="Falcon 9 Starlink 10-45 (Jul 14 2026 UTC) webcast-read launch telemetry from public webcast overlays. Max Q 35 kPa. Replay in 3D globe or chase mode.">
+<meta property="og:url" content="https://flightreplay.org/flights/f9-20260714-starlink-10-45/">
+<meta property="og:image" content="https://flightreplay.org/og-preview.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Falcon 9 Starlink 10-45 (Jul 14 2026 UTC) Telemetry - Flight Replay",
+  "description": "Falcon 9 Starlink 10-45 (Jul 14 2026 UTC) webcast-read launch telemetry from public webcast overlays. Max Q 35 kPa. Replay in 3D globe or chase mode.",
+  "url": "https://flightreplay.org/flights/f9-20260714-starlink-10-45/",
+  "isAccessibleForFree": true,
+  "license": "https://github.com/egnaro9/flight-replay/blob/master/LICENSE",
+  "creator": { "@type": "Person", "name": "Erik Hill", "url": "https://erikhill.dev/" },
+  "distribution": [
+    { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://flightreplay.org/data/f9-20260714-starlink-10-45.json" },
+    { "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://flightreplay.org/flights/f9-20260714-starlink-10-45/telemetry.csv" }
+  ]
+}
+</script>
+<style>:root {
+  --bg: #04060b;
+  --panel: #0a101d;
+  --panel2: #0f1728;
+  --ink: #e6eefb;
+  --dim: #8fa0bc;
+  --faint: #63738e;
+  --line: rgba(150, 185, 255, 0.16);
+  --accent: #54c7ff;
+  --warm: #ffa63d;
+  --ok: #5be0a5;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+header.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 700; letter-spacing: 0.16em; font-size: 13px; color: var(--ink);
+}
+.brand span {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 10px var(--accent);
+}
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 13px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); font: 600 12px/1 var(--sans); letter-spacing: 0.08em;
+  text-transform: uppercase; text-decoration: none;
+}
+.btn:hover { background: var(--panel2); border-color: rgba(150, 185, 255, 0.42); text-decoration: none; }
+.btn.primary { background: rgba(84, 199, 255, 0.14); border-color: var(--accent); color: var(--accent); }
+.btn.primary:hover { background: rgba(84, 199, 255, 0.24); }
+.btn.warm { background: rgba(255, 166, 61, 0.14); border-color: var(--warm); color: #ffd49c; }
+.btn.warm:hover { background: rgba(255, 166, 61, 0.24); }
+
+.hero { margin: 26px 0 24px; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 4px;
+  font: 700 10px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase;
+  background: var(--accent); color: #03131d;
+}
+.badge.starship { background: #e4f4ff; color: #03131d; }
+.badge.tag-exact { background: rgba(91, 224, 165, 0.16); color: var(--ok); border: 1px solid rgba(91, 224, 165, 0.35); }
+.badge.tag-bound { background: rgba(255, 166, 61, 0.16); color: #ffd49c; border: 1px solid rgba(255, 166, 61, 0.38); }
+.badge.tag-withheld { background: rgba(150, 185, 255, 0.12); color: var(--dim); border: 1px solid var(--line); }
+
+h1 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 34px); line-height: 1.18; font-weight: 700; }
+h2 { margin: 28px 0 12px; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.sub { color: var(--dim); margin: 0 0 16px; max-width: 74ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.stat-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin: 20px 0 24px;
+}
+.stat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+  padding: 12px 14px;
+}
+.stat .lbl { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.stat .val { margin-top: 5px; font: 600 18px/1.2 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat .note { margin-top: 4px; font-size: 11px; color: var(--faint); }
+
+.cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px; margin-top: 18px;
+}
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.card h3 { margin: 0; font-size: 17px; line-height: 1.25; }
+.card h3 a { color: var(--ink); }
+.card h3 a:hover { color: var(--accent); }
+.card .meta { font-size: 12px; color: var(--dim); }
+.card .kv {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  border-top: 1px solid var(--line); padding-top: 10px;
+  font: 500 12px/1.4 var(--mono);
+}
+.card .kv span { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: 0.12em; color: var(--faint); text-transform: uppercase; }
+.card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.card .btn { padding: 7px 10px; font-size: 11px; }
+
+.table-wrap {
+  width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+table { width: 100%; border-collapse: collapse; min-width: 540px; }
+th, td {
+  padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(150, 185, 255, 0.1);
+  vertical-align: top; font-size: 13px;
+}
+th {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--dim); background: rgba(150, 185, 255, 0.05);
+}
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reason { display: block; margin-top: 3px; font-size: 11px; color: var(--dim); max-width: 44ch; }
+
+.box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; margin-top: 16px; color: var(--dim); font-size: 13px;
+}
+.box strong { color: var(--ink); }
+footer.foot {
+  margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--faint); display: flex; flex-wrap: wrap;
+  justify-content: space-between; gap: 10px;
+}
+@media (max-width: 600px) {
+  .wrap { padding: 16px 12px 48px; }
+  .cards { grid-template-columns: 1fr; }
+  .btn { padding: 8px 10px; font-size: 11px; }
+}
+.btn.dl { background: rgba(91, 224, 165, 0.14); border-color: var(--ok); color: var(--ok); }
+.btn.dl:hover { background: rgba(91, 224, 165, 0.24); }
+.btn, button.btn { cursor: pointer; }
+.research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; color: var(--dim); font-size: 13px; min-width: 0;
+}
+.panel strong { color: var(--ink); }
+.panel p { margin: 0 0 8px; }
+.panel p:last-child { margin-bottom: 0; }
+.cite-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cite-head .lbl { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+pre.cite {
+  margin: 0; padding: 10px 12px; border-radius: 8px; background: #050a14;
+  border: 1px solid var(--line); color: var(--ink);
+  font: 500 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+}
+.copy-status { font-size: 11px; color: var(--ok); min-height: 1em; }
+details.calc {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0; margin-top: 12px; color: var(--dim); font-size: 13px;
+}
+details.calc > summary {
+  cursor: pointer; padding: 14px 16px; color: var(--ink); font-weight: 600;
+  list-style-position: inside;
+}
+details.calc > summary:hover { color: var(--accent); }
+details.calc .calc-body { padding: 0 16px 16px; }
+details.calc h3 { margin: 14px 0 6px; font-size: 14px; color: var(--ink); }
+details.calc ul { margin: 4px 0 8px; padding-left: 20px; }
+details.calc li { margin: 3px 0; }
+code, .formula {
+  overflow-wrap: anywhere; word-break: break-word;
+  font-family: var(--mono); font-size: 12.5px; color: var(--ink);
+  background: rgba(150, 185, 255, 0.07); padding: 1px 5px; border-radius: 4px;
+}
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0 10px; }
+.legend-row span.item { display: inline-flex; align-items: center; gap: 6px; }
+dl.cols { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0 10px; }
+dl.cols dt { font-family: var(--mono); color: var(--ink); font-size: 12.5px; }
+dl.cols dd { margin: 0; }
+@media (max-width: 600px) {
+  dl.cols { grid-template-columns: 1fr; gap: 2px 0; }
+  dl.cols dd { margin-bottom: 6px; }
+}
+.scroll-hint { display: none; font-size: 11px; color: var(--dim); margin: 0 0 6px; letter-spacing: 0.04em; }
+@media (max-width: 640px) {
+  .scroll-hint { display: block; }
+  .table-wrap { position: relative; background: linear-gradient(to left, rgba(84,199,255,0.10), transparent 22px); }
+  .brand, .nav-links .btn, .cta-row .btn, .card .btn, .sp-btn { min-height: 38px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span></span>FLIGHT REPLAY</a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a class="btn" href="/">Replay</a>
+      <a class="btn primary" aria-current="page" href="/flights/">Catalog</a>
+      <a class="btn" href="/compare/">Compare</a>
+      <a class="btn" href="/sandbox/">Sandbox</a>
+      <a class="btn" href="/sim/">Sim</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">
+      <span class="badge falcon">FALCON</span>
+      <span class="badge tag-withheld">Not Fully Assessed</span>
+      
+    </div>
+    <h1>Falcon 9 Starlink 10-45 (Jul 14 2026 UTC)</h1>
+    <p class="sub">
+      SLC-40, Cape Canaveral | Launch time: 2026-07-14 09:10:12 UTC | Independent open-telemetry project, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="/?flight=f9-20260714-starlink-10-45&amp;cam=chase&amp;speed=1">Launch Chase Sim</a>
+      <a class="btn warm" href="/?flight=f9-20260714-starlink-10-45&amp;proof=1&amp;split=1">Open Proof Mode</a>
+      <a class="btn" href="/?flight=f9-20260714-starlink-10-45&amp;speed=1">3D Globe</a>
+      <a class="btn" href="/flights/f9-20260714-starlink-10-45/telemetry.csv" download="f9-20260714-starlink-10-45-telemetry.csv">Download CSV</a>
+      <a class="btn" href="/compare/?a=f9-20260714-starlink-10-45&amp;b=ss15">Compare</a>
+    </div>
+  </section>
+
+  <section class="stat-grid" aria-label="Key telemetry summary">
+    <div class="stat">
+      <div class="lbl">Max Q (Derived)</div>
+      <div class="val">35 kPa</div>
+      <div class="note">Standard atmosphere, no wind | T+00:01:11 (+/-4 s)</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Booster MECO</div>
+      <div class="val">8,025 km/h</div>
+      <div class="note">Detected T+00:02:30 (+/-3 s)</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Upper Stage SECO</div>
+      <div class="val">--</div>
+      <div class="note">Not reported in webcast span</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Last Altitude Read</div>
+      <div class="val">&gt;= 151.0 km</div>
+      <div class="note">Lower bound at T+00:06:20; webcast telemetry ends during climb</div>
+    </div>
+  </section>
+
+  <h2>Mission Events</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Time (Uncertainty)</th>
+          <th>Value</th>
+          <th>Tag</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
+        <tr><td>Max Q</td><td>T+00:01:11 (+/-4 s)</td><td>35 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (35.4 kPa in CSV)</td></tr>
+        <tr><td>Booster MECO</td><td>T+00:02:30 (+/-3 s)</td><td>8,025 km/h</td><td><span class="badge tag-exact">DETECTED</span></td><td>Booster main engine cutoff from proper-G transition</td></tr>
+        <tr><td>Last Altitude Read</td><td>&gt;= T+00:06:20</td><td>&gt;= 151.0 km</td><td><span class="badge tag-bound">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Download telemetry (CSV)</h2>
+  <p class="sub">
+    Standard 1 Hz telemetry CSV (columns: <code>t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s</code>):
+    <a href="/flights/f9-20260714-starlink-10-45/telemetry.csv" download="f9-20260714-starlink-10-45-telemetry.csv">Download f9-20260714-starlink-10-45-telemetry.csv</a>.
+    JSON: <a href="/data/f9-20260714-starlink-10-45.json">/data/f9-20260714-starlink-10-45.json</a>.
+  </p>
+
+  <h2>How this is calculated</h2>
+  <p class="sub">
+    Speed and altitude digits are read at 1 Hz from public operator webcasts and third-party re-streams (source channel named on each flight page) using template-matching OCR.
+    Dynamic pressure (Max Q) is derived from Earth-relative speed and USSA76 standard-atmosphere density with zero wind;
+    a 5% density change or 20 m/s wind shifts Max Q by roughly 2 kPa. Proper acceleration (G) is derived from speed and altitude
+    derivatives because webcast overlays do not display a G channel. Post-SECO coast is labelled "coast to apogee" whenever computed perigee is below 100 km.
+  </p>
+
+  <h2>Cite this dataset</h2>
+  <div class="cite-box">
+    <pre id="cite-bib">@dataset{flightreplay_f9_20260714_starlink_10_45_2026,
+  author = {Erik Hill},
+  title = {Flight Replay: Falcon 9 Starlink 10-45 (Jul 14 2026 UTC) [Public Webcast Telemetry]},
+  year = {2026},
+  url = {https://flightreplay.org/flights/f9-20260714-starlink-10-45/}
+}</pre>
+    <button type="button" class="btn" data-copy="cite-bib">Copy BibTeX</button>
+    <span class="copy-status" aria-live="polite"></span>
+  </div>
+
+  <h2>Source Proof</h2>
+  <p class="sub">Automated webcast HUD proof stills for this flight are pending; telemetry was extracted by template-matching OCR from the public webcast stream (channel: <strong>SpaceX / public webcast stream (check video ID for official vs re-stream)</strong>). Open <a href="/?flight=f9-20260714-starlink-10-45&amp;proof=1&amp;split=1">Proof Mode</a> to compare against a local video file.</p>
+
+  <h2>Provenance &amp; Verification</h2>
+  <p class="sub">
+    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=178</strong> (selected flight excluded; anomaly flags require N&gt;=5).
+    Inputs: Source channel: SpaceX / public webcast stream (check video ID for official vs re-stream) (video metadata in data JSON), <a href="/data/f9-20260714-starlink-10-45.json">data/f9-20260714-starlink-10-45.json</a>, <a href="/flights/f9-20260714-starlink-10-45/telemetry.csv">telemetry.csv</a>.
+    Inspired by <a href="https://github.com/shahar603" rel="noopener">shahar603</a>'s SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.
+  </p>
+
+  <footer class="foot">
+    <span>Flight Replay by Erik Hill | Independent open-telemetry project, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.</span>
+    <span><a href="/">Replay</a> | <a href="/flights/">Catalog</a> | <a href="/compare/">Compare</a> | <a href="/sandbox/">Sandbox</a> | <a href="/sim/">Sim</a> | <a href="/llms.txt">llms.txt</a> | <a href="https://github.com/egnaro9/flight-replay" rel="noopener">GitHub</a></span>
+  </footer>
+</div>
+<script>
+(function () {
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function done(btn, ok) {
+    var status = btn.parentNode.querySelector('.copy-status');
+    var label = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', label);
+    btn.textContent = ok ? 'Copied' : 'Select and copy';
+    if (status) status.textContent = ok ? 'Copied to clipboard.' : 'Clipboard unavailable; select the text and copy it.';
+    setTimeout(function () { btn.textContent = label; if (status) status.textContent = ''; }, 2200);
+  }
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+    if (!btn) return;
+    var el = document.getElementById(btn.getAttribute('data-copy'));
+    if (!el) return;
+    var text = el.textContent;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(btn, true); }, function () { done(btn, fallbackCopy(text)); });
+    } else {
+      done(btn, fallbackCopy(text));
+    }
+  });
+})();
+</script>
+</body>
+</html>
+

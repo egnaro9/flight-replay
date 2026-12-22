@@ -1,0 +1,18 @@
+{
+ "site": "mahia",
+ "name": "Mahia Peninsula, Hawke's Bay, New Zealand (Rocket Lab LC-1)",
+ "file": "mahia_regional_2048.webp",
+ "width": 2048,
+ "height": 2048,
+ "projection": "equirectangular, linear in latitude and longitude, north up",
+ "bbox": {
+  "latMin": -41.05972290673622,
+  "latMax": -37.462277093263786,
+  "lonMin": 175.77419421830626,
+  "lonMax": 179.95580578169375
+ },
+ "bytes": 269826,
+ "tiles": 182,
+ "zoom": 10,
+ "source": "Sentinel-2 cloudless 2024 by EOX IT Services GmbH (s2maps.eu), CC-BY-4.0. Contains modified Copernicus Sentinel data 2024."
+}

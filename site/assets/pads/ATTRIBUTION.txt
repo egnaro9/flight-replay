@@ -1,0 +1,50 @@
+Flight Replay v6 local satellite patches: attribution
+
+starbase_sat_2048.webp
+  Detail: USGS The National Map orthoimagery (USGSImageryOnly), U.S. Geological Survey.
+          U.S. Government work, public domain.
+  Nodata fill (Gulf of Mexico and areas outside aerial coverage):
+          Copernicus Sentinel-2 L2A, 2026-03-21. Contains modified Copernicus Sentinel data 2026.
+
+canaveral_sat_2048.webp
+  Detail: USGS National Agriculture Imagery Program (NAIP), U.S. Geological Survey / USDA.
+          U.S. Government work, public domain.
+  Nodata fill (Atlantic Ocean outside aerial coverage):
+          Copernicus Sentinel-2 L2A, 2026-02-21. Contains modified Copernicus Sentinel data 2026.
+
+vandenberg_sat_2048.webp
+  Detail: USGS National Agriculture Imagery Program (NAIP), U.S. Geological Survey / USDA.
+          U.S. Government work, public domain.
+  Nodata fill (Pacific Ocean outside aerial coverage):
+          Copernicus Sentinel-2 L2A, 2026-12-08. Contains modified Copernicus Sentinel data 2026.
+
+All patches
+  Outer border feather: NASA Blue Marble (NASA Earth Observatory), public domain,
+  via the viewer's earth_day_4096.webp.
+  Sentinel-2 data were accessed as Copernicus Sentinel data, which are free and open
+  under the Copernicus data policy and require the attribution above. They are not
+  U.S. public domain, but the task allows Sentinel-2 as a fill source.
+
+Suggested credit line:
+  Imagery: USGS The National Map and NAIP; Contains modified Copernicus Sentinel data 2026; NASA Blue Marble.
+
+Regional coastal satellite patches (v7):
+  starbase_regional_2048.webp, canaveral_regional_2048.webp, vandenberg_regional_2048.webp
+  Detail: Sentinel-2 cloudless 2024 (https://s2maps.eu by EOX IT Services GmbH, CC-BY-4.0).
+          Contains modified Copernicus Sentinel data 2024.
+  Global 8K base & border feather: NASA Blue Marble Shaded Relief + Bathymetry 8K
+          via NASA EOSDIS GIBS (public domain), saved as assets/earth/earth_day_8192.webp.
+
+
+BH-93 additions (all baked offline, zero runtime tile fetches)
+  mahia_sat_2048.webp, mahia_regional_2048.webp
+  Detail: Sentinel-2 cloudless 2024 by EOX IT Services GmbH (https://s2maps.eu), CC-BY-4.0.
+          Contains modified Copernicus Sentinel data 2024. No public domain aerial imagery exists for NZ.
+  starbase_tight_2048.webp, starbase_ground_2048.webp
+  Detail: USGS The National Map orthoimagery (USGSImageryOnly), U.S. Geological Survey, public domain.
+  canaveral_tight_2048.webp, slc40_ground_2048.webp, lc39a_ground_2048.webp, lc39b_ground_2048.webp, lc36_ground_2048.webp
+  Detail: USGS National Agriculture Imagery Program (NAIP), USGS / USDA, public domain.
+  Vandenberg has no public aerial coverage over the base interior, so it keeps the Sentinel-2 based patches.
+  Generator: viewer_patches/bh93/bake_pads_bh93.py in the flight-replay repo.
+Suggested credit line: Imagery: USGS The National Map and NAIP; Contains modified Copernicus Sentinel data (EOX Sentinel-2 cloudless, CC-BY-4.0); NASA Blue Marble.
+\n\nBH-97 additions (baked offline, zero runtime tile fetches)\n  starbase_mid_2048.webp, canaveral_mid_2048.webp, mahia_mid_2048.webp, vandenberg_mid_2048.webp\n  Detail: Sentinel-2 cloudless 2024 by EOX IT Services GmbH (https://s2maps.eu), CC-BY-4.0.\n          Contains modified Copernicus Sentinel data 2024. About 60 to 80 km wide (30 to 40 m/px) mid tier between the\n          400 km regional patch and the 27 km pad patch.\n  Generator: viewer_patches/bh97/bake_mid_bh97.py in the flight-replay repo.\n

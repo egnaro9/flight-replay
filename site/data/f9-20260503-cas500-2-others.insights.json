@@ -1,0 +1,2725 @@
+{
+ "density": {
+  "density_source": "USSA76 fallback: no sounding file in data/soundings for this run",
+  "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
+  "offset_caution": null,
+  "offset_class": null,
+  "profile": null,
+  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example measured during the build, about 4 percent at 12 km between two Vandenberg soundings 12 h apart (one of them is not in this repository), and no bound is given",
+  "ratios": [
+   {
+    "alt_km": 5.0,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
+    "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+    "status": "not assessed: no usable sounding"
+   },
+   {
+    "alt_km": 10.0,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
+    "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+    "status": "not assessed: no usable sounding"
+   },
+   {
+    "alt_km": 12.0,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
+    "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+    "status": "not assessed: no usable sounding"
+   }
+  ],
+  "sounding_offset_h": null,
+  "source": "data/soundings",
+  "status": "not assessed: USSA76 fallback: no sounding file in data/soundings for this run",
+  "vehicles": [
+   {
+    "comparison": {
+     "q_delta_kpa": null,
+     "q_ratio_sounding_over_telemetry": null,
+     "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding",
+     "t_delta_range_s": null,
+     "t_delta_s": null
+    },
+    "max_q_sounding": {
+     "alt_km": null,
+     "alt_status": null,
+     "density_part": null,
+     "evidence": null,
+     "q_kpa": null,
+     "samples_filled": 0,
+     "samples_used": 0,
+     "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings",
+     "speed_kmh": null,
+     "speed_status": null,
+     "status": "not assessed: no usable sounding",
+     "t": null,
+     "t_window": null
+    },
+    "max_q_telemetry": {
+     "q_kpa": 31.89,
+     "source": "telemetry.json events (USSA76 density, value taken as kPa)",
+     "status": "assessed",
+     "t": 68.0
+    },
+    "ratio_at_max_q": {
+     "alt_km": null,
+     "density_part": null,
+     "ratio": null,
+     "rho_sounding": null,
+     "rho_ussa76": null,
+     "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding"
+    },
+    "source": "telemetry.json vehicles.stage1 with data/soundings",
+    "status": "not assessed: no usable sounding",
+    "vehicle": "stage1"
+   },
+   {
+    "comparison": {
+     "q_delta_kpa": null,
+     "q_ratio_sounding_over_telemetry": null,
+     "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding",
+     "t_delta_range_s": null,
+     "t_delta_s": null
+    },
+    "max_q_sounding": {
+     "alt_km": null,
+     "alt_status": null,
+     "density_part": null,
+     "evidence": null,
+     "q_kpa": null,
+     "samples_filled": 0,
+     "samples_used": 0,
+     "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings",
+     "speed_kmh": null,
+     "speed_status": null,
+     "status": "not assessed: no usable sounding",
+     "t": null,
+     "t_window": null
+    },
+    "max_q_telemetry": {
+     "q_kpa": null,
+     "source": "telemetry.json events (USSA76 density, value taken as kPa)",
+     "status": "not assessed: no Max Q event for this vehicle in telemetry.json",
+     "t": null
+    },
+    "ratio_at_max_q": {
+     "alt_km": null,
+     "density_part": null,
+     "ratio": null,
+     "rho_sounding": null,
+     "rho_ussa76": null,
+     "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding"
+    },
+    "source": "telemetry.json vehicles.stage2 with data/soundings",
+    "status": "not assessed: no usable sounding",
+    "vehicle": "stage2"
+   }
+  ]
+ },
+ "engine_inferred": {
+  "certainty": "inferred",
+  "engine_out_candidates": [
+   {
+    "assessed_spans": [
+     [
+      0.0,
+      139.0
+     ]
+    ],
+    "basis": "5 s median of proper_g under thrust: step drop within 3 s that persists 10 s with thrust still on, away from meco/seco/stage_sep events and the throttle bucket. Range is +- max(0.05, 2 * residual std).",
+    "candidates": [],
+    "certainty": "inferred",
+    "label": "possible engine-out or throttle change",
+    "source": "telemetry.json vehicles[stage1].proper_g (speed_status read only)",
+    "status": "assessed",
+    "vehicle": "stage1",
+    "warnings": [
+     "withheld event with no time, cannot be guarded: seco"
+    ]
+   },
+   {
+    "assessed_spans": [],
+    "basis": "5 s median of proper_g under thrust: step drop within 3 s that persists 10 s with thrust still on, away from meco/seco/stage_sep events and the throttle bucket. Range is +- max(0.05, 2 * residual std).",
+    "candidates": [],
+    "certainty": "inferred",
+    "label": "possible engine-out or throttle change",
+    "source": "telemetry.json vehicles[stage2].proper_g (speed_status read only)",
+    "status": "not assessed: the only usable samples are combined-stack readings from before separation (T+152 s), whose proper_g is the first stage's thrust, not this vehicle's",
+    "vehicle": "stage2",
+    "warnings": [
+     "withheld event with no time, cannot be guarded: seco"
+    ]
+   }
+  ],
+  "hot_staging": {
+   "basis": "first upward crossing of HOT_G by ship proper_g within HOT_WINDOW_S of the booster MECO event time; range +- 1 s",
+   "booster_meco_t": null,
+   "certainty": "inferred",
+   "difference_s": null,
+   "label": "hot staging ignition",
+   "range_s": null,
+   "ship_ignition_t": null,
+   "source": "telemetry.json vehicles[ship].proper_g (speed_status read only); telemetry.json events meco|booster",
+   "status": "not assessed: not a starship run (needs booster and ship vehicles)",
+   "vehicle": "ship"
+  },
+  "source": "telemetry.json vehicles proper_g, events, events_withheld",
+  "status": "assessed",
+  "summary": "inferred from overlay speed; not engine telemetry",
+  "throttle_bucket": {
+   "basis": "5 s median of proper_g, T+30 to T+100: dip below the max of the prior 15 s that recovers within 25 s. Mass loss makes proper_g rise, so a dip is consistent with throttling down. Range is +- max(0.05, 2 * residual std).",
+   "certainty": "inferred",
+   "depth_g": 0.379,
+   "detected": true,
+   "label": "throttle bucket",
+   "range_g": 0.05,
+   "range_t_s": 2.5,
+   "source": "telemetry.json vehicles[stage1].proper_g (speed_status read only)",
+   "status": "assessed",
+   "t_end": 57.0,
+   "t_min": 53.0,
+   "t_start": 44.0,
+   "vehicle": "stage1"
+  }
+ },
+ "events": [
+  {
+   "basis": "mission clock",
+   "key": "liftoff",
+   "label": "Liftoff",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "no baseline-flight statistics for this event",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[liftoff|stage1]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 0.0,
+   "tag": "exact",
+   "value": null,
+   "vehicle": "stage1"
+  },
+  {
+   "basis": "derived from overlay speed and altitude (USSA76)",
+   "key": "max_q",
+   "label": "Max Q (window midpoint)",
+   "past": {
+    "dropped": [],
+    "median_t": 70.5,
+    "n": 6,
+    "names": [
+     "f9a",
+     "f9b",
+     "ng25",
+     "nrol",
+     "old23",
+     "u432"
+    ],
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "offset_s": -2.5,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[max_q|stage1]",
+    "status": "compared",
+    "threshold": 13.5,
+    "times": [
+     71.0,
+     71.0,
+     71.0,
+     68.0,
+     66.0,
+     70.0
+    ],
+    "unchecked": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 68.0,
+   "tag": "exact",
+   "value": 31.89,
+   "vehicle": "stage1"
+  },
+  {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
+   "key": "meco",
+   "label": "MECO",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 134.0,
+      "name": "nrol",
+      "why": "now withheld"
+     }
+    ],
+    "median_t": 149.0,
+    "n": 5,
+    "names": [
+     "f9a",
+     "f9b",
+     "ng25",
+     "old23",
+     "u432"
+    ],
+    "note": "1 baseline flight(s) dropped: nrol now withheld; median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "offset_s": -11.0,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[meco|stage1]",
+    "status": "compared",
+    "threshold": 43.5,
+    "times": [
+     150.0,
+     150.0,
+     137.0,
+     148.0,
+     149.0
+    ],
+    "unchecked": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 138.0,
+   "tag": "exact",
+   "value": 6602.0,
+   "vehicle": "stage1"
+  },
+  {
+   "basis": "read from the overlay",
+   "key": "peak_speed",
+   "label": "Peak speed (stage1)",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 151.0,
+      "name": "f9a",
+      "why": "now a lower bound (T+151 s)"
+     },
+     {
+      "frozen_t": 151.0,
+      "name": "f9b",
+      "why": "now a lower bound (T+151 s)"
+     },
+     {
+      "frozen_t": 137.0,
+      "name": "ng25",
+      "why": "now a lower bound (T+137 s)"
+     },
+     {
+      "frozen_t": 135.0,
+      "name": "nrol",
+      "why": "now a lower bound (T+135 s)"
+     },
+     {
+      "frozen_t": 149.0,
+      "name": "old23",
+      "why": "now a lower bound (T+149 s)"
+     },
+     {
+      "frozen_t": 369.0,
+      "name": "u432",
+      "why": "now a lower bound (T+369 s)"
+     }
+    ],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "6 baseline flight(s) dropped: f9a now a lower bound (T+151 s), f9b now a lower bound (T+151 s), ng25 now a lower bound (T+137 s), nrol now a lower bound (T+135 s), old23 now a lower bound (T+149 s), u432 now a lower bound (T+369 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[peak_speed|stage1]",
+    "status": "no baseline",
+    "threshold": 657.0,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 138.0,
+   "tag": "exact",
+   "value": 6602.0,
+   "vehicle": "stage1"
+  },
+  {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
+   "key": "boostback_start",
+   "label": "Boostback start",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 155.0,
+      "name": "nrol",
+      "why": "not in its current outputs"
+     }
+    ],
+    "median_t": null,
+    "n": 1,
+    "names": [
+     "ng25"
+    ],
+    "note": "1 baseline flight(s) dropped: nrol not in its current outputs; fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[boostback_start|stage1]",
+    "status": "no baseline",
+    "threshold": 3.0,
+    "times": [
+     157.0
+    ],
+    "unchecked": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 158.0,
+   "tag": "exact",
+   "value": 6167.0,
+   "vehicle": "stage1"
+  },
+  {
+   "basis": "inferred from overlay speed (proper g from read speed and altitude), not engine telemetry",
+   "key": "boostback_end",
+   "label": "Boostback end",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 204.0,
+      "name": "nrol",
+      "why": "not in its current outputs"
+     }
+    ],
+    "median_t": null,
+    "n": 1,
+    "names": [
+     "ng25"
+    ],
+    "note": "1 baseline flight(s) dropped: nrol not in its current outputs; fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[boostback_end|stage1]",
+    "status": "no baseline",
+    "threshold": 3.0,
+    "times": [
+     203.0
+    ],
+    "unchecked": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 208.0,
+   "tag": "exact",
+   "value": 2333.0,
+   "vehicle": "stage1"
+  },
+  {
+   "basis": "read from the overlay",
+   "key": "apogee",
+   "label": "Apogee (stage1)",
+   "past": {
+    "dropped": [],
+    "median_t": 260.5,
+    "n": 6,
+    "names": [
+     "f9a",
+     "f9b",
+     "ng25",
+     "nrol",
+     "old23",
+     "u432"
+    ],
+    "note": "median over the other baseline flights' current exact times (this run excluded); threshold copied unchanged from data/anomaly_thresholds.json",
+    "offset_s": -7.5,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[apogee|stage1]",
+    "status": "compared",
+    "threshold": 67.5,
+    "times": [
+     261.0,
+     261.0,
+     238.0,
+     242.0,
+     260.0,
+     261.0
+    ],
+    "unchecked": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 253.0,
+   "tag": "exact",
+   "value": 122.0,
+   "vehicle": "stage1"
+  },
+  {
+   "basis": "read from the overlay",
+   "key": "apogee",
+   "label": "Apogee (stage2), at least",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 374.0,
+      "name": "f9b",
+      "why": "now a lower bound (T+374 s)"
+     },
+     {
+      "frozen_t": 392.0,
+      "name": "old23",
+      "why": "now a lower bound (T+392 s)"
+     }
+    ],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "2 baseline flight(s) dropped: f9b now a lower bound (T+374 s), old23 now a lower bound (T+392 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[apogee|stage2]",
+    "status": "no baseline",
+    "threshold": 27.0,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "gap of 4 s without read altitude (T+470..474) could hide a higher value",
+   "source": "telemetry.json events",
+   "t": 373.0,
+   "tag": "lower bound",
+   "value": 176.0,
+   "vehicle": "stage2"
+  },
+  {
+   "basis": "read from the overlay",
+   "key": "peak_speed",
+   "label": "Peak speed (stage2), at least",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 529.0,
+      "name": "f9b",
+      "why": "now a lower bound (T+523 s)"
+     },
+     {
+      "frozen_t": 521.0,
+      "name": "ng25",
+      "why": "now a lower bound (T+516 s)"
+     },
+     {
+      "frozen_t": 523.0,
+      "name": "old23",
+      "why": "now a lower bound (T+523 s)"
+     }
+    ],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "3 baseline flight(s) dropped: f9b now a lower bound (T+523 s), ng25 now a lower bound (T+516 s), old23 now a lower bound (T+523 s); fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[peak_speed|stage2]",
+    "status": "no baseline",
+    "threshold": 18.0,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "gap of 2510 s without read speed (T+494..3004) within 10 s of the event",
+   "source": "telemetry.json events",
+   "t": 494.0,
+   "tag": "lower bound",
+   "value": 28638.0,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "stage_sep",
+   "label": "Stage separation (overlay switch)",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 165.0,
+      "name": "f9b",
+      "why": "now withheld"
+     },
+     {
+      "frozen_t": 152.0,
+      "name": "ng25",
+      "why": "now withheld"
+     },
+     {
+      "frozen_t": 165.0,
+      "name": "old23",
+      "why": "now withheld"
+     }
+    ],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "3 baseline flight(s) dropped: f9b now withheld, ng25 now withheld, old23 now withheld; fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[stage_sep|stage2]",
+    "status": "no baseline",
+    "threshold": 39.0,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "gap of 11 s without read speed (T+141..152) within 10 s of the event",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "ses1",
+   "label": "SES-1",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 165.0,
+      "name": "f9b",
+      "why": "now withheld"
+     },
+     {
+      "frozen_t": 152.0,
+      "name": "ng25",
+      "why": "now withheld"
+     },
+     {
+      "frozen_t": 165.0,
+      "name": "old23",
+      "why": "now withheld"
+     }
+    ],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "3 baseline flight(s) dropped: f9b now withheld, ng25 now withheld, old23 now withheld; fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[ses1|stage2]",
+    "status": "no baseline",
+    "threshold": 39.0,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "no usable data from T+141 to T+152 s",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "stage2"
+  },
+  {
+   "key": "seco",
+   "label": "SECO",
+   "past": {
+    "dropped": [
+     {
+      "frozen_t": 525.0,
+      "name": "f9b",
+      "why": "now withheld"
+     },
+     {
+      "frozen_t": 518.0,
+      "name": "ng25",
+      "why": "now withheld"
+     }
+    ],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "2 baseline flight(s) dropped: f9b now withheld, ng25 now withheld; fewer than 2 other flights have this event as an exact time, no comparison made",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.falcon.event_stats[seco|stage2]",
+    "status": "no baseline",
+    "threshold": 10.5,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "no SECO candidate found",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "stage2"
+  }
+ ],
+ "family": "falcon",
+ "family_source": "meta.family",
+ "name": "f9-20260503-cas500-2-others",
+ "orbit_truth": {
+  "apogee_range_km": null,
+  "derived": {
+   "apogee_km": null,
+   "perigee_km": null,
+   "source": "derived: overlay speed as Earth-relative, co-rotation removed, vis-viva, heights above 6378.137 km",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "difference": {
+   "apogee_km": null,
+   "perigee_km": null,
+   "source": "derived minus published (km)",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "flags": [],
+  "implied_speed": {
+   "delta_kmh": null,
+   "delta_range_kmh": null,
+   "overlay_kmh": null,
+   "overlay_range_kmh": null,
+   "published_kmh": null,
+   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied; the ranges are the overlay speed range (plateau minimum and maximum +- half of the 1 km/h display step)",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "joint": {
+   "best_alt_km": null,
+   "best_apogee_km": null,
+   "best_gamma_deg": null,
+   "best_miss_km": null,
+   "best_perigee_km": null,
+   "best_speed_kmh": null,
+   "reachable": null,
+   "residual_speed_gap_kmh": null,
+   "source": "search over the display rounding box (gamma range x altitude +- half a step x speed range) for the state whose derived perigee and apogee are closest to the published pair; best_miss_km is the larger of the two differences minus 0.5 km (GCAT whole km rounding), 0 when reachable; the search is an upper bound of the true miss; residual_speed_gap_kmh is the distance from zero of the implied speed delta range, 0 if it contains zero",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "launch_tag": null,
+  "notes": [
+   "no pass or fail claim beyond the numbers; the verdict only says whether the published perigee and apogee (+-0.5 km each) can both be reached from one state inside the display rounding range, no tolerance is applied, and a miss is never read as a wrong published orbit",
+   "latitude comes from the approximate ground track and is not propagated into the range",
+   "the overlay speed is assumed to be Earth-relative with the co-rotation removed; that definition is an assumption, not something the overlay states"
+  ],
+  "published": {
+   "apogee_km": null,
+   "inc_deg": null,
+   "launch_date": null,
+   "mission": null,
+   "perigee_km": null,
+   "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: median of the read samples from 2 s to 6 s after the SECO event, the post cutoff plateau, speed_event_kmh is the sample at the event; altitude and gamma: line fit of read altitudes within 5 s of the event; lat: approximate ground track at the event)",
+  "state": {
+   "alt_km": null,
+   "gamma_deg": null,
+   "lat_deg": null,
+   "n_alt_samples": null,
+   "n_plateau_samples": null,
+   "plateau_spread_kmh": null,
+   "plateau_window_s": null,
+   "seco_t": null,
+   "source": "telemetry.json: exact SECO event and samples with status read only (speed: median of the read samples from 2 s to 6 s after the SECO event, the post cutoff plateau, speed_event_kmh is the sample at the event; altitude and gamma: line fit of read altitudes within 5 s of the event; lat: approximate ground track at the event)",
+   "speed_event_kmh": null,
+   "speed_kmh": null,
+   "speed_sample_t": null,
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "status": "not assessed: run not mapped to a launch tag in RUN_TAG",
+  "timing_check": {
+   "alt_km": null,
+   "best_miss_km": null,
+   "gamma_deg": null,
+   "reachable": null,
+   "source": "round 19 (R18 N6): altitude and flight path angle refitted on the read altitudes within GAMMA_WINDOW_S of the plateau middle (event + 4 s), the time of the speed; same display rounding box and joint search as joint",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG",
+   "t_s": null
+  },
+  "uncertainty": {
+   "alt_km": null,
+   "apogee_diff_km": null,
+   "apogee_km": null,
+   "contributions": {
+    "apogee_km_alt_only": null,
+    "apogee_km_gamma_only": null,
+    "apogee_km_speed_only": null
+   },
+   "gamma_deg": null,
+   "perigee_km": null,
+   "source": "display quantization: altitude step 1 km at 100 km or more and 0.1 km below, speed step 1 km/h, half a step is the possible rounding error; worst case slope error of the altitude line fit gives the gamma range; the speed range is the plateau minimum and maximum +- half a step; ranges are the min and max of the derived orbit over a grid of 21 or more gamma values (range ends and fitted gamma included) times altitude minus, zero, plus half a step times speed range ends and median; apogee_diff_km is the apogee range minus the published apogee; contributions are apogee extremes when only one input is varied",
+   "speed_kmh": null,
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "vehicle": null,
+  "verdict": null,
+  "verdict_basis": "the verdict asks whether one state inside the display rounding range (flight path angle from the worst case altitude slope, altitude and speed each +- half a display step, speed range widened by the spread of the post cutoff plateau) gives both the published perigee and the published apogee (+-0.5 km, GCAT lists whole km); no tolerance is applied; 'not contradicted' is weaker than agreement; when the pair cannot be reached the verdict is 'not determinable' with the miss in km and the residual speed gap, never a claim that the published orbit is wrong; apogee_range_km is the width of the apogee range and is reported only",
+  "verdict_reason": null
+ },
+ "overlay_checks": {
+  "source": "telemetry.json vehicles",
+  "status": "assessed",
+  "summary": {
+   "by_kind": {
+    "frozen_or_glitch_span": 142,
+    "implied_accel": 0,
+    "overlay_g_mismatch": 0,
+    "spike": 0,
+    "vertical_rate_exceeds_speed": 0
+   },
+   "n_flags": 142,
+   "note": "flags only; values are unchanged",
+   "source": "telemetry.json vehicles",
+   "status": "assessed"
+  },
+  "vehicles": {
+   "stage1": {
+    "checks": {
+     "frozen_or_glitch_span": {
+      "n_evaluated": 942,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage1: speed_status, alt_status",
+      "status": "assessed"
+     },
+     "implied_accel": {
+      "n_evaluated": 420,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage1: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "overlay_g_mismatch": {
+      "n_evaluated": 140,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage1: g_overlay, proper_g, g_status",
+      "status": "assessed"
+     },
+     "spike": {
+      "n_evaluated": 411,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage1: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "vertical_rate_exceeds_speed": {
+      "n_evaluated": 420,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage1: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed"
+     }
+    },
+    "flags": [],
+    "source": "telemetry.json vehicles.stage1: t",
+    "status": "assessed"
+   },
+   "stage2": {
+    "checks": {
+     "frozen_or_glitch_span": {
+      "n_evaluated": 17820,
+      "n_flags": 142,
+      "source": "telemetry.json vehicles.stage2: speed_status, alt_status",
+      "status": "assessed"
+     },
+     "implied_accel": {
+      "n_evaluated": 516,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "overlay_g_mismatch": {
+      "n_evaluated": 140,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: g_overlay, proper_g, g_status",
+      "status": "assessed"
+     },
+     "spike": {
+      "n_evaluated": 470,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "vertical_rate_exceeds_speed": {
+      "n_evaluated": 479,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.stage2: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed"
+     }
+    },
+    "flags": [
+     {
+      "detail": "speed_status: frozen x36 (36 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 495.0,
+      "t1": 530.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3005.0,
+      "t1": 3009.0
+     },
+     {
+      "detail": "speed_status: frozen x15 (15 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3056.0,
+      "t1": 3070.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3072.0,
+      "t1": 3074.0
+     },
+     {
+      "detail": "speed_status: frozen x21 (21 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3081.0,
+      "t1": 3101.0
+     },
+     {
+      "detail": "speed_status: frozen x34 (34 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3107.0,
+      "t1": 3140.0
+     },
+     {
+      "detail": "speed_status: frozen x26 (26 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3144.0,
+      "t1": 3169.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3171.0,
+      "t1": 3172.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3174.0,
+      "t1": 3174.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3178.0,
+      "t1": 3183.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3185.0,
+      "t1": 3185.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3187.0,
+      "t1": 3189.0
+     },
+     {
+      "detail": "speed_status: frozen x35 (35 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3201.0,
+      "t1": 3235.0
+     },
+     {
+      "detail": "speed_status: frozen x29 (29 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3262.0,
+      "t1": 3290.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3299.0,
+      "t1": 3301.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3303.0,
+      "t1": 3305.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3321.0,
+      "t1": 3321.0
+     },
+     {
+      "detail": "speed_status: frozen x26 (26 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3323.0,
+      "t1": 3348.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3350.0,
+      "t1": 3351.0
+     },
+     {
+      "detail": "speed_status: frozen x12 (12 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3355.0,
+      "t1": 3366.0
+     },
+     {
+      "detail": "speed_status: frozen x35 (35 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3370.0,
+      "t1": 3404.0
+     },
+     {
+      "detail": "speed_status: frozen x597 (597 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 3412.0,
+      "t1": 4008.0
+     },
+     {
+      "detail": "speed_status: frozen x74 (74 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4013.0,
+      "t1": 4086.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4088.0,
+      "t1": 4088.0
+     },
+     {
+      "detail": "speed_status: frozen x121 (121 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4093.0,
+      "t1": 4213.0
+     },
+     {
+      "detail": "speed_status: frozen x178 (178 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4218.0,
+      "t1": 4395.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4434.0,
+      "t1": 4436.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4438.0,
+      "t1": 4438.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4440.0,
+      "t1": 4442.0
+     },
+     {
+      "detail": "speed_status: frozen x11 (11 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4464.0,
+      "t1": 4474.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4478.0,
+      "t1": 4483.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4497.0,
+      "t1": 4501.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4503.0,
+      "t1": 4503.0
+     },
+     {
+      "detail": "speed_status: frozen x10 (10 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4510.0,
+      "t1": 4519.0
+     },
+     {
+      "detail": "speed_status: frozen x20 (20 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4576.0,
+      "t1": 4595.0
+     },
+     {
+      "detail": "speed_status: frozen x12 (12 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4599.0,
+      "t1": 4610.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4612.0,
+      "t1": 4613.0
+     },
+     {
+      "detail": "speed_status: frozen x17 (17 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4649.0,
+      "t1": 4665.0
+     },
+     {
+      "detail": "speed_status: frozen x8 (8 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4669.0,
+      "t1": 4676.0
+     },
+     {
+      "detail": "speed_status: frozen x30 (30 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4715.0,
+      "t1": 4744.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4750.0,
+      "t1": 4752.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4754.0,
+      "t1": 4755.0
+     },
+     {
+      "detail": "speed_status: frozen x4 (4 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4757.0,
+      "t1": 4760.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4765.0,
+      "t1": 4765.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4767.0,
+      "t1": 4769.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4771.0,
+      "t1": 4771.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4777.0,
+      "t1": 4778.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4780.0,
+      "t1": 4781.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4783.0,
+      "t1": 4783.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4785.0,
+      "t1": 4785.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4789.0,
+      "t1": 4794.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4796.0,
+      "t1": 4797.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4814.0,
+      "t1": 4819.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4823.0,
+      "t1": 4825.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4827.0,
+      "t1": 4827.0
+     },
+     {
+      "detail": "speed_status: frozen x4 (4 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4842.0,
+      "t1": 4845.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4847.0,
+      "t1": 4847.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4855.0,
+      "t1": 4859.0
+     },
+     {
+      "detail": "speed_status: frozen x138 (138 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 4863.0,
+      "t1": 5000.0
+     },
+     {
+      "detail": "speed_status: frozen x10 (10 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5002.0,
+      "t1": 5011.0
+     },
+     {
+      "detail": "speed_status: frozen x17 (17 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5013.0,
+      "t1": 5029.0
+     },
+     {
+      "detail": "speed_status: frozen x237 (237 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5031.0,
+      "t1": 5267.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5269.0,
+      "t1": 5270.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5287.0,
+      "t1": 5291.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5309.0,
+      "t1": 5309.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5311.0,
+      "t1": 5315.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5324.0,
+      "t1": 5325.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5327.0,
+      "t1": 5331.0
+     },
+     {
+      "detail": "speed_status: frozen x15 (15 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5343.0,
+      "t1": 5357.0
+     },
+     {
+      "detail": "speed_status: frozen x4 (4 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5370.0,
+      "t1": 5373.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5421.0,
+      "t1": 5429.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5451.0,
+      "t1": 5459.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5481.0,
+      "t1": 5489.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5511.0,
+      "t1": 5519.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5541.0,
+      "t1": 5549.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5571.0,
+      "t1": 5576.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5578.0,
+      "t1": 5579.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5601.0,
+      "t1": 5609.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5619.0,
+      "t1": 5621.0
+     },
+     {
+      "detail": "speed_status: frozen x4 (4 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5623.0,
+      "t1": 5626.0
+     },
+     {
+      "detail": "speed_status: frozen x12 (12 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5628.0,
+      "t1": 5639.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5641.0,
+      "t1": 5641.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5643.0,
+      "t1": 5643.0
+     },
+     {
+      "detail": "speed_status: frozen x7 (7 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5651.0,
+      "t1": 5657.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5661.0,
+      "t1": 5669.0
+     },
+     {
+      "detail": "speed_status: frozen x13 (13 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5690.0,
+      "t1": 5702.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5712.0,
+      "t1": 5717.0
+     },
+     {
+      "detail": "speed_status: frozen x12 (12 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5719.0,
+      "t1": 5730.0
+     },
+     {
+      "detail": "speed_status: frozen x21 (21 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5741.0,
+      "t1": 5761.0
+     },
+     {
+      "detail": "speed_status: frozen x1964 (1964 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 5766.0,
+      "t1": 7729.0
+     },
+     {
+      "detail": "speed_status: frozen x3 (3 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7731.0,
+      "t1": 7733.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7741.0,
+      "t1": 7742.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7744.0,
+      "t1": 7745.0
+     },
+     {
+      "detail": "speed_status: frozen x7 (7 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7750.0,
+      "t1": 7756.0
+     },
+     {
+      "detail": "speed_status: frozen x22 (22 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7760.0,
+      "t1": 7781.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7783.0,
+      "t1": 7787.0
+     },
+     {
+      "detail": "speed_status: frozen x4 (4 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7789.0,
+      "t1": 7792.0
+     },
+     {
+      "detail": "speed_status: frozen x45 (45 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7794.0,
+      "t1": 7838.0
+     },
+     {
+      "detail": "speed_status: frozen x10 (10 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7847.0,
+      "t1": 7856.0
+     },
+     {
+      "detail": "speed_status: frozen x59 (59 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7858.0,
+      "t1": 7916.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7920.0,
+      "t1": 7925.0
+     },
+     {
+      "detail": "speed_status: frozen x62 (62 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7936.0,
+      "t1": 7997.0
+     },
+     {
+      "detail": "speed_status: frozen x44 (44 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 7999.0,
+      "t1": 8042.0
+     },
+     {
+      "detail": "speed_status: frozen x25 (25 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8058.0,
+      "t1": 8082.0
+     },
+     {
+      "detail": "speed_status: frozen x132 (132 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8088.0,
+      "t1": 8219.0
+     },
+     {
+      "detail": "speed_status: frozen x7 (7 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8223.0,
+      "t1": 8229.0
+     },
+     {
+      "detail": "speed_status: frozen x36 (36 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8233.0,
+      "t1": 8268.0
+     },
+     {
+      "detail": "speed_status: frozen x10 (10 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8270.0,
+      "t1": 8279.0
+     },
+     {
+      "detail": "speed_status: frozen x14 (14 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8285.0,
+      "t1": 8298.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8371.0,
+      "t1": 8371.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8373.0,
+      "t1": 8373.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8375.0,
+      "t1": 8375.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8377.0,
+      "t1": 8378.0
+     },
+     {
+      "detail": "speed_status: frozen x25 (25 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8428.0,
+      "t1": 8452.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8454.0,
+      "t1": 8455.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8457.0,
+      "t1": 8461.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8463.0,
+      "t1": 8463.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8465.0,
+      "t1": 8473.0
+     },
+     {
+      "detail": "speed_status: frozen x12 (12 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8479.0,
+      "t1": 8490.0
+     },
+     {
+      "detail": "speed_status: frozen x47 (47 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8494.0,
+      "t1": 8540.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8550.0,
+      "t1": 8550.0
+     },
+     {
+      "detail": "speed_status: frozen x12 (12 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8552.0,
+      "t1": 8563.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8565.0,
+      "t1": 8566.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8568.0,
+      "t1": 8568.0
+     },
+     {
+      "detail": "speed_status: frozen x7 (7 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8574.0,
+      "t1": 8580.0
+     },
+     {
+      "detail": "speed_status: frozen x12 (12 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8585.0,
+      "t1": 8596.0
+     },
+     {
+      "detail": "speed_status: frozen x1 (1 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8598.0,
+      "t1": 8598.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8600.0,
+      "t1": 8604.0
+     },
+     {
+      "detail": "speed_status: frozen x11 (11 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8608.0,
+      "t1": 8618.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8620.0,
+      "t1": 8621.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8623.0,
+      "t1": 8624.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8626.0,
+      "t1": 8631.0
+     },
+     {
+      "detail": "speed_status: frozen x5 (5 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8649.0,
+      "t1": 8653.0
+     },
+     {
+      "detail": "speed_status: frozen x99 (99 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8669.0,
+      "t1": 8767.0
+     },
+     {
+      "detail": "speed_status: frozen x11 (11 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8775.0,
+      "t1": 8785.0
+     },
+     {
+      "detail": "speed_status: frozen x24 (24 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8789.0,
+      "t1": 8812.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8814.0,
+      "t1": 8815.0
+     },
+     {
+      "detail": "speed_status: frozen x12 (12 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8865.0,
+      "t1": 8876.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8878.0,
+      "t1": 8879.0
+     },
+     {
+      "detail": "speed_status: frozen x10 (10 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8884.0,
+      "t1": 8893.0
+     },
+     {
+      "detail": "speed_status: frozen x7 (7 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8898.0,
+      "t1": 8904.0
+     },
+     {
+      "detail": "speed_status: frozen x4 (4 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.stage2: speed_status",
+      "status": "assessed",
+      "t0": 8906.0,
+      "t1": 8909.0
+     }
+    ],
+    "source": "telemetry.json vehicles.stage2: t",
+    "status": "assessed"
+   }
+  }
+ },
+ "plan_vs_actual": {
+  "note": "offset_s is actual minus planned, for exact events only; the published timeline is a plan, not a measurement",
+  "rows": [],
+  "source": "crosscheck/spacex/f9-20260503-cas500-2-others.json (not found)",
+  "status": "not assessed: no published timeline"
+ },
+ "schema": "flightreplay-insights/1",
+ "telemetry_sha256": "0921916f888a72df996cc816c6b779a55f56b76d156bce4f05378d321810cef5",
+ "trends": {
+  "family": "falcon",
+  "flights": [
+   {
+    "flight": "old23",
+    "launch_date": "2023-09-01",
+    "source": "runs/old23/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "f9b",
+    "launch_date": "2026-10-30",
+    "source": "runs/f9b/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "u432",
+    "launch_date": "2026-11-06",
+    "source": "runs/u432/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "f9a",
+    "launch_date": "2026-11-11",
+    "source": "runs/f9a/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "nrol",
+    "launch_date": "2026-11-22",
+    "source": "runs/nrol/telemetry.json",
+    "status": "assessed"
+   },
+   {
+    "flight": "ng25",
+    "launch_date": "2026-11-29",
+    "source": "runs/ng25/telemetry.json",
+    "status": "assessed"
+   }
+  ],
+  "items": [
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [
+     {
+      "flight": "old23",
+      "t": 148.0,
+      "tag": "exact",
+      "value": 7989.0
+     },
+     {
+      "flight": "f9b",
+      "t": 150.0,
+      "tag": "exact",
+      "value": 7986.0
+     },
+     {
+      "flight": "u432",
+      "t": 149.0,
+      "tag": "exact",
+      "value": 7940.0
+     },
+     {
+      "flight": "f9a",
+      "t": 150.0,
+      "tag": "exact",
+      "value": 7998.0
+     },
+     {
+      "flight": "ng25",
+      "t": 137.0,
+      "tag": "exact",
+      "value": 6092.0
+     }
+    ],
+    "key": "meco",
+    "source": "runs/*/telemetry.json events",
+    "status": "assessed",
+    "t": {
+     "delta_to_median": -11.0,
+     "max": 150.0,
+     "median": 149.0,
+     "min": 137.0,
+     "n": 5,
+     "rank": 2,
+     "rank_of": 6,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "assessed",
+     "t": 138.0,
+     "tag": "exact",
+     "value": 6602.0
+    },
+    "value": {
+     "delta_to_median": -1384.0,
+     "max": 7998.0,
+     "median": 7986.0,
+     "min": 6092.0,
+     "n": 5,
+     "rank": 2,
+     "rank_of": 6,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "vehicle": "stage1"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "stage_sep",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: gap of 11 s without read speed (T+141..152) within 10 s of the event"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: gap of 11 s without read speed (T+141..152) within 10 s of the event",
+     "t": null,
+     "tag": "withheld",
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: gap of 11 s without read speed (T+141..152) within 10 s of the event"
+    },
+    "vehicle": "stage2"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [
+     {
+      "flight": "old23",
+      "t": 66.0,
+      "tag": "exact",
+      "value": 31.65
+     },
+     {
+      "flight": "f9b",
+      "t": 71.0,
+      "tag": "exact",
+      "value": 35.09
+     },
+     {
+      "flight": "u432",
+      "t": 70.0,
+      "tag": "exact",
+      "value": 36.0
+     },
+     {
+      "flight": "f9a",
+      "t": 71.0,
+      "tag": "exact",
+      "value": 34.74
+     },
+     {
+      "flight": "nrol",
+      "t": 68.0,
+      "tag": "exact",
+      "value": 34.47
+     },
+     {
+      "flight": "ng25",
+      "t": 71.0,
+      "tag": "exact",
+      "value": 34.41
+     }
+    ],
+    "key": "max_q",
+    "source": "runs/*/telemetry.json events",
+    "status": "assessed",
+    "t": {
+     "delta_to_median": -2.5,
+     "max": 71.0,
+     "median": 70.5,
+     "min": 66.0,
+     "n": 6,
+     "rank": 2,
+     "rank_of": 7,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "assessed",
+     "t": 68.0,
+     "tag": "exact",
+     "value": 31.89
+    },
+    "value": {
+     "delta_to_median": -2.715,
+     "max": 36.0,
+     "median": 34.605,
+     "min": 31.65,
+     "n": 6,
+     "rank": 2,
+     "rank_of": 7,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "vehicle": "stage1"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "seco",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: no SECO candidate found"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: no SECO candidate found",
+     "t": null,
+     "tag": "withheld",
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: no SECO candidate found"
+    },
+    "vehicle": "stage2"
+   },
+   {
+    "bounds": [
+     {
+      "flight": "old23",
+      "t": 149.0,
+      "tag": "lower bound",
+      "value": 7996.0
+     },
+     {
+      "flight": "f9b",
+      "t": 151.0,
+      "tag": "lower bound",
+      "value": 8012.0
+     },
+     {
+      "flight": "u432",
+      "t": 369.0,
+      "tag": "lower bound",
+      "value": 7960.0
+     },
+     {
+      "flight": "f9a",
+      "t": 151.0,
+      "tag": "lower bound",
+      "value": 8000.0
+     },
+     {
+      "flight": "nrol",
+      "t": 135.0,
+      "tag": "lower bound",
+      "value": 6111.0
+     },
+     {
+      "flight": "ng25",
+      "t": 137.0,
+      "tag": "lower bound",
+      "value": 6092.0
+     }
+    ],
+    "excluded": [],
+    "flights": [],
+    "key": "peak_speed",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "assessed"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "assessed",
+     "t": 138.0,
+     "tag": "exact",
+     "value": 6602.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "not assessed: no value on this flight's event"
+    },
+    "vehicle": "stage1"
+   },
+   {
+    "bounds": [
+     {
+      "flight": "old23",
+      "t": 523.0,
+      "tag": "lower bound",
+      "value": 27045.0
+     },
+     {
+      "flight": "f9b",
+      "t": 523.0,
+      "tag": "lower bound",
+      "value": 27682.0
+     },
+     {
+      "flight": "ng25",
+      "t": 516.0,
+      "tag": "lower bound",
+      "value": 26795.0
+     }
+    ],
+    "excluded": [],
+    "flights": [],
+    "key": "peak_speed",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 494.0,
+     "tag": "lower bound",
+     "value": 28638.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "stage2"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [
+     {
+      "flight": "old23",
+      "t": 260.0,
+      "tag": "exact",
+      "value": 116.0
+     },
+     {
+      "flight": "f9b",
+      "t": 261.0,
+      "tag": "exact",
+      "value": 114.0
+     },
+     {
+      "flight": "u432",
+      "t": 261.0,
+      "tag": "exact",
+      "value": 116.0
+     },
+     {
+      "flight": "f9a",
+      "t": 261.0,
+      "tag": "exact",
+      "value": 115.0
+     },
+     {
+      "flight": "nrol",
+      "t": 242.0,
+      "tag": "exact",
+      "value": 116.0
+     },
+     {
+      "flight": "ng25",
+      "t": 238.0,
+      "tag": "exact",
+      "value": 118.0
+     }
+    ],
+    "key": "apogee",
+    "source": "runs/*/telemetry.json events",
+    "status": "assessed",
+    "t": {
+     "delta_to_median": -7.5,
+     "max": 261.0,
+     "median": 260.5,
+     "min": 238.0,
+     "n": 6,
+     "rank": 3,
+     "rank_of": 7,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "assessed",
+     "t": 253.0,
+     "tag": "exact",
+     "value": 122.0
+    },
+    "value": {
+     "delta_to_median": 6.0,
+     "max": 118.0,
+     "median": 116.0,
+     "min": 114.0,
+     "n": 6,
+     "rank": 7,
+     "rank_of": 7,
+     "source": "runs/*/telemetry.json events",
+     "status": "assessed",
+     "this_status": "assessed"
+    },
+    "vehicle": "stage1"
+   },
+   {
+    "bounds": [
+     {
+      "flight": "old23",
+      "t": 392.0,
+      "tag": "lower bound",
+      "value": 161.0
+     },
+     {
+      "flight": "f9b",
+      "t": 374.0,
+      "tag": "lower bound",
+      "value": 151.0
+     },
+     {
+      "flight": "ng25",
+      "t": 486.0,
+      "tag": "lower bound",
+      "value": 252.0
+     }
+    ],
+    "excluded": [],
+    "flights": [],
+    "key": "apogee",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 373.0,
+     "tag": "lower bound",
+     "value": 176.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "stage2"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [
+     {
+      "flight": "ng25",
+      "t": 203.0,
+      "tag": "exact",
+      "value": 1949.0
+     }
+    ],
+    "key": "boostback_end",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 1,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "assessed"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "assessed",
+     "t": 208.0,
+     "tag": "exact",
+     "value": 2333.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 1,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "not assessed: no value on this flight's event"
+    },
+    "vehicle": "stage1"
+   }
+  ],
+  "order": "launch date",
+  "order_note": "launch dates parsed from data/launches.json",
+  "source": "runs/*/telemetry.json events",
+  "status": "assessed",
+  "warnings": []
+ }
+}

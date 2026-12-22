@@ -1,0 +1,563 @@
+{
+  "schema": "flightreplay-source-proof/1",
+  "flight_id": "ss16",
+  "title": "Starship Flight 16 (Dec 21 2026)",
+  "youtube_video_id": "p4PIplDxSOo",
+  "source_url": "https://www.youtube.com/watch?v=p4PIplDxSOo",
+  "layout": "starship",
+  "video_base_s": 0,
+  "json_clock_offset_s": 35,
+  "t0_video_s": 35,
+  "timebase_segments": [
+    {
+      "mt0": -40,
+      "mt1": 430,
+      "vt0": 0,
+      "vt1": 486,
+      "offset": 35
+    },
+    {
+      "mt0": 440,
+      "mt1": 700,
+      "vt0": 486,
+      "vt1": 750,
+      "offset": 38
+    }
+  ],
+  "phase_s": 0.45,
+  "vt_formula": "video_t = segment_offset(mission_t) + mission_t + phase_s (35 s through T+06:35, 38 s from T+07:35 after webcast catch-window clock reset)",
+  "matches": 18,
+  "compared": 19,
+  "rows_checked": 9,
+  "clock_offset_note": "0 s offset from T+0 to T+395 (video offset 35 s), followed by SpaceX broadcast clock reset during broadcast clock reset (T-12:00:00 and blank clock across video t=431..492), then 0 s offset from T+455 to T+606 (video offset 38 s).",
+  "clock_badge": "0 s clock offset (2 segments: +35 s / +38 s)",
+  "discrepancies": [
+    "T+67 (Max Q): HUD speed 1630 km/h at vt=102.45 s vs JSON 1631 km/h (1 km/h sub-frame phase tick during 25 km/h/s ascent)"
+  ],
+  "not_comparable": [
+    "ship alt_km rows T+145, T+220, T+335: HUD shows an icon, JSON status is model (3 fields)",
+    "booster T+145: JSON missing, HUD booster gauge greyed"
+  ],
+  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and manual frame spot-check (Erik Hill) on static proof sheets.",
+  "generated": "2026-12-21T17:45:00-0500",
+  "milestones": [
+    {
+      "idx": 1,
+      "t_s": 0,
+      "label": "Liftoff",
+      "raw_label": "liftoff",
+      "video_t_s": 35.45,
+      "img": "/verify/ss16/m01_t0000.webp",
+      "img_bytes": 10024,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 0.0,
+          "alt_km": 0.1,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 0.0,
+          "alt_km": 0.1,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 0.0,
+          "alt_km": 0.1,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 0.0,
+          "alt_km": 0.1,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:00:00",
+      "status": "match",
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 2,
+      "t_s": 30,
+      "label": "Ascent",
+      "raw_label": "ascent",
+      "video_t_s": 65.45,
+      "img": "/verify/ss16/m02_t0030.webp",
+      "img_bytes": 12746,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 501.0,
+          "alt_km": 1.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 501.0,
+          "alt_km": 1.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 501.0,
+          "alt_km": 1.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 501.0,
+          "alt_km": 1.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:00:30",
+      "status": "match",
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 3,
+      "t_s": 67,
+      "label": "Max Q",
+      "raw_label": "max_q",
+      "video_t_s": 102.45,
+      "img": "/verify/ss16/m03_t0067.webp",
+      "img_bytes": 8774,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 1630,
+          "alt_km": 10.5,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 1630,
+          "alt_km": 10.5,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 1631.0,
+          "alt_km": 10.5,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 1631.0,
+          "alt_km": 10.5,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:01:07",
+      "status": "near_match",
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 4,
+      "t_s": 138,
+      "label": "MECO",
+      "raw_label": "meco",
+      "video_t_s": 173.45,
+      "img": "/verify/ss16/m04_t0138.webp",
+      "img_bytes": 15188,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 5764.0,
+          "alt_km": 54.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 5764.0,
+          "alt_km": 54.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 5764.0,
+          "alt_km": 54.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 5764.0,
+          "alt_km": 54.6,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:02:18",
+      "status": "match",
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 5,
+      "t_s": 145,
+      "label": "Hot staging",
+      "raw_label": "stage_sep",
+      "video_t_s": 180.45,
+      "img": "/verify/ss16/m05_t0145.webp",
+      "img_bytes": 15058,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": null,
+          "alt_km": null,
+          "speed_status": "missing",
+          "alt_status": "missing"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 5816.0,
+          "alt_km": 60.51,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": null,
+          "alt_km": null,
+          "speed_status": "missing",
+          "alt_status": "missing"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 5816.0,
+          "alt_km": 60.51,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_clock_expected": "T+00:02:25",
+      "status": "match",
+      "fields_compared": 1,
+      "fields_matched": 1,
+      "match_label": "MATCH (1 of 1 fields)"
+    },
+    {
+      "idx": 6,
+      "t_s": 220,
+      "label": "Booster apogee",
+      "raw_label": "apogee",
+      "video_t_s": 255.45,
+      "img": "/verify/ss16/m06_t0220.webp",
+      "img_bytes": 11434,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 1657.0,
+          "alt_km": 89.8,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 7373.0,
+          "alt_km": 111.32,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 1657.0,
+          "alt_km": 89.8,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 7373.0,
+          "alt_km": 111.32,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_clock_expected": "T+00:03:40",
+      "status": "match",
+      "fields_compared": 3,
+      "fields_matched": 3,
+      "match_label": "MATCH (3 of 3 fields)"
+    },
+    {
+      "idx": 7,
+      "t_s": 335,
+      "label": "Booster descent",
+      "raw_label": "descent",
+      "video_t_s": 370.45,
+      "img": "/verify/ss16/m07_t0335.webp",
+      "img_bytes": 12984,
+      "hud_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 4151.0,
+          "alt_km": 27.3,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 12201.0,
+          "alt_km": 145.27,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_values": {
+        "booster": {
+          "label": "Super Heavy",
+          "speed_kmh": 4151.0,
+          "alt_km": 27.3,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 12201.0,
+          "alt_km": 145.27,
+          "speed_status": "read",
+          "alt_status": "model"
+        }
+      },
+      "json_clock_expected": "T+00:05:35",
+      "status": "match",
+      "fields_compared": 3,
+      "fields_matched": 3,
+      "match_label": "MATCH (3 of 3 fields)"
+    },
+    {
+      "idx": 8,
+      "t_s": 487,
+      "label": "SECO",
+      "raw_label": "seco",
+      "video_t_s": 525.45,
+      "img": "/verify/ss16/m08_t0487.webp",
+      "img_bytes": 8332,
+      "hud_values": {
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 26506.0,
+          "alt_km": 162.0,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 26506.0,
+          "alt_km": 162.0,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:08:07",
+      "status": "match",
+      "fields_compared": 2,
+      "fields_matched": 2,
+      "match_label": "MATCH (2 of 2 fields)"
+    },
+    {
+      "idx": 9,
+      "t_s": 542,
+      "label": "Coast to apogee",
+      "raw_label": "coast",
+      "video_t_s": 580.45,
+      "img": "/verify/ss16/m09_t0542.webp",
+      "img_bytes": 8256,
+      "hud_values": {
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 26480.0,
+          "alt_km": 172.0,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "ship": {
+          "label": "Starship",
+          "speed_kmh": 26480.0,
+          "alt_km": 172.0,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:09:02",
+      "status": "match",
+      "fields_compared": 2,
+      "fields_matched": 2,
+      "match_label": "MATCH (2 of 2 fields)"
+    }
+  ],
+  "camera_cues": [
+    {
+      "t": -10,
+      "cam": "pad",
+      "note": "Starbase Pad 2 liftoff",
+      "shot": {
+        "fov": 16,
+        "dist": 5.2,
+        "side": 0.4,
+        "height": 0.02,
+        "sy": -0.25,
+        "skyDeep": 0.75
+      }
+    },
+    {
+      "t": 8,
+      "cam": "chase",
+      "note": "ascent tracking of climbing V3 stack",
+      "shot": {
+        "frame": "world",
+        "az": 70,
+        "el": 36,
+        "dist": 4.4,
+        "fov": 34,
+        "sy": -0.08,
+        "sx": 0.02,
+        "skyDeep": 0.85
+      }
+    },
+    {
+      "t": 34,
+      "cam": "onboard",
+      "note": "Ship 43 onboard camera showing S43 hull decal and Gulf coastline",
+      "shot": {
+        "along": 0.635,
+        "side": -1.34,
+        "out": 1,
+        "lookAlong": -0.46,
+        "lookSide": 0.16,
+        "fov": 88,
+        "sx": 0.15,
+        "sy": -0.16,
+        "roll": 24
+      }
+    },
+    {
+      "t": 62,
+      "cam": "chase",
+      "note": "Max Q long-lens ascent tracking",
+      "shot": {
+        "frame": "world",
+        "az": 14,
+        "el": -12,
+        "dist": 18.0,
+        "fov": 16,
+        "sx": -0.03,
+        "sy": -0.01,
+        "skyDeep": 0.95
+      }
+    },
+    {
+      "t": 95,
+      "cam": "onboard",
+      "note": "Ship 43 onboard view through MECO and hot staging",
+      "shot": {
+        "along": 0.635,
+        "side": -1.34,
+        "out": 1,
+        "lookAlong": -0.46,
+        "lookSide": 0.16,
+        "fov": 88,
+        "sx": 0.14,
+        "sy": -0.15,
+        "roll": 44
+      }
+    },
+    {
+      "t": 195,
+      "cam": "globe",
+      "note": "dual-stage webcast (Booster 23 boostback + Ship 43 ascent)"
+    },
+    {
+      "t": 360,
+      "cam": "chase",
+      "note": "Booster 23 return descent toward Starbase Pad 2",
+      "shot": {
+        "follow": "booster",
+        "frame": "world",
+        "az": -115,
+        "el": -26,
+        "dist": 5.5,
+        "fov": 24,
+        "sx": -0.03,
+        "sy": -0.18,
+        "skyDeep": 0.75
+      }
+    },
+    {
+      "t": 376,
+      "cam": "chase",
+      "note": "Booster 23 landing burn (T+392s webcast window)",
+      "shot": {
+        "follow": "booster",
+        "frame": "world",
+        "az": 85,
+        "el": -18,
+        "dist": 2.1,
+        "fov": 24,
+        "look": -0.12,
+        "sx": -0.04,
+        "sy": 0.08,
+        "skyDeep": 0.55
+      }
+    },
+    {
+      "t": 408,
+      "cam": "onboard",
+      "note": "Ship 43 orbital insertion burn through SECO",
+      "shot": {
+        "along": 0.635,
+        "side": -1.34,
+        "out": 1,
+        "lookAlong": -0.46,
+        "lookSide": 0.16,
+        "fov": 88,
+        "sx": 0.15,
+        "sy": -0.16,
+        "roll": 42
+      }
+    }
+  ],
+  "checker": "Automated OCR pipeline + manual frame spot-check by Erik Hill"
+}

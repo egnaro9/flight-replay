@@ -1,0 +1,93 @@
+{
+ "schema": "flightreplay-source-proof-index/1",
+ "generated": "2026-12-21T17:45:00-0500",
+ "totals": {
+  "flights": 9,
+  "hud_fields_compared": 159,
+  "exact_matches": 148
+ },
+ "flights": [
+  {
+   "flight_id": "ss16",
+   "title": "Starship Flight 16 (Dec 21 2026)",
+   "matches": 18,
+   "compared": 19,
+   "youtube_video_id": "p4PIplDxSOo",
+   "manifest": "/verify/ss16.json",
+   "stills": 9
+  },
+  {
+   "flight_id": "ss12",
+   "title": "Starship Flight 12 (May 22 2026)",
+   "matches": 20,
+   "compared": 20,
+   "youtube_video_id": "OT_ZXZUrUcU",
+   "manifest": "/verify/ss12.json",
+   "stills": 10
+  },
+  {
+   "flight_id": "f9b",
+   "title": "Falcon 9 Starlink 15-18 (Oct 30 2026)",
+   "matches": 18,
+   "compared": 18,
+   "youtube_video_id": "OVOVtaf15eY",
+   "manifest": "/verify/f9b.json",
+   "stills": 9
+  },
+  {
+   "flight_id": "ng25",
+   "title": "Falcon 9 NG-25 (Nov 29 2026)",
+   "matches": 12,
+   "compared": 18,
+   "youtube_video_id": "OARw-flyNQ4",
+   "manifest": "/verify/ng25.json",
+   "stills": 9
+  },
+  {
+   "flight_id": "f9-20260310-echostar-25",
+   "title": "Falcon 9 EchoStar 25 (Mar 10 2026)",
+   "matches": 16,
+   "compared": 17,
+   "youtube_video_id": "8lKK_twe7vE",
+   "manifest": "/verify/f9-20260310-echostar-25.json",
+   "stills": 9
+  },
+  {
+   "flight_id": "rl_electron_n101",
+   "title": "Rocket Lab Electron Night Owls Never Sleep (Nov 27 2026)",
+   "matches": 13,
+   "compared": 14,
+   "youtube_video_id": "p75NOkFoyXs",
+   "manifest": "/verify/rl_electron_n101.json",
+   "stills": 9
+  },
+  {
+   "flight_id": "bo_newglenn_ng2",
+   "title": "Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025)",
+   "matches": 26,
+   "compared": 28,
+   "youtube_video_id": "ecfxcTEl-1I",
+   "manifest": "/verify/bo_newglenn_ng2.json",
+   "stills": 10
+  },
+  {
+   "flight_id": "ss15",
+   "title": "Starship Flight 15 (Nov 13 2026)",
+   "matches": 19,
+   "compared": 19,
+   "youtube_video_id": "yJl5iujO76g",
+   "manifest": "/verify/ss15.json",
+   "stills": 9
+  },
+  {
+   "flight_id": "artemis1",
+   "title": "Artemis I SLS Block 1 (Nov 16 2022)",
+   "matches": 6,
+   "compared": 6,
+   "proof_mode": "webcast_timeline_sync",
+   "youtube_video_id": "CMLD0Lp0JBg",
+   "manifest": "/verify/artemis1.json",
+   "stills": 6
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+  "site": "canaveral",
+  "name": "Cape Canaveral SLC-40, Florida",
+  "file": "canaveral_sat_2048.webp",
+  "width": 2048,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 498832,
+  "sha256": "04a85bc02d09bac6a40d6699624a5510ab81155e5f59de8c7ae6a78806218b26",
+  "projection": "equirectangular, linear in latitude and longitude, north up",
+  "bbox": {
+    "latMin": 28.428938248,
+    "latMax": 28.694861752,
+    "lonMin": -80.710361752,
+    "lonMax": -80.444438248
+  },
+  "center": {
+    "lat": 28.5619,
+    "lon": -80.5774
+  },
+  "extentKm": {
+    "eastWest": 26.0,
+    "northSouth": 29.404225550952038
+  },
+  "uvMapping": "u = (lon - lonMin) / (lonMax - lonMin); v = (latMax - lat) / (latMax - latMin), with image row 0 at latMax. If the texture is uploaded with flipY = true (Three.js default), flip v.",
+  "sources": {
+    "aerialDetail": "USGS NAIP, USGSNAIPPlus image service (imagery.nationalmap.gov), U.S. Government public domain",
+    "nodataFill": "Copernicus Sentinel-2 L2A true colour, 2026-02-21, tile T17RNM, 10 m. Contains modified Copernicus Sentinel data 2026",
+    "borderFeather": "NASA Blue Marble derived earth_day_4096.webp (NASA public domain), used only in the outer 6 percent feather"
+  },
+  "processing": "Aerial used where valid; aerial nodata (mostly ocean outside coverage) filled with Sentinel-2 colour matched to the aerial; seam smoothed; outer border feathered to NASA Blue Marble.",
+  "aerialNodataFraction": 0.323,
+  "attribution": "USGS The National Map; Contains modified Copernicus Sentinel data 2026; NASA Blue Marble"
+}

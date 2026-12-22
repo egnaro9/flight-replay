@@ -17,3 +17,4 @@ dev/gate/runs_*.log
 !docs/demo.mp4
 PROGRESS.md
 runs_frozen/
+site_build/

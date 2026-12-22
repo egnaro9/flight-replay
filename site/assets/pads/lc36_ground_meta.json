@@ -1,0 +1,23 @@
+{
+ "site": "lc36",
+ "file": "lc36_ground_2048.webp",
+ "width": 2048,
+ "height": 2048,
+ "bbox": {
+  "latMin": 28.460606385466317,
+  "latMax": 28.478593614533683,
+  "lonMin": -80.54953082678044,
+  "lonMax": -80.52906917321955
+ },
+ "quality": 68,
+ "center": {
+  "lat": 28.4696,
+  "lon": -80.5393
+ },
+ "halfKm": 1.0,
+ "metersPerPixel": 0.977,
+ "bytes": 359108,
+ "nodataFraction": 0.0,
+ "projection": "equirectangular, linear in latitude and longitude, north up, row 0 = latMax",
+ "source": "USGS NAIP, public domain"
+}

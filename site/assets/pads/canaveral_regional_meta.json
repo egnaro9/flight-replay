@@ -1,0 +1,30 @@
+{
+  "site": "canaveral",
+  "name": "Cape Canaveral, Central Florida Peninsula",
+  "file": "canaveral_regional_2048.webp",
+  "width": 2048,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 495954,
+  "sha256": "edb0858704712f301051a220abeb6fdbffeac215f22c19158a5b6acdc398375b",
+  "projection": "equirectangular, linear in latitude and longitude, north up",
+  "bbox": {
+    "latMin": 26.7619,
+    "latMax": 30.3619,
+    "lonMin": -82.3774,
+    "lonMax": -78.7774
+  },
+  "center": {
+    "lat": 28.5619,
+    "lon": -80.5774
+  },
+  "extentKm": {
+    "northSouth": 400.1,
+    "eastWest": 352.0
+  },
+  "sources": {
+    "regionalDetail": "Sentinel-2 cloudless 2024 (https://s2maps.eu by EOX IT Services GmbH, CC-BY-4.0; Contains modified Copernicus Sentinel data 2024)",
+    "borderFeather": "NASA Blue Marble Shaded Relief + Bathymetry 8K via NASA GIBS (public domain), used for low-frequency color match and outer 15 percent feather"
+  },
+  "attribution": "Sentinel-2 cloudless 2024 by EOX IT Services GmbH (CC-BY-4.0, Contains modified Copernicus Sentinel data 2024); NASA Blue Marble"
+}
