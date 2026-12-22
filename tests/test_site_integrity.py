@@ -4,10 +4,15 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import subprocess
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SITE_DIR = Path(os.environ.get("FLIGHTREPLAY_SITE_DIR", str(REPO_ROOT / "viewer_patches" / "bh115" / "site")))
+# F-32: the deployed site is committed as one tree in site/, and scripts/build_site.py builds it into site_build/.
+# CI builds first, so the page tests run against the build output; otherwise they read the committed tree.
+_BUILT = REPO_ROOT / "site_build"
+_DEFAULT_SITE = _BUILT if (_BUILT / "index.html").is_file() else REPO_ROOT / "site"
+SITE_DIR = Path(os.environ.get("FLIGHTREPLAY_SITE_DIR", str(_DEFAULT_SITE)))
 
 
 def round_half_up(val: float, digits: int = 1) -> float:
@@ -145,3 +150,49 @@ def test_preserved_live_features():
     assert (SITE_DIR / "0b161ec8a737edbe715b715d3d2864c5.txt").is_file()
     assert "ORBITAL COAST" not in (SITE_DIR / "sim_vehicles.js").read_text().upper()
     assert "SHIP PEAK ALT" not in (SITE_DIR / "app.js").read_text().upper()
+
+
+def test_f32_clean_checkout_builds_every_public_page(tmp_path):
+    """F-32: scripts/build_site.py builds the whole deployed site from the committed site/ tree."""
+    out = tmp_path / "built"
+    r = subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "build_site.py"), "--out", str(out)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "0 problem(s)" in r.stdout
+    pages = sorted((out / "flights").glob("*/index.html"))
+    assert len(pages) == 187
+    for rel in ("index.html", "flights/index.html", "compare/index.html", "sandbox/index.html", "sim/index.html",
+                "404.html", "0b161ec8a737edbe715b715d3d2864c5.txt"):
+        assert (out / rel).is_file(), rel
+    src = REPO_ROOT / "site"
+    src_files = sorted(p.relative_to(src).as_posix() for p in src.rglob("*") if p.is_file())
+    out_files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+    assert src_files == out_files
+    for rel in src_files:
+        assert (src / rel).read_bytes() == (out / rel).read_bytes(), rel
+
+
+def test_f25_same_nav_on_every_page_with_current_page_highlighted():
+    """F-25: every public page carries the Replay / Catalog / Compare / Sandbox / Sim nav."""
+    want = [("/", "Replay"), ("/flights/", "Catalog"), ("/compare/", "Compare"), ("/sandbox/", "Sandbox"), ("/sim/", "Sim")]
+    missing = []
+    for p in sorted(SITE_DIR.rglob("*.html")):
+        text = p.read_text(encoding="utf-8")
+        m = re.search(r'<nav[^>]*aria-label="Site navigation"[^>]*>(.*?)</nav>', text, re.S)
+        if not m:
+            missing.append(p.relative_to(SITE_DIR).as_posix())
+            continue
+        links = re.findall(r'<a ([^>]*)>([^<]*)</a>', m.group(1))
+        assert [(h, t.strip()) for a, t in links for h in re.findall(r'href="([^"]*)"', a)] == want, p
+    assert missing == [], f"pages without the site nav: {missing}"
+    idx = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+    assert 'id="site-nav"' in idx and 'href="/" aria-current="page">Replay<' in idx
+
+
+def test_f34_progressive_textures_present():
+    """F-34: first load uses 1024px textures that are upgraded to 2048px after the first interaction."""
+    g = (SITE_DIR / "globe.js").read_text(encoding="utf-8")
+    assert "frLoadProgressive" in g and "_1024.webp" in g
+    for name in ("starbase_regional", "starbase_sat", "starbase_mid", "starbase_tight", "starbase_ground"):
+        assert (SITE_DIR / "assets" / "pads" / f"{name}_1024.webp").is_file(), name
+    assert (SITE_DIR / "assets" / "earth" / "earth_day_1024.webp").is_file()

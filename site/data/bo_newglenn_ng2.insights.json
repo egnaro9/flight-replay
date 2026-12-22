@@ -1,0 +1,10 @@
+{
+  "schema": "flightreplay-insights/1",
+  "flight": "bo_newglenn_ng2",
+  "family": "newglenn",
+  "baseline_size": 1,
+  "events": {},
+  "notes": [
+    "Public webcast overlay OCR only; not official provider telemetry and not affiliated with Rocket Lab or Blue Origin."
+  ]
+}

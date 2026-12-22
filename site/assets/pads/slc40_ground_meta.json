@@ -1,0 +1,23 @@
+{
+ "site": "slc40",
+ "file": "slc40_ground_2048.webp",
+ "width": 2048,
+ "height": 2048,
+ "bbox": {
+  "latMin": 28.55290638546632,
+  "latMax": 28.570893614533684,
+  "lonMin": -80.58743978515122,
+  "lonMax": -80.56696021484879
+ },
+ "quality": 68,
+ "center": {
+  "lat": 28.5619,
+  "lon": -80.5772
+ },
+ "halfKm": 1.0,
+ "metersPerPixel": 0.977,
+ "bytes": 408426,
+ "nodataFraction": 0.0,
+ "projection": "equirectangular, linear in latitude and longitude, north up, row 0 = latMax",
+ "source": "USGS NAIP, public domain"
+}

@@ -1,0 +1,34 @@
+{
+  "site": "starbase",
+  "name": "Starbase, Boca Chica, Texas",
+  "file": "starbase_sat_2048.webp",
+  "width": 2048,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 474688,
+  "sha256": "668fbea327490f6ace7b0bc0a13308dfb8f504ea0cd2d6ca673f0762341a9bb4",
+  "projection": "equirectangular, linear in latitude and longitude, north up",
+  "bbox": {
+    "latMin": 25.862275744,
+    "latMax": 26.132124256,
+    "lonMin": -97.291024256,
+    "lonMax": -97.021175744
+  },
+  "center": {
+    "lat": 25.9972,
+    "lon": -97.1561
+  },
+  "extentKm": {
+    "eastWest": 27.0,
+    "northSouth": 29.838229442554766
+  },
+  "uvMapping": "u = (lon - lonMin) / (lonMax - lonMin); v = (latMax - lat) / (latMax - latMin), with image row 0 at latMax. If the texture is uploaded with flipY = true (Three.js default), flip v.",
+  "sources": {
+    "aerialDetail": "USGS The National Map orthoimagery, USGSImageryOnly basemap (basemap.nationalmap.gov), U.S. Government public domain",
+    "nodataFill": "Copernicus Sentinel-2 L2A true colour, 2026-03-21, tile T14RPP, 10 m. Contains modified Copernicus Sentinel data 2026",
+    "borderFeather": "NASA Blue Marble derived earth_day_4096.webp (NASA public domain), used only in the outer 6 percent feather"
+  },
+  "processing": "Aerial used where valid; aerial nodata (mostly ocean outside coverage) filled with Sentinel-2 colour matched to the aerial; seam smoothed; outer border feathered to NASA Blue Marble.",
+  "aerialNodataFraction": 0.509,
+  "attribution": "USGS The National Map; Contains modified Copernicus Sentinel data 2026; NASA Blue Marble"
+}

@@ -1,0 +1,19 @@
+{
+ "site": "canaveral",
+ "name": "Cape Canaveral, Merritt Island and the Atlantic coast (about 80 km)",
+ "file": "canaveral_mid_2048.webp",
+ "width": 2048,
+ "height": 2048,
+ "projection": "equirectangular, linear in latitude and longitude, north up",
+ "bbox": {
+  "latMin": 28.200255,
+  "latMax": 28.919745,
+  "lonMin": -80.909584,
+  "lonMax": -80.090416
+ },
+ "bytes": 181542,
+ "sha256": "3e8e3575616b392e69d5c04852cbdf7667206c4d134fdc6726f9e7f6e5361c2e",
+ "tiles": 380,
+ "zoom": 13,
+ "source": "Sentinel-2 cloudless 2024 by EOX IT Services GmbH (s2maps.eu), CC-BY-4.0. Contains modified Copernicus Sentinel data 2024."
+}

@@ -1,0 +1,34 @@
+{
+  "site": "vandenberg",
+  "name": "Vandenberg SLC-4E, California",
+  "file": "vandenberg_sat_2048.webp",
+  "width": 2048,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 445292,
+  "sha256": "480edc2632eaa904474621be455efc3dd804d59e32b484cab7240ec426f2427e",
+  "projection": "equirectangular, linear in latitude and longitude, north up",
+  "bbox": {
+    "latMin": 34.498360698,
+    "latMax": 34.765839302,
+    "lonMin": -120.744339302,
+    "lonMax": -120.476860698
+  },
+  "center": {
+    "lat": 34.6321,
+    "lon": -120.6106
+  },
+  "extentKm": {
+    "eastWest": 24.5,
+    "northSouth": 29.57617914934958
+  },
+  "uvMapping": "u = (lon - lonMin) / (lonMax - lonMin); v = (latMax - lat) / (latMax - latMin), with image row 0 at latMax. If the texture is uploaded with flipY = true (Three.js default), flip v.",
+  "sources": {
+    "aerialDetail": "USGS NAIP, USGSNAIPPlus image service (imagery.nationalmap.gov), U.S. Government public domain",
+    "nodataFill": "Copernicus Sentinel-2 L2A true colour, 2026-12-08, tile T10SFD, 10 m. Contains modified Copernicus Sentinel data 2026",
+    "borderFeather": "NASA Blue Marble derived earth_day_4096.webp (NASA public domain), used only in the outer 6 percent feather"
+  },
+  "processing": "Aerial used where valid; aerial nodata (mostly ocean outside coverage) filled with Sentinel-2 colour matched to the aerial; seam smoothed; outer border feathered to NASA Blue Marble.",
+  "aerialNodataFraction": 0.736,
+  "attribution": "USGS The National Map; Contains modified Copernicus Sentinel data 2026; NASA Blue Marble"
+}

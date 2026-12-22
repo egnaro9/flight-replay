@@ -1,0 +1,567 @@
+{
+  "schema": "flightreplay-source-proof/1",
+  "flight_id": "ng25",
+  "title": "Falcon 9 NG-25 (Nov 29 2026)",
+  "youtube_video_id": "OARw-flyNQ4",
+  "source_url": "https://www.youtube.com/watch?v=OARw-flyNQ4",
+  "layout": "falcon",
+  "video_base_s": 1560.0,
+  "json_clock_offset_s": 74.0,
+  "t0_video_s": 1634.0,
+  "phase_s": 0.45,
+  "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
+  "matches": 12,
+  "compared": 18,
+  "rows_checked": 9,
+  "clock_offset_note": "0 s offset, every row and T+1..T+25 match through T+516 (08:36)",
+  "clock_badge": "0 s clock offset (T+1 to T+516)",
+  "discrepancies": [
+    {
+      "kind": "value",
+      "t_s": 71,
+      "vehicle": null,
+      "field": "speed_kmh",
+      "hud": 1554,
+      "json": 1552,
+      "json_status": null,
+      "severity": "sub_frame_phase",
+      "note": "Difference of 1 to 3 km/h or 0.1 km, below one video frame of vehicle motion. Best sample phase for this video is below 0.45 s (not pinned down)."
+    },
+    {
+      "kind": "value",
+      "t_s": 137,
+      "vehicle": null,
+      "field": "speed_kmh",
+      "hud": 6093,
+      "json": 6092,
+      "json_status": null,
+      "severity": "sub_frame_phase",
+      "note": "Difference of 1 to 3 km/h or 0.1 km, below one video frame of vehicle motion. Best sample phase for this video is below 0.45 s (not pinned down)."
+    },
+    {
+      "kind": "value",
+      "t_s": 147,
+      "vehicle": null,
+      "field": "speed_kmh",
+      "hud": 5882,
+      "json": 5883,
+      "json_status": null,
+      "severity": "sub_frame_phase",
+      "note": "Difference of 1 to 3 km/h or 0.1 km, below one video frame of vehicle motion. Best sample phase for this video is below 0.45 s (not pinned down)."
+    },
+    {
+      "kind": "value",
+      "t_s": 147,
+      "vehicle": null,
+      "field": "alt_km",
+      "hud": 69.4,
+      "json": 69.3,
+      "json_status": null,
+      "severity": "sub_frame_phase",
+      "note": "Difference of 1 to 3 km/h or 0.1 km, below one video frame of vehicle motion. Best sample phase for this video is below 0.45 s (not pinned down)."
+    },
+    {
+      "kind": "value",
+      "t_s": 420,
+      "vehicle": null,
+      "field": "speed_kmh",
+      "hud": 1153,
+      "json": 1154,
+      "json_status": null,
+      "severity": "sub_frame_phase",
+      "note": "Difference of 1 to 3 km/h or 0.1 km, below one video frame of vehicle motion. Best sample phase for this video is below 0.45 s (not pinned down)."
+    },
+    {
+      "kind": "value",
+      "t_s": 516,
+      "vehicle": null,
+      "field": "speed_kmh",
+      "hud": 26798,
+      "json": 26795,
+      "json_status": null,
+      "severity": "sub_frame_phase",
+      "note": "Difference of 1 to 3 km/h or 0.1 km, below one video frame of vehicle motion. Best sample phase for this video is below 0.45 s (not pinned down)."
+    }
+  ],
+  "not_comparable": [],
+  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and manual frame spot-check (Erik Hill) on static proof sheets. For matched fields the HUD digits equal the JSON value; hud_values lists the HUD value only where it differs.",
+  "generated": "2026-12-19T22:59:48-0500",
+  "milestones": [
+    {
+      "idx": 1,
+      "t_s": 0,
+      "label": "Liftoff",
+      "raw_label": "liftoff",
+      "video_t_s": 1634.45,
+      "img": "/verify/ng25/m01_t0000.webp",
+      "img_bytes": 11914,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 0,
+          "alt_km": 0,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 0,
+          "alt_km": 0,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 0,
+          "alt_km": 0,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 0,
+          "alt_km": 0,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:00:00",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 2,
+      "t_s": 30,
+      "label": "Early ascent",
+      "raw_label": "early ascent",
+      "video_t_s": 1664.45,
+      "img": "/verify/ng25/m02_t0030.webp",
+      "img_bytes": 8144,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 468,
+          "alt_km": 1.4,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 468,
+          "alt_km": 1.4,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 468,
+          "alt_km": 1.4,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 468,
+          "alt_km": 1.4,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:00:30",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 3,
+      "t_s": 71,
+      "label": "Max Q",
+      "raw_label": "max_q",
+      "video_t_s": 1705.45,
+      "img": "/verify/ng25/m03_t0071.webp",
+      "img_bytes": 9830,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1554,
+          "alt_km": 10.9,
+          "speed_status": "read",
+          "alt_status": "read",
+          "hud_override_speed_kmh": true
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 1554,
+          "alt_km": 10.9,
+          "speed_status": "read",
+          "alt_status": "read",
+          "hud_override_speed_kmh": true
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1552,
+          "alt_km": 10.9,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 1552,
+          "alt_km": 10.9,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:01:11",
+      "status": "discrepancy",
+      "differences": [
+        {
+          "vehicle": "HUD gauge",
+          "field": "speed_kmh",
+          "hud": 1554,
+          "json": 1552,
+          "json_status": null
+        }
+      ],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 2,
+      "match_label": "PARTIAL (2 of 4 fields)"
+    },
+    {
+      "idx": 4,
+      "t_s": 137,
+      "label": "MECO",
+      "raw_label": "meco",
+      "video_t_s": 1771.45,
+      "img": "/verify/ng25/m04_t0137.webp",
+      "img_bytes": 9782,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 6093,
+          "alt_km": 58,
+          "speed_status": "read",
+          "alt_status": "read",
+          "hud_override_speed_kmh": true
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 6093,
+          "alt_km": 58,
+          "speed_status": "read",
+          "alt_status": "read",
+          "hud_override_speed_kmh": true
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 6092,
+          "alt_km": 58,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 6092,
+          "alt_km": 58,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:02:17",
+      "status": "discrepancy",
+      "differences": [
+        {
+          "vehicle": "HUD gauge",
+          "field": "speed_kmh",
+          "hud": 6093,
+          "json": 6092,
+          "json_status": null
+        }
+      ],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 5,
+      "t_s": 147,
+      "label": "MECO + 10 s",
+      "raw_label": "post-MECO +10 s",
+      "video_t_s": 1781.45,
+      "img": "/verify/ng25/m05_t0147.webp",
+      "img_bytes": 10570,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 5882,
+          "alt_km": 69.4,
+          "speed_status": "read",
+          "alt_status": "read",
+          "hud_override_speed_kmh": true,
+          "hud_override_alt_km": true
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": null,
+          "alt_km": null,
+          "speed_status": "missing",
+          "alt_status": "missing"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 5883,
+          "alt_km": 69.3,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": null,
+          "alt_km": null,
+          "speed_status": "missing",
+          "alt_status": "missing"
+        }
+      },
+      "json_clock_expected": "T+00:02:27",
+      "status": "discrepancy",
+      "differences": [
+        {
+          "vehicle": "HUD gauge",
+          "field": "speed_kmh",
+          "hud": 5882,
+          "json": 5883,
+          "json_status": null
+        },
+        {
+          "vehicle": "HUD gauge",
+          "field": "alt_km",
+          "hud": 69.4,
+          "json": 69.3,
+          "json_status": null
+        }
+      ],
+      "note": null,
+      "fields_compared": 2,
+      "fields_matched": 2,
+      "match_label": "MATCH (2 of 2 fields)"
+    },
+    {
+      "idx": 6,
+      "t_s": 203,
+      "label": "Boostback end",
+      "raw_label": "boostback_end",
+      "video_t_s": 1837.45,
+      "img": "/verify/ng25/m06_t0203.webp",
+      "img_bytes": 11250,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1949,
+          "alt_km": 112,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 6464,
+          "alt_km": 125,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1949,
+          "alt_km": 112,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 6464,
+          "alt_km": 125,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:03:23",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 7,
+      "t_s": 262,
+      "label": "Mid flight",
+      "raw_label": "mid-flight",
+      "video_t_s": 1896.45,
+      "img": "/verify/ng25/m07_t0262.webp",
+      "img_bytes": 12106,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1868,
+          "alt_km": 116,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 7701,
+          "alt_km": 174,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1868,
+          "alt_km": 116,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 7701,
+          "alt_km": 174,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:04:22",
+      "status": "match",
+      "differences": [],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 8,
+      "t_s": 420,
+      "label": "Late flight",
+      "raw_label": "late flight",
+      "video_t_s": 2054.45,
+      "img": "/verify/ng25/m08_t0420.webp",
+      "img_bytes": 10476,
+      "hud_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1153,
+          "alt_km": 6.9,
+          "speed_status": "read",
+          "alt_status": "read",
+          "hud_override_speed_kmh": true
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 15583,
+          "alt_km": 248,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_values": {
+        "stage1": {
+          "label": "Booster",
+          "speed_kmh": 1154,
+          "alt_km": 6.9,
+          "speed_status": "read",
+          "alt_status": "read"
+        },
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 15583,
+          "alt_km": 248,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:07:00",
+      "status": "discrepancy",
+      "differences": [
+        {
+          "vehicle": "HUD gauge",
+          "field": "speed_kmh",
+          "hud": 1153,
+          "json": 1154,
+          "json_status": null
+        }
+      ],
+      "note": null,
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
+    },
+    {
+      "idx": 9,
+      "t_s": 516,
+      "label": "Peak speed",
+      "raw_label": "peak_speed (last)",
+      "video_t_s": 2150.45,
+      "img": "/verify/ng25/m09_t0516.webp",
+      "img_bytes": 14416,
+      "hud_values": {
+        "stage1": null,
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 26798,
+          "alt_km": 252,
+          "speed_status": "read",
+          "alt_status": "read",
+          "hud_override_speed_kmh": true
+        }
+      },
+      "json_values": {
+        "stage1": null,
+        "stage2": {
+          "label": "Second stage",
+          "speed_kmh": 26795,
+          "alt_km": 252,
+          "speed_status": "read",
+          "alt_status": "read"
+        }
+      },
+      "json_clock_expected": "T+00:08:36",
+      "status": "discrepancy",
+      "differences": [
+        {
+          "vehicle": "HUD gauge",
+          "field": "speed_kmh",
+          "hud": 26798,
+          "json": 26795,
+          "json_status": null
+        }
+      ],
+      "note": null,
+      "fields_compared": 2,
+      "fields_matched": 1,
+      "match_label": "PARTIAL (1 of 2 fields)"
+    }
+  ],
+  "checker": "Automated OCR pipeline + manual frame spot-check by Erik Hill"
+}

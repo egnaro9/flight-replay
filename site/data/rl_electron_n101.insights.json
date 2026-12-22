@@ -1,0 +1,10 @@
+{
+  "schema": "flightreplay-insights/1",
+  "flight": "rl_electron_n101",
+  "family": "electron",
+  "baseline_size": 1,
+  "events": {},
+  "notes": [
+    "Public webcast overlay OCR only; not official provider telemetry and not affiliated with Rocket Lab or Blue Origin."
+  ]
+}
