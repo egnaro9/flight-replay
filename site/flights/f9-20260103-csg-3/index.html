@@ -267,24 +267,16 @@ dl.cols dd { margin: 0; }
 
   <section class="stat-grid" aria-label="Key telemetry summary">
     <div class="stat">
-      <div class="lbl">Max Q (Derived)</div>
-      <div class="val">31 kPa</div>
-      <div class="note">Standard atmosphere, no wind | T+00:01:06 (+/-4 s)</div>
+      <div class="lbl">Max Q (Derived)</div><div class="val">31 kPa</div><div class="note">Standard atmosphere, no wind | T+00:01:06 (+/-2 s)</div>
     </div>
     <div class="stat">
-      <div class="lbl">Booster MECO</div>
-      <div class="val">6,319 km/h</div>
-      <div class="note">Detected T+00:02:18 (+/-3 s)</div>
+      <div class="lbl">Booster MECO</div><div class="val">6,319 km/h</div><div class="note">Detected T+00:02:18 (+/-2 s)</div>
     </div>
     <div class="stat">
-      <div class="lbl">Upper Stage SECO</div>
-      <div class="val">--</div>
-      <div class="note">Not reported in webcast span</div>
+      <div class="lbl">Upper Stage SECO</div><div class="val">--</div><div class="note">Not reported in webcast span</div>
     </div>
     <div class="stat">
-      <div class="lbl">Last Altitude Read</div>
-      <div class="val">&gt;= 450.0 km</div>
-      <div class="note">Lower bound at T+00:07:01; webcast telemetry ends during climb</div>
+      <div class="lbl">Last Altitude Read</div><div class="val">&gt;= 450 km</div><div class="note">Lower bound at T+00:07:01; webcast telemetry ends during climb</div>
     </div>
   </section>
 
@@ -302,9 +294,9 @@ dl.cols dd { margin: 0; }
       </thead>
       <tbody>
         <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
-        <tr><td>Max Q</td><td>T+00:01:06 (+/-4 s)</td><td>31 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (31.0 kPa in CSV)</td></tr>
-        <tr><td>Booster MECO</td><td>T+00:02:18 (+/-3 s)</td><td>6,319 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Booster main engine cutoff from proper-G transition</td></tr>
-        <tr><td>Last Altitude Read</td><td>&gt;= T+00:07:01</td><td>&gt;= 450.0 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher</td></tr>
+        <tr><td>Max Q</td><td>T+00:01:06 (+/-2 s)</td><td>31 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (31.0 kPa in CSV); +/-2 s is the largest distance from the reported midpoint to an edge of this flight's own window where q stays within 1 percent of its peak (T+64 s to T+67 s); Falcon 9 derived Max Q runs 1.5 to 5.5 s later than callouts on exact window midpoints</td></tr>
+        <tr><td>Booster MECO</td><td>T+00:02:18 (+/-2 s)</td><td>6,319 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Booster main engine cutoff from proper-G transition</td></tr>
+        <tr><td>Last Altitude Read</td><td>&gt;= T+00:07:01 (+/-1 s)</td><td>&gt;= 450 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher; time from the 1 Hz overlay samples (+/-1 s)</td></tr>
       </tbody>
     </table>
   </div>
@@ -363,12 +355,12 @@ dl.cols dd { margin: 0; }
   </div>
 
   <h2>Source Proof</h2>
-  <p class="sub">Automated webcast HUD proof stills for this flight are pending; telemetry was extracted by template-matching OCR from the public webcast stream (channel: <strong>SpaceX / public webcast stream (check video ID for official vs re-stream)</strong>). Open <a href="/?flight=f9-20260103-csg-3&amp;proof=1&amp;split=1">Proof Mode</a> to compare against a local video file.</p>
+  <p class="sub">Automated webcast HUD proof stills for this flight are pending; telemetry was extracted by template-matching OCR from the public webcast stream (channel: <strong>SPACE AFFAIRS (re-stream of SpaceX webcast)</strong>). Open <a href="/?flight=f9-20260103-csg-3&amp;proof=1&amp;split=1">Proof Mode</a> to compare against a local video file.</p>
 
   <h2>Provenance &amp; Verification</h2>
   <p class="sub">
     Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=178</strong> (selected flight excluded; anomaly flags require N&gt;=5).
-    Inputs: Source channel: SpaceX / public webcast stream (check video ID for official vs re-stream) (video metadata in data JSON), <a href="/data/f9-20260103-csg-3.json">data/f9-20260103-csg-3.json</a>, <a href="/flights/f9-20260103-csg-3/telemetry.csv">telemetry.csv</a>.
+    Inputs: YouTube video ID <code>Jl2UBK2Q7hc</code> (channel: SPACE AFFAIRS (re-stream of SpaceX webcast)), <a href="/data/f9-20260103-csg-3.json">data/f9-20260103-csg-3.json</a>, <a href="/flights/f9-20260103-csg-3/telemetry.csv">telemetry.csv</a>.
     Inspired by <a href="https://github.com/shahar603" rel="noopener">shahar603</a>'s SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.
   </p>
 

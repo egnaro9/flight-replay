@@ -1115,6 +1115,42 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       }
 
       $('env-charts').innerHTML = chartsHtml.join('');
+      // F-46, R-12: one verdict per flight. The stored family baseline result (scripts/family_baseline.py,
+      // the same result the data file, the API, the catalog and the viewer use) decides the verdict; the
+      // envelope cards below are descriptive offsets from the family median, not a separate verdict.
+      var stored = selected.anomalies || {};
+      var storedFlags = (Array.isArray(stored.flags) ? stored.flags : []).filter(function (f) { return f && (f.n || 0) >= 5; });
+      var vStatus = stored.status;
+      var vLabel = vStatus === 'flagged' ? 'FLAGGED' : (vStatus === 'unavailable' ? 'NOT FULLY ASSESSED' : 'NOT FULLY ASSESSED');
+      var vBody;
+      if (vStatus === 'flagged') {
+        vBody = storedFlags.length + ' deviation(s) against a baseline of 5 or more flights: ' + storedFlags.map(function (f) {
+          return f.kind === 'event' ? (String(f.key || '').replace(/_/g, ' ') + ' (' + f.vehicle + ') at ' + fmtT(f.t)) : (f.vehicle + ' ' + String(f.quantity || '').replace(/_/g, ' ') + ' ' + fmtT(f.t0) + ' to ' + fmtT(f.t1));
+        }).join('; ') + '.';
+      } else {
+        var nLowStored = (Array.isArray(stored.flags) ? stored.flags : []).length;
+        var nIncStored = Array.isArray(stored.incomplete) ? stored.incomplete.length : 0;
+        vBody = 'No deviation against a baseline of 5 or more flights. ' + nIncStored + ' baseline check(s) could not be made (coverage or bound-only events)' +
+          (nLowStored ? (', and ' + nLowStored + ' difference(s) rest on fewer than 5 baseline flights') : '') + '. Not a pass and not a mission failure.';
+      }
+      flags.unshift({
+        elevated: vStatus === 'flagged',
+        title: 'Catalog verdict for ' + (selected.meta.title || selected.meta.name),
+        badge: vLabel,
+        body: vBody,
+        meta: 'Family baseline N=' + (stored.family_baseline_n != null ? stored.family_baseline_n : Math.max(0, activeFlights.length - 1)) + ' (selected flight excluded) | same result as data/' + selected.meta.name + '.json, the API and the catalog'
+      });
+      flags.forEach(function (fl) {
+        if (fl.badge === 'PROFILE SHIFT') {
+          fl.badge = 'PROFILE OFFSET';
+          fl.elevated = false;
+          fl.title = fl.title.replace(' profile departure', ' offset from family median');
+        } else if (fl.badge === 'ELEVATED DELTA') {
+          fl.badge = 'DELTA FROM MEDIAN';
+          fl.elevated = false;
+        }
+      });
+
       $('env-flags').innerHTML = flags.map(function (fl) {
         return '<article class="flag-card ' + (fl.elevated ? 'elevated' : 'nominal') + '">' +
           '<div class="flag-head"><span class="flag-title">' + esc(fl.title) + '</span><span class="badge ' + (fl.elevated ? 'modelled' : 'read') + '">' + esc(fl.badge) + '</span></div>' +

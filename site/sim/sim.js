@@ -1,7 +1,8 @@
 // Flight Replay /sim/ - 3D Scene, Ghost Overlay, Navball, and Controls
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/OrbitControls.js?v=20261223a";
-import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261223a";
+import { OrbitControls } from "three/addons/OrbitControls.js?v=20261223b";
+import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261223b";
+import { SimVehicleRig } from "../sim_vehicles.js?v=20261223b";
 
 const DEG = Math.PI / 180;
 const EARTH_R = R_E / 1000.0; // 6371 scene units (1 unit = 1 km)
@@ -258,6 +259,12 @@ const plumeMat = new THREE.ShaderMaterial({
   `,
 });
 
+// T-09: the Sim draws the same detailed vehicle models as the Replay viewer (SimVehicleRig in
+// sim_vehicles.js) instead of a plain cone on a cylinder. The models are built in Earth-radius
+// units (1 unit = 6371 km), so they are scaled by EARTH_R to the Sim scene (1 unit = 1 km).
+let vehicleRig = null;
+const RIG_FAMILY = { starship: "starship", falcon9: "falcon", electron: "electron", newglenn: "newglenn" };
+
 function buildRocketVisual(preset) {
   stage1Mesh.clear();
   stage2Mesh.clear();
@@ -266,40 +273,33 @@ function buildRocketVisual(preset) {
   detachedBooster.visible = false;
   detachedState = null;
 
-  // Base scale in km (1 unit = 1 km), slightly enlarged by visualScale during flight
   const hKm = preset.height_m / 1000.0;
   const rKm = (preset.diameter_m / 2.0) / 1000.0;
-  const s1H = hKm * 0.62;
-  const s2H = hKm * 0.38;
 
-  const isSteel = preset.id === "starship";
-  const bodyColor = isSteel ? 0xcfd8e3 : (preset.id === "electron" ? 0x1e293b : 0xf1f5f9);
-  const accentColor = preset.id === "newglenn" ? 0x1d4ed8 : (isSteel ? 0x1e293b : 0x0f172a);
+  const family = RIG_FAMILY[preset.id] || "falcon";
+  if (vehicleRig) vehicleRig.dispose();
+  vehicleRig = new SimVehicleRig(family, null);
+  const first = vehicleRig.first;
+  const upper = vehicleRig.upper;
+  // the viewer models are drawn larger than life (about 9 km tall for Starship); scale them so the
+  // stacked vehicle matches this preset's real height in km
+  const modelH = (first.height + upper.height) || 1;
+  const rigScale = hKm / modelH;
+  first.group.scale.setScalar(rigScale);
+  upper.group.scale.setScalar(rigScale);
+  first.group.position.set(0, 0, 0);
+  upper.group.position.set(0, first.height * 0.99 * rigScale, 0);
+  // the Sim drives its own altitude-adaptive plume below the active stage
+  if (first.plume && first.plume.group) first.plume.group.visible = false;
+  if (upper.plume && upper.plume.group) upper.plume.group.visible = false;
+  stage1Mesh.add(first.group);
+  stage2Mesh.add(upper.group);
 
-  const s1Mat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: isSteel ? 0.32 : 0.15, roughness: isSteel ? 0.32 : 0.42, emissive: isSteel ? 0x161c24 : 0x0e131b, emissiveIntensity: 0.35 });
-  const s2Mat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: isSteel ? 0.32 : 0.12, roughness: isSteel ? 0.30 : 0.38, emissive: isSteel ? 0x1a222c : 0x111824, emissiveIntensity: 0.35 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: accentColor, metalness: 0.25, roughness: 0.5 });
+  const s1H = first.height * 0.99 * rigScale;
 
-  // Stage 1 body
-  const s1Cyl = new THREE.Mesh(new THREE.CylinderGeometry(rKm, rKm, s1H, 24), s1Mat);
-  s1Cyl.position.y = s1H * 0.5;
-  stage1Mesh.add(s1Cyl);
-
-  const interstage = new THREE.Mesh(new THREE.CylinderGeometry(rKm * 1.01, rKm * 1.01, s1H * 0.12, 24), darkMat);
-  interstage.position.y = s1H * 0.94;
-  stage1Mesh.add(interstage);
-
-  // Clone Stage 1 geometry for detached booster animation
-  detachedBooster.add(s1Cyl.clone(), interstage.clone());
-
-  // Stage 2 body + nosecone
-  const s2Cyl = new THREE.Mesh(new THREE.CylinderGeometry(rKm * 0.98, rKm * 0.98, s2H * 0.65, 24), s2Mat);
-  s2Cyl.position.y = s1H + s2H * 0.325;
-  stage2Mesh.add(s2Cyl);
-
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(rKm * 0.98, s2H * 0.38, 24), s2Mat);
-  nose.position.y = s1H + s2H * 0.65 + s2H * 0.19;
-  stage2Mesh.add(nose);
+  // Detached booster after separation: a copy of the detailed first stage
+  const detachedFirst = first.group.clone(true);
+  detachedBooster.add(detachedFirst);
 
   // Exhaust Plume: bright inner core + outer expanding cone (nozzle at y=0, tail at -y)
   const plumeLen = hKm * 1.65;
@@ -319,6 +319,7 @@ function buildRocketVisual(preset) {
   const coreCone = new THREE.Mesh(coreGeo, coreMat);
   plumeMesh.add(outerCone, coreCone);
   plumeMesh.userData = { s1H, hKm, rKm, plumeLen, coreMat };
+  plumeMesh.position.y = 0;
 }
 
 // ---------------------------------------------------------------------------

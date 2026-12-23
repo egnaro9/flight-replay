@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
-import { Globe } from './globe.js?v=20261223a';
-import { initSkyUi } from './sim_sky_ui.js?v=20261223a';
-import { Charts } from './charts.js?v=20261223a';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261223a';
-import { eventInfo } from './readout.js?v=20261223a';
-import { SimHud } from './sim_hud.js?v=20261223a';
-import { V10Hud } from './sim_v10_hud.js?v=20261223a';
-import { SimAudio } from './sim_audio.js?v=20261223a';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261223a';
-import { TlmPanel } from './tlm_panel.js?v=20261223a';
-import { SimOverlay } from './sim_overlay.js?v=20261223a';
-import { initProof } from './proof.js?v=20261223a';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261223a';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261223a';
+import { Globe } from './globe.js?v=20261223b';
+import { initSkyUi } from './sim_sky_ui.js?v=20261223b';
+import { Charts } from './charts.js?v=20261223b';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261223b';
+import { eventInfo } from './readout.js?v=20261223b';
+import { SimHud } from './sim_hud.js?v=20261223b';
+import { V10Hud } from './sim_v10_hud.js?v=20261223b';
+import { SimAudio } from './sim_audio.js?v=20261223b';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261223b';
+import { TlmPanel } from './tlm_panel.js?v=20261223b';
+import { SimOverlay } from './sim_overlay.js?v=20261223b';
+import { initProof } from './proof.js?v=20261223b';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261223b';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261223b';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -174,6 +174,8 @@ function buildFlight(raw, entry) {
       const ev = { key: String(e.key || ''), label: String(e.label || e.key || 'Event'), t: e.t, value: e.value, veh };
       ev.vid = e.vehicle == null ? null : e.vehicle;      // raw vehicle id, for the insights lookup
       ev.bound = e.bound == null ? null : e.bound;
+      ev.time_uncertainty_s = e.time_uncertainty_s === undefined ? undefined : e.time_uncertainty_s;
+      ev.time_uncertainty_basis = e.time_uncertainty_basis;
       ev.title = ev.label.toUpperCase();
       ev.short = SHORT[ev.key] || ev.title.slice(0, 10);
       if (ev.key === 'apogee' && ev.vid) {
@@ -271,7 +273,7 @@ function evItems() {
   const list = F.insights && Array.isArray(F.insights.events) ? F.insights.events : [];
   const same = (a, b) => (a == null ? null : a) === (b == null ? null : b);
   const items = F.events.map((ev) => ({
-    ev: { key: ev.key, label: ev.label, t: ev.t, value: ev.value, vehicle: ev.vid, bound: ev.bound },
+    ev: { key: ev.key, label: ev.label, t: ev.t, value: ev.value, vehicle: ev.vid, bound: ev.bound, time_uncertainty_s: ev.time_uncertainty_s, time_uncertainty_basis: ev.time_uncertainty_basis },
     ins: list.find((x) => x && x.key === ev.key && same(x.vehicle, ev.vid)),
     color: ev.color,
   }));
@@ -2335,7 +2337,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20261223a').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20261223b').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));

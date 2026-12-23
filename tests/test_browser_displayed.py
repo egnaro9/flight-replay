@@ -12,7 +12,9 @@ from pathlib import Path
 import pytest
 
 SITE_DIR = Path(__file__).resolve().parent.parent / "site"
-SHOT_DIR = Path("/workspace/flight-replay-r3/screenshots-r3")
+# Screenshots go to the system temp dir, not the repository: media files inside the tree that are
+# not listed in data/MEDIA.json fail scripts/media_check.py later in the same suite run.
+SHOT_DIR = Path(tempfile.gettempdir()) / "flight-replay-screenshots-r3"
 SHOT_DIR.mkdir(parents=True, exist_ok=True)
 
 

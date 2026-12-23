@@ -14,7 +14,7 @@ caaaca14da2dacdbed31ea5507177e5474abc5c29eb19279403d50e85ebf8b40 Live web app (r
 df255bfa570c217c3486b51c2ba69526b33e97116b8b4b87bd752d55d606adf2 ## Not SpaceX data
 ed4215c237674fdb293aa199fca9537050a994208e819a5b3278355aea8c5afd flightreplay analyzes public webcast overlays. Its output is
 057ec0b17e464e2338ac9ee2f5178210f18e26e3f800e42a2a0c3c536441a5b8 ## Source Proof
-3752277bc1132febe004e7bb4143827b9acbc102122b06196c27197590e3c3e6 Source Proof compares the telemetry with the operator's own 
+3ff53549813d8e200b18fd364775423fc8851c6dcd7e9d04a689faea6d07c65a Source Proof compares the extracted telemetry with the opera
 72ebd4e6761a2532b3e51fb80d2a375cfd9f5b9724bb8902961f31f58d0a5680 Open the viewer and press PROOF to see the stills beside the
 38a3c182d7abf8efc7cd0fd23ca5d243ac943aef03b3342f3f646dfed13385bc ## How the numbers are checked
 6192cfcde3f9f9e9f4528242bd5fac4a7ac2ff8073a9ff806afc8840e0c31181 ### What can go wrong when reading a webcast overlay

@@ -267,29 +267,19 @@ dl.cols dd { margin: 0; }
 
   <section class="stat-grid" aria-label="Key telemetry summary">
     <div class="stat">
-      <div class="lbl">Max Q (Derived)</div>
-      <div class="val">40 kPa</div>
-      <div class="note">Standard atmosphere, no wind | T+00:01:07 (+/-4 s)</div>
+      <div class="lbl">Max Q (Derived)</div><div class="val">40 kPa</div><div class="note">Standard atmosphere, no wind | T+00:01:07 (+/-2 s)</div>
     </div>
     <div class="stat">
-      <div class="lbl">Booster MECO</div>
-      <div class="val">&gt;= 5,764 km/h</div>
-      <div class="note">Lower bound (&gt;= T+00:02:18) due to hot-staging overlay hold</div>
+      <div class="lbl">Booster MECO</div><div class="val">&gt;= 5,764 km/h</div><div class="note">Lower bound (&gt;= T+00:02:18) due to hot-staging overlay hold</div>
     </div>
     <div class="stat">
-      <div class="lbl">Upper Stage SECO</div>
-      <div class="val">26,506 km/h</div>
-      <div class="note">Detected T+00:08:07 (+/-3 s)</div>
+      <div class="lbl">Upper Stage SECO</div><div class="val">26,506 km/h</div><div class="note">Detected T+00:08:07 (+/-2 s)</div>
     </div>
     <div class="stat">
-      <div class="lbl">Last Altitude Read</div>
-      <div class="val">&gt;= 184.0 km</div>
-      <div class="note">Lower bound at T+00:10:06; webcast telemetry ends during climb</div>
+      <div class="lbl">Last Altitude Read</div><div class="val">&gt;= 184 km</div><div class="note">Lower bound at T+00:10:06; webcast telemetry ends during climb</div>
     </div>
     <div class="stat">
-      <div class="lbl">Two-Body Coast Estimate (Rounding Grid)</div>
-      <div class="val">-175 to 26 km Pe | 187 to 386 km Ap</div>
-      <div class="note">21 flight-path angles (+/-1 deg) x 3 altitudes (+/-0.5 km) x 3 speeds (+/-0.5 km/h) at SECO (lat 26 deg N, az 97 deg, Earth rotation included); perigee below 100 km</div>
+      <div class="lbl">Two-Body Coast Estimate (Rounding Grid)</div><div class="val">-175 to 26 km Pe | 187 to 386 km Ap</div><div class="note">21 flight-path angles (+/-1 deg) x 3 altitudes (+/-0.5 km) x 3 speeds (+/-0.5 km/h) at SECO (lat 26 deg N, az 97 deg, Earth rotation included); perigee below 100 km</div>
     </div>
   </section>
 
@@ -307,10 +297,10 @@ dl.cols dd { margin: 0; }
       </thead>
       <tbody>
         <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
-        <tr><td>Max Q</td><td>T+00:01:07 (+/-4 s)</td><td>40 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (40.2 kPa in CSV)</td></tr>
-        <tr><td>Booster MECO</td><td>&gt;= T+00:02:18 (+/-3 s)</td><td>&gt;= 5,764 km/h</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Overlay hold at hot staging can only delay the displayed cutoff</td></tr>
-        <tr><td>Upper Stage SECO</td><td>T+00:08:07 (+/-3 s)</td><td>26,506 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Follows a +3 s webcast clock step inside the unreadable clock gap between mission T+395 s and T+455 s; transitions to coast to apogee (two-body rounding grid: perigee -175 to 26 km, apogee 187 to 386 km)</td></tr>
-        <tr><td>Last Altitude Read</td><td>&gt;= T+00:10:06</td><td>&gt;= 184.0 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher</td></tr>
+        <tr><td>Max Q</td><td>T+00:01:07 (+/-2 s)</td><td>40 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (40.2 kPa in CSV); +/-2 s is the largest distance from the reported midpoint to an edge of this flight's own window where q stays within 1 percent of its peak (T+65 s to T+69 s); Starship derived Max Q typically runs 4 to 10.5 s later than nominal callouts</td></tr>
+        <tr><td>Booster MECO</td><td>&gt;= T+00:02:18</td><td>&gt;= 5,764 km/h</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Overlay hold at hot staging can only delay the displayed cutoff</td></tr>
+        <tr><td>Upper Stage SECO</td><td>T+00:08:07 (+/-2 s)</td><td>26,506 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Follows a +3 s webcast clock step inside the unreadable clock gap between mission T+395 s and T+455 s; transitions to coast to apogee (two-body rounding grid: perigee -175 to 26 km, apogee 187 to 386 km)</td></tr>
+        <tr><td>Last Altitude Read</td><td>&gt;= T+00:10:06 (+/-1 s)</td><td>&gt;= 184 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher; time from the 1 Hz overlay samples (+/-1 s)</td></tr>
       </tbody>
     </table>
   </div>

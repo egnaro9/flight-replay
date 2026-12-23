@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261223a';
+import { createFeedback } from './feedback.js?v=20261223b';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -534,9 +534,11 @@ export class Hud {
       ab.textContent = 'FLAGGED (' + nFlag + ')';
       ab.title = 'FLAGGED (data/trajectory difference against >=5-flight baseline, not a mission failure): ' + nFlag + ' deviation(s). Click for verification provenance.';
     } else if (nLow > 0 && nFlag === 0) {
-      // F-30: No chip appears on first screen when all flags rest on fewer than 5 baseline flights
-      ab.hidden = true;
-      ab.textContent = '';
+      // F-06: deviations that rest on fewer than 5 baseline flights are not flags; show the catalog status
+      ab.hidden = false;
+      ab.className = 'badge anomaly partial';
+      ab.textContent = 'NOT FULLY ASSESSED';
+      ab.title = 'NOT FULLY ASSESSED: profile differences rest on fewer than 5 baseline flights, so no flag is raised. Click for verification provenance.';
     } else if (bInc.length || isSingleFlightFamily) {
       ab.hidden = false;
       ab.className = 'badge anomaly partial';
@@ -636,7 +638,7 @@ export class Hud {
         esc(String(anom.reason || 'no anomaly result in this file')) + '</p>';
     } else {
       if (aflags.length) {
-        h += '<p>Compared with other flights of the same family in the frozen baseline. Thresholds were set from those flights only.</p><ul>';
+        h += '<p>Compared with the other catalog flights of the same vehicle family (this flight left out), the baseline the Sandbox and the catalog use.</p><ul>';
         for (const f of aflags) {
           let tail = '';
           if (f.confidence === 'low') {
@@ -660,7 +662,7 @@ export class Hud {
         }
         h += '</ul>';
       } else {
-        h += '<p>No flags against the frozen baseline.</p>';
+        h += '<p>No flags against the family baseline.</p>';
       }
       if (ainc.length) {
         h += '<p>Not assessed (' + ainc.length + '):</p><ul>';

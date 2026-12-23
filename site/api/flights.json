@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-22T15:07:31Z",
+  "generated_at": "2026-12-23T14:57:30Z",
   "source_note": "187 webcast-read flights plus 2 NASA flight-report replays (Artemis I, Apollo 11) in the 3D viewer. Independent open-telemetry project, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.",
   "license": "MIT",
   "count": 187,
@@ -23,7 +23,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 3,
+      "profile_differences_low_conf": 0,
       "source_proof": true,
       "source_proof_score": "18/19",
       "duration_s": 606,
@@ -48,7 +48,8 @@
       "csv_url": "https://flightreplay.org/flights/ss16/telemetry.csv",
       "json_url": "https://flightreplay.org/data/ss16.json",
       "youtube_video_id": "p4PIplDxSOo",
-      "baseline_n": 5
+      "baseline_n": 5,
+      "source_channel": "VideoFromSpace"
     },
     {
       "id": "ss15",
@@ -68,7 +69,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 0,
+      "profile_differences_low_conf": 1,
       "source_proof": true,
       "source_proof_score": "19/19",
       "duration_s": 665,
@@ -93,7 +94,8 @@
       "csv_url": "https://flightreplay.org/flights/ss15/telemetry.csv",
       "json_url": "https://flightreplay.org/data/ss15.json",
       "youtube_video_id": "yJl5iujO76g",
-      "baseline_n": 5
+      "baseline_n": 5,
+      "source_channel": "Associated Press"
     },
     {
       "id": "ss14",
@@ -113,7 +115,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 12,
+      "profile_differences_low_conf": 2,
       "source_proof": false,
       "source_proof_score": null,
       "duration_s": 652,
@@ -137,8 +139,9 @@
       "viewer_url": "https://flightreplay.org/?flight=ss14",
       "csv_url": "https://flightreplay.org/flights/ss14/telemetry.csv",
       "json_url": "https://flightreplay.org/data/ss14.json",
-      "youtube_video_id": null,
-      "baseline_n": 5
+      "youtube_video_id": "bEQPaCNdD68",
+      "baseline_n": 5,
+      "source_channel": "Associated Press"
     },
     {
       "id": "ss13",
@@ -158,7 +161,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 0,
+      "profile_differences_low_conf": 1,
       "source_proof": false,
       "source_proof_score": null,
       "duration_s": 643,
@@ -182,8 +185,9 @@
       "viewer_url": "https://flightreplay.org/?flight=ss13",
       "csv_url": "https://flightreplay.org/flights/ss13/telemetry.csv",
       "json_url": "https://flightreplay.org/data/ss13.json",
-      "youtube_video_id": null,
-      "baseline_n": 5
+      "youtube_video_id": "crYwDja-FIE",
+      "baseline_n": 5,
+      "source_channel": "The Launch Pad"
     },
     {
       "id": "f9b",
@@ -228,7 +232,8 @@
       "csv_url": "https://flightreplay.org/flights/f9b/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9b.json",
       "youtube_video_id": "OVOVtaf15eY",
-      "baseline_n": 178
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "nrol",
@@ -272,8 +277,9 @@
       "viewer_url": "https://flightreplay.org/?flight=nrol",
       "csv_url": "https://flightreplay.org/flights/nrol/telemetry.csv",
       "json_url": "https://flightreplay.org/data/nrol.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "CjN4lPx7mD8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9a",
@@ -317,8 +323,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9a",
       "csv_url": "https://flightreplay.org/flights/f9a/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9a.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "1jhH0mR5ICA",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "ng25",
@@ -363,7 +370,8 @@
       "csv_url": "https://flightreplay.org/flights/ng25/telemetry.csv",
       "json_url": "https://flightreplay.org/data/ng25.json",
       "youtube_video_id": "OARw-flyNQ4",
-      "baseline_n": 178
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "u432",
@@ -407,8 +415,9 @@
       "viewer_url": "https://flightreplay.org/?flight=u432",
       "csv_url": "https://flightreplay.org/flights/u432/telemetry.csv",
       "json_url": "https://flightreplay.org/data/u432.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "cANr44iNjd8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "old23",
@@ -452,8 +461,9 @@
       "viewer_url": "https://flightreplay.org/?flight=old23",
       "csv_url": "https://flightreplay.org/flights/old23/telemetry.csv",
       "json_url": "https://flightreplay.org/data/old23.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "iFY7mtzsNKo",
+      "baseline_n": 178,
+      "source_channel": "SpaceX"
     },
     {
       "id": "rl_electron_n101",
@@ -498,7 +508,8 @@
       "csv_url": "https://flightreplay.org/flights/rl_electron_n101/telemetry.csv",
       "json_url": "https://flightreplay.org/data/rl_electron_n101.json",
       "youtube_video_id": "p75NOkFoyXs",
-      "baseline_n": 0
+      "baseline_n": 0,
+      "source_channel": "Rocket Lab"
     },
     {
       "id": "bo_newglenn_ng2",
@@ -543,7 +554,8 @@
       "csv_url": "https://flightreplay.org/flights/bo_newglenn_ng2/telemetry.csv",
       "json_url": "https://flightreplay.org/data/bo_newglenn_ng2.json",
       "youtube_video_id": "ecfxcTEl-1I",
-      "baseline_n": 0
+      "baseline_n": 0,
+      "source_channel": "Blue Origin"
     },
     {
       "id": "ss12",
@@ -559,11 +571,11 @@
       "launch_utc_precision": "second",
       "launch_utc_display": "2026-05-22 22:30:20 UTC",
       "provenance": "public_webcast_ocr",
-      "verification_status": "not_fully_assessed",
-      "verification_label": "Not Fully Assessed",
-      "anomalies_status": "incomplete",
-      "high_confidence_flags": 0,
-      "profile_differences_low_conf": 10,
+      "verification_status": "flagged",
+      "verification_label": "Flagged",
+      "anomalies_status": "flagged",
+      "high_confidence_flags": 2,
+      "profile_differences_low_conf": 0,
       "source_proof": true,
       "source_proof_score": "20/20",
       "duration_s": 3972,
@@ -588,7 +600,8 @@
       "csv_url": "https://flightreplay.org/flights/ss12/telemetry.csv",
       "json_url": "https://flightreplay.org/data/ss12.json",
       "youtube_video_id": "OT_ZXZUrUcU",
-      "baseline_n": 5
+      "baseline_n": 5,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "ss11",
@@ -604,11 +617,11 @@
       "launch_utc_precision": "second",
       "launch_utc_display": "2025-10-13 23:23:45 UTC",
       "provenance": "public_webcast_ocr",
-      "verification_status": "not_fully_assessed",
-      "verification_label": "Not Fully Assessed",
-      "anomalies_status": "incomplete",
-      "high_confidence_flags": 0,
-      "profile_differences_low_conf": 6,
+      "verification_status": "flagged",
+      "verification_label": "Flagged",
+      "anomalies_status": "flagged",
+      "high_confidence_flags": 7,
+      "profile_differences_low_conf": 0,
       "source_proof": false,
       "source_proof_score": null,
       "duration_s": 2411,
@@ -632,8 +645,9 @@
       "viewer_url": "https://flightreplay.org/?flight=ss11",
       "csv_url": "https://flightreplay.org/flights/ss11/telemetry.csv",
       "json_url": "https://flightreplay.org/data/ss11.json",
-      "youtube_video_id": null,
-      "baseline_n": 5
+      "youtube_video_id": "HfUbb3L4f0g",
+      "baseline_n": 5,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261217-ussf-491",
@@ -677,8 +691,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261217-ussf-491",
       "csv_url": "https://flightreplay.org/flights/f9-20261217-ussf-491/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261217-ussf-491.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "-ViTRYm3coQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261214-ussf-321",
@@ -722,8 +737,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261214-ussf-321",
       "csv_url": "https://flightreplay.org/flights/f9-20261214-ussf-321/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261214-ussf-321.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "UBjU6bTe1iw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261211-nrol-53",
@@ -767,8 +783,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261211-nrol-53",
       "csv_url": "https://flightreplay.org/flights/f9-20261211-nrol-53/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261211-nrol-53.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "DJYyO35gLOk",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261207-oneweb-21",
@@ -812,8 +829,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261207-oneweb-21",
       "csv_url": "https://flightreplay.org/flights/f9-20261207-oneweb-21/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261207-oneweb-21.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "oREOOdFlpJ8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261205-nrol-132",
@@ -857,8 +875,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261205-nrol-132",
       "csv_url": "https://flightreplay.org/flights/f9-20261205-nrol-132/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261205-nrol-132.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "ojZZHkUU55g",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261204-chorus",
@@ -878,7 +897,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 1,
+      "profile_differences_low_conf": 0,
       "source_proof": false,
       "source_proof_score": null,
       "duration_s": 7295,
@@ -902,8 +921,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261204-chorus",
       "csv_url": "https://flightreplay.org/flights/f9-20261204-chorus/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261204-chorus.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "O6nvg7We-Kg",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261130-ussf-380",
@@ -947,8 +967,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261130-ussf-380",
       "csv_url": "https://flightreplay.org/flights/f9-20261130-ussf-380/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261130-ussf-380.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "xpfmP-4EGIw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261124-ussf-266",
@@ -992,8 +1013,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261124-ussf-266",
       "csv_url": "https://flightreplay.org/flights/f9-20261124-ussf-266/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261124-ussf-266.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "oELkxR9uY8Q",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261121-ussf-317",
@@ -1037,8 +1059,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261121-ussf-317",
       "csv_url": "https://flightreplay.org/flights/f9-20261121-ussf-317/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261121-ussf-317.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Zi7vbfr5FPI",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261027-starlink-15-16",
@@ -1082,8 +1105,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261027-starlink-15-16",
       "csv_url": "https://flightreplay.org/flights/f9-20261027-starlink-15-16/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261027-starlink-15-16.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "DnPEZ8GAvOU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261023-starlink-15-15",
@@ -1127,8 +1151,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261023-starlink-15-15",
       "csv_url": "https://flightreplay.org/flights/f9-20261023-starlink-15-15/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261023-starlink-15-15.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "zGZUw70ASg0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261020-bandwagon-5",
@@ -1172,8 +1197,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261020-bandwagon-5",
       "csv_url": "https://flightreplay.org/flights/f9-20261020-bandwagon-5/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261020-bandwagon-5.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "GxvZk5YHfR4",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261016-ussf-481",
@@ -1217,8 +1243,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261016-ussf-481",
       "csv_url": "https://flightreplay.org/flights/f9-20261016-ussf-481/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261016-ussf-481.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "CYXidmyZlG4",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261013-crs-2-spx-35",
@@ -1262,8 +1289,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261013-crs-2-spx-35",
       "csv_url": "https://flightreplay.org/flights/f9-20261013-crs-2-spx-35/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261013-crs-2-spx-35.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "vU0vj5ZWQXs",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261013-starlink-15-25",
@@ -1307,8 +1335,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261013-starlink-15-25",
       "csv_url": "https://flightreplay.org/flights/f9-20261013-starlink-15-25/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261013-starlink-15-25.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "tnX-_tmsNgU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261010-sda-tranche-1-transport-layer-a",
@@ -1352,8 +1381,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261010-sda-tranche-1-transport-layer-a",
       "csv_url": "https://flightreplay.org/flights/f9-20261010-sda-tranche-1-transport-layer-a/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261010-sda-tranche-1-transport-layer-a.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "g2zSmp6e2Vs",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20261001-transporter-18",
@@ -1373,7 +1403,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 1,
+      "profile_differences_low_conf": 0,
       "source_proof": false,
       "source_proof_score": null,
       "duration_s": 4013,
@@ -1397,8 +1427,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20261001-transporter-18",
       "csv_url": "https://flightreplay.org/flights/f9-20261001-transporter-18/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20261001-transporter-18.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "9tmgAlQ33AM",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260926-ussf-385",
@@ -1442,8 +1473,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260926-ussf-385",
       "csv_url": "https://flightreplay.org/flights/f9-20260926-ussf-385/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260926-ussf-385.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "uS9AQj8z_XU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260920-starlink-15-27",
@@ -1487,8 +1519,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260920-starlink-15-27",
       "csv_url": "https://flightreplay.org/flights/f9-20260920-starlink-15-27/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260920-starlink-15-27.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "7pawLth_KIk",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260917-ussf-259",
@@ -1532,8 +1565,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260917-ussf-259",
       "csv_url": "https://flightreplay.org/flights/f9-20260917-ussf-259/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260917-ussf-259.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "X0Rc1uf_6nw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260913-o3b-mpower-11-13",
@@ -1577,8 +1611,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260913-o3b-mpower-11-13",
       "csv_url": "https://flightreplay.org/flights/f9-20260913-o3b-mpower-11-13/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260913-o3b-mpower-11-13.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "2n8k4DZUln8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260910-ussf-153",
@@ -1622,8 +1657,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260910-ussf-153",
       "csv_url": "https://flightreplay.org/flights/f9-20260910-ussf-153/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260910-ussf-153.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "UboPGsLWIBI",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260906-starlink-15-24",
@@ -1667,8 +1703,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260906-starlink-15-24",
       "csv_url": "https://flightreplay.org/flights/f9-20260906-starlink-15-24/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260906-starlink-15-24.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "pykl4k7D0GQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260902-starlink-15-23",
@@ -1712,8 +1749,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260902-starlink-15-23",
       "csv_url": "https://flightreplay.org/flights/f9-20260902-starlink-15-23/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260902-starlink-15-23.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "C2M8CpEjHJk",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260826-starlink-15-22",
@@ -1757,8 +1795,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260826-starlink-15-22",
       "csv_url": "https://flightreplay.org/flights/f9-20260826-starlink-15-22/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260826-starlink-15-22.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "w6mni2p1Jqc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260825-starlink-10-49",
@@ -1802,8 +1841,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260825-starlink-10-49",
       "csv_url": "https://flightreplay.org/flights/f9-20260825-starlink-10-49/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260825-starlink-10-49.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "6uhVimd_l2s",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260822-starlink-15-20",
@@ -1847,8 +1887,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260822-starlink-15-20",
       "csv_url": "https://flightreplay.org/flights/f9-20260822-starlink-15-20/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260822-starlink-15-20.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "PE3fVHlNxko",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260821-starlink-10-39",
@@ -1892,8 +1933,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260821-starlink-10-39",
       "csv_url": "https://flightreplay.org/flights/f9-20260821-starlink-10-39/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260821-starlink-10-39.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "O7AiY8J7iy8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260819-starlink-17-50",
@@ -1937,8 +1979,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260819-starlink-17-50",
       "csv_url": "https://flightreplay.org/flights/f9-20260819-starlink-17-50/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260819-starlink-17-50.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Nsw6vYpjtaw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260816-globalstar-2-r-mission-1",
@@ -1982,8 +2025,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260816-globalstar-2-r-mission-1",
       "csv_url": "https://flightreplay.org/flights/f9-20260816-globalstar-2-r-mission-1/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260816-globalstar-2-r-mission-1.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "f760SB4MWjg",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260812-starlink-17-49",
@@ -2027,8 +2071,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260812-starlink-17-49",
       "csv_url": "https://flightreplay.org/flights/f9-20260812-starlink-17-49/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260812-starlink-17-49.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "NoJMKlBOi5E",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260811-starlink-10-19",
@@ -2072,8 +2117,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260811-starlink-10-19",
       "csv_url": "https://flightreplay.org/flights/f9-20260811-starlink-10-19/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260811-starlink-10-19.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "x6FNFhI98xw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260808-starlink-17-38",
@@ -2117,8 +2163,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260808-starlink-17-38",
       "csv_url": "https://flightreplay.org/flights/f9-20260808-starlink-17-38/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260808-starlink-17-38.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "IKpbroR9kuk",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260805-bluebird-11-13",
@@ -2162,8 +2209,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260805-bluebird-11-13",
       "csv_url": "https://flightreplay.org/flights/f9-20260805-bluebird-11-13/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260805-bluebird-11-13.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "xlb3ukMQ-Ec",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260804-starlink-17-53",
@@ -2207,8 +2255,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260804-starlink-17-53",
       "csv_url": "https://flightreplay.org/flights/f9-20260804-starlink-17-53/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260804-starlink-17-53.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "18lBZDObHp0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260801-starlink-17-52",
@@ -2252,8 +2301,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260801-starlink-17-52",
       "csv_url": "https://flightreplay.org/flights/f9-20260801-starlink-17-52/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260801-starlink-17-52.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "OMxBhQDCXts",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260730-nrol-95",
@@ -2273,7 +2323,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 1,
+      "profile_differences_low_conf": 0,
       "source_proof": false,
       "source_proof_score": null,
       "duration_s": 525,
@@ -2297,8 +2347,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260730-nrol-95",
       "csv_url": "https://flightreplay.org/flights/f9-20260730-nrol-95/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260730-nrol-95.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "1-ScMofSZKQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260725-starlink-17-51",
@@ -2342,8 +2393,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260725-starlink-17-51",
       "csv_url": "https://flightreplay.org/flights/f9-20260725-starlink-17-51/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260725-starlink-17-51.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Hg9PlxfvN4k",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260721-starlink-17-39",
@@ -2387,8 +2439,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260721-starlink-17-39",
       "csv_url": "https://flightreplay.org/flights/f9-20260721-starlink-17-39/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260721-starlink-17-39.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "cT5v36PmSDQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260716-sda-tranche-1-transport-layer-e",
@@ -2404,10 +2457,10 @@
       "launch_utc_precision": "second",
       "launch_utc_display": "2026-07-16 20:32:36 UTC",
       "provenance": "public_webcast_ocr",
-      "verification_status": "flagged",
-      "verification_label": "Flagged",
-      "anomalies_status": "flagged",
-      "high_confidence_flags": 1,
+      "verification_status": "not_fully_assessed",
+      "verification_label": "Not Fully Assessed",
+      "anomalies_status": "incomplete",
+      "high_confidence_flags": 0,
       "profile_differences_low_conf": 0,
       "source_proof": false,
       "source_proof_score": null,
@@ -2432,8 +2485,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260716-sda-tranche-1-transport-layer-e",
       "csv_url": "https://flightreplay.org/flights/f9-20260716-sda-tranche-1-transport-layer-e/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260716-sda-tranche-1-transport-layer-e.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "M0agOywbDIU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260714-starlink-10-45",
@@ -2477,8 +2531,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260714-starlink-10-45",
       "csv_url": "https://flightreplay.org/flights/f9-20260714-starlink-10-45/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260714-starlink-10-45.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Cs8MhzKv3gA",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260714-starlink-15-14",
@@ -2522,8 +2577,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260714-starlink-15-14",
       "csv_url": "https://flightreplay.org/flights/f9-20260714-starlink-15-14/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260714-starlink-15-14.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "A_2KK99wGRw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260711-starlink-17-48",
@@ -2567,8 +2623,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260711-starlink-17-48",
       "csv_url": "https://flightreplay.org/flights/f9-20260711-starlink-17-48/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260711-starlink-17-48.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "-56tCCViN1A",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260709-starlink-10-42",
@@ -2612,8 +2669,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260709-starlink-10-42",
       "csv_url": "https://flightreplay.org/flights/f9-20260709-starlink-10-42/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260709-starlink-10-42.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "1nqwTfqAHAw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260707-transporter-17",
@@ -2657,8 +2715,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260707-transporter-17",
       "csv_url": "https://flightreplay.org/flights/f9-20260707-transporter-17/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260707-transporter-17.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "kf6ZM4lFO5Q",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260705-starlink-10-50",
@@ -2702,8 +2761,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260705-starlink-10-50",
       "csv_url": "https://flightreplay.org/flights/f9-20260705-starlink-10-50/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260705-starlink-10-50.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "dgpVSxrAPKc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260702-starlink-17-46",
@@ -2747,8 +2807,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260702-starlink-17-46",
       "csv_url": "https://flightreplay.org/flights/f9-20260702-starlink-17-46/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260702-starlink-17-46.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "O1eT8GNVhU8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260629-sirius-sxm-11",
@@ -2792,8 +2853,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260629-sirius-sxm-11",
       "csv_url": "https://flightreplay.org/flights/f9-20260629-sirius-sxm-11/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260629-sirius-sxm-11.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "ZtYYSwPwMQ0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260628-starlink-17-40",
@@ -2837,8 +2899,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260628-starlink-17-40",
       "csv_url": "https://flightreplay.org/flights/f9-20260628-starlink-17-40/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260628-starlink-17-40.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "6R1ZDNpbx1M",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260625-starlink-17-45",
@@ -2882,8 +2945,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260625-starlink-17-45",
       "csv_url": "https://flightreplay.org/flights/f9-20260625-starlink-17-45/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260625-starlink-17-45.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "5Qw6nsZ6CXw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260623-starfall-demo",
@@ -2927,8 +2991,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260623-starfall-demo",
       "csv_url": "https://flightreplay.org/flights/f9-20260623-starfall-demo/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260623-starfall-demo.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "IrVeYmLouSU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260621-starlink-17-28",
@@ -2972,8 +3037,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260621-starlink-17-28",
       "csv_url": "https://flightreplay.org/flights/f9-20260621-starlink-17-28/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260621-starlink-17-28.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "mC_L0wUT_gs",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260619-nrol-179",
@@ -3017,8 +3083,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260619-nrol-179",
       "csv_url": "https://flightreplay.org/flights/f9-20260619-nrol-179/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260619-nrol-179.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "QoA12hmA3co",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260617-bluebird-8-10",
@@ -3062,8 +3129,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260617-bluebird-8-10",
       "csv_url": "https://flightreplay.org/flights/f9-20260617-bluebird-8-10/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260617-bluebird-8-10.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "VfU7BI6EeQE",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260612-starlink-10-54",
@@ -3107,8 +3175,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260612-starlink-10-54",
       "csv_url": "https://flightreplay.org/flights/f9-20260612-starlink-10-54/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260612-starlink-10-54.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "fT2eKalCAc8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260611-starlink-17-44",
@@ -3152,8 +3221,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260611-starlink-17-44",
       "csv_url": "https://flightreplay.org/flights/f9-20260611-starlink-17-44/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260611-starlink-17-44.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "2Tb0CnxldCI",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260608-starlink-10-35",
@@ -3197,8 +3267,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260608-starlink-10-35",
       "csv_url": "https://flightreplay.org/flights/f9-20260608-starlink-10-35/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260608-starlink-10-35.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "pGDQkw3Bevg",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260607-starlink-17-43",
@@ -3242,8 +3313,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260607-starlink-17-43",
       "csv_url": "https://flightreplay.org/flights/f9-20260607-starlink-17-43/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260607-starlink-17-43.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "aT0ZZo9aNyM",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260604-starlink-10-43",
@@ -3287,8 +3359,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260604-starlink-10-43",
       "csv_url": "https://flightreplay.org/flights/f9-20260604-starlink-10-43/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260604-starlink-10-43.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "531qU6x_3TQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260603-starlink-17-47",
@@ -3332,8 +3405,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260603-starlink-17-47",
       "csv_url": "https://flightreplay.org/flights/f9-20260603-starlink-17-47/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260603-starlink-17-47.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "V_mdDclAkVM",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260530-starlink-17-41",
@@ -3377,8 +3451,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260530-starlink-17-41",
       "csv_url": "https://flightreplay.org/flights/f9-20260530-starlink-17-41/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260530-starlink-17-41.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "PNTtpjYDYt8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260529-starlink-10-53",
@@ -3422,8 +3497,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260529-starlink-10-53",
       "csv_url": "https://flightreplay.org/flights/f9-20260529-starlink-10-53/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260529-starlink-10-53.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "_Lo1BwU-Yec",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260526-starlink-17-37",
@@ -3467,8 +3543,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260526-starlink-17-37",
       "csv_url": "https://flightreplay.org/flights/f9-20260526-starlink-17-37/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260526-starlink-17-37.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "tVbDgGznY5s",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260525-starlink-10-47",
@@ -3512,8 +3589,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260525-starlink-10-47",
       "csv_url": "https://flightreplay.org/flights/f9-20260525-starlink-10-47/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260525-starlink-10-47.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "NIW2OWEnMoI",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260521-starlink-10-31",
@@ -3557,8 +3635,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260521-starlink-10-31",
       "csv_url": "https://flightreplay.org/flights/f9-20260521-starlink-10-31/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260521-starlink-10-31.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "NBmIM7SwBak",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260520-starlink-17-42",
@@ -3602,8 +3681,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260520-starlink-17-42",
       "csv_url": "https://flightreplay.org/flights/f9-20260520-starlink-17-42/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260520-starlink-17-42.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "dIoYFV1AURk",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260515-crs-2-spx-34",
@@ -3647,8 +3727,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260515-crs-2-spx-34",
       "csv_url": "https://flightreplay.org/flights/f9-20260515-crs-2-spx-34/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260515-crs-2-spx-34.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "RdCYRAj6PMI",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260512-nrol-172",
@@ -3692,8 +3773,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260512-nrol-172",
       "csv_url": "https://flightreplay.org/flights/f9-20260512-nrol-172/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260512-nrol-172.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "5GZdQ7WLF_U",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260506-starlink-17-29",
@@ -3737,8 +3819,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260506-starlink-17-29",
       "csv_url": "https://flightreplay.org/flights/f9-20260506-starlink-17-29/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260506-starlink-17-29.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "yt5DGn7No6U",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260503-cas500-2-others",
@@ -3758,7 +3841,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 1,
+      "profile_differences_low_conf": 0,
       "source_proof": false,
       "source_proof_score": null,
       "duration_s": 8909,
@@ -3782,8 +3865,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260503-cas500-2-others",
       "csv_url": "https://flightreplay.org/flights/f9-20260503-cas500-2-others/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260503-cas500-2-others.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "ULdQKEF9MyU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260501-starlink-10-38",
@@ -3827,8 +3911,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260501-starlink-10-38",
       "csv_url": "https://flightreplay.org/flights/f9-20260501-starlink-10-38/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260501-starlink-10-38.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "j9rwoPkCxpg",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260426-starlink-17-16",
@@ -3872,8 +3957,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260426-starlink-17-16",
       "csv_url": "https://flightreplay.org/flights/f9-20260426-starlink-17-16/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260426-starlink-17-16.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "YKS9ITKdyL8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260421-gps-iii-sv10",
@@ -3917,8 +4003,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260421-gps-iii-sv10",
       "csv_url": "https://flightreplay.org/flights/f9-20260421-gps-iii-sv10/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260421-gps-iii-sv10.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "ZQA2q5dqly0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260419-starlink-17-22",
@@ -3962,8 +4049,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260419-starlink-17-22",
       "csv_url": "https://flightreplay.org/flights/f9-20260419-starlink-17-22/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260419-starlink-17-22.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "FVpZ1n7sF9I",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260415-starlink-17-27",
@@ -4007,8 +4095,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260415-starlink-17-27",
       "csv_url": "https://flightreplay.org/flights/f9-20260415-starlink-17-27/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260415-starlink-17-27.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "nlHLjrjGKRA",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260414-starlink-10-24",
@@ -4052,8 +4141,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260414-starlink-10-24",
       "csv_url": "https://flightreplay.org/flights/f9-20260414-starlink-10-24/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260414-starlink-10-24.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "9Bza_nk8-1Q",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260411-ng-24",
@@ -4097,8 +4187,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260411-ng-24",
       "csv_url": "https://flightreplay.org/flights/f9-20260411-ng-24/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260411-ng-24.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Bhoar5wnMdo",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260411-starlink-17-21",
@@ -4142,8 +4233,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260411-starlink-17-21",
       "csv_url": "https://flightreplay.org/flights/f9-20260411-starlink-17-21/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260411-starlink-17-21.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "IourIC98t0Y",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260407-starlink-17-35",
@@ -4187,8 +4279,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260407-starlink-17-35",
       "csv_url": "https://flightreplay.org/flights/f9-20260407-starlink-17-35/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260407-starlink-17-35.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "SrfTD9fmz_8",
+      "baseline_n": 178,
+      "source_channel": "Launch Heaven"
     },
     {
       "id": "f9-20260402-starlink-10-58",
@@ -4232,8 +4325,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260402-starlink-10-58",
       "csv_url": "https://flightreplay.org/flights/f9-20260402-starlink-10-58/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260402-starlink-10-58.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "0nyQognc8TA",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260330-starlink-10-44",
@@ -4277,8 +4371,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260330-starlink-10-44",
       "csv_url": "https://flightreplay.org/flights/f9-20260330-starlink-10-44/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260330-starlink-10-44.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Fn6zLTaqwRE",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260330-transporter-16",
@@ -4322,8 +4417,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260330-transporter-16",
       "csv_url": "https://flightreplay.org/flights/f9-20260330-transporter-16/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260330-transporter-16.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "dreQumHRroA",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260326-starlink-17-17",
@@ -4367,8 +4463,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260326-starlink-17-17",
       "csv_url": "https://flightreplay.org/flights/f9-20260326-starlink-17-17/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260326-starlink-17-17.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "ynflw-treNE",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260322-starlink-10-62",
@@ -4412,8 +4509,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260322-starlink-10-62",
       "csv_url": "https://flightreplay.org/flights/f9-20260322-starlink-10-62/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260322-starlink-10-62.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "7A-lzyXEqa4",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260320-starlink-17-15",
@@ -4457,8 +4555,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260320-starlink-17-15",
       "csv_url": "https://flightreplay.org/flights/f9-20260320-starlink-17-15/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260320-starlink-17-15.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Teofs4m5-5I",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260319-starlink-10-33",
@@ -4502,8 +4601,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260319-starlink-10-33",
       "csv_url": "https://flightreplay.org/flights/f9-20260319-starlink-10-33/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260319-starlink-10-33.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "wGSb-7iAd9E",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260317-starlink-10-46",
@@ -4547,8 +4647,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260317-starlink-10-46",
       "csv_url": "https://flightreplay.org/flights/f9-20260317-starlink-10-46/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260317-starlink-10-46.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "cP0w5qFv2IU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260317-starlink-17-24",
@@ -4592,8 +4693,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260317-starlink-17-24",
       "csv_url": "https://flightreplay.org/flights/f9-20260317-starlink-17-24/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260317-starlink-17-24.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "PyxUnuG0nXo",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260314-starlink-10-48",
@@ -4637,8 +4739,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260314-starlink-10-48",
       "csv_url": "https://flightreplay.org/flights/f9-20260314-starlink-10-48/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260314-starlink-10-48.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "d_g_YYUhtLU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260313-starlink-17-31",
@@ -4682,8 +4785,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260313-starlink-17-31",
       "csv_url": "https://flightreplay.org/flights/f9-20260313-starlink-17-31/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260313-starlink-17-31.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "pyO1ea_pIZc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260310-echostar-25",
@@ -4728,7 +4832,8 @@
       "csv_url": "https://flightreplay.org/flights/f9-20260310-echostar-25/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260310-echostar-25.json",
       "youtube_video_id": "8lKK_twe7vE",
-      "baseline_n": 178
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260308-starlink-17-18",
@@ -4772,8 +4877,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260308-starlink-17-18",
       "csv_url": "https://flightreplay.org/flights/f9-20260308-starlink-17-18/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260308-starlink-17-18.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "pkGOc2mHYy8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260304-starlink-10-40",
@@ -4817,8 +4923,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260304-starlink-10-40",
       "csv_url": "https://flightreplay.org/flights/f9-20260304-starlink-10-40/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260304-starlink-10-40.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "d1z0QBD3_7o",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260302-starlink-10-41",
@@ -4862,8 +4969,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260302-starlink-10-41",
       "csv_url": "https://flightreplay.org/flights/f9-20260302-starlink-10-41/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260302-starlink-10-41.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Y3N5NMaoq0w",
+      "baseline_n": 178,
+      "source_channel": "Launch Heaven"
     },
     {
       "id": "f9-20260301-starlink-17-23",
@@ -4907,8 +5015,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260301-starlink-17-23",
       "csv_url": "https://flightreplay.org/flights/f9-20260301-starlink-17-23/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260301-starlink-17-23.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Kuiml6wF428",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260227-starlink-6-108",
@@ -4952,8 +5061,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260227-starlink-6-108",
       "csv_url": "https://flightreplay.org/flights/f9-20260227-starlink-6-108/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260227-starlink-6-108.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "xv19X0mmQRg",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260225-starlink-17-26",
@@ -4997,8 +5107,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260225-starlink-17-26",
       "csv_url": "https://flightreplay.org/flights/f9-20260225-starlink-17-26/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260225-starlink-17-26.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "J33msVC0hv0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260224-starlink-6-110",
@@ -5042,8 +5153,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260224-starlink-6-110",
       "csv_url": "https://flightreplay.org/flights/f9-20260224-starlink-6-110/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260224-starlink-6-110.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "hgEByF7cDQ0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260221-starlink-17-25",
@@ -5087,8 +5199,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260221-starlink-17-25",
       "csv_url": "https://flightreplay.org/flights/f9-20260221-starlink-17-25/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260221-starlink-17-25.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "ISsbI85skm4",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260216-starlink-6-103",
@@ -5132,8 +5245,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260216-starlink-6-103",
       "csv_url": "https://flightreplay.org/flights/f9-20260216-starlink-6-103/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260216-starlink-6-103.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Gq7VmS2S4o8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260213-crew-12",
@@ -5177,8 +5291,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260213-crew-12",
       "csv_url": "https://flightreplay.org/flights/f9-20260213-crew-12/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260213-crew-12.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "_7k_5zOWL54",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260211-starlink-17-34",
@@ -5222,8 +5337,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260211-starlink-17-34",
       "csv_url": "https://flightreplay.org/flights/f9-20260211-starlink-17-34/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260211-starlink-17-34.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "u9ijY00aiUo",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260207-starlink-17-33",
@@ -5267,8 +5383,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260207-starlink-17-33",
       "csv_url": "https://flightreplay.org/flights/f9-20260207-starlink-17-33/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260207-starlink-17-33.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "dnfjONmyGV4",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260202-starlink-17-32",
@@ -5312,8 +5429,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260202-starlink-17-32",
       "csv_url": "https://flightreplay.org/flights/f9-20260202-starlink-17-32/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260202-starlink-17-32.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "6DJfGUzVtLc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260130-starlink-6-101",
@@ -5357,8 +5475,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260130-starlink-6-101",
       "csv_url": "https://flightreplay.org/flights/f9-20260130-starlink-6-101/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260130-starlink-6-101.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "o-lY54XUxaw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260129-starlink-17-19",
@@ -5402,8 +5521,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260129-starlink-17-19",
       "csv_url": "https://flightreplay.org/flights/f9-20260129-starlink-17-19/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260129-starlink-17-19.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "hCsiEVy_v44",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260128-gps-iii-sv09",
@@ -5447,8 +5567,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260128-gps-iii-sv09",
       "csv_url": "https://flightreplay.org/flights/f9-20260128-gps-iii-sv09/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260128-gps-iii-sv09.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "AqoxVxXM1Io",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260125-starlink-17-20",
@@ -5492,8 +5613,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260125-starlink-17-20",
       "csv_url": "https://flightreplay.org/flights/f9-20260125-starlink-17-20/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260125-starlink-17-20.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "DQxbRFJ2ins",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260122-starlink-17-30",
@@ -5537,8 +5659,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260122-starlink-17-30",
       "csv_url": "https://flightreplay.org/flights/f9-20260122-starlink-17-30/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260122-starlink-17-30.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "_-1AZpYZ9s8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260118-starlink-6-100",
@@ -5582,8 +5705,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260118-starlink-6-100",
       "csv_url": "https://flightreplay.org/flights/f9-20260118-starlink-6-100/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260118-starlink-6-100.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "hx5Zw8HB7xE",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260117-nrol-105",
@@ -5627,8 +5751,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260117-nrol-105",
       "csv_url": "https://flightreplay.org/flights/f9-20260117-nrol-105/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260117-nrol-105.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "n49NOGyJlNQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260114-starlink-6-98",
@@ -5672,8 +5797,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260114-starlink-6-98",
       "csv_url": "https://flightreplay.org/flights/f9-20260114-starlink-6-98/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260114-starlink-6-98.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "IGbWElKVT-0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260112-starlink-6-97",
@@ -5717,8 +5843,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260112-starlink-6-97",
       "csv_url": "https://flightreplay.org/flights/f9-20260112-starlink-6-97/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260112-starlink-6-97.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "ffP8zY1lAsk",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260109-starlink-6-96",
@@ -5762,8 +5889,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260109-starlink-6-96",
       "csv_url": "https://flightreplay.org/flights/f9-20260109-starlink-6-96/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260109-starlink-6-96.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "NMvlhFFZoZc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260104-starlink-6-88",
@@ -5807,8 +5935,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260104-starlink-6-88",
       "csv_url": "https://flightreplay.org/flights/f9-20260104-starlink-6-88/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260104-starlink-6-88.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "S2KLYd-Ce3o",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20260103-csg-3",
@@ -5828,7 +5957,7 @@
       "verification_label": "Not Fully Assessed",
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
-      "profile_differences_low_conf": 1,
+      "profile_differences_low_conf": 0,
       "source_proof": false,
       "source_proof_score": null,
       "duration_s": 800,
@@ -5852,8 +5981,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20260103-csg-3",
       "csv_url": "https://flightreplay.org/flights/f9-20260103-csg-3/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20260103-csg-3.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Jl2UBK2Q7hc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251217-starlink-6-99",
@@ -5897,8 +6027,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251217-starlink-6-99",
       "csv_url": "https://flightreplay.org/flights/f9-20251217-starlink-6-99/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251217-starlink-6-99.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "6SGOvgqwzys",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251217-starlink-15-13",
@@ -5942,8 +6073,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251217-starlink-15-13",
       "csv_url": "https://flightreplay.org/flights/f9-20251217-starlink-15-13/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251217-starlink-15-13.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "n4MU_0ATGOw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251215-starlink-6-82",
@@ -5987,8 +6119,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251215-starlink-6-82",
       "csv_url": "https://flightreplay.org/flights/f9-20251215-starlink-6-82/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251215-starlink-6-82.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "56LU0zOelL0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251214-starlink-15-12",
@@ -6032,8 +6165,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251214-starlink-15-12",
       "csv_url": "https://flightreplay.org/flights/f9-20251214-starlink-15-12/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251214-starlink-15-12.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "cLpU4IDPvO8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251211-starlink-6-90",
@@ -6077,8 +6211,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251211-starlink-6-90",
       "csv_url": "https://flightreplay.org/flights/f9-20251211-starlink-6-90/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251211-starlink-6-90.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "IQlPxsDAoi0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251210-starlink-15-11",
@@ -6122,8 +6257,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251210-starlink-15-11",
       "csv_url": "https://flightreplay.org/flights/f9-20251210-starlink-15-11/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251210-starlink-15-11.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "y7m3YS5qJUY",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251209-nrol-77",
@@ -6167,8 +6303,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251209-nrol-77",
       "csv_url": "https://flightreplay.org/flights/f9-20251209-nrol-77/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251209-nrol-77.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "dj5_KkzJBvU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251208-starlink-6-92",
@@ -6212,8 +6349,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251208-starlink-6-92",
       "csv_url": "https://flightreplay.org/flights/f9-20251208-starlink-6-92/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251208-starlink-6-92.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "sOCnytxilOg",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251207-starlink-11-15",
@@ -6257,8 +6395,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251207-starlink-11-15",
       "csv_url": "https://flightreplay.org/flights/f9-20251207-starlink-11-15/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251207-starlink-11-15.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "heuGPaydIPQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251204-starlink-11-25",
@@ -6302,8 +6441,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251204-starlink-11-25",
       "csv_url": "https://flightreplay.org/flights/f9-20251204-starlink-11-25/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251204-starlink-11-25.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "H5ABuDe5jag",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251202-starlink-6-95",
@@ -6347,8 +6487,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251202-starlink-6-95",
       "csv_url": "https://flightreplay.org/flights/f9-20251202-starlink-6-95/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251202-starlink-6-95.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "7cLwR9F8pGY",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251202-starlink-15-10",
@@ -6392,8 +6533,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251202-starlink-15-10",
       "csv_url": "https://flightreplay.org/flights/f9-20251202-starlink-15-10/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251202-starlink-15-10.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "fyUNrzkq9nc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251201-starlink-6-86",
@@ -6437,8 +6579,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251201-starlink-6-86",
       "csv_url": "https://flightreplay.org/flights/f9-20251201-starlink-6-86/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251201-starlink-6-86.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "GU_QjtGn8b8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251123-starlink-11-30",
@@ -6482,8 +6625,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251123-starlink-11-30",
       "csv_url": "https://flightreplay.org/flights/f9-20251123-starlink-11-30/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251123-starlink-11-30.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "0JSoNA5JU4Y",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251122-starlink-6-79",
@@ -6527,8 +6671,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251122-starlink-6-79",
       "csv_url": "https://flightreplay.org/flights/f9-20251122-starlink-6-79/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251122-starlink-6-79.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "maR-HKzNDUc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251121-starlink-6-78",
@@ -6572,8 +6717,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251121-starlink-6-78",
       "csv_url": "https://flightreplay.org/flights/f9-20251121-starlink-6-78/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251121-starlink-6-78.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "3jJvb8Ighv8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251119-starlink-6-94",
@@ -6617,8 +6763,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251119-starlink-6-94",
       "csv_url": "https://flightreplay.org/flights/f9-20251119-starlink-6-94/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251119-starlink-6-94.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "AqHZbkjXorQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251115-starlink-6-89",
@@ -6662,8 +6809,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251115-starlink-6-89",
       "csv_url": "https://flightreplay.org/flights/f9-20251115-starlink-6-89/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251115-starlink-6-89.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "CmSXEHm4lok",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251115-starlink-6-85",
@@ -6707,8 +6855,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251115-starlink-6-85",
       "csv_url": "https://flightreplay.org/flights/f9-20251115-starlink-6-85/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251115-starlink-6-85.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "iWRxgMu98Zo",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251111-starlink-6-87",
@@ -6752,8 +6901,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251111-starlink-6-87",
       "csv_url": "https://flightreplay.org/flights/f9-20251111-starlink-6-87/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251111-starlink-6-87.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "hnlfq3QrHbs",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251109-starlink-10-51",
@@ -6797,8 +6947,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251109-starlink-10-51",
       "csv_url": "https://flightreplay.org/flights/f9-20251109-starlink-10-51/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251109-starlink-10-51.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "SHLOHdKHZZQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251106-starlink-6-81",
@@ -6842,8 +6993,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251106-starlink-6-81",
       "csv_url": "https://flightreplay.org/flights/f9-20251106-starlink-6-81/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251106-starlink-6-81.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "0gcYwUtA1Ks",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251106-starlink-11-14",
@@ -6887,8 +7039,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251106-starlink-11-14",
       "csv_url": "https://flightreplay.org/flights/f9-20251106-starlink-11-14/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251106-starlink-11-14.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "YNzP5QUExt8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251031-starlink-11-23",
@@ -6932,8 +7085,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251031-starlink-11-23",
       "csv_url": "https://flightreplay.org/flights/f9-20251031-starlink-11-23/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251031-starlink-11-23.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "UYFn2J-eA70",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251028-starlink-11-21",
@@ -6977,8 +7131,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251028-starlink-11-21",
       "csv_url": "https://flightreplay.org/flights/f9-20251028-starlink-11-21/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251028-starlink-11-21.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "OUMuvK2Uj1E",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251026-starlink-10-21",
@@ -7022,8 +7177,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251026-starlink-10-21",
       "csv_url": "https://flightreplay.org/flights/f9-20251026-starlink-10-21/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251026-starlink-10-21.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "I2KYSQmPQdM",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251025-starlink-11-12",
@@ -7067,8 +7223,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251025-starlink-11-12",
       "csv_url": "https://flightreplay.org/flights/f9-20251025-starlink-11-12/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251025-starlink-11-12.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "9teOiWp47m8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251022-starlink-11-5",
@@ -7112,8 +7269,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251022-starlink-11-5",
       "csv_url": "https://flightreplay.org/flights/f9-20251022-starlink-11-5/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251022-starlink-11-5.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "w82AewYE2LU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251019-starlink-11-19",
@@ -7157,8 +7315,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251019-starlink-11-19",
       "csv_url": "https://flightreplay.org/flights/f9-20251019-starlink-11-19/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251019-starlink-11-19.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "L1S56D-9srA",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251019-starlink-10-17",
@@ -7202,8 +7361,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251019-starlink-10-17",
       "csv_url": "https://flightreplay.org/flights/f9-20251019-starlink-10-17/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251019-starlink-10-17.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "f8C_5Gv57PQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251016-starlink-10-52",
@@ -7247,8 +7407,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251016-starlink-10-52",
       "csv_url": "https://flightreplay.org/flights/f9-20251016-starlink-10-52/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251016-starlink-10-52.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "3kKnuu-204k",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251015-sda-tranche-1-transport-layer-c",
@@ -7292,8 +7453,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251015-sda-tranche-1-transport-layer-c",
       "csv_url": "https://flightreplay.org/flights/f9-20251015-sda-tranche-1-transport-layer-c/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251015-sda-tranche-1-transport-layer-c.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "IkEeUdH4pMM",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251014-amazon-leo",
@@ -7337,8 +7499,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251014-amazon-leo",
       "csv_url": "https://flightreplay.org/flights/f9-20251014-amazon-leo/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251014-amazon-leo.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "eMBGvwjWreA",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251008-starlink-11-17",
@@ -7382,8 +7545,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251008-starlink-11-17",
       "csv_url": "https://flightreplay.org/flights/f9-20251008-starlink-11-17/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251008-starlink-11-17.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "UPa84DmvCD4",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251007-starlink-10-59",
@@ -7427,8 +7591,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251007-starlink-10-59",
       "csv_url": "https://flightreplay.org/flights/f9-20251007-starlink-10-59/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251007-starlink-10-59.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "uvZgu3BW7So",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20251003-starlink-11-39",
@@ -7472,8 +7637,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20251003-starlink-11-39",
       "csv_url": "https://flightreplay.org/flights/f9-20251003-starlink-11-39/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20251003-starlink-11-39.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "6pulR3j4JiA",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250929-starlink-11-20",
@@ -7517,8 +7683,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250929-starlink-11-20",
       "csv_url": "https://flightreplay.org/flights/f9-20250929-starlink-11-20/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250929-starlink-11-20.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "UW0NSTZdokY",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250926-starlink-17-11",
@@ -7562,8 +7729,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250926-starlink-17-11",
       "csv_url": "https://flightreplay.org/flights/f9-20250926-starlink-17-11/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250926-starlink-17-11.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "BGTNTKNl9ac",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250925-starlink-10-15",
@@ -7607,8 +7775,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250925-starlink-10-15",
       "csv_url": "https://flightreplay.org/flights/f9-20250925-starlink-10-15/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250925-starlink-10-15.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "UGUeE68DOVs",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250922-nrol-48",
@@ -7652,8 +7821,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250922-nrol-48",
       "csv_url": "https://flightreplay.org/flights/f9-20250922-nrol-48/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250922-nrol-48.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "RTeRi7EZsu0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250921-starlink-10-27",
@@ -7697,8 +7867,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250921-starlink-10-27",
       "csv_url": "https://flightreplay.org/flights/f9-20250921-starlink-10-27/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250921-starlink-10-27.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "26ZpXctU7oQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250919-starlink-17-12",
@@ -7742,8 +7913,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250919-starlink-17-12",
       "csv_url": "https://flightreplay.org/flights/f9-20250919-starlink-17-12/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250919-starlink-17-12.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "V2_dHbePULM",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250918-starlink-10-61",
@@ -7787,8 +7959,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250918-starlink-10-61",
       "csv_url": "https://flightreplay.org/flights/f9-20250918-starlink-10-61/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250918-starlink-10-61.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "9_Ln7S9V-SE",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250913-starlink-17-10",
@@ -7832,8 +8005,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250913-starlink-17-10",
       "csv_url": "https://flightreplay.org/flights/f9-20250913-starlink-17-10/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250913-starlink-17-10.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "rUVTFjslnlc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250910-sda-tranche-1-transport-layer-b",
@@ -7877,8 +8051,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250910-sda-tranche-1-transport-layer-b",
       "csv_url": "https://flightreplay.org/flights/f9-20250910-sda-tranche-1-transport-layer-b/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250910-sda-tranche-1-transport-layer-b.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "_i3mvsEWQE8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250906-starlink-17-9",
@@ -7922,8 +8097,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250906-starlink-17-9",
       "csv_url": "https://flightreplay.org/flights/f9-20250906-starlink-17-9/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250906-starlink-17-9.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "1mWeFHJlL2A",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250905-starlink-10-57",
@@ -7967,8 +8143,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250905-starlink-10-57",
       "csv_url": "https://flightreplay.org/flights/f9-20250905-starlink-10-57/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250905-starlink-10-57.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "MG8F7bIeEBQ",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250903-starlink-10-22",
@@ -8012,8 +8189,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250903-starlink-10-22",
       "csv_url": "https://flightreplay.org/flights/f9-20250903-starlink-10-22/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250903-starlink-10-22.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "W2_TfIaDekg",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250903-starlink-17-8",
@@ -8057,8 +8235,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250903-starlink-17-8",
       "csv_url": "https://flightreplay.org/flights/f9-20250903-starlink-17-8/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250903-starlink-17-8.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "b6E4BsVTtCw",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250731-starlink-13-4",
@@ -8102,8 +8281,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250731-starlink-13-4",
       "csv_url": "https://flightreplay.org/flights/f9-20250731-starlink-13-4/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250731-starlink-13-4.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Y1WAe3Dv5vE",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250727-starlink-17-2",
@@ -8147,8 +8327,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250727-starlink-17-2",
       "csv_url": "https://flightreplay.org/flights/f9-20250727-starlink-17-2/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250727-starlink-17-2.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "lyXPnGK_zk8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250713-dror-1",
@@ -8192,8 +8373,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250713-dror-1",
       "csv_url": "https://flightreplay.org/flights/f9-20250713-dror-1/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250713-dror-1.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "A_2-Ai_36Cs",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250702-starlink-10-25",
@@ -8237,8 +8419,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250702-starlink-10-25",
       "csv_url": "https://flightreplay.org/flights/f9-20250702-starlink-10-25/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250702-starlink-10-25.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "Rz152SnpMHU",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250701-mtg-s1",
@@ -8282,8 +8465,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250701-mtg-s1",
       "csv_url": "https://flightreplay.org/flights/f9-20250701-mtg-s1/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250701-mtg-s1.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "MUims7kDjGg",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250628-starlink-10-34",
@@ -8327,8 +8511,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250628-starlink-10-34",
       "csv_url": "https://flightreplay.org/flights/f9-20250628-starlink-10-34/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250628-starlink-10-34.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "6vvWnioWIXc",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250625-starlink-10-16",
@@ -8372,8 +8557,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250625-starlink-10-16",
       "csv_url": "https://flightreplay.org/flights/f9-20250625-starlink-10-16/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250625-starlink-10-16.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "vNZlEP_hQO0",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     },
     {
       "id": "f9-20250618-starlink-10-18",
@@ -8417,8 +8603,9 @@
       "viewer_url": "https://flightreplay.org/?flight=f9-20250618-starlink-10-18",
       "csv_url": "https://flightreplay.org/flights/f9-20250618-starlink-10-18/telemetry.csv",
       "json_url": "https://flightreplay.org/data/f9-20250618-starlink-10-18.json",
-      "youtube_video_id": null,
-      "baseline_n": 178
+      "youtube_video_id": "ewZIxPP4eF8",
+      "baseline_n": 178,
+      "source_channel": "SPACE AFFAIRS"
     }
   ],
   "verification_rule": "No flight is marked verified until multi-flight baseline checks (N>=5) and independent frame checks are both complete. Anomaly flags require N>=5 baseline flights; source-proofed scores are reported separately."

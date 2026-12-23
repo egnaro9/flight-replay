@@ -422,7 +422,7 @@ def test_baseline_is_not_called_past_flights():
 
 # L3: the README lock is pinned a second time -------------------------------------------------------
 
-LOCK_SHA256 = "0f10abc6f2325b31cf484397a520577d022fe5ef6f614713d0e29c9720aa6af3"
+LOCK_SHA256 = "1615dfe2d685c6899965686bd42f4b25f21641800b8ce0c53f86dea60006e55c"
 
 
 def test_readme_lock_is_pinned():

@@ -117,7 +117,7 @@ export function eventInfo(ev, ins) {
   let tag;
   if (ins && typeof ins.tag === 'string') tag = ins.tag;
   else if (!isNum(ev.t)) tag = 'withheld';
-  else if (ev.bound == null) tag = (ev.key === 'max_q' || ev.key === 'peak_g') ? 'derived' : 'detected (+/-3 s)';
+  else if (ev.bound == null) tag = (ev.key === 'max_q' || ev.key === 'peak_g') ? 'derived' : 'detected';
   else if (ev.bound === 'lower') tag = 'lower bound';
   else tag = 'withheld';
   const reason = ins && ins.reason ? String(ins.reason) : '';
@@ -127,7 +127,10 @@ export function eventInfo(ev, ins) {
     lines.push('time withheld');
     lines.push('withheld: ' + (reason || 'no reason recorded'));
   } else {
-    lines.push(fmtT(t));
+    // T-12, F-45: show this flight's own event time uncertainty (stored per event in the flight JSON)
+    const hasU = Object.prototype.hasOwnProperty.call(ev, 'time_uncertainty_s');
+    const uTxt = hasU && isNum(ev.time_uncertainty_s) ? ' (+/-' + ev.time_uncertainty_s + ' s)' : '';
+    lines.push(fmtT(t) + uTxt);
     const vt = valueText(key, ev.value);
     if (tag === 'lower bound') {
       lines.push(vt ? ('lower bound: at least ' + vt) : ('lower bound at ' + fmtT(t) + ' (value not captured)'));
@@ -135,7 +138,7 @@ export function eventInfo(ev, ins) {
     } else if (tag === 'derived') {
       lines.push(vt ? 'derived (standard atmosphere, no wind): ' + vt : 'derived');
     } else if (tag && tag.indexOf('detected') === 0) {
-      lines.push(vt ? 'detected (+/-3 s): ' + vt : 'detected (+/-3 s)');
+      lines.push(vt ? 'detected: ' + vt : 'detected');
     } else {
       lines.push('tag: ' + tag);
     }
