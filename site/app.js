@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
-import { Globe } from './globe.js?v=20261222h';
-import { initSkyUi } from './sim_sky_ui.js?v=20261222h';
-import { Charts } from './charts.js?v=20261222h';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261222h';
-import { eventInfo } from './readout.js?v=20261222h';
-import { SimHud } from './sim_hud.js?v=20261222h';
-import { V10Hud } from './sim_v10_hud.js?v=20261222h';
-import { SimAudio } from './sim_audio.js?v=20261222h';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261222h';
-import { TlmPanel } from './tlm_panel.js?v=20261222h';
-import { SimOverlay } from './sim_overlay.js?v=20261222h';
-import { initProof } from './proof.js?v=20261222h';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261222h';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261222h';
+import { Globe } from './globe.js?v=20261223a';
+import { initSkyUi } from './sim_sky_ui.js?v=20261223a';
+import { Charts } from './charts.js?v=20261223a';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261223a';
+import { eventInfo } from './readout.js?v=20261223a';
+import { SimHud } from './sim_hud.js?v=20261223a';
+import { V10Hud } from './sim_v10_hud.js?v=20261223a';
+import { SimAudio } from './sim_audio.js?v=20261223a';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261223a';
+import { TlmPanel } from './tlm_panel.js?v=20261223a';
+import { SimOverlay } from './sim_overlay.js?v=20261223a';
+import { initProof } from './proof.js?v=20261223a';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261223a';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261223a';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -178,16 +178,25 @@ function buildFlight(raw, entry) {
       ev.short = SHORT[ev.key] || ev.title.slice(0, 10);
       if (ev.key === 'apogee' && ev.vid) {
         const isBound = ev.bound === 'lower';
-        if (ev.vid === 'booster') ev.short = isBound ? 'B PEAK ALT' : 'B APOGEE';
+        if (ev.vid === 'booster') ev.short = isBound ? 'B LAST ALT' : 'B APOGEE';
         else if (ev.vid === 'ship') ev.short = isBound ? 'LAST ALT READ' : 'SHIP APOGEE';
-        else if (ev.vid === 'stage1') ev.short = isBound ? 'S1 PEAK ALT' : 'S1 APOGEE';
-        else if (ev.vid === 'stage2') ev.short = isBound ? 'S2 PEAK ALT' : 'S2 APOGEE';
+        else if (ev.vid === 'stage1') ev.short = isBound ? 'S1 LAST ALT' : 'S1 APOGEE';
+        else if (ev.vid === 'stage2') ev.short = isBound ? 'S2 LAST ALT' : 'S2 APOGEE';
+        if (isBound) {
+          ev.label = ev.label.replace(/^Apogee/i, 'Last altitude read (>=)');
+          ev.title = ev.label.toUpperCase();
+        }
       }
       if (ev.key === 'peak_speed' && ev.vid) {
-        if (ev.vid === 'booster') ev.short = 'B V MAX';
-        else if (ev.vid === 'ship') ev.short = 'SHIP V MAX';
-        else if (ev.vid === 'stage1') ev.short = 'S1 V MAX';
-        else if (ev.vid === 'stage2') ev.short = 'S2 V MAX';
+        const isBound = ev.bound === 'lower';
+        if (ev.vid === 'booster') ev.short = isBound ? 'B >= V MAX' : 'B V MAX';
+        else if (ev.vid === 'ship') ev.short = isBound ? 'SHIP >= V MAX' : 'SHIP V MAX';
+        else if (ev.vid === 'stage1') ev.short = isBound ? 'S1 >= V MAX' : 'S1 V MAX';
+        else if (ev.vid === 'stage2') ev.short = isBound ? 'S2 >= V MAX' : 'S2 V MAX';
+        if (isBound) {
+          ev.label = ev.label.replace(/^Peak speed/i, 'Max read speed (>=)');
+          ev.title = ev.label.toUpperCase();
+        }
       }
       if (family === 'saturnv') {
         if (ev.key === 'las_sep') { ev.short = 'LES JETTISON'; ev.title = 'LES TOWER JETTISON'; }
@@ -841,13 +850,14 @@ function buildCitation(F) {
   const title = F ? F.title : 'Flight Replay';
   const url = 'https://flightreplay.org/?flight=' + encodeURIComponent(id);
   const year = 2026;
-  const plain = 'Hill, E. (' + year + '). Flight Replay v1.1: ' + title + ' [Public Webcast Telemetry]. ' + url;
+  const accessed = new Date().toISOString().slice(0, 10);
+  const plain = 'Hill, E. (' + year + '). Flight Replay v1.2: ' + title + ' [Public Launch Telemetry, CC-BY-4.0]. ' + url + ' (Accessed ' + accessed + ').';
   const bib = '@misc{flightreplay_' + id.replace(/[^a-zA-Z0-9_]/g, '_') + ',\n' +
     '  author = {Hill, Erik},\n' +
-    '  title = {Flight Replay v1.1: ' + title.replace(/[{}]/g, '') + '},\n' +
+    '  title = {Flight Replay v1.2: ' + title.replace(/[{}]/g, '') + '},\n' +
     '  year = {' + year + '},\n' +
     '  howpublished = {\\url{' + url + '}},\n' +
-    '  note = {Reads public webcast overlays; not SpaceX data; trajectory credits: shahar603 and GCAT}\n' +
+    '  note = {Accessed ' + accessed + '; telemetry data CC-BY-4.0, code MIT. Inspired by shahar603 SpaceXtract and Telemetry-Data; independently extracted from public launch webcasts and NASA flight reports; launch UTC timestamps by Jonathan McDowell, GCAT (CC-BY-4.0). Not affiliated with any launch provider.}\n' +
     '}';
   return plain + '\n\n' + bib;
 }
@@ -1810,7 +1820,8 @@ function bindCsvDrop() {
 function activeVehicle() {
   const F = S.flight;
   const hasPos = (v) => v && v.sample('lat', S.t) != null;
-  if (S.follow && hasPos(F.byId[S.follow])) return F.byId[S.follow];
+  // T-03: When the user explicitly selects a vehicle, keep it active even after its telemetry ends so NAVBALL/caption blank instead of showing the other vehicle's data.
+  if (S.follow && F.byId[S.follow]) return F.byId[S.follow];
   if (F.upper && S.t >= F.stagingT && hasPos(F.upper)) return F.upper;
   if (hasPos(F.first)) return F.first;
   if (hasPos(F.upper)) return F.upper;
@@ -2185,7 +2196,7 @@ function initResetPanelsButton() {
   window.__fr.refreshResetButton = refresh;
 }
 
-window.__fr = {
+window.__fr = { setFollow,
   lastShareUrl: null,
   lastCitation: null,
   lastSnapshotDataUrl: null,
@@ -2324,7 +2335,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20261222h').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20261223a').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));

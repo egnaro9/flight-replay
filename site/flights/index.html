@@ -977,6 +977,21 @@ dl.cols dd { margin: 0; }
   .search-input { min-height: 42px; font-size: 14px; }
   .brand, .card h3 a { min-height: 36px; display: inline-flex; align-items: center; }
 }
+
+@media (max-width: 640px) {
+  .table-wrap { overflow-x: visible; }
+  table, thead, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tbody tr { border: 1px solid rgba(150,185,255,0.18); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; background: rgba(15,23,42,0.55); }
+  tbody td { border: 0; padding: 3px 0; font-size: 12px; white-space: normal; word-break: break-word; }
+  tbody td:nth-child(1) { font-weight: 700; color: #e6eefb; font-size: 13px; }
+  tbody td:nth-child(2)::before { content: "Time: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(3)::before { content: "Value: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(4)::before { content: "Tag: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(5)::before { content: "Notes: "; color: #8fa0bc; font-weight: 600; }
+}
+.badge[data-def] { cursor: pointer; }
+.def-pop { margin-top: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(84,199,255,0.4); background: rgba(10,16,29,0.92); color: #d8e6fb; font-size: 12px; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -1028,14 +1043,21 @@ dl.cols dd { margin: 0; }
       </div>
       <div class="filter-row" role="group" aria-label="Filter by verification status">
         <span class="filter-lbl">Status</span><button type="button" class="fpill on" data-filter="status" data-val="all" aria-pressed="true">All</button><button type="button" class="fpill" data-filter="status" data-val="not_fully_assessed" aria-pressed="false">Not Fully Assessed</button><button type="button" class="fpill" data-filter="status" data-val="flagged" aria-pressed="false">Flagged</button>
+        <span class="filter-lbl" style="margin-left:10px">Sort</span>
+        <select id="cat-sort" aria-label="Sort flights" style="background:rgba(15,23,42,.9);color:#e6eefb;border:1px solid rgba(150,185,255,.25);border-radius:6px;padding:4px 8px;font-size:12px">
+          <option value="date_desc">Date: newest first</option>
+          <option value="date_asc">Date: oldest first</option>
+          <option value="proof">Source-Proofed first</option>
+          <option value="name">Name A-Z</option>
+        </select>
       </div>
-      <p class="status-legend"><strong>Status guide:</strong> <strong>Not Fully Assessed</strong> = fewer than 5 baseline flights (including single-flight families) or overlay gaps prevented full baseline assessment; <strong>Flagged</strong> = automated data-quality or trajectory baseline deviation detected against a 5+ flight baseline (not a mission failure). <strong>Source-Proofed</strong> = cropped webcast HUD frames spot-checked against extracted JSON.</p>
+      <p class="status-legend"><strong>Status guide:</strong> To be <strong>Fully Assessed</strong>, a flight must have at least 5 comparable baseline flights in its vehicle family and clean overlay coverage through ascent (0 of 187 currently pass all criteria; 8 have cropped-frame <strong>Source Proof</strong> checks). <strong>Not Fully Assessed</strong> = fewer than 5 baseline flights or overlay gaps prevented full baseline assessment; <strong>Flagged</strong> = automated data-quality or trajectory baseline deviation detected against a 5+ flight baseline (not a mission failure).</p>
     </div>
   </section>
 
   <section class="cards" id="catalog-cards" aria-label="Flights">
 <article class="card" data-id="ss16" data-vehicle="starship" data-site="Starbase" data-year="2026" data-status="not_fully_assessed" data-search="ss16 starship flight 16 (dec 21 2026 utc) starship starbase pad, texas starbase 2026-12-21 2026 not fully assessed">
-  <div class="kicker"><span class="badge starship">STARSHIP</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (18/19)</span></div>
+  <div class="kicker"><span class="badge starship">STARSHIP</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (25/27)</span></div>
   <h3><a href="/flights/ss16/">Starship Flight 16 (Dec 21 2026 UTC)</a></h3>
   <div class="meta">Starbase Pad, Texas | T+00:00:00 to T+00:10:06</div>
   <div class="kv">
@@ -1043,7 +1065,7 @@ dl.cols dd { margin: 0; }
     <div><span>SECO</span>26,506 km/h (T+00:08:07)</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=ss16&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=ss16&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=ss16&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/ss16/">Report</a>
     <a class="btn dl" href="/flights/ss16/telemetry.csv" download="ss16-telemetry.csv">CSV</a>
@@ -1051,7 +1073,7 @@ dl.cols dd { margin: 0; }
   </div>
 </article>
 <article class="card" data-id="ss15" data-vehicle="starship" data-site="Starbase" data-year="2026" data-status="not_fully_assessed" data-search="ss15 starship flight 15 (nov 13 2026 utc) starship starbase pad, texas starbase 2026-11-13 2026 not fully assessed">
-  <div class="kicker"><span class="badge starship">STARSHIP</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (19/19)</span></div>
+  <div class="kicker"><span class="badge starship">STARSHIP</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (27/27)</span></div>
   <h3><a href="/flights/ss15/">Starship Flight 15 (Nov 13 2026 UTC)</a></h3>
   <div class="meta">Starbase Pad, Texas | T+00:00:00 to T+00:11:05</div>
   <div class="kv">
@@ -1059,7 +1081,7 @@ dl.cols dd { margin: 0; }
     <div><span>SECO</span>26,508 km/h (T+00:08:11)</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=ss15&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=ss15&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=ss15&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/ss15/">Report</a>
     <a class="btn dl" href="/flights/ss15/telemetry.csv" download="ss15-telemetry.csv">CSV</a>
@@ -1075,7 +1097,7 @@ dl.cols dd { margin: 0; }
     <div><span>SECO</span>26,503 km/h (T+00:08:26)</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=ss14&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=ss14&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=ss14&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/ss14/">Report</a>
     <a class="btn dl" href="/flights/ss14/telemetry.csv" download="ss14-telemetry.csv">CSV</a>
@@ -1091,7 +1113,7 @@ dl.cols dd { margin: 0; }
     <div><span>SECO</span>26,502 km/h (T+00:08:08)</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=ss13&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=ss13&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=ss13&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/ss13/">Report</a>
     <a class="btn dl" href="/flights/ss13/telemetry.csv" download="ss13-telemetry.csv">CSV</a>
@@ -1099,15 +1121,14 @@ dl.cols dd { margin: 0; }
   </div>
 </article>
 <article class="card" data-id="f9b" data-vehicle="falcon" data-site="Vandenberg" data-year="2026" data-status="not_fully_assessed" data-search="f9b falcon 9 starlink 15-18 (oct 31 2026 utc) falcon 9 slc-4e, vandenberg vandenberg 2026-10-31 2026 not fully assessed">
-  <div class="kicker"><span class="badge ">FALCON 9</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (18/18)</span></div>
+  <div class="kicker"><span class="badge ">FALCON 9</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (32/32)</span></div>
   <h3><a href="/flights/f9b/">Falcon 9 Starlink 15-18 (Oct 31 2026 UTC)</a></h3>
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:50</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9b&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9b&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9b&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9b/">Report</a>
     <a class="btn dl" href="/flights/f9b/telemetry.csv" download="f9b-telemetry.csv">CSV</a>
@@ -1120,10 +1141,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:07:48</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=nrol&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=nrol&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=nrol&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/nrol/">Report</a>
     <a class="btn dl" href="/flights/nrol/telemetry.csv" download="nrol-telemetry.csv">CSV</a>
@@ -1136,10 +1156,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:31</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9a&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9a&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9a&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9a/">Report</a>
     <a class="btn dl" href="/flights/f9a/telemetry.csv" download="f9a-telemetry.csv">CSV</a>
@@ -1147,15 +1166,14 @@ dl.cols dd { margin: 0; }
   </div>
 </article>
 <article class="card" data-id="ng25" data-vehicle="falcon" data-site="Cape Canaveral" data-year="2026" data-status="not_fully_assessed" data-search="ng25 falcon 9 ng-25 (nov 29 2026 utc) falcon 9 slc-40, cape canaveral cape canaveral 2026-11-29 2026 not fully assessed">
-  <div class="kicker"><span class="badge ">FALCON 9</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-withheld">Source-Proofed (12/18)</span></div>
+  <div class="kicker"><span class="badge ">FALCON 9</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-withheld">Source-Proofed (24/32)</span></div>
   <h3><a href="/flights/ng25/">Falcon 9 NG-25 (Nov 29 2026 UTC)</a></h3>
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:45</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=ng25&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=ng25&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=ng25&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/ng25/">Report</a>
     <a class="btn dl" href="/flights/ng25/telemetry.csv" download="ng25-telemetry.csv">CSV</a>
@@ -1168,10 +1186,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:39</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=u432&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=u432&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=u432&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/u432/">Report</a>
     <a class="btn dl" href="/flights/u432/telemetry.csv" download="u432-telemetry.csv">CSV</a>
@@ -1184,10 +1201,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:43</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:06)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=old23&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=old23&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=old23&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/old23/">Report</a>
     <a class="btn dl" href="/flights/old23/telemetry.csv" download="old23-telemetry.csv">CSV</a>
@@ -1195,7 +1211,7 @@ dl.cols dd { margin: 0; }
   </div>
 </article>
 <article class="card" data-id="rl_electron_n101" data-vehicle="electron" data-site="Mahia Peninsula" data-year="2026" data-status="not_fully_assessed" data-search="rl_electron_n101 rocket lab electron night owls never sleep (nov 27 2026 utc) electron lc-1b, mahia peninsula, nz mahia peninsula 2026-11-27 2026 not fully assessed">
-  <div class="kicker"><span class="badge ">ELECTRON</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (13/14)</span></div>
+  <div class="kicker"><span class="badge ">ELECTRON</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (17/18)</span></div>
   <h3><a href="/flights/rl_electron_n101/">Rocket Lab Electron Night Owls Never Sleep (Nov 27 2026 UTC)</a></h3>
   <div class="meta">LC-1B, Mahia Peninsula, NZ | T+00:00:00 to T+00:09:30</div>
   <div class="kv">
@@ -1203,7 +1219,7 @@ dl.cols dd { margin: 0; }
     <div><span>SECO</span>26,991 km/h (T+00:09:00)</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=rl_electron_n101&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=rl_electron_n101&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=rl_electron_n101&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/rl_electron_n101/">Report</a>
     <a class="btn dl" href="/flights/rl_electron_n101/telemetry.csv" download="rl_electron_n101-telemetry.csv">CSV</a>
@@ -1211,7 +1227,7 @@ dl.cols dd { margin: 0; }
   </div>
 </article>
 <article class="card" data-id="bo_newglenn_ng2" data-vehicle="newglenn" data-site="Cape Canaveral" data-year="2025" data-status="not_fully_assessed" data-search="bo_newglenn_ng2 blue origin new glenn ng-2 escapade (nov 13 2025 utc) new glenn lc-36, cape canaveral sfs, fl cape canaveral 2025-11-13 2025 not fully assessed">
-  <div class="kicker"><span class="badge ">NEW GLENN</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (26/28)</span></div>
+  <div class="kicker"><span class="badge ">NEW GLENN</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (34/36)</span></div>
   <h3><a href="/flights/bo_newglenn_ng2/">Blue Origin New Glenn NG-2 ESCAPADE (Nov 13 2025 UTC)</a></h3>
   <div class="meta">LC-36, Cape Canaveral SFS, FL | T+00:00:00 to T+00:17:33</div>
   <div class="kv">
@@ -1219,7 +1235,7 @@ dl.cols dd { margin: 0; }
     <div><span>SECO</span>26,825 km/h (T+00:13:01)</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=bo_newglenn_ng2&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=bo_newglenn_ng2&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=bo_newglenn_ng2&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/bo_newglenn_ng2/">Report</a>
     <a class="btn dl" href="/flights/bo_newglenn_ng2/telemetry.csv" download="bo_newglenn_ng2-telemetry.csv">CSV</a>
@@ -1227,15 +1243,14 @@ dl.cols dd { margin: 0; }
   </div>
 </article>
 <article class="card" data-id="ss12" data-vehicle="starship" data-site="Starbase" data-year="2026" data-status="not_fully_assessed" data-search="ss12 starship flight 12 (may 22 2026 utc) starship starbase pad, texas starbase 2026-05-22 2026 not fully assessed">
-  <div class="kicker"><span class="badge starship">STARSHIP</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (20/20)</span></div>
+  <div class="kicker"><span class="badge starship">STARSHIP</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (30/30)</span></div>
   <h3><a href="/flights/ss12/">Starship Flight 12 (May 22 2026 UTC)</a></h3>
   <div class="meta">Starbase Pad, Texas | T+00:00:00 to T+01:06:12</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>29 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=ss12&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=ss12&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=ss12&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/ss12/">Report</a>
     <a class="btn dl" href="/flights/ss12/telemetry.csv" download="ss12-telemetry.csv">CSV</a>
@@ -1248,10 +1263,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">Starbase Pad, Texas | T+00:00:00 to T+00:40:11</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>25 kPa (T+00:01:05)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=ss11&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=ss11&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=ss11&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/ss11/">Report</a>
     <a class="btn dl" href="/flights/ss11/telemetry.csv" download="ss11-telemetry.csv">CSV</a>
@@ -1264,10 +1278,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:32</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261217-ussf-491&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261217-ussf-491&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261217-ussf-491&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261217-ussf-491/">Report</a>
     <a class="btn dl" href="/flights/f9-20261217-ussf-491/telemetry.csv" download="f9-20261217-ussf-491-telemetry.csv">CSV</a>
@@ -1280,10 +1293,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:29</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261214-ussf-321&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261214-ussf-321&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261214-ussf-321&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261214-ussf-321/">Report</a>
     <a class="btn dl" href="/flights/f9-20261214-ussf-321/telemetry.csv" download="f9-20261214-ussf-321-telemetry.csv">CSV</a>
@@ -1296,10 +1308,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:01</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261211-nrol-53&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261211-nrol-53&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261211-nrol-53&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261211-nrol-53/">Report</a>
     <a class="btn dl" href="/flights/f9-20261211-nrol-53/telemetry.csv" download="f9-20261211-nrol-53-telemetry.csv">CSV</a>
@@ -1312,10 +1323,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+01:31:43</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261207-oneweb-21&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261207-oneweb-21&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261207-oneweb-21&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261207-oneweb-21/">Report</a>
     <a class="btn dl" href="/flights/f9-20261207-oneweb-21/telemetry.csv" download="f9-20261207-oneweb-21-telemetry.csv">CSV</a>
@@ -1328,10 +1338,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:41</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261205-nrol-132&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261205-nrol-132&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261205-nrol-132&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261205-nrol-132/">Report</a>
     <a class="btn dl" href="/flights/f9-20261205-nrol-132/telemetry.csv" download="f9-20261205-nrol-132-telemetry.csv">CSV</a>
@@ -1344,10 +1353,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+02:01:35</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261204-chorus&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261204-chorus&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261204-chorus&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261204-chorus/">Report</a>
     <a class="btn dl" href="/flights/f9-20261204-chorus/telemetry.csv" download="f9-20261204-chorus-telemetry.csv">CSV</a>
@@ -1360,10 +1368,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:33</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261130-ussf-380&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261130-ussf-380&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261130-ussf-380&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261130-ussf-380/">Report</a>
     <a class="btn dl" href="/flights/f9-20261130-ussf-380/telemetry.csv" download="f9-20261130-ussf-380-telemetry.csv">CSV</a>
@@ -1376,10 +1383,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:31</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261124-ussf-266&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261124-ussf-266&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261124-ussf-266&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261124-ussf-266/">Report</a>
     <a class="btn dl" href="/flights/f9-20261124-ussf-266/telemetry.csv" download="f9-20261124-ussf-266-telemetry.csv">CSV</a>
@@ -1392,10 +1398,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:26</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261121-ussf-317&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261121-ussf-317&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261121-ussf-317&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261121-ussf-317/">Report</a>
     <a class="btn dl" href="/flights/f9-20261121-ussf-317/telemetry.csv" download="f9-20261121-ussf-317-telemetry.csv">CSV</a>
@@ -1408,10 +1413,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:14</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261027-starlink-15-16&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261027-starlink-15-16&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261027-starlink-15-16&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261027-starlink-15-16/">Report</a>
     <a class="btn dl" href="/flights/f9-20261027-starlink-15-16/telemetry.csv" download="f9-20261027-starlink-15-16-telemetry.csv">CSV</a>
@@ -1424,10 +1428,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:07</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261023-starlink-15-15&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261023-starlink-15-15&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261023-starlink-15-15&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261023-starlink-15-15/">Report</a>
     <a class="btn dl" href="/flights/f9-20261023-starlink-15-15/telemetry.csv" download="f9-20261023-starlink-15-15-telemetry.csv">CSV</a>
@@ -1440,10 +1443,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+01:09:49</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261020-bandwagon-5&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261020-bandwagon-5&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261020-bandwagon-5&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261020-bandwagon-5/">Report</a>
     <a class="btn dl" href="/flights/f9-20261020-bandwagon-5/telemetry.csv" download="f9-20261020-bandwagon-5-telemetry.csv">CSV</a>
@@ -1456,10 +1458,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:35</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261016-ussf-481&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261016-ussf-481&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261016-ussf-481&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261016-ussf-481/">Report</a>
     <a class="btn dl" href="/flights/f9-20261016-ussf-481/telemetry.csv" download="f9-20261016-ussf-481-telemetry.csv">CSV</a>
@@ -1472,10 +1473,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:21:10</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261013-crs-2-spx-35&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261013-crs-2-spx-35&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261013-crs-2-spx-35&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261013-crs-2-spx-35/">Report</a>
     <a class="btn dl" href="/flights/f9-20261013-crs-2-spx-35/telemetry.csv" download="f9-20261013-crs-2-spx-35-telemetry.csv">CSV</a>
@@ -1488,10 +1488,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:17</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261013-starlink-15-25&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261013-starlink-15-25&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261013-starlink-15-25&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261013-starlink-15-25/">Report</a>
     <a class="btn dl" href="/flights/f9-20261013-starlink-15-25/telemetry.csv" download="f9-20261013-starlink-15-25-telemetry.csv">CSV</a>
@@ -1504,10 +1503,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:07:51</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261010-sda-tranche-1-transport-layer-a&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261010-sda-tranche-1-transport-layer-a&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261010-sda-tranche-1-transport-layer-a&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261010-sda-tranche-1-transport-layer-a/">Report</a>
     <a class="btn dl" href="/flights/f9-20261010-sda-tranche-1-transport-layer-a/telemetry.csv" download="f9-20261010-sda-tranche-1-transport-layer-a-telemetry.csv">CSV</a>
@@ -1520,10 +1518,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+01:06:53</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20261001-transporter-18&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20261001-transporter-18&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20261001-transporter-18&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20261001-transporter-18/">Report</a>
     <a class="btn dl" href="/flights/f9-20261001-transporter-18/telemetry.csv" download="f9-20261001-transporter-18-telemetry.csv">CSV</a>
@@ -1536,10 +1533,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:31</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260926-ussf-385&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260926-ussf-385&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260926-ussf-385&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260926-ussf-385/">Report</a>
     <a class="btn dl" href="/flights/f9-20260926-ussf-385/telemetry.csv" download="f9-20260926-ussf-385-telemetry.csv">CSV</a>
@@ -1552,10 +1548,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260920-starlink-15-27&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260920-starlink-15-27&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260920-starlink-15-27&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260920-starlink-15-27/">Report</a>
     <a class="btn dl" href="/flights/f9-20260920-starlink-15-27/telemetry.csv" download="f9-20260920-starlink-15-27-telemetry.csv">CSV</a>
@@ -1568,10 +1563,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:29</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260917-ussf-259&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260917-ussf-259&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260917-ussf-259&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260917-ussf-259/">Report</a>
     <a class="btn dl" href="/flights/f9-20260917-ussf-259/telemetry.csv" download="f9-20260917-ussf-259-telemetry.csv">CSV</a>
@@ -1584,10 +1578,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:48:33</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260913-o3b-mpower-11-13&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260913-o3b-mpower-11-13&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260913-o3b-mpower-11-13&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260913-o3b-mpower-11-13/">Report</a>
     <a class="btn dl" href="/flights/f9-20260913-o3b-mpower-11-13/telemetry.csv" download="f9-20260913-o3b-mpower-11-13-telemetry.csv">CSV</a>
@@ -1600,10 +1593,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:38</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260910-ussf-153&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260910-ussf-153&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260910-ussf-153&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260910-ussf-153/">Report</a>
     <a class="btn dl" href="/flights/f9-20260910-ussf-153/telemetry.csv" download="f9-20260910-ussf-153-telemetry.csv">CSV</a>
@@ -1616,10 +1608,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:15</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260906-starlink-15-24&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260906-starlink-15-24&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260906-starlink-15-24&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260906-starlink-15-24/">Report</a>
     <a class="btn dl" href="/flights/f9-20260906-starlink-15-24/telemetry.csv" download="f9-20260906-starlink-15-24-telemetry.csv">CSV</a>
@@ -1632,10 +1623,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260902-starlink-15-23&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260902-starlink-15-23&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260902-starlink-15-23&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260902-starlink-15-23/">Report</a>
     <a class="btn dl" href="/flights/f9-20260902-starlink-15-23/telemetry.csv" download="f9-20260902-starlink-15-23-telemetry.csv">CSV</a>
@@ -1648,10 +1638,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260826-starlink-15-22&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260826-starlink-15-22&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260826-starlink-15-22&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260826-starlink-15-22/">Report</a>
     <a class="btn dl" href="/flights/f9-20260826-starlink-15-22/telemetry.csv" download="f9-20260826-starlink-15-22-telemetry.csv">CSV</a>
@@ -1664,10 +1653,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260825-starlink-10-49&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260825-starlink-10-49&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260825-starlink-10-49&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260825-starlink-10-49/">Report</a>
     <a class="btn dl" href="/flights/f9-20260825-starlink-10-49/telemetry.csv" download="f9-20260825-starlink-10-49-telemetry.csv">CSV</a>
@@ -1680,10 +1668,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:02</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260822-starlink-15-20&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260822-starlink-15-20&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260822-starlink-15-20&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260822-starlink-15-20/">Report</a>
     <a class="btn dl" href="/flights/f9-20260822-starlink-15-20/telemetry.csv" download="f9-20260822-starlink-15-20-telemetry.csv">CSV</a>
@@ -1696,10 +1683,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260821-starlink-10-39&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260821-starlink-10-39&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260821-starlink-10-39&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260821-starlink-10-39/">Report</a>
     <a class="btn dl" href="/flights/f9-20260821-starlink-10-39/telemetry.csv" download="f9-20260821-starlink-10-39-telemetry.csv">CSV</a>
@@ -1712,10 +1698,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:15</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260819-starlink-17-50&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260819-starlink-17-50&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260819-starlink-17-50&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260819-starlink-17-50/">Report</a>
     <a class="btn dl" href="/flights/f9-20260819-starlink-17-50/telemetry.csv" download="f9-20260819-starlink-17-50-telemetry.csv">CSV</a>
@@ -1728,10 +1713,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:03</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260816-globalstar-2-r-mission-1&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260816-globalstar-2-r-mission-1&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260816-globalstar-2-r-mission-1&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260816-globalstar-2-r-mission-1/">Report</a>
     <a class="btn dl" href="/flights/f9-20260816-globalstar-2-r-mission-1/telemetry.csv" download="f9-20260816-globalstar-2-r-mission-1-telemetry.csv">CSV</a>
@@ -1744,10 +1728,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:14</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260812-starlink-17-49&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260812-starlink-17-49&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260812-starlink-17-49&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260812-starlink-17-49/">Report</a>
     <a class="btn dl" href="/flights/f9-20260812-starlink-17-49/telemetry.csv" download="f9-20260812-starlink-17-49-telemetry.csv">CSV</a>
@@ -1760,10 +1743,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260811-starlink-10-19&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260811-starlink-10-19&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260811-starlink-10-19&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260811-starlink-10-19/">Report</a>
     <a class="btn dl" href="/flights/f9-20260811-starlink-10-19/telemetry.csv" download="f9-20260811-starlink-10-19-telemetry.csv">CSV</a>
@@ -1776,10 +1758,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:14</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260808-starlink-17-38&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260808-starlink-17-38&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260808-starlink-17-38&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260808-starlink-17-38/">Report</a>
     <a class="btn dl" href="/flights/f9-20260808-starlink-17-38/telemetry.csv" download="f9-20260808-starlink-17-38-telemetry.csv">CSV</a>
@@ -1792,10 +1773,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:40</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260805-bluebird-11-13&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260805-bluebird-11-13&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260805-bluebird-11-13&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260805-bluebird-11-13/">Report</a>
     <a class="btn dl" href="/flights/f9-20260805-bluebird-11-13/telemetry.csv" download="f9-20260805-bluebird-11-13-telemetry.csv">CSV</a>
@@ -1808,10 +1788,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:13</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260804-starlink-17-53&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260804-starlink-17-53&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260804-starlink-17-53&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260804-starlink-17-53/">Report</a>
     <a class="btn dl" href="/flights/f9-20260804-starlink-17-53/telemetry.csv" download="f9-20260804-starlink-17-53-telemetry.csv">CSV</a>
@@ -1824,10 +1803,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:14</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260801-starlink-17-52&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260801-starlink-17-52&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260801-starlink-17-52&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260801-starlink-17-52/">Report</a>
     <a class="btn dl" href="/flights/f9-20260801-starlink-17-52/telemetry.csv" download="f9-20260801-starlink-17-52-telemetry.csv">CSV</a>
@@ -1840,10 +1818,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:45</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260730-nrol-95&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260730-nrol-95&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260730-nrol-95&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260730-nrol-95/">Report</a>
     <a class="btn dl" href="/flights/f9-20260730-nrol-95/telemetry.csv" download="f9-20260730-nrol-95-telemetry.csv">CSV</a>
@@ -1856,10 +1833,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260725-starlink-17-51&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260725-starlink-17-51&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260725-starlink-17-51&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260725-starlink-17-51/">Report</a>
     <a class="btn dl" href="/flights/f9-20260725-starlink-17-51/telemetry.csv" download="f9-20260725-starlink-17-51-telemetry.csv">CSV</a>
@@ -1872,10 +1848,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:02</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260721-starlink-17-39&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260721-starlink-17-39&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260721-starlink-17-39&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260721-starlink-17-39/">Report</a>
     <a class="btn dl" href="/flights/f9-20260721-starlink-17-39/telemetry.csv" download="f9-20260721-starlink-17-39-telemetry.csv">CSV</a>
@@ -1888,10 +1863,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:49</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>28 kPa (T+00:00:54)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260716-sda-tranche-1-transport-layer-e&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260716-sda-tranche-1-transport-layer-e&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260716-sda-tranche-1-transport-layer-e&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260716-sda-tranche-1-transport-layer-e/">Report</a>
     <a class="btn dl" href="/flights/f9-20260716-sda-tranche-1-transport-layer-e/telemetry.csv" download="f9-20260716-sda-tranche-1-transport-layer-e-telemetry.csv">CSV</a>
@@ -1904,10 +1878,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260714-starlink-10-45&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260714-starlink-10-45&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260714-starlink-10-45&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260714-starlink-10-45/">Report</a>
     <a class="btn dl" href="/flights/f9-20260714-starlink-10-45/telemetry.csv" download="f9-20260714-starlink-10-45-telemetry.csv">CSV</a>
@@ -1920,10 +1893,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:09</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260714-starlink-15-14&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260714-starlink-15-14&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260714-starlink-15-14&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260714-starlink-15-14/">Report</a>
     <a class="btn dl" href="/flights/f9-20260714-starlink-15-14/telemetry.csv" download="f9-20260714-starlink-15-14-telemetry.csv">CSV</a>
@@ -1936,10 +1908,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:17</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260711-starlink-17-48&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260711-starlink-17-48&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260711-starlink-17-48&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260711-starlink-17-48/">Report</a>
     <a class="btn dl" href="/flights/f9-20260711-starlink-17-48/telemetry.csv" download="f9-20260711-starlink-17-48-telemetry.csv">CSV</a>
@@ -1952,10 +1923,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260709-starlink-10-42&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260709-starlink-10-42&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260709-starlink-10-42&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260709-starlink-10-42/">Report</a>
     <a class="btn dl" href="/flights/f9-20260709-starlink-10-42/telemetry.csv" download="f9-20260709-starlink-10-42-telemetry.csv">CSV</a>
@@ -1968,10 +1938,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+02:31:26</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260707-transporter-17&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260707-transporter-17&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260707-transporter-17&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260707-transporter-17/">Report</a>
     <a class="btn dl" href="/flights/f9-20260707-transporter-17/telemetry.csv" download="f9-20260707-transporter-17-telemetry.csv">CSV</a>
@@ -1984,10 +1953,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260705-starlink-10-50&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260705-starlink-10-50&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260705-starlink-10-50&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260705-starlink-10-50/">Report</a>
     <a class="btn dl" href="/flights/f9-20260705-starlink-10-50/telemetry.csv" download="f9-20260705-starlink-10-50-telemetry.csv">CSV</a>
@@ -2000,10 +1968,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:15</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260702-starlink-17-46&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260702-starlink-17-46&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260702-starlink-17-46&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260702-starlink-17-46/">Report</a>
     <a class="btn dl" href="/flights/f9-20260702-starlink-17-46/telemetry.csv" download="f9-20260702-starlink-17-46-telemetry.csv">CSV</a>
@@ -2016,10 +1983,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:36:00</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>30 kPa (T+00:01:16)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260629-sirius-sxm-11&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260629-sirius-sxm-11&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260629-sirius-sxm-11&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260629-sirius-sxm-11/">Report</a>
     <a class="btn dl" href="/flights/f9-20260629-sirius-sxm-11/telemetry.csv" download="f9-20260629-sirius-sxm-11-telemetry.csv">CSV</a>
@@ -2032,10 +1998,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:01</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260628-starlink-17-40&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260628-starlink-17-40&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260628-starlink-17-40&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260628-starlink-17-40/">Report</a>
     <a class="btn dl" href="/flights/f9-20260628-starlink-17-40/telemetry.csv" download="f9-20260628-starlink-17-40-telemetry.csv">CSV</a>
@@ -2048,10 +2013,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260625-starlink-17-45&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260625-starlink-17-45&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260625-starlink-17-45&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260625-starlink-17-45/">Report</a>
     <a class="btn dl" href="/flights/f9-20260625-starlink-17-45/telemetry.csv" download="f9-20260625-starlink-17-45-telemetry.csv">CSV</a>
@@ -2064,10 +2028,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:00</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260623-starfall-demo&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260623-starfall-demo&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260623-starfall-demo&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260623-starfall-demo/">Report</a>
     <a class="btn dl" href="/flights/f9-20260623-starfall-demo/telemetry.csv" download="f9-20260623-starfall-demo-telemetry.csv">CSV</a>
@@ -2080,10 +2043,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260621-starlink-17-28&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260621-starlink-17-28&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260621-starlink-17-28&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260621-starlink-17-28/">Report</a>
     <a class="btn dl" href="/flights/f9-20260621-starlink-17-28/telemetry.csv" download="f9-20260621-starlink-17-28-telemetry.csv">CSV</a>
@@ -2096,10 +2058,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:07:50</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:07)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260619-nrol-179&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260619-nrol-179&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260619-nrol-179&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260619-nrol-179/">Report</a>
     <a class="btn dl" href="/flights/f9-20260619-nrol-179/telemetry.csv" download="f9-20260619-nrol-179-telemetry.csv">CSV</a>
@@ -2112,10 +2073,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+01:05:09</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260617-bluebird-8-10&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260617-bluebird-8-10&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260617-bluebird-8-10&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260617-bluebird-8-10/">Report</a>
     <a class="btn dl" href="/flights/f9-20260617-bluebird-8-10/telemetry.csv" download="f9-20260617-bluebird-8-10-telemetry.csv">CSV</a>
@@ -2128,10 +2088,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260612-starlink-10-54&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260612-starlink-10-54&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260612-starlink-10-54&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260612-starlink-10-54/">Report</a>
     <a class="btn dl" href="/flights/f9-20260612-starlink-10-54/telemetry.csv" download="f9-20260612-starlink-10-54-telemetry.csv">CSV</a>
@@ -2144,10 +2103,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:10</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260611-starlink-17-44&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260611-starlink-17-44&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260611-starlink-17-44&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260611-starlink-17-44/">Report</a>
     <a class="btn dl" href="/flights/f9-20260611-starlink-17-44/telemetry.csv" download="f9-20260611-starlink-17-44-telemetry.csv">CSV</a>
@@ -2160,10 +2118,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260608-starlink-10-35&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260608-starlink-10-35&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260608-starlink-10-35&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260608-starlink-10-35/">Report</a>
     <a class="btn dl" href="/flights/f9-20260608-starlink-10-35/telemetry.csv" download="f9-20260608-starlink-10-35-telemetry.csv">CSV</a>
@@ -2176,10 +2133,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:13</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260607-starlink-17-43&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260607-starlink-17-43&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260607-starlink-17-43&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260607-starlink-17-43/">Report</a>
     <a class="btn dl" href="/flights/f9-20260607-starlink-17-43/telemetry.csv" download="f9-20260607-starlink-17-43-telemetry.csv">CSV</a>
@@ -2192,10 +2148,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:17</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260604-starlink-10-43&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260604-starlink-10-43&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260604-starlink-10-43&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260604-starlink-10-43/">Report</a>
     <a class="btn dl" href="/flights/f9-20260604-starlink-10-43/telemetry.csv" download="f9-20260604-starlink-10-43-telemetry.csv">CSV</a>
@@ -2208,10 +2163,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:08</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260603-starlink-17-47&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260603-starlink-17-47&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260603-starlink-17-47&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260603-starlink-17-47/">Report</a>
     <a class="btn dl" href="/flights/f9-20260603-starlink-17-47/telemetry.csv" download="f9-20260603-starlink-17-47-telemetry.csv">CSV</a>
@@ -2224,10 +2178,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:04</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260530-starlink-17-41&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260530-starlink-17-41&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260530-starlink-17-41&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260530-starlink-17-41/">Report</a>
     <a class="btn dl" href="/flights/f9-20260530-starlink-17-41/telemetry.csv" download="f9-20260530-starlink-17-41-telemetry.csv">CSV</a>
@@ -2240,10 +2193,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260529-starlink-10-53&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260529-starlink-10-53&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260529-starlink-10-53&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260529-starlink-10-53/">Report</a>
     <a class="btn dl" href="/flights/f9-20260529-starlink-10-53/telemetry.csv" download="f9-20260529-starlink-10-53-telemetry.csv">CSV</a>
@@ -2256,10 +2208,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:14</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260526-starlink-17-37&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260526-starlink-17-37&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260526-starlink-17-37&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260526-starlink-17-37/">Report</a>
     <a class="btn dl" href="/flights/f9-20260526-starlink-17-37/telemetry.csv" download="f9-20260526-starlink-17-37-telemetry.csv">CSV</a>
@@ -2272,10 +2223,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260525-starlink-10-47&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260525-starlink-10-47&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260525-starlink-10-47&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260525-starlink-10-47/">Report</a>
     <a class="btn dl" href="/flights/f9-20260525-starlink-10-47/telemetry.csv" download="f9-20260525-starlink-10-47-telemetry.csv">CSV</a>
@@ -2288,10 +2238,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:03</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260521-starlink-10-31&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260521-starlink-10-31&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260521-starlink-10-31&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260521-starlink-10-31/">Report</a>
     <a class="btn dl" href="/flights/f9-20260521-starlink-10-31/telemetry.csv" download="f9-20260521-starlink-10-31-telemetry.csv">CSV</a>
@@ -2304,10 +2253,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:11</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260520-starlink-17-42&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260520-starlink-17-42&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260520-starlink-17-42&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260520-starlink-17-42/">Report</a>
     <a class="btn dl" href="/flights/f9-20260520-starlink-17-42/telemetry.csv" download="f9-20260520-starlink-17-42-telemetry.csv">CSV</a>
@@ -2320,10 +2268,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:11:47</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260515-crs-2-spx-34&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260515-crs-2-spx-34&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260515-crs-2-spx-34&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260515-crs-2-spx-34/">Report</a>
     <a class="btn dl" href="/flights/f9-20260515-crs-2-spx-34/telemetry.csv" download="f9-20260515-crs-2-spx-34-telemetry.csv">CSV</a>
@@ -2336,10 +2283,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:38</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260512-nrol-172&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260512-nrol-172&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260512-nrol-172&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260512-nrol-172/">Report</a>
     <a class="btn dl" href="/flights/f9-20260512-nrol-172/telemetry.csv" download="f9-20260512-nrol-172-telemetry.csv">CSV</a>
@@ -2352,10 +2298,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:04</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260506-starlink-17-29&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260506-starlink-17-29&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260506-starlink-17-29&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260506-starlink-17-29/">Report</a>
     <a class="btn dl" href="/flights/f9-20260506-starlink-17-29/telemetry.csv" download="f9-20260506-starlink-17-29-telemetry.csv">CSV</a>
@@ -2368,10 +2313,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+02:28:29</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260503-cas500-2-others&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260503-cas500-2-others&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260503-cas500-2-others&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260503-cas500-2-others/">Report</a>
     <a class="btn dl" href="/flights/f9-20260503-cas500-2-others/telemetry.csv" download="f9-20260503-cas500-2-others-telemetry.csv">CSV</a>
@@ -2384,10 +2328,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:17</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260501-starlink-10-38&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260501-starlink-10-38&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260501-starlink-10-38&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260501-starlink-10-38/">Report</a>
     <a class="btn dl" href="/flights/f9-20260501-starlink-10-38/telemetry.csv" download="f9-20260501-starlink-10-38-telemetry.csv">CSV</a>
@@ -2400,10 +2343,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:08</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260426-starlink-17-16&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260426-starlink-17-16&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260426-starlink-17-16&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260426-starlink-17-16/">Report</a>
     <a class="btn dl" href="/flights/f9-20260426-starlink-17-16/telemetry.csv" download="f9-20260426-starlink-17-16-telemetry.csv">CSV</a>
@@ -2416,10 +2358,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+01:30:29</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>30 kPa (T+00:01:17)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260421-gps-iii-sv10&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260421-gps-iii-sv10&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260421-gps-iii-sv10&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260421-gps-iii-sv10/">Report</a>
     <a class="btn dl" href="/flights/f9-20260421-gps-iii-sv10/telemetry.csv" download="f9-20260421-gps-iii-sv10-telemetry.csv">CSV</a>
@@ -2432,10 +2373,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:02</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260419-starlink-17-22&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260419-starlink-17-22&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260419-starlink-17-22&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260419-starlink-17-22/">Report</a>
     <a class="btn dl" href="/flights/f9-20260419-starlink-17-22/telemetry.csv" download="f9-20260419-starlink-17-22-telemetry.csv">CSV</a>
@@ -2448,10 +2388,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:45</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260415-starlink-17-27&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260415-starlink-17-27&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260415-starlink-17-27&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260415-starlink-17-27/">Report</a>
     <a class="btn dl" href="/flights/f9-20260415-starlink-17-27/telemetry.csv" download="f9-20260415-starlink-17-27-telemetry.csv">CSV</a>
@@ -2464,10 +2403,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260414-starlink-10-24&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260414-starlink-10-24&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260414-starlink-10-24&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260414-starlink-10-24/">Report</a>
     <a class="btn dl" href="/flights/f9-20260414-starlink-10-24/telemetry.csv" download="f9-20260414-starlink-10-24-telemetry.csv">CSV</a>
@@ -2480,10 +2418,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:16:33</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260411-ng-24&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260411-ng-24&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260411-ng-24&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260411-ng-24/">Report</a>
     <a class="btn dl" href="/flights/f9-20260411-ng-24/telemetry.csv" download="f9-20260411-ng-24-telemetry.csv">CSV</a>
@@ -2496,10 +2433,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:12</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260411-starlink-17-21&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260411-starlink-17-21&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260411-starlink-17-21&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260411-starlink-17-21/">Report</a>
     <a class="btn dl" href="/flights/f9-20260411-starlink-17-21/telemetry.csv" download="f9-20260411-starlink-17-21-telemetry.csv">CSV</a>
@@ -2512,10 +2448,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:00</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260407-starlink-17-35&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260407-starlink-17-35&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260407-starlink-17-35&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260407-starlink-17-35/">Report</a>
     <a class="btn dl" href="/flights/f9-20260407-starlink-17-35/telemetry.csv" download="f9-20260407-starlink-17-35-telemetry.csv">CSV</a>
@@ -2528,10 +2463,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:15</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260402-starlink-10-58&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260402-starlink-10-58&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260402-starlink-10-58&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260402-starlink-10-58/">Report</a>
     <a class="btn dl" href="/flights/f9-20260402-starlink-10-58/telemetry.csv" download="f9-20260402-starlink-10-58-telemetry.csv">CSV</a>
@@ -2544,10 +2478,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260330-starlink-10-44&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260330-starlink-10-44&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260330-starlink-10-44&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260330-starlink-10-44/">Report</a>
     <a class="btn dl" href="/flights/f9-20260330-starlink-10-44/telemetry.csv" download="f9-20260330-starlink-10-44-telemetry.csv">CSV</a>
@@ -2560,10 +2493,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+02:32:05</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>33 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260330-transporter-16&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260330-transporter-16&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260330-transporter-16&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260330-transporter-16/">Report</a>
     <a class="btn dl" href="/flights/f9-20260330-transporter-16/telemetry.csv" download="f9-20260330-transporter-16-telemetry.csv">CSV</a>
@@ -2576,10 +2508,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:57</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260326-starlink-17-17&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260326-starlink-17-17&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260326-starlink-17-17&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260326-starlink-17-17/">Report</a>
     <a class="btn dl" href="/flights/f9-20260326-starlink-17-17/telemetry.csv" download="f9-20260326-starlink-17-17-telemetry.csv">CSV</a>
@@ -2592,10 +2523,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:15</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260322-starlink-10-62&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260322-starlink-10-62&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260322-starlink-10-62&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260322-starlink-10-62/">Report</a>
     <a class="btn dl" href="/flights/f9-20260322-starlink-10-62/telemetry.csv" download="f9-20260322-starlink-10-62-telemetry.csv">CSV</a>
@@ -2608,10 +2538,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:03</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260320-starlink-17-15&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260320-starlink-17-15&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260320-starlink-17-15&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260320-starlink-17-15/">Report</a>
     <a class="btn dl" href="/flights/f9-20260320-starlink-17-15/telemetry.csv" download="f9-20260320-starlink-17-15-telemetry.csv">CSV</a>
@@ -2624,10 +2553,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260319-starlink-10-33&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260319-starlink-10-33&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260319-starlink-10-33&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260319-starlink-10-33/">Report</a>
     <a class="btn dl" href="/flights/f9-20260319-starlink-10-33/telemetry.csv" download="f9-20260319-starlink-10-33-telemetry.csv">CSV</a>
@@ -2640,10 +2568,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:17</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>39 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260317-starlink-10-46&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260317-starlink-10-46&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260317-starlink-10-46&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260317-starlink-10-46/">Report</a>
     <a class="btn dl" href="/flights/f9-20260317-starlink-10-46/telemetry.csv" download="f9-20260317-starlink-10-46-telemetry.csv">CSV</a>
@@ -2656,10 +2583,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:11</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260317-starlink-17-24&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260317-starlink-17-24&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260317-starlink-17-24&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260317-starlink-17-24/">Report</a>
     <a class="btn dl" href="/flights/f9-20260317-starlink-17-24/telemetry.csv" download="f9-20260317-starlink-17-24-telemetry.csv">CSV</a>
@@ -2672,10 +2598,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260314-starlink-10-48&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260314-starlink-10-48&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260314-starlink-10-48&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260314-starlink-10-48/">Report</a>
     <a class="btn dl" href="/flights/f9-20260314-starlink-10-48/telemetry.csv" download="f9-20260314-starlink-10-48-telemetry.csv">CSV</a>
@@ -2688,10 +2613,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:07</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260313-starlink-17-31&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260313-starlink-17-31&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260313-starlink-17-31&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260313-starlink-17-31/">Report</a>
     <a class="btn dl" href="/flights/f9-20260313-starlink-17-31/telemetry.csv" download="f9-20260313-starlink-17-31-telemetry.csv">CSV</a>
@@ -2699,15 +2623,14 @@ dl.cols dd { margin: 0; }
   </div>
 </article>
 <article class="card" data-id="f9-20260310-echostar-25" data-vehicle="falcon" data-site="Cape Canaveral" data-year="2026" data-status="not_fully_assessed" data-search="f9-20260310-echostar-25 falcon 9 echostar 25 (mar 10 2026 utc) falcon 9 slc-40, cape canaveral cape canaveral 2026-03-10 2026 not fully assessed">
-  <div class="kicker"><span class="badge ">FALCON 9</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (16/17)</span></div>
+  <div class="kicker"><span class="badge ">FALCON 9</span><span class="badge tag-withheld">Not Fully Assessed</span><span class="badge tag-exact">Source-Proofed (26/26)</span></div>
   <h3><a href="/flights/f9-20260310-echostar-25/">Falcon 9 EchoStar 25 (Mar 10 2026 UTC)</a></h3>
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:35:45</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260310-echostar-25&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260310-echostar-25&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260310-echostar-25&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260310-echostar-25/">Report</a>
     <a class="btn dl" href="/flights/f9-20260310-echostar-25/telemetry.csv" download="f9-20260310-echostar-25-telemetry.csv">CSV</a>
@@ -2720,10 +2643,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:09</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260308-starlink-17-18&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260308-starlink-17-18&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260308-starlink-17-18&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260308-starlink-17-18/">Report</a>
     <a class="btn dl" href="/flights/f9-20260308-starlink-17-18/telemetry.csv" download="f9-20260308-starlink-17-18-telemetry.csv">CSV</a>
@@ -2736,10 +2658,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:13</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260304-starlink-10-40&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260304-starlink-10-40&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260304-starlink-10-40&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260304-starlink-10-40/">Report</a>
     <a class="btn dl" href="/flights/f9-20260304-starlink-10-40/telemetry.csv" download="f9-20260304-starlink-10-40-telemetry.csv">CSV</a>
@@ -2752,10 +2673,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:00</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260302-starlink-10-41&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260302-starlink-10-41&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260302-starlink-10-41&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260302-starlink-10-41/">Report</a>
     <a class="btn dl" href="/flights/f9-20260302-starlink-10-41/telemetry.csv" download="f9-20260302-starlink-10-41-telemetry.csv">CSV</a>
@@ -2768,10 +2688,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:11</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260301-starlink-17-23&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260301-starlink-17-23&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260301-starlink-17-23&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260301-starlink-17-23/">Report</a>
     <a class="btn dl" href="/flights/f9-20260301-starlink-17-23/telemetry.csv" download="f9-20260301-starlink-17-23-telemetry.csv">CSV</a>
@@ -2784,10 +2703,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260227-starlink-6-108&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260227-starlink-6-108&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260227-starlink-6-108&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260227-starlink-6-108/">Report</a>
     <a class="btn dl" href="/flights/f9-20260227-starlink-6-108/telemetry.csv" download="f9-20260227-starlink-6-108-telemetry.csv">CSV</a>
@@ -2800,10 +2718,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:10</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260225-starlink-17-26&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260225-starlink-17-26&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260225-starlink-17-26&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260225-starlink-17-26/">Report</a>
     <a class="btn dl" href="/flights/f9-20260225-starlink-17-26/telemetry.csv" download="f9-20260225-starlink-17-26-telemetry.csv">CSV</a>
@@ -2816,10 +2733,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260224-starlink-6-110&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260224-starlink-6-110&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260224-starlink-6-110&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260224-starlink-6-110/">Report</a>
     <a class="btn dl" href="/flights/f9-20260224-starlink-6-110/telemetry.csv" download="f9-20260224-starlink-6-110-telemetry.csv">CSV</a>
@@ -2832,10 +2748,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:09</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260221-starlink-17-25&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260221-starlink-17-25&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260221-starlink-17-25&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260221-starlink-17-25/">Report</a>
     <a class="btn dl" href="/flights/f9-20260221-starlink-17-25/telemetry.csv" download="f9-20260221-starlink-17-25-telemetry.csv">CSV</a>
@@ -2848,10 +2763,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260216-starlink-6-103&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260216-starlink-6-103&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260216-starlink-6-103&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260216-starlink-6-103/">Report</a>
     <a class="btn dl" href="/flights/f9-20260216-starlink-6-103/telemetry.csv" download="f9-20260216-starlink-6-103-telemetry.csv">CSV</a>
@@ -2864,10 +2778,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:14:12</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>24 kPa (T+00:01:00)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260213-crew-12&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260213-crew-12&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260213-crew-12&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260213-crew-12/">Report</a>
     <a class="btn dl" href="/flights/f9-20260213-crew-12/telemetry.csv" download="f9-20260213-crew-12-telemetry.csv">CSV</a>
@@ -2880,10 +2793,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:02</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260211-starlink-17-34&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260211-starlink-17-34&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260211-starlink-17-34&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260211-starlink-17-34/">Report</a>
     <a class="btn dl" href="/flights/f9-20260211-starlink-17-34/telemetry.csv" download="f9-20260211-starlink-17-34-telemetry.csv">CSV</a>
@@ -2896,10 +2808,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:11</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260207-starlink-17-33&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260207-starlink-17-33&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260207-starlink-17-33&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260207-starlink-17-33/">Report</a>
     <a class="btn dl" href="/flights/f9-20260207-starlink-17-33/telemetry.csv" download="f9-20260207-starlink-17-33-telemetry.csv">CSV</a>
@@ -2912,10 +2823,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:13</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260202-starlink-17-32&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260202-starlink-17-32&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260202-starlink-17-32&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260202-starlink-17-32/">Report</a>
     <a class="btn dl" href="/flights/f9-20260202-starlink-17-32/telemetry.csv" download="f9-20260202-starlink-17-32-telemetry.csv">CSV</a>
@@ -2928,10 +2838,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>39 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260130-starlink-6-101&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260130-starlink-6-101&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260130-starlink-6-101&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260130-starlink-6-101/">Report</a>
     <a class="btn dl" href="/flights/f9-20260130-starlink-6-101/telemetry.csv" download="f9-20260130-starlink-6-101-telemetry.csv">CSV</a>
@@ -2944,10 +2853,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:13</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260129-starlink-17-19&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260129-starlink-17-19&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260129-starlink-17-19&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260129-starlink-17-19/">Report</a>
     <a class="btn dl" href="/flights/f9-20260129-starlink-17-19/telemetry.csv" download="f9-20260129-starlink-17-19-telemetry.csv">CSV</a>
@@ -2960,10 +2868,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+01:30:04</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:16)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260128-gps-iii-sv09&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260128-gps-iii-sv09&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260128-gps-iii-sv09&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260128-gps-iii-sv09/">Report</a>
     <a class="btn dl" href="/flights/f9-20260128-gps-iii-sv09/telemetry.csv" download="f9-20260128-gps-iii-sv09-telemetry.csv">CSV</a>
@@ -2976,10 +2883,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:11</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260125-starlink-17-20&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260125-starlink-17-20&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260125-starlink-17-20&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260125-starlink-17-20/">Report</a>
     <a class="btn dl" href="/flights/f9-20260125-starlink-17-20/telemetry.csv" download="f9-20260125-starlink-17-20-telemetry.csv">CSV</a>
@@ -2992,10 +2898,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:03</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260122-starlink-17-30&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260122-starlink-17-30&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260122-starlink-17-30&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260122-starlink-17-30/">Report</a>
     <a class="btn dl" href="/flights/f9-20260122-starlink-17-30/telemetry.csv" download="f9-20260122-starlink-17-30-telemetry.csv">CSV</a>
@@ -3008,10 +2913,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260118-starlink-6-100&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260118-starlink-6-100&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260118-starlink-6-100&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260118-starlink-6-100/">Report</a>
     <a class="btn dl" href="/flights/f9-20260118-starlink-6-100/telemetry.csv" download="f9-20260118-starlink-6-100-telemetry.csv">CSV</a>
@@ -3024,10 +2928,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:07:53</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:07)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260117-nrol-105&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260117-nrol-105&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260117-nrol-105&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260117-nrol-105/">Report</a>
     <a class="btn dl" href="/flights/f9-20260117-nrol-105/telemetry.csv" download="f9-20260117-nrol-105-telemetry.csv">CSV</a>
@@ -3040,10 +2943,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260114-starlink-6-98&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260114-starlink-6-98&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260114-starlink-6-98&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260114-starlink-6-98/">Report</a>
     <a class="btn dl" href="/flights/f9-20260114-starlink-6-98/telemetry.csv" download="f9-20260114-starlink-6-98-telemetry.csv">CSV</a>
@@ -3056,10 +2958,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260112-starlink-6-97&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260112-starlink-6-97&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260112-starlink-6-97&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260112-starlink-6-97/">Report</a>
     <a class="btn dl" href="/flights/f9-20260112-starlink-6-97/telemetry.csv" download="f9-20260112-starlink-6-97-telemetry.csv">CSV</a>
@@ -3072,10 +2973,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260109-starlink-6-96&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260109-starlink-6-96&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260109-starlink-6-96&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260109-starlink-6-96/">Report</a>
     <a class="btn dl" href="/flights/f9-20260109-starlink-6-96/telemetry.csv" download="f9-20260109-starlink-6-96-telemetry.csv">CSV</a>
@@ -3088,10 +2988,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:17</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260104-starlink-6-88&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260104-starlink-6-88&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260104-starlink-6-88&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260104-starlink-6-88/">Report</a>
     <a class="btn dl" href="/flights/f9-20260104-starlink-6-88/telemetry.csv" download="f9-20260104-starlink-6-88-telemetry.csv">CSV</a>
@@ -3104,10 +3003,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:13:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>31 kPa (T+00:01:06)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20260103-csg-3&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20260103-csg-3&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20260103-csg-3&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20260103-csg-3/">Report</a>
     <a class="btn dl" href="/flights/f9-20260103-csg-3/telemetry.csv" download="f9-20260103-csg-3-telemetry.csv">CSV</a>
@@ -3120,10 +3018,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">LC-39A, Kennedy | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251217-starlink-6-99&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251217-starlink-6-99&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251217-starlink-6-99&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251217-starlink-6-99/">Report</a>
     <a class="btn dl" href="/flights/f9-20251217-starlink-6-99/telemetry.csv" download="f9-20251217-starlink-6-99-telemetry.csv">CSV</a>
@@ -3136,10 +3033,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:24</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251217-starlink-15-13&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251217-starlink-15-13&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251217-starlink-15-13&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251217-starlink-15-13/">Report</a>
     <a class="btn dl" href="/flights/f9-20251217-starlink-15-13/telemetry.csv" download="f9-20251217-starlink-15-13-telemetry.csv">CSV</a>
@@ -3152,10 +3048,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:14</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251215-starlink-6-82&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251215-starlink-6-82&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251215-starlink-6-82&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251215-starlink-6-82/">Report</a>
     <a class="btn dl" href="/flights/f9-20251215-starlink-6-82/telemetry.csv" download="f9-20251215-starlink-6-82-telemetry.csv">CSV</a>
@@ -3168,10 +3063,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251214-starlink-15-12&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251214-starlink-15-12&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251214-starlink-15-12&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251214-starlink-15-12/">Report</a>
     <a class="btn dl" href="/flights/f9-20251214-starlink-15-12/telemetry.csv" download="f9-20251214-starlink-15-12-telemetry.csv">CSV</a>
@@ -3184,10 +3078,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:07</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>39 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251211-starlink-6-90&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251211-starlink-6-90&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251211-starlink-6-90&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251211-starlink-6-90/">Report</a>
     <a class="btn dl" href="/flights/f9-20251211-starlink-6-90/telemetry.csv" download="f9-20251211-starlink-6-90-telemetry.csv">CSV</a>
@@ -3200,10 +3093,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:11</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251210-starlink-15-11&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251210-starlink-15-11&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251210-starlink-15-11&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251210-starlink-15-11/">Report</a>
     <a class="btn dl" href="/flights/f9-20251210-starlink-15-11/telemetry.csv" download="f9-20251210-starlink-15-11-telemetry.csv">CSV</a>
@@ -3216,10 +3108,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:50</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251209-nrol-77&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251209-nrol-77&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251209-nrol-77&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251209-nrol-77/">Report</a>
     <a class="btn dl" href="/flights/f9-20251209-nrol-77/telemetry.csv" download="f9-20251209-nrol-77-telemetry.csv">CSV</a>
@@ -3232,10 +3123,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">LC-39A, Kennedy | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>39 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251208-starlink-6-92&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251208-starlink-6-92&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251208-starlink-6-92&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251208-starlink-6-92/">Report</a>
     <a class="btn dl" href="/flights/f9-20251208-starlink-6-92/telemetry.csv" download="f9-20251208-starlink-6-92-telemetry.csv">CSV</a>
@@ -3248,10 +3138,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251207-starlink-11-15&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251207-starlink-11-15&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251207-starlink-11-15&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251207-starlink-11-15/">Report</a>
     <a class="btn dl" href="/flights/f9-20251207-starlink-11-15/telemetry.csv" download="f9-20251207-starlink-11-15-telemetry.csv">CSV</a>
@@ -3264,10 +3153,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:01</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:12)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251204-starlink-11-25&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251204-starlink-11-25&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251204-starlink-11-25&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251204-starlink-11-25/">Report</a>
     <a class="btn dl" href="/flights/f9-20251204-starlink-11-25/telemetry.csv" download="f9-20251204-starlink-11-25-telemetry.csv">CSV</a>
@@ -3280,10 +3168,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251202-starlink-6-95&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251202-starlink-6-95&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251202-starlink-6-95&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251202-starlink-6-95/">Report</a>
     <a class="btn dl" href="/flights/f9-20251202-starlink-6-95/telemetry.csv" download="f9-20251202-starlink-6-95-telemetry.csv">CSV</a>
@@ -3296,10 +3183,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251202-starlink-15-10&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251202-starlink-15-10&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251202-starlink-15-10&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251202-starlink-15-10/">Report</a>
     <a class="btn dl" href="/flights/f9-20251202-starlink-15-10/telemetry.csv" download="f9-20251202-starlink-15-10-telemetry.csv">CSV</a>
@@ -3312,10 +3198,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">LC-39A, Kennedy | T+00:00:00 to T+00:09:21</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251201-starlink-6-86&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251201-starlink-6-86&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251201-starlink-6-86&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251201-starlink-6-86/">Report</a>
     <a class="btn dl" href="/flights/f9-20251201-starlink-6-86/telemetry.csv" download="f9-20251201-starlink-6-86-telemetry.csv">CSV</a>
@@ -3328,10 +3213,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:17</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251123-starlink-11-30&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251123-starlink-11-30&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251123-starlink-11-30&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251123-starlink-11-30/">Report</a>
     <a class="btn dl" href="/flights/f9-20251123-starlink-11-30/telemetry.csv" download="f9-20251123-starlink-11-30-telemetry.csv">CSV</a>
@@ -3344,10 +3228,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:09</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251122-starlink-6-79&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251122-starlink-6-79&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251122-starlink-6-79&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251122-starlink-6-79/">Report</a>
     <a class="btn dl" href="/flights/f9-20251122-starlink-6-79/telemetry.csv" download="f9-20251122-starlink-6-79-telemetry.csv">CSV</a>
@@ -3360,10 +3243,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">LC-39A, Kennedy | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251121-starlink-6-78&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251121-starlink-6-78&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251121-starlink-6-78&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251121-starlink-6-78/">Report</a>
     <a class="btn dl" href="/flights/f9-20251121-starlink-6-78/telemetry.csv" download="f9-20251121-starlink-6-78-telemetry.csv">CSV</a>
@@ -3376,10 +3258,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251119-starlink-6-94&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251119-starlink-6-94&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251119-starlink-6-94&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251119-starlink-6-94/">Report</a>
     <a class="btn dl" href="/flights/f9-20251119-starlink-6-94/telemetry.csv" download="f9-20251119-starlink-6-94-telemetry.csv">CSV</a>
@@ -3392,10 +3273,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">LC-39A, Kennedy | T+00:00:00 to T+00:09:05</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251115-starlink-6-89&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251115-starlink-6-89&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251115-starlink-6-89&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251115-starlink-6-89/">Report</a>
     <a class="btn dl" href="/flights/f9-20251115-starlink-6-89/telemetry.csv" download="f9-20251115-starlink-6-89-telemetry.csv">CSV</a>
@@ -3408,10 +3288,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:12)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251115-starlink-6-85&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251115-starlink-6-85&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251115-starlink-6-85&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251115-starlink-6-85/">Report</a>
     <a class="btn dl" href="/flights/f9-20251115-starlink-6-85/telemetry.csv" download="f9-20251115-starlink-6-85-telemetry.csv">CSV</a>
@@ -3424,10 +3303,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>38 kPa (T+00:01:12)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251111-starlink-6-87&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251111-starlink-6-87&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251111-starlink-6-87&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251111-starlink-6-87/">Report</a>
     <a class="btn dl" href="/flights/f9-20251111-starlink-6-87/telemetry.csv" download="f9-20251111-starlink-6-87-telemetry.csv">CSV</a>
@@ -3440,10 +3318,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">LC-39A, Kennedy | T+00:00:00 to T+00:09:06</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251109-starlink-10-51&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251109-starlink-10-51&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251109-starlink-10-51&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251109-starlink-10-51/">Report</a>
     <a class="btn dl" href="/flights/f9-20251109-starlink-10-51/telemetry.csv" download="f9-20251109-starlink-10-51-telemetry.csv">CSV</a>
@@ -3456,10 +3333,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:45</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251106-starlink-6-81&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251106-starlink-6-81&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251106-starlink-6-81&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251106-starlink-6-81/">Report</a>
     <a class="btn dl" href="/flights/f9-20251106-starlink-6-81/telemetry.csv" download="f9-20251106-starlink-6-81-telemetry.csv">CSV</a>
@@ -3472,10 +3348,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:23</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>--</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251106-starlink-11-14&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251106-starlink-11-14&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251106-starlink-11-14&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251106-starlink-11-14/">Report</a>
     <a class="btn dl" href="/flights/f9-20251106-starlink-11-14/telemetry.csv" download="f9-20251106-starlink-11-14-telemetry.csv">CSV</a>
@@ -3488,10 +3363,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:07</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251031-starlink-11-23&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251031-starlink-11-23&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251031-starlink-11-23&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251031-starlink-11-23/">Report</a>
     <a class="btn dl" href="/flights/f9-20251031-starlink-11-23/telemetry.csv" download="f9-20251031-starlink-11-23-telemetry.csv">CSV</a>
@@ -3504,10 +3378,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251028-starlink-11-21&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251028-starlink-11-21&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251028-starlink-11-21&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251028-starlink-11-21/">Report</a>
     <a class="btn dl" href="/flights/f9-20251028-starlink-11-21/telemetry.csv" download="f9-20251028-starlink-11-21-telemetry.csv">CSV</a>
@@ -3520,10 +3393,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251026-starlink-10-21&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251026-starlink-10-21&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251026-starlink-10-21&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251026-starlink-10-21/">Report</a>
     <a class="btn dl" href="/flights/f9-20251026-starlink-10-21/telemetry.csv" download="f9-20251026-starlink-10-21-telemetry.csv">CSV</a>
@@ -3536,10 +3408,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:17</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251025-starlink-11-12&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251025-starlink-11-12&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251025-starlink-11-12&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251025-starlink-11-12/">Report</a>
     <a class="btn dl" href="/flights/f9-20251025-starlink-11-12/telemetry.csv" download="f9-20251025-starlink-11-12-telemetry.csv">CSV</a>
@@ -3552,10 +3423,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:14</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251022-starlink-11-5&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251022-starlink-11-5&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251022-starlink-11-5&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251022-starlink-11-5/">Report</a>
     <a class="btn dl" href="/flights/f9-20251022-starlink-11-5/telemetry.csv" download="f9-20251022-starlink-11-5-telemetry.csv">CSV</a>
@@ -3568,10 +3438,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:07</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251019-starlink-11-19&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251019-starlink-11-19&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251019-starlink-11-19&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251019-starlink-11-19/">Report</a>
     <a class="btn dl" href="/flights/f9-20251019-starlink-11-19/telemetry.csv" download="f9-20251019-starlink-11-19-telemetry.csv">CSV</a>
@@ -3584,10 +3453,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:15</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251019-starlink-10-17&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251019-starlink-10-17&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251019-starlink-10-17&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251019-starlink-10-17/">Report</a>
     <a class="btn dl" href="/flights/f9-20251019-starlink-10-17/telemetry.csv" download="f9-20251019-starlink-10-17-telemetry.csv">CSV</a>
@@ -3600,10 +3468,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:58</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251016-starlink-10-52&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251016-starlink-10-52&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251016-starlink-10-52&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251016-starlink-10-52/">Report</a>
     <a class="btn dl" href="/flights/f9-20251016-starlink-10-52/telemetry.csv" download="f9-20251016-starlink-10-52-telemetry.csv">CSV</a>
@@ -3616,10 +3483,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:35</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>29 kPa (T+00:01:15)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251015-sda-tranche-1-transport-layer-c&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251015-sda-tranche-1-transport-layer-c&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251015-sda-tranche-1-transport-layer-c&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251015-sda-tranche-1-transport-layer-c/">Report</a>
     <a class="btn dl" href="/flights/f9-20251015-sda-tranche-1-transport-layer-c/telemetry.csv" download="f9-20251015-sda-tranche-1-transport-layer-c-telemetry.csv">CSV</a>
@@ -3632,10 +3498,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:07:48</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>--</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251014-amazon-leo&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251014-amazon-leo&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251014-amazon-leo&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251014-amazon-leo/">Report</a>
     <a class="btn dl" href="/flights/f9-20251014-amazon-leo/telemetry.csv" download="f9-20251014-amazon-leo-telemetry.csv">CSV</a>
@@ -3648,10 +3513,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:56</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251008-starlink-11-17&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251008-starlink-11-17&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251008-starlink-11-17&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251008-starlink-11-17/">Report</a>
     <a class="btn dl" href="/flights/f9-20251008-starlink-11-17/telemetry.csv" download="f9-20251008-starlink-11-17-telemetry.csv">CSV</a>
@@ -3664,10 +3528,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:02</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251007-starlink-10-59&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251007-starlink-10-59&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251007-starlink-10-59&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251007-starlink-10-59/">Report</a>
     <a class="btn dl" href="/flights/f9-20251007-starlink-10-59/telemetry.csv" download="f9-20251007-starlink-10-59-telemetry.csv">CSV</a>
@@ -3680,10 +3543,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:19</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20251003-starlink-11-39&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20251003-starlink-11-39&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20251003-starlink-11-39&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20251003-starlink-11-39/">Report</a>
     <a class="btn dl" href="/flights/f9-20251003-starlink-11-39/telemetry.csv" download="f9-20251003-starlink-11-39-telemetry.csv">CSV</a>
@@ -3696,10 +3558,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:18</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250929-starlink-11-20&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250929-starlink-11-20&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250929-starlink-11-20&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250929-starlink-11-20/">Report</a>
     <a class="btn dl" href="/flights/f9-20250929-starlink-11-20/telemetry.csv" download="f9-20250929-starlink-11-20-telemetry.csv">CSV</a>
@@ -3712,10 +3573,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:15</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250926-starlink-17-11&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250926-starlink-17-11&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250926-starlink-17-11&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250926-starlink-17-11/">Report</a>
     <a class="btn dl" href="/flights/f9-20250926-starlink-17-11/telemetry.csv" download="f9-20250926-starlink-17-11-telemetry.csv">CSV</a>
@@ -3728,10 +3588,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:20</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250925-starlink-10-15&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250925-starlink-10-15&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250925-starlink-10-15&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250925-starlink-10-15/">Report</a>
     <a class="btn dl" href="/flights/f9-20250925-starlink-10-15/telemetry.csv" download="f9-20250925-starlink-10-15-telemetry.csv">CSV</a>
@@ -3744,10 +3603,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:07:52</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250922-nrol-48&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250922-nrol-48&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250922-nrol-48&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250922-nrol-48/">Report</a>
     <a class="btn dl" href="/flights/f9-20250922-nrol-48/telemetry.csv" download="f9-20250922-nrol-48-telemetry.csv">CSV</a>
@@ -3760,10 +3618,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:02</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250921-starlink-10-27&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250921-starlink-10-27&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250921-starlink-10-27&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250921-starlink-10-27/">Report</a>
     <a class="btn dl" href="/flights/f9-20250921-starlink-10-27/telemetry.csv" download="f9-20250921-starlink-10-27-telemetry.csv">CSV</a>
@@ -3776,10 +3633,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:44</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250919-starlink-17-12&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250919-starlink-17-12&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250919-starlink-17-12&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250919-starlink-17-12/">Report</a>
     <a class="btn dl" href="/flights/f9-20250919-starlink-17-12/telemetry.csv" download="f9-20250919-starlink-17-12-telemetry.csv">CSV</a>
@@ -3792,10 +3648,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:10</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250918-starlink-10-61&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250918-starlink-10-61&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250918-starlink-10-61&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250918-starlink-10-61/">Report</a>
     <a class="btn dl" href="/flights/f9-20250918-starlink-10-61/telemetry.csv" download="f9-20250918-starlink-10-61-telemetry.csv">CSV</a>
@@ -3808,10 +3663,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:57</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250913-starlink-17-10&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250913-starlink-17-10&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250913-starlink-17-10&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250913-starlink-17-10/">Report</a>
     <a class="btn dl" href="/flights/f9-20250913-starlink-17-10/telemetry.csv" download="f9-20250913-starlink-17-10-telemetry.csv">CSV</a>
@@ -3824,10 +3678,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:48</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>28 kPa (T+00:01:19)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250910-sda-tranche-1-transport-layer-b&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250910-sda-tranche-1-transport-layer-b&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250910-sda-tranche-1-transport-layer-b&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250910-sda-tranche-1-transport-layer-b/">Report</a>
     <a class="btn dl" href="/flights/f9-20250910-sda-tranche-1-transport-layer-b/telemetry.csv" download="f9-20250910-sda-tranche-1-transport-layer-b-telemetry.csv">CSV</a>
@@ -3840,10 +3693,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:08:59</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250906-starlink-17-9&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250906-starlink-17-9&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250906-starlink-17-9&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250906-starlink-17-9/">Report</a>
     <a class="btn dl" href="/flights/f9-20250906-starlink-17-9/telemetry.csv" download="f9-20250906-starlink-17-9-telemetry.csv">CSV</a>
@@ -3856,10 +3708,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">LC-39A, Kennedy | T+00:00:00 to T+00:09:01</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250905-starlink-10-57&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250905-starlink-10-57&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250905-starlink-10-57&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250905-starlink-10-57/">Report</a>
     <a class="btn dl" href="/flights/f9-20250905-starlink-10-57/telemetry.csv" download="f9-20250905-starlink-10-57-telemetry.csv">CSV</a>
@@ -3872,10 +3723,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:03</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>37 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250903-starlink-10-22&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250903-starlink-10-22&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250903-starlink-10-22&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250903-starlink-10-22/">Report</a>
     <a class="btn dl" href="/flights/f9-20250903-starlink-10-22/telemetry.csv" download="f9-20250903-starlink-10-22-telemetry.csv">CSV</a>
@@ -3888,10 +3738,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:02</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250903-starlink-17-8&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250903-starlink-17-8&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250903-starlink-17-8&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250903-starlink-17-8/">Report</a>
     <a class="btn dl" href="/flights/f9-20250903-starlink-17-8/telemetry.csv" download="f9-20250903-starlink-17-8-telemetry.csv">CSV</a>
@@ -3904,10 +3753,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:16</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>36 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250731-starlink-13-4&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250731-starlink-13-4&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250731-starlink-13-4&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250731-starlink-13-4/">Report</a>
     <a class="btn dl" href="/flights/f9-20250731-starlink-13-4/telemetry.csv" download="f9-20250731-starlink-13-4-telemetry.csv">CSV</a>
@@ -3920,10 +3768,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-4E, Vandenberg | T+00:00:00 to T+00:09:14</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>35 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250727-starlink-17-2&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250727-starlink-17-2&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250727-starlink-17-2&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250727-starlink-17-2/">Report</a>
     <a class="btn dl" href="/flights/f9-20250727-starlink-17-2/telemetry.csv" download="f9-20250727-starlink-17-2-telemetry.csv">CSV</a>
@@ -3936,10 +3783,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:48</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:11)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250713-dror-1&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250713-dror-1&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250713-dror-1&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250713-dror-1/">Report</a>
     <a class="btn dl" href="/flights/f9-20250713-dror-1/telemetry.csv" download="f9-20250713-dror-1-telemetry.csv">CSV</a>
@@ -3952,10 +3798,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:09:08</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:08)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250702-starlink-10-25&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250702-starlink-10-25&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250702-starlink-10-25&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250702-starlink-10-25/">Report</a>
     <a class="btn dl" href="/flights/f9-20250702-starlink-10-25/telemetry.csv" download="f9-20250702-starlink-10-25-telemetry.csv">CSV</a>
@@ -3968,10 +3813,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">LC-39A, Kennedy | T+00:00:00 to T+00:36:06</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>31 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250701-mtg-s1&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250701-mtg-s1&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250701-mtg-s1&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250701-mtg-s1/">Report</a>
     <a class="btn dl" href="/flights/f9-20250701-mtg-s1/telemetry.csv" download="f9-20250701-mtg-s1-telemetry.csv">CSV</a>
@@ -3984,10 +3828,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:56</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250628-starlink-10-34&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250628-starlink-10-34&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250628-starlink-10-34&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250628-starlink-10-34/">Report</a>
     <a class="btn dl" href="/flights/f9-20250628-starlink-10-34/telemetry.csv" download="f9-20250628-starlink-10-34-telemetry.csv">CSV</a>
@@ -4000,10 +3843,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:57</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>32 kPa (T+00:01:10)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250625-starlink-10-16&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250625-starlink-10-16&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250625-starlink-10-16&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250625-starlink-10-16/">Report</a>
     <a class="btn dl" href="/flights/f9-20250625-starlink-10-16/telemetry.csv" download="f9-20250625-starlink-10-16-telemetry.csv">CSV</a>
@@ -4016,10 +3858,9 @@ dl.cols dd { margin: 0; }
   <div class="meta">SLC-40, Cape Canaveral | T+00:00:00 to T+00:08:50</div>
   <div class="kv">
     <div><span>Max Q (derived)</span>34 kPa (T+00:01:09)</div>
-    <div><span>SECO</span>--</div>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/?flight=f9-20250618-starlink-10-18&amp;cam=chase&amp;speed=1">Chase Sim</a>
+    <a class="btn primary" href="/?flight=f9-20250618-starlink-10-18&amp;cam=chase&amp;speed=1">3D Replay</a>
     <a class="btn" href="/?flight=f9-20250618-starlink-10-18&amp;speed=1">3D Globe</a>
     <a class="btn" href="/flights/f9-20250618-starlink-10-18/">Report</a>
     <a class="btn dl" href="/flights/f9-20250618-starlink-10-18/telemetry.csv" download="f9-20250618-starlink-10-18-telemetry.csv">CSV</a>
@@ -4028,7 +3869,13 @@ dl.cols dd { margin: 0; }
 </article>
   </section>
 
-  <div class="empty-state" id="catalog-empty">
+  <div id="cat-pager" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0;flex-wrap:wrap;font-size:13px">
+  <button type="button" id="cat-prev" class="btn">Prev</button>
+  <span id="cat-page-info">Page 1</span>
+  <button type="button" id="cat-next" class="btn">Next</button>
+  <button type="button" id="cat-show-all" class="btn">Show All</button>
+</div>
+<div class="empty-state" id="catalog-empty">
     <p>No flights match your current search and filter criteria.</p>
     <button type="button" class="btn primary" id="catalog-empty-reset">Reset all filters</button>
   </div>
@@ -4050,7 +3897,7 @@ dl.cols dd { margin: 0; }
       </div>
       <pre class="cite" id="bib-catalog">@misc{hill2026flightreplay,
   author       = {Hill, Erik},
-  title        = {Flight Replay v1.0: launch telemetry dataset read from public webcast overlays},
+  title        = {Flight Replay v1.2 (CC-BY-4.0 data, MIT code): launch telemetry dataset read from public webcast overlays},
   year         = {2026},
   howpublished = {\url{https://flightreplay.org/flights/}},
   url          = {https://flightreplay.org/flights/},
@@ -4063,7 +3910,7 @@ dl.cols dd { margin: 0; }
         <span class="lbl">Plain text</span>
         <button type="button" class="btn" data-copy="plain-catalog">Copy citation</button>
       </div>
-      <pre class="cite" id="plain-catalog">Hill, E. (2026). Flight Replay v1.0: launch telemetry dataset read from public webcast overlays. https://flightreplay.org/flights/. Source code: https://github.com/egnaro9/flight-replay (MIT license). Orbital cross-checks use GCAT by Jonathan C. McDowell (CC-BY-4.0). Zenodo DOI pending v1.1 release. Read from public webcast overlays; not SpaceX data; not affiliated with or endorsed by SpaceX.</pre>
+      <pre class="cite" id="plain-catalog">Hill, E. (2026). Flight Replay v1.2 (CC-BY-4.0 data, MIT code): launch telemetry dataset read from public webcast overlays. https://flightreplay.org/flights/. Source code: https://github.com/egnaro9/flight-replay (MIT license). Orbital cross-checks use GCAT by Jonathan C. McDowell (CC-BY-4.0). Zenodo DOI pending v1.1 release. Read from public webcast overlays; not SpaceX data; not affiliated with or endorsed by SpaceX.</pre>
       <div class="copy-status" aria-live="polite"></div>
     </div>
   </div>
@@ -4071,7 +3918,7 @@ dl.cols dd { margin: 0; }
 
 
   <div class="box">
-    <strong>Disclaimer:</strong> Flight Replay is an independent open-source project by Erik Hill. All telemetry is extracted from public SpaceX launch webcast overlays with physics cross-checks and explicit read-vs-modelled labels. Flight Replay reads public webcast overlays, is not SpaceX data, and is not affiliated with or endorsed by SpaceX. Webcast telemetry extraction Inspired by shahar603's SpaceXtract and Telemetry-Data. Orbital cross-checks use Jonathan McDowell's GCAT (CC-BY-4.0).
+    <strong>Disclaimer:</strong> Flight Replay is an independent open-source project by Erik Hill. Telemetry is extracted from public launch webcast overlays (SpaceX, Rocket Lab, Blue Origin) and public-domain NASA flight reports with physics cross-checks and explicit read-vs-modelled labels. Flight Replay reads public webcast overlays, is not SpaceX data, and is not affiliated with or endorsed by SpaceX. Webcast telemetry extraction Inspired by shahar603's SpaceXtract and Telemetry-Data. Orbital cross-checks use Jonathan McDowell's GCAT (CC-BY-4.0).
   </div>
 
   <footer class="foot"><span>Flight Replay by Erik Hill | Independent open-telemetry project, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA. Inspired by <a href="https://github.com/shahar603" rel="noopener">shahar603</a>'s SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.</span><span><a href="/">Replay</a> | <a href="/flights/">Catalog</a> | <a href="/compare/">Compare</a> | <a href="/sandbox/">Sandbox</a> | <a href="/sim/">Sim</a> | <a href="/llms.txt">llms.txt</a> | <a href="https://github.com/egnaro9/flight-replay" rel="noopener">GitHub</a></span></footer>
@@ -4122,12 +3969,27 @@ dl.cols dd { margin: 0; }
   var emptyResetEl = document.getElementById('catalog-empty-reset');
   var cards = Array.prototype.slice.call(document.querySelectorAll('#catalog-cards .card'));
   var pills = Array.prototype.slice.call(document.querySelectorAll('.fpill[data-filter]'));
-  var state = { q: '', vehicle: 'all', site: 'all', year: 'all', status: 'all' };
+  var state = { q: '', vehicle: 'all', site: 'all', year: 'all', status: 'all', sort: 'date_desc', page: 1, pageSize: 24, showAll: false };
   var total = cards.length;
+  var gridEl = cards.length ? cards[0].parentNode : null;
+  var sortEl = document.getElementById('cat-sort');
+  var prevEl = document.getElementById('cat-prev');
+  var nextEl = document.getElementById('cat-next');
+  var pageInfoEl = document.getElementById('cat-page-info');
+  var showAllEl = document.getElementById('cat-show-all');
+
+  function cardDateKey(card) {
+    var hay = card.getAttribute('data-search') || '';
+    var m = hay.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+    return m ? m[1] : (card.getAttribute('data-year') || '0000') + '-00-00';
+  }
+  function cardProofScore(card) {
+    return (card.textContent || '').indexOf('Source-Proofed') >= 0 ? 1 : 0;
+  }
 
   function apply() {
     var q = state.q.trim().toLowerCase();
-    var shown = 0;
+    var matched = [];
     cards.forEach(function (card) {
       var ok = true;
       if (state.vehicle !== 'all' && card.getAttribute('data-vehicle') !== state.vehicle) ok = false;
@@ -4138,12 +4000,38 @@ dl.cols dd { margin: 0; }
         var hay = card.getAttribute('data-search') || '';
         if (hay.indexOf(q) === -1) ok = false;
       }
-      card.classList.toggle('is-hidden', !ok);
-      if (ok) shown++;
+      if (ok) matched.push(card);
     });
-    if (countEl) countEl.textContent = 'Showing ' + shown + ' of ' + total + ' flights';
+    matched.sort(function (a, b) {
+      if (state.sort === 'date_asc') return cardDateKey(a).localeCompare(cardDateKey(b));
+      if (state.sort === 'name') return (a.querySelector('h3')?.textContent || '').localeCompare(b.querySelector('h3')?.textContent || '');
+      if (state.sort === 'proof') return (cardProofScore(b) - cardProofScore(a)) || cardDateKey(b).localeCompare(cardDateKey(a));
+      return cardDateKey(b).localeCompare(cardDateKey(a));
+    });
+    if (gridEl) {
+      matched.forEach(function (c) { gridEl.appendChild(c); });
+    }
+    var shown = matched.length;
+    var pages = state.showAll ? 1 : Math.max(1, Math.ceil(shown / state.pageSize));
+    if (state.page > pages) state.page = pages;
+    if (state.page < 1) state.page = 1;
+    var start = state.showAll ? 0 : (state.page - 1) * state.pageSize;
+    var end = state.showAll ? shown : start + state.pageSize;
+    var visibleSet = new Set(matched.slice(start, end));
+    cards.forEach(function (card) {
+      card.classList.toggle('is-hidden', !visibleSet.has(card));
+    });
+    if (countEl) countEl.textContent = 'Showing ' + visibleSet.size + ' of ' + shown + ' matching (' + total + ' total flights)';
     if (emptyEl) emptyEl.classList.toggle('show', shown === 0);
+    if (pageInfoEl) pageInfoEl.textContent = state.showAll ? ('All ' + shown) : ('Page ' + state.page + ' of ' + pages);
+    if (prevEl) prevEl.disabled = state.showAll || state.page <= 1;
+    if (nextEl) nextEl.disabled = state.showAll || state.page >= pages;
+    if (showAllEl) showAllEl.textContent = state.showAll ? 'Paginate (24)' : 'Show All';
   }
+  if (sortEl) sortEl.addEventListener('change', function () { state.sort = this.value; state.page = 1; apply(); });
+  if (prevEl) prevEl.addEventListener('click', function () { if (state.page > 1) { state.page--; apply(); window.scrollTo(0, 0); } });
+  if (nextEl) nextEl.addEventListener('click', function () { state.page++; apply(); window.scrollTo(0, 0); });
+  if (showAllEl) showAllEl.addEventListener('click', function () { state.showAll = !state.showAll; state.page = 1; apply(); });
 
   function resetAll() {
     state.q = '';

@@ -72,6 +72,7 @@ export class V10Hud {
     this.elG = document.getElementById('v10-nb-g');
     this.elCallTitle = document.getElementById('v10-co-title');
     this.elCallSub = document.getElementById('v10-co-sub');
+    this.illusEl = document.getElementById('v10-illus-badge');
 
     this.navEnabled = true;
     this.calloutsEnabled = true;
@@ -185,30 +186,44 @@ export class V10Hud {
     if (!F || !veh) return;
     if (this._flightName !== F.name) this.reset(F.name);
 
-    const altKm = veh.sample('alt_km', t);
-    const speedKmh = veh.sample('speed_kmh', t);
-    const qKpa = veh.sample('q_kpa', t);
-    const properG = veh.sample('proper_g', t);
-    const gammaDeg = veh.sample('gamma_deg', t);
+    // T-03: Show on-screen illustration banner when vehicle moves after its telemetry ends; blank NAVBALL when no data.
+    const isIllustration = !!(simInfo && simInfo.isIllustration);
+    if (this.illusEl) {
+      if (isIllustration && simInfo.illustrationNote) {
+        this.illusEl.textContent = simInfo.illustrationNote;
+        this.illusEl.hidden = false;
+      } else {
+        this.illusEl.hidden = true;
+      }
+    }
+    const vehInRange = (t <= 0) || (t >= veh.t0 && t <= veh.t1);
+    const hasData = !isIllustration && vehInRange && (!simInfo || simInfo.hasData !== false);
 
-    // R-04: Smoothed flight-path angle from >= 3 altitude steps; blank ("--") until resolved, no running-minimum clamp.
-    const smoothedFpa = (simInfo && isNum(simInfo.pitchDeg))
-      ? simInfo.pitchDeg
-      : computeSmoothedFpaDeg(veh, t);
+    const altKm = hasData ? veh.sample('alt_km', t) : null;
+    const speedKmh = hasData ? veh.sample('speed_kmh', t) : null;
+    const qKpa = hasData ? veh.sample('q_kpa', t) : null;
+    const properGRaw = hasData ? veh.sample('proper_g', t) : null;
+    const properG = isNum(properGRaw) ? (Math.abs(properGRaw) < 0.005 ? 0 : properGRaw) : null;
+
+    // F-35 & R-04: Blank FPA until altitude rate resolves (>= 3 altitude steps, alt >= 3 km).
+    // Once resolved, use the exact same smoothed 3D pose angle (simInfo.pitchDeg) so panel and 3D pose agree.
+    const resolvedFpa = hasData ? computeSmoothedFpaDeg(veh, t) : null;
+    const smoothedFpa = isNum(resolvedFpa)
+      ? ((simInfo && isNum(simInfo.pitchDeg)) ? simInfo.pitchDeg : resolvedFpa)
+      : null;
     const pitchDeg = isNum(smoothedFpa) ? clamp(smoothedFpa, -90, 90) : null;
-    const hdgDeg = isNum(F.azimuth) ? ((F.azimuth % 360) + 360) % 360 : 90;
-    const sos = speedOfSoundKmh(altKm);
-    const mach = (isNum(speedKmh) && isNum(sos) && sos > 0) ? (speedKmh / sos) : null;
+    const hdgDeg = (hasData && isNum(F.azimuth)) ? ((F.azimuth % 360) + 360) % 360 : null;
+    const sos = hasData ? speedOfSoundKmh(altKm) : null;
+    const mach = (hasData && isNum(speedKmh) && isNum(sos) && sos > 0) ? (speedKmh / sos) : null;
 
     // 1. Update Telemetry Navball (zero fabricated roll)
     if (this.navEl && this.navEnabled) {
-      // Shift horizon vertically: pitch 90 deg -> all sky (+36px), pitch 0 deg -> centered (0px), -90 -> all ground (-36px)
       if (this.elHorizon) {
         const yOff = isNum(pitchDeg) ? clamp((pitchDeg / 90) * 34, -34, 34) : 34;
         this.elHorizon.setAttribute('transform', 'translate(0 ' + yOff.toFixed(1) + ')');
       }
       if (this.elPitch) this.elPitch.textContent = isNum(pitchDeg) ? pitchDeg.toFixed(1) + ' deg' : '--';
-      if (this.elHdg) this.elHdg.textContent = Math.round(hdgDeg).toString().padStart(3, '0') + ' deg';
+      if (this.elHdg) this.elHdg.textContent = isNum(hdgDeg) ? Math.round(hdgDeg).toString().padStart(3, '0') + ' deg' : '--';
       if (this.elMach) this.elMach.textContent = isNum(mach) ? 'M ' + mach.toFixed(2) : '--';
       if (this.elQ) this.elQ.textContent = isNum(qKpa) ? qKpa.toFixed(1) + ' kPa' : '--';
       if (this.elG) this.elG.textContent = isNum(properG) ? properG.toFixed(2) + ' g' : '--';

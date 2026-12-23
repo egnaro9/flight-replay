@@ -1,7 +1,7 @@
 // Flight Replay /sim/ - 3D Scene, Ghost Overlay, Navball, and Controls
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/OrbitControls.js?v=20261222h";
-import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261222h";
+import { OrbitControls } from "three/addons/OrbitControls.js?v=20261223a";
+import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261223a";
 
 const DEG = Math.PI / 180;
 const EARTH_R = R_E / 1000.0; // 6371 scene units (1 unit = 1 km)
@@ -586,10 +586,23 @@ document.getElementById("rng-target-ap").addEventListener("input", (e) => {
   document.getElementById("val-target-ap").textContent = `${sim.apConfig.targetApogee_km} km`;
 });
 
-document.getElementById("btn-launch").addEventListener("click", () => {
+let speedUnitKmh = false;
+const speedUnitBtn = document.getElementById("btn-speed-unit");
+if (speedUnitBtn) {
+  speedUnitBtn.addEventListener("click", () => {
+    speedUnitKmh = !speedUnitKmh;
+    speedUnitBtn.textContent = speedUnitKmh ? "km/h" : "m/s";
+    updateHUD();
+  });
+}
+
+function triggerLaunchOrStage() {
   if (sim.status === "pad") sim.launch();
   else sim.stageSep();
-});
+}
+document.getElementById("btn-launch").addEventListener("click", triggerLaunchOrStage);
+const mobLaunchBtn = document.getElementById("btn-mob-launch");
+if (mobLaunchBtn) mobLaunchBtn.addEventListener("click", triggerLaunchOrStage);
 
 document.getElementById("btn-pause").addEventListener("click", () => {
   paused = !paused;
@@ -819,7 +832,9 @@ function updateGhostDeltaUI() {
     if (gSpdKmh != null) {
       const gVelMs = gSpdKmh / 3.6;
       const dVel = tel.vel_rel_ms - gVelMs;
-      dVelEl.textContent = (dVel >= 0 ? "+" : "") + Math.round(dVel) + " m/s";
+      dVelEl.textContent = speedUnitKmh
+        ? ((dVel >= 0 ? "+" : "") + Math.round(dVel * 3.6) + " km/h")
+        : ((dVel >= 0 ? "+" : "") + Math.round(dVel) + " m/s");
       dVelEl.className = dVel >= 0 ? "delta-pos" : "delta-neg";
     } else {
       dVelEl.textContent = "T+ out of range";
@@ -860,11 +875,13 @@ function updateHUD() {
 
   document.getElementById("t-alt").textContent = `${tel.alt_km.toFixed(2)} km`;
   document.getElementById("t-dr").textContent = `${tel.downrange_km.toFixed(1)} km`;
-  document.getElementById("t-vrel").textContent = `${Math.round(tel.vel_rel_ms)} m/s`;
-  document.getElementById("t-veci").textContent = `${Math.round(tel.vel_eci_ms)} m/s`;
+  const fmtSpd = (ms) => speedUnitKmh ? `${Math.round(ms * 3.6).toLocaleString("en-US")} km/h` : `${Math.round(ms)} m/s`;
+  document.getElementById("t-vrel").textContent = fmtSpd(tel.vel_rel_ms);
+  document.getElementById("t-veci").textContent = fmtSpd(tel.vel_eci_ms);
   document.getElementById("t-mach").textContent = (tel.mach == null || !Number.isFinite(tel.mach)) ? "--" : tel.mach.toFixed(2);
   document.getElementById("t-q").textContent = `${tel.q_kpa.toFixed(1)} kPa`;
-  document.getElementById("t-g").textContent = `${tel.g_load.toFixed(2)} g`;
+  const feltG = sim.status === "pad" ? 1.0 : tel.g_load;
+  document.getElementById("t-g").textContent = `${feltG.toFixed(2)} g`;
   document.getElementById("t-dv").textContent = `${Math.round(tel.dv_ms)} m/s`;
   document.getElementById("t-ap").textContent = Number.isFinite(tel.apogee_km) ? `${tel.apogee_km.toFixed(1)} km` : "ESCAPE";
   document.getElementById("t-pe").textContent = (sim.t < 1 ? "--" : (tel.perigee_km <= 0 ? "Suborbital" : (tel.perigee_km.toFixed(1) + " km")));
@@ -874,12 +891,17 @@ function updateHUD() {
   document.getElementById("rng-throttle").value = thrPct;
 
   const launchBtn = document.getElementById("btn-launch");
+  const mobLaunch = document.getElementById("btn-mob-launch");
+  const isNarrow = window.innerWidth <= 640;
   if (sim.status === "pad") {
-    launchBtn.textContent = "LAUNCH [Space]";
+    launchBtn.textContent = isNarrow ? "LAUNCH" : "LAUNCH [Space]";
+    if (mobLaunch) mobLaunch.textContent = "LAUNCH";
   } else if (sim.stageIndex < sim.preset.stages.length - 1) {
-    launchBtn.textContent = "STAGE SEP [Space]";
+    launchBtn.textContent = isNarrow ? "STAGE SEP" : "STAGE SEP [Space]";
+    if (mobLaunch) mobLaunch.textContent = "STAGE SEP";
   } else {
     launchBtn.textContent = "STAGE 2 ACTIVE";
+    if (mobLaunch) mobLaunch.textContent = "STAGE 2";
   }
 
   const statusMap = {

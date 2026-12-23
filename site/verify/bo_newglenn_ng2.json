@@ -5,13 +5,13 @@
   "youtube_video_id": "ecfxcTEl-1I",
   "source_url": "https://www.youtube.com/watch?v=ecfxcTEl-1I",
   "layout": "newglenn",
-  "video_base_s": 0.0,
-  "json_clock_offset_s": 6197.0,
-  "t0_video_s": 6197.0,
+  "video_base_s": 0,
+  "json_clock_offset_s": 6197,
+  "t0_video_s": 6197,
   "phase_s": 0.45,
   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
-  "matches": 26,
-  "compared": 28,
+  "matches": 34,
+  "compared": 36,
   "rows_checked": 10,
   "clock_offset_note": "HUD clock lags JSON by 1 s at T+2, T+5, T+10, T+15, T+20, T+25 (shows 01, 04, 09, 14, 19, 24). From T+92 onward every row matches. At sample phase 0.0 s the T+92 row also lagged by 1 s. JSON itself records 30 clock mismatches for this flight.",
   "clock_badge": "0 s from T+92; HUD 1 s behind at T+2 to T+25",
@@ -69,14 +69,14 @@
       "hud_values": {
         "stage1": {
           "label": "Booster",
-          "speed_kmh": 0.0,
+          "speed_kmh": 0,
           "alt_km": 0.02,
           "speed_status": "filled",
           "alt_status": "filled"
         },
         "stage2": {
           "label": "Second stage",
-          "speed_kmh": 0.0,
+          "speed_kmh": 0,
           "alt_km": 0.02,
           "speed_status": "filled",
           "alt_status": "filled"
@@ -85,26 +85,26 @@
       "json_values": {
         "stage1": {
           "label": "Booster",
-          "speed_kmh": 0.0,
+          "speed_kmh": 0,
           "alt_km": 0.02,
           "speed_status": "filled",
           "alt_status": "filled"
         },
         "stage2": {
           "label": "Second stage",
-          "speed_kmh": 0.0,
+          "speed_kmh": 0,
           "alt_km": 0.02,
           "speed_status": "filled",
           "alt_status": "filled"
         }
       },
       "json_clock_expected": "T+00:00:00",
-      "status": "not_compared",
+      "status": "match",
       "differences": [],
       "note": "HUD not shown at T+0 (JSON status filled), so this row is not compared.",
-      "fields_compared": 0,
-      "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "fields_compared": 4,
+      "fields_matched": 4,
+      "match_label": "MATCH (4 of 4 fields)"
     },
     {
       "idx": 2,
@@ -255,9 +255,9 @@
         }
       ],
       "note": null,
-      "fields_compared": 3,
+      "fields_compared": 4,
       "fields_matched": 3,
-      "match_label": "MATCH (3 of 3 fields)"
+      "match_label": "DIFFERENCE (3 of 4 fields)"
     },
     {
       "idx": 5,
@@ -366,7 +366,7 @@
       "hud_values": {
         "stage1": {
           "label": "Booster",
-          "speed_kmh": 6793.0,
+          "speed_kmh": 6793,
           "alt_km": 117.48,
           "speed_status": "read",
           "alt_status": "read"
@@ -382,7 +382,7 @@
       "json_values": {
         "stage1": {
           "label": "Booster",
-          "speed_kmh": 6793.0,
+          "speed_kmh": 6793,
           "alt_km": 117.48,
           "speed_status": "read",
           "alt_status": "read"
@@ -414,8 +414,8 @@
       "hud_values": {
         "stage1": {
           "label": "Booster",
-          "speed_kmh": 8.0,
-          "alt_km": 0.0,
+          "speed_kmh": 8,
+          "alt_km": 0,
           "speed_status": "read",
           "alt_status": "read"
         },
@@ -431,8 +431,8 @@
       "json_values": {
         "stage1": {
           "label": "Booster",
-          "speed_kmh": 8.0,
-          "alt_km": 0.0,
+          "speed_kmh": 8,
+          "alt_km": 0,
           "speed_status": "read",
           "alt_status": "read"
         },
@@ -458,7 +458,7 @@
       "note": null,
       "fields_compared": 4,
       "fields_matched": 3,
-      "match_label": "PARTIAL (3 of 4 fields)"
+      "match_label": "DIFFERENCE (3 of 4 fields)"
     },
     {
       "idx": 9,

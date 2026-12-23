@@ -216,6 +216,21 @@ dl.cols dd { margin: 0; }
   .table-wrap { position: relative; background: linear-gradient(to left, rgba(84,199,255,0.10), transparent 22px); }
   .brand, .nav-links .btn, .cta-row .btn, .card .btn, .sp-btn { min-height: 38px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; }
 }
+
+@media (max-width: 640px) {
+  .table-wrap { overflow-x: visible; }
+  table, thead, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tbody tr { border: 1px solid rgba(150,185,255,0.18); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; background: rgba(15,23,42,0.55); }
+  tbody td { border: 0; padding: 3px 0; font-size: 12px; white-space: normal; word-break: break-word; }
+  tbody td:nth-child(1) { font-weight: 700; color: #e6eefb; font-size: 13px; }
+  tbody td:nth-child(2)::before { content: "Time: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(3)::before { content: "Value: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(4)::before { content: "Tag: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(5)::before { content: "Notes: "; color: #8fa0bc; font-weight: 600; }
+}
+.badge[data-def] { cursor: pointer; }
+.def-pop { margin-top: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(84,199,255,0.4); background: rgba(10,16,29,0.92); color: #d8e6fb; font-size: 12px; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -242,7 +257,7 @@ dl.cols dd { margin: 0; }
       SLC-40, Cape Canaveral | Launch time: 2026-01-12 21:08:20 UTC | Independent open-telemetry project, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.
     </p>
     <div class="cta-row">
-      <a class="btn primary" href="/?flight=f9-20260112-starlink-6-97&amp;cam=chase&amp;speed=1">Launch Chase Sim</a>
+      <a class="btn primary" href="/?flight=f9-20260112-starlink-6-97&amp;cam=chase&amp;speed=1">Open 3D Replay</a>
       <a class="btn warm" href="/?flight=f9-20260112-starlink-6-97&amp;proof=1&amp;split=1">Open Proof Mode</a>
       <a class="btn" href="/?flight=f9-20260112-starlink-6-97&amp;speed=1">3D Globe</a>
       <a class="btn" href="/flights/f9-20260112-starlink-6-97/telemetry.csv" download="f9-20260112-starlink-6-97-telemetry.csv">Download CSV</a>
@@ -286,10 +301,10 @@ dl.cols dd { margin: 0; }
         </tr>
       </thead>
       <tbody>
-        <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
-        <tr><td>Max Q</td><td>T+00:01:09 (+/-4 s)</td><td>37 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (37.4 kPa in CSV)</td></tr>
-        <tr><td>Booster MECO</td><td>T+00:02:27 (+/-3 s)</td><td>7,801 km/h</td><td><span class="badge tag-exact">DETECTED</span></td><td>Booster main engine cutoff from proper-G transition</td></tr>
-        <tr><td>Last Altitude Read</td><td>&gt;= T+00:06:06</td><td>&gt;= 151.0 km</td><td><span class="badge tag-bound">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher</td></tr>
+        <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
+        <tr><td>Max Q</td><td>T+00:01:09 (+/-4 s)</td><td>37 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (37.4 kPa in CSV)</td></tr>
+        <tr><td>Booster MECO</td><td>T+00:02:27 (+/-3 s)</td><td>7,801 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Booster main engine cutoff from proper-G transition</td></tr>
+        <tr><td>Last Altitude Read</td><td>&gt;= T+00:06:06</td><td>&gt;= 151.0 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher</td></tr>
       </tbody>
     </table>
   </div>
@@ -301,6 +316,20 @@ dl.cols dd { margin: 0; }
     JSON: <a href="/data/f9-20260112-starlink-6-97.json">/data/f9-20260112-starlink-6-97.json</a>.
   </p>
 
+    <details class="sub" style="margin-top:6px"><summary style="cursor:pointer;color:#8cc8ff">9-column CSV schema key</summary>
+    <ul style="margin:6px 0 0 18px;line-height:1.5;font-size:12px">
+      <li><code>t_s</code>: mission elapsed time in seconds from liftoff (T+0).</li>
+      <li><code>stage</code>: vehicle stage identifier (booster, ship, stage1, stage2).</li>
+      <li><code>speed_kmh</code>: Earth-relative speed in km/h (read from webcast overlay or flight report).</li>
+      <li><code>alt_km</code>: altitude above Earth surface in km (read or modelled fill where noted in provenance).</li>
+      <li><code>proper_g</code>: derived felt acceleration along the flight path in units of g.</li>
+      <li><code>q_kpa</code>: derived dynamic pressure in kPa (U.S. Standard Atmosphere 1976, zero wind).</li>
+      <li><code>tainted</code>: 1 if speed or altitude is filled, modelled, frozen, or recovering; 0 if clean read.</li>
+      <li><code>provenance</code>: per-sample status tags (<code>speed:read|missing|filled|model;alt:read|missing|filled|model</code>).</li>
+      <li><code>video_t_s</code>: corresponding source webcast video timestamp in seconds (empty when no synced video).</li>
+    </ul>
+  </details>
+
   <h2>How this is calculated</h2>
   <p class="sub">
     Speed and altitude digits are read at 1 Hz from public operator webcasts and third-party re-streams (source channel named on each flight page) using template-matching OCR.
@@ -309,13 +338,25 @@ dl.cols dd { margin: 0; }
     derivatives because webcast overlays do not display a G channel. Post-SECO coast is labelled "coast to apogee" whenever computed perigee is below 100 km.
   </p>
 
+    <p class="sub">
+    <strong>Tag definitions:</strong>
+    <strong>DETECTED</strong> = milestone detected automatically from clean telemetry;
+    <strong>DERIVED</strong> = computed from read speed and altitude (USSA76 standard atmosphere, no wind; Starship derived Max Q typically runs 4 to 10.5 s later than nominal callouts due to standard-atmosphere density and 1 Hz overlay quantization);
+    <strong>&gt;= LOWER BOUND</strong> = largest or earliest value present in readable telemetry (true peak or cutoff may lie in a gap or after data ends);
+    <strong>WITHHELD</strong> = omitted because telemetry coverage or quality did not meet the reporting rule.
+    Telemetry data is licensed under <strong>CC-BY-4.0</strong>; pipeline and site code under <strong>MIT</strong>.
+  </p>
+
   <h2>Cite this dataset</h2>
   <div class="cite-box">
     <pre id="cite-bib">@dataset{flightreplay_f9_20260112_starlink_6_97_2026,
   author = {Erik Hill},
-  title = {Flight Replay: Falcon 9 Starlink 6-97 (Jan 12 2026 UTC) [Public Webcast Telemetry]},
+  title = {Flight Replay v1.2: Falcon 9 Starlink 6-97 (Jan 12 2026 UTC) [Public Webcast Telemetry]},
   year = {2026},
-  url = {https://flightreplay.org/flights/f9-20260112-starlink-6-97/}
+  url = {https://flightreplay.org/flights/f9-20260112-starlink-6-97/},
+  version = {1.2},
+  urldate = {2026-12-23},
+  note = {Telemetry data CC-BY-4.0, code MIT. Independently extracted from public launch webcasts and NASA flight reports; not affiliated with any launch provider.}
 }</pre>
     <button type="button" class="btn" data-copy="cite-bib">Copy BibTeX</button>
     <span class="copy-status" aria-live="polite"></span>

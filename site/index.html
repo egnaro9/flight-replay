@@ -72,13 +72,13 @@
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/style.css?v=20261222h">
-<link rel="stylesheet" href="/readout.css?v=20261222h">
-<link rel="stylesheet" href="/proof.css?v=20261222h">
-<link rel="stylesheet" href="/split.css?v=20261222h">
-<link rel="stylesheet" href="/tlm.css?v=20261222h">
+<link rel="stylesheet" href="/style.css?v=20261223a">
+<link rel="stylesheet" href="/readout.css?v=20261223a">
+<link rel="stylesheet" href="/proof.css?v=20261223a">
+<link rel="stylesheet" href="/split.css?v=20261223a">
+<link rel="stylesheet" href="/tlm.css?v=20261223a">
 <script type="importmap">
-{"imports": {"three": "./vendor/three.module.js?v=20261222h", "three/addons/": "./vendor/addons/"}}
+{"imports": {"three": "./vendor/three.module.js?v=20261223a", "three/addons/": "./vendor/addons/"}}
 </script>
 </head>
 <body>
@@ -101,7 +101,8 @@
     <div class="tb-row"><span id="badge" class="badge"></span><span class="brand">FLIGHTREPLAY</span></div>
     <h1 id="title"></h1>
     <div id="subtitle"></div>
-    <div id="disclaimer-line" class="disclaimer-line">Read from public webcast, not SpaceX data. Independent project.</div>
+    <div id="site-tagline" class="site-tagline">Turn a public launch webcast into telemetry and an interactive 3D replay.</div>
+    <div id="disclaimer-line" class="disclaimer-line">Read from public launch webcasts and published reports. Independent project, not affiliated with any launch provider.</div>
     <div id="legend"></div>
   </header>
 
@@ -170,9 +171,9 @@
           <small id="sh-mach-sub">STD ATM</small>
         </div>
         <div class="sh-cell">
-          <span class="sh-lbl">PITCH</span>
-          <b id="sh-pitch">90.0 deg</b>
-          <small>MODELLED</small>
+          <span class="sh-lbl">FPA</span>
+          <b id="sh-pitch">--</b>
+          <small>DERIVED</small>
         </div>
       </div>
       <div class="sh-bars">
@@ -187,7 +188,7 @@
           <b id="sh-q">--</b>
         </div>
       </div>
-      <div id="sh-badge">READ TELEMETRY: speed, alt, G | MODELLED: attitude, ground track</div>
+      <div id="sh-badge">READ: speed, alt | DERIVED: G, Q, FPA | MODELLED: ground track</div>
     </div>
   </div>
 
@@ -196,6 +197,7 @@
     <div id="v10-co-sub"></div>
   </div>
 
+  <div id="v10-illus-badge" class="v10-illus-badge" role="status" aria-live="polite" hidden></div>
   <aside id="v10-navball" class="glass" aria-label="Telemetry Navball">
     <div class="v10-nb-head"><span>NAVBALL</span><span class="v10-nb-tag">DERIVED</span></div>
     <div class="v10-nb-body">
@@ -298,7 +300,7 @@ if (location.protocol === 'file:') {
   document.getElementById('error').hidden = false;
 }
 </script>
-<script type="module" src="/app.js?v=20261222h"></script>
+<script type="module" src="/app.js?v=20261223a"></script>
 <div id="sky-labels" aria-hidden="true"></div>
 <div id="more-pop" class="v9-pop glass more-pop" role="dialog" aria-label="More tools and links" hidden>
   <div class="v9-pop-head">

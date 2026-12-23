@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261222h';
-import { padLiftFor } from './pad_lift.js?v=20261222h';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261222h';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261222h';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261223a';
+import { padLiftFor } from './pad_lift.js?v=20261223a';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261223a';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261223a';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261222h';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261222h';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261222h';
-import { SimVRController } from './sim_vr.js?v=20261222h';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261222h';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261222h';
+} from './sim_shaders.js?v=20261223a';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261223a';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261223a';
+import { SimVRController } from './sim_vr.js?v=20261223a';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261223a';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261223a';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261222h';
+const PAD_ASSET_VER = '?v=20261223a';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {
@@ -2550,19 +2550,53 @@ void main() {
     const spd = (v.d && Array.isArray(v.d.speed_kmh)) ? v.d.speed_kmh : [];
     const n = v.n;
     const out = new Float32Array(n);
-    // Pass 1: sanitize liftoff/ground outliers and fill dropouts
+    // Helper: 13-second linear regression FPA when altitude has moved >= 3.0 km (F-35 / R-04)
+    const regFpa = (idx) => {
+      const sp = isNum(spd[idx]) ? spd[idx] : null;
+      const al = isNum(alt[idx]) ? alt[idx] : null;
+      if (sp === null || sp < 180 || al === null || al < 3.0) return NaN;
+      const t0 = v.t[idx];
+      let sumT = 0, sumA = 0, sumTT = 0, sumTA = 0, cnt = 0;
+      let minA = Infinity, maxA = -Infinity;
+      for (let k = Math.max(0, idx - 8); k <= Math.min(n - 1, idx + 8); k++) {
+        const dt = v.t[k] - t0;
+        if (Math.abs(dt) > 6.5) continue;
+        const a = alt[k];
+        if (isNum(a)) {
+          sumT += dt; sumA += a; sumTT += dt * dt; sumTA += dt * a; cnt++;
+          if (a < minA) minA = a;
+          if (a > maxA) maxA = a;
+        }
+      }
+      if (cnt < 5 || (maxA - minA) < 3.0) return NaN;
+      const denom = cnt * sumTT - sumT * sumT;
+      if (Math.abs(denom) < 1e-9) return NaN;
+      const dAlt = (cnt * sumTA - sumT * sumA) / denom;
+      const vKms = sp / 3600.0;
+      if (vKms <= 1e-4) return NaN;
+      return Math.asin(clamp(dAlt / vKms, -1, 1)) * (180 / Math.PI);
+    };
+
+    // Pass 1: sanitize liftoff/ground outliers and hold vertical until altitude rate resolves (F-35 / R-04)
     const clean = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const tt = v.t[i];
       let g = isNum(raw[i]) ? clamp(raw[i], -89, 90) : NaN;
       const al = isNum(alt[i]) ? alt[i] : null;
       const sp = isNum(spd[i]) ? spd[i] : null;
-      if (tt <= 0 || (tt < 8 && (al === null || al < 0.08) && (sp === null || sp < 40))) {
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
+        // Below 1 km during liftoff/tower clear: stay strictly vertical (<= 5 deg off vertical)
         g = 90;
-      } else if (tt >= 0 && tt < 15 && (al === null || al < 2.0)) {
-        if (!isNum(g) || g < 60) g = 90 - tt * 0.4;
+      } else if (tt > 0 && tt < 95 && v.role === 'first') {
+        const rf = regFpa(i);
+        if (isNum(rf)) {
+          g = clamp(rf, 10, 90);
+        } else if (al === null || al < 3.0) {
+          g = 90;
+        } else if (isNum(g) && g < 10) {
+          g = NaN;
+        }
       } else if (tt >= 15 && tt < 75 && v.role === 'first' && isNum(g) && g < 10) {
-        // Early ascent OCR glitches (e.g. -49 deg at T+51s on New Glenn) are unphysical
         g = NaN;
       }
       clean[i] = g;
@@ -2588,7 +2622,7 @@ void main() {
         clean[i] = 90;
       }
     }
-    // Pass 2: 5-point median filter to kill isolated OCR spikes (e.g. Electron 78->45->90)
+    // Pass 2: 5-point median filter to kill isolated OCR spikes
     const med = new Float32Array(n);
     const win = [];
     for (let i = 0; i < n; i++) {
@@ -2597,13 +2631,26 @@ void main() {
       win.sort((a, b) => a - b);
       med[i] = win[win.length >> 1];
     }
-    // Pass 3: rate-limited exponential smoothing (max ~3.2 deg/s pitch rate) for zero discontinuities
+    // Pass 3: rate-limited smoothing (<= 1.8 deg/s before Max Q, monotonic non-increasing liftoff..Max Q)
     out[0] = med[0];
     for (let i = 1; i < n; i++) {
-      const dtS = Math.max(0.2, Math.min(5, v.t[i] - v.t[i - 1]));
-      const maxStep = 3.2 * dtS;
-      const diff = med[i] - out[i - 1];
+      const tt = v.t[i];
+      const al = isNum(alt[i]) ? alt[i] : null;
+      const dtS = Math.max(0.2, Math.min(5, tt - v.t[i - 1]));
+      const earlyAscent = (tt > 0 && tt <= 90 && v.role === 'first');
+      const maxStep = (earlyAscent ? 1.8 : 3.0) * dtS;
+      let target = med[i];
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
+        target = 90;
+      }
+      if (earlyAscent && target > out[i - 1]) {
+        target = out[i - 1];
+      }
+      const diff = target - out[i - 1];
       out[i] = out[i - 1] + clamp(diff, -maxStep, maxStep);
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
+        out[i] = Math.max(87, out[i]);
+      }
     }
     // Guarantee pad vertical at t<=0
     for (let i = 0; i < n && v.t[i] <= 0.5; i++) out[i] = 90;
@@ -3639,13 +3686,32 @@ void main() {
       }
       if (rig.first.group.position.length() < 1.00008) rig.first.group.position.setLength(1.00008);
 
-      // Flight 16 V3 Super Heavy (Booster 23) tower catch at Starbase Pad 2 Mechazilla chopsticks (T+345..392)
-      if (F && F.name === 'ss16' && separated && t >= 345) {
-        const uCatch = smooth(345, 392, t);
+      // T-03 / F-27: Data-driven tower-catch illustration window (never keyed to a flight name).
+      // Active only when a Starship booster has an engine cue mentioning a catch/landing after its telemetry ends.
+      let catchIllus = null;
+      if (F && F.family === 'starship' && tvFirst && tvFirst.v && isNum(tvFirst.v.t1)) {
+        const cues = (F.raw && Array.isArray(F.raw.engine_cues)) ? F.raw.engine_cues : (Array.isArray(F.engineCues) ? F.engineCues : []);
+        for (const c of cues) {
+          if (c && c.vehicle === 'booster' && typeof c.source === 'string' && /catch|mechazilla|tower/i.test(c.source) && Array.isArray(c.t) && c.t.length >= 2) {
+            const lastCueT = c.t[c.t.length - 1];
+            const endOnIdx = Array.isArray(c.engines) ? c.engines.reduce((acc, e, idx) => (e > 0 ? idx : acc), -1) : c.t.length - 1;
+            const tEnd = endOnIdx >= 0 ? c.t[endOnIdx] : lastCueT;
+            if (tEnd > tvFirst.v.t1 + 5) {
+              const startAlt = tvFirst.v.sample('alt_km', tvFirst.v.t1);
+              catchIllus = { tStart: tvFirst.v.t1, tEnd, startAltKm: isNum(startAlt) ? startAlt : 16.9, source: c.source };
+              break;
+            }
+          }
+        }
+      }
+      this._catchIllus = catchIllus;
+
+      if (catchIllus && separated && t >= catchIllus.tStart) {
+        const uCatch = smooth(catchIllus.tStart, catchIllus.tEnd, t);
         const padCatchPos = this.siteDir.clone().multiplyScalar(1.00009 + rig.dim.firstH * 0.14);
         rig.first.group.position.lerp(padCatchPos, uCatch);
         const uprightQ = new THREE.Quaternion().setFromUnitVectors(Y_AXIS, this.siteDir);
-        rig.first.group.quaternion.slerp(uprightQ, smooth(372, 386, t));
+        rig.first.group.quaternion.slerp(uprightQ, smooth(catchIllus.tEnd - 20, catchIllus.tEnd - 6, t));
       }
 
       // Save telemetry pose before separation window can blend it
@@ -3698,14 +3764,29 @@ void main() {
         rig.first.reentry.update(reInt, wall);
       }
       rig.first.group.visible = true;
-    } else if (F && F.name === 'ss16' && separated && t >= 345) {
-      // Flight 16 V3 Super Heavy (Booster 23): visual descent from T+345 (16.9 km) into Starbase Pad 2 Mechazilla chopsticks at T+392
-      const u = smooth(345, 392, t);
-      const altVisKm = 16.9 * Math.pow(1 - u, 2.2);
+    } else if (separated && F && F.family === 'starship' && tvFirst && tvFirst.v && t > tvFirst.v.t1 && (() => {
+      const cues = (F.raw && Array.isArray(F.raw.engine_cues)) ? F.raw.engine_cues : (Array.isArray(F.engineCues) ? F.engineCues : []);
+      for (const c of cues) {
+        if (c && c.vehicle === 'booster' && typeof c.source === 'string' && /catch|mechazilla|tower/i.test(c.source) && Array.isArray(c.t) && c.t.length >= 2) {
+          const endOnIdx = Array.isArray(c.engines) ? c.engines.reduce((acc, e, idx) => (e > 0 ? idx : acc), -1) : c.t.length - 1;
+          const tEnd = endOnIdx >= 0 ? c.t[endOnIdx] : c.t[c.t.length - 1];
+          if (tEnd > tvFirst.v.t1 + 5) {
+            const startAlt = tvFirst.v.sample('alt_km', tvFirst.v.t1);
+            this._catchIllus = { tStart: tvFirst.v.t1, tEnd, startAltKm: isNum(startAlt) ? startAlt : 16.9, source: c.source };
+            return true;
+          }
+        }
+      }
+      this._catchIllus = null;
+      return false;
+    })()) {
+      // T-03: Data-driven tower-catch illustration after booster telemetry ends (tagged on screen as illustration, not telemetry)
+      const ci = this._catchIllus;
+      const u = smooth(ci.tStart, ci.tEnd, t);
+      const altVisKm = ci.startAltKm * Math.pow(1 - u, 2.2);
       const padBaseR = 1.00009 + rig.dim.firstH * 0.12;
-      const startR = padBaseR + (16.9 / 6371) * this.exag;
+      const startR = padBaseR + (ci.startAltKm / 6371) * this.exag;
       const curR = padBaseR + (startR - padBaseR) * Math.pow(1 - u, 2.2);
-      // Slight lateral approach from offshore back to Pad 2 chopsticks
       const _pe = new THREE.Vector3().crossVectors(Y_AXIS, this.siteDir).normalize();
       const _pn = new THREE.Vector3().crossVectors(this.siteDir, _pe).normalize();
       const _pfw = _pn.clone().multiplyScalar(Math.cos(this.az)).addScaledVector(_pe, Math.sin(this.az)).normalize();
@@ -3713,8 +3794,7 @@ void main() {
       const posC = this.siteDir.clone().multiplyScalar(curR).addScaledVector(_pfw, latOff);
       rig.first.group.position.copy(posC);
       const uprightQ = new THREE.Quaternion().setFromUnitVectors(Y_AXIS, this.siteDir);
-      // Subtle approach lean (10 deg) straightening to 0 deg before chopsticks catch
-      const leanRad = (1 - smooth(376, 390, t)) * 0.16 * smooth(345, 370, t);
+      const leanRad = (1 - smooth(ci.tEnd - 16, ci.tEnd - 2, t)) * 0.16 * smooth(ci.tStart, ci.tStart + 25, t);
       const leanAxis = new THREE.Vector3().crossVectors(_pfw, this.siteDir).normalize();
       const leanQ = new THREE.Quaternion().setFromAxisAngle(leanAxis, leanRad);
       rig.first.group.quaternion.copy(leanQ).multiply(uprightQ);
@@ -3881,34 +3961,47 @@ void main() {
 
     rig.root.visible = isSimCam;
 
-    // Active vehicle telemetry summary for SimHud & SimAudio
-    const wantBoosterCatch = !!(F && F.name === 'ss16' && separated && rig.first && rig.first.group.visible && (s.follow === 'booster' || s.follow === 'first' || (F.first && s.follow === F.first.name)));
+    // Active vehicle telemetry summary for SimHud & SimAudio (T-03: data-driven catch illustration & no-data blanking)
+    const ciNow = this._catchIllus || null;
+    const followFirst = (s.follow === 'booster' || s.follow === 'first' || (F.first && s.follow === F.first.name));
+    const wantBoosterCatch = !!(ciNow && separated && rig.first && rig.first.group.visible && followFirst && t >= ciNow.tStart);
+    const isCatchIllustration = !!(ciNow && wantBoosterCatch && tvFirst && tvFirst.v && t > tvFirst.v.t1);
     const useUpper = !wantBoosterCatch && separated && rig.upper.group.visible && ((active && active.v.role === 'upper') || !rig.first.group.visible);
-    const activeTv = useUpper ? tvUpper : (tvFirst && tvFirst.valid ? tvFirst : active);
+    const activeTv = useUpper ? tvUpper : (wantBoosterCatch ? tvFirst : (tvFirst && tvFirst.valid ? tvFirst : active));
     const activeV = activeTv ? activeTv.v : (F.first || F.vehicles[0]);
     const activeAtt = useUpper ? rig.upperAtt : rig.firstAtt;
     const activeTp = useUpper ? upperThrust : firstThrust;
     const activeGroup = useUpper ? rig.upper.group : rig.first.group;
     const activeH = useUpper ? rig.upper.height : (separated ? rig.first.height : rig.dim.totalH);
 
+    const hasVehData = !!(activeV && !isCatchIllustration && (t <= 0 || (t >= activeV.t0 && t <= activeV.t1)));
     const tSample = activeV ? clamp(t, activeV.t0, activeV.t1) : t;
-    const altKm = wantBoosterCatch ? altFHeld : ((activeV && t >= activeV.t0) ? (activeV.sample('alt_km', tSample) || 0) : 0);
-    const speedKmh = (activeV && t >= activeV.t0) ? activeV.sample('speed_kmh', tSample) : (t <= 0 ? 0 : null);
-    const rawG = (activeV && t >= activeV.t0) ? activeV.sample('proper_g', tSample) : null;
+    const altKm = hasVehData ? ((activeV && t >= activeV.t0) ? (activeV.sample('alt_km', tSample) || 0) : 0) : (wantBoosterCatch ? altFHeld : 0);
+    const speedKmh = hasVehData ? ((activeV && t >= activeV.t0) ? activeV.sample('speed_kmh', tSample) : (t <= 0 ? 0 : null)) : null;
+    const rawG = hasVehData && activeV && t >= activeV.t0 ? activeV.sample('proper_g', tSample) : null;
     const properG = isNum(rawG) ? Math.max(0, rawG) : null;
-    const qKpa = (activeV && t >= activeV.t0) ? activeV.sample('q_kpa', tSample) : (t <= 0 ? 0 : null);
+    const qKpa = hasVehData ? ((activeV && t >= activeV.t0) ? activeV.sample('q_kpa', tSample) : (t <= 0 ? 0 : null)) : null;
 
+    const fmtMMSS = (sec) => {
+      const m = Math.floor(sec / 60), r = Math.round(sec % 60);
+      return 'T+' + m + ':' + (r < 10 ? '0' : '') + r;
+    };
     this.simInfo = {
       camMode: this.camMode,
-      phase: activeTp.phase,
-      pitchDeg: activeAtt.pitchDeg,
+      phase: hasVehData ? activeTp.phase : (isCatchIllustration ? 'ILLUSTRATION' : ''),
+      pitchDeg: hasVehData ? activeAtt.pitchDeg : null,
       speedKmh,
-      altKm,
+      altKm: hasVehData ? altKm : null,
       properG,
       qKpa,
       qPeak: F.qPeak,
       thrust: activeTp.thrust,
       playing: s.playing,
+      hasData: hasVehData,
+      isIllustration: isCatchIllustration,
+      illustrationNote: isCatchIllustration
+        ? 'ILLUSTRATION, NOT TELEMETRY: booster data ends at ' + fmtMMSS(ciNow.tStart) + ' (source: webcast SUPER HEAVY LANDING marker)'
+        : '',
     };
 
     if (!isSimCam) {
@@ -3992,7 +4085,7 @@ void main() {
       this._marineWant = wantMarine ? { up: rig.first.group.position.clone().normalize(), t } : null;
     }
     if (rig.splashCloud) {
-      const isTowerCatch = (F && F.name === 'ss16');
+      const isTowerCatch = !!this._catchIllus;
       const isSplash = !!(separated && !isTowerCatch && tvFirst && tvFirst.valid && altFHeld <= 0.08 && isFinite(F.stagingT) && t > F.stagingT + 180);
       if (isSplash) {
         const bPos = rig.first.group.position;

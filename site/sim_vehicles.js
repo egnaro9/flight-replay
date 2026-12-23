@@ -1,7 +1,7 @@
 // flightreplay viewer - high-detail PBR 3D rockets, volumetric plumes, Max-Q vapor, launchpad architecture & shadows.
 import * as THREE from 'three';
-import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261222h';
-import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261222h';
+import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261223a';
+import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261223a';
 import {
   createStarshipSteelTextures,
   createHeatShieldTextures,
@@ -12,7 +12,7 @@ import {
   createConcreteApronTextures,
   createContactShadowTexture,
   createHorizonFadeAlphaMap,
-} from './sim_textures.js?v=20261222h';
+} from './sim_textures.js?v=20261223a';
 
 const DEG = Math.PI / 180;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
@@ -2168,7 +2168,8 @@ export function createLiftoffSteam(dim) {
       }
 
       const wide = 0.50 + 0.36 * smooth(-5.5, -0.5, t);
-      const steamThin = 1 - 0.14 * smooth(-1.5, 0.4, t) * (1 - smooth(12.0, 22.0, t));
+      // T-05: keep launch cloud translucent during the first 10 s so the vehicle stays clearly visible on desktop and phone
+      const steamThin = 0.42 - 0.14 * smooth(-1.5, 0.4, t) * (1 - smooth(12.0, 22.0, t));
       for (let i = 0; i < puffs.length; i++) {
         const p = puffs[i];
         if (p.kind === 'column') {

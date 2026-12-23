@@ -196,3 +196,28 @@ def test_f34_progressive_textures_present():
     for name in ("starbase_regional", "starbase_sat", "starbase_mid", "starbase_tight", "starbase_ground"):
         assert (SITE_DIR / "assets" / "pads" / f"{name}_1024.webp").is_file(), name
     assert (SITE_DIR / "assets" / "earth" / "earth_day_1024.webp").is_file()
+
+
+def test_t02_script_tag_balance_every_html_page():
+    r"""T-02 & F-43: every HTML file in site/ must have balanced <script> and </script> tags and no escaped <\/script>."""
+    bad = []
+    html_files = sorted(SITE_DIR.rglob("*.html"))
+    assert len(html_files) >= 192
+    for p in html_files:
+        text = p.read_text(encoding="utf-8")
+        opens = len(re.findall(r"<script\b", text, re.I))
+        closes = len(re.findall(r"</script>", text, re.I))
+        if opens != closes or r"<\/script>" in text:
+            bad.append((p.relative_to(SITE_DIR).as_posix(), opens, closes))
+    assert bad == [], f"unbalanced or escaped script tags: {bad}"
+
+
+def test_r3_preserved_invariants():
+    """Verify preserved features and owner-locked lines are intact."""
+    assert (SITE_DIR / "0b161ec8a737edbe715b715d3d2864c5.txt").is_file()
+    assert "createHotStageMaterial" in (SITE_DIR / "sim_shaders.js").read_text(encoding="utf-8")
+    assert "analysis-exit" in (SITE_DIR / "index.html").read_text(encoding="utf-8") or "analysis-exit" in (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    assert "proof-webcast-audio" in (SITE_DIR / "proof.js").read_text(encoding="utf-8")
+    assert "manual frame spot-check by Erik Hill" in (SITE_DIR / "flights" / "ss16" / "index.html").read_text(encoding="utf-8")
+    # T-03: no viewer rule in globe.js keys to flight name 'ss16'
+    assert "F.name === 'ss16'" not in (SITE_DIR / "globe.js").read_text(encoding="utf-8")

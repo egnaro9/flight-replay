@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261222h';
+import { createFeedback } from './feedback.js?v=20261223a';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -49,17 +49,39 @@ const PLAIN_DISCLAIMER = 'Independent open-source project. Telemetry is OCR-extr
 // BH-57: plain-language explanations for badges, labels and signal-processing terms.
 const TIP_EXAG = 'Altitude is drawn exaggerated (x6 by default) relative to Earth radius so the trajectory arc is visible above the globe. Press X to change it. The HUD and charts always show the real, unscaled altitude in km.';
 export const GLOSSARY = [
-  ['NOT FULLY ASSESSED', 'Full baseline assessment could not be completed (fewer than 5 baseline flights or overlay gaps); any low-confidence deviations are listed in the flight data, for example because telemetry coverage or the number of comparable flights was too small. It is not a failure, and it is not a full pass.'],
-  ['ANOMALY', 'A data-quality or trajectory baseline deviation flag (not a mission failure): one or more checks found a deviation from comparable flights of the same family. Low confidence means the baseline has only a few flights.'],
-  ['ALTITUDE x6', 'Altitude is drawn 6 times larger than true scale relative to Earth radius so the arc is visible above the globe. HUD and chart values are the real altitude in km.'],
-  ['Max Q', 'Maximum dynamic pressure: the moment of peak aerodynamic load on the vehicle during ascent, usually about a minute after liftoff.'],
-  ['Q (dynamic pressure)', 'The aerodynamic pressure of the air rushing past the vehicle, q = 1/2 x air density x speed squared, shown in kPa. It rises as the rocket speeds up, then falls as the air thins.'],
+  ['T+', 'Mission elapsed time after liftoff (T+00:00:00 is liftoff; T- is countdown before liftoff).'],
+  ['READ', 'Value read directly from the public webcast telemetry overlay (or official NASA flight report).'],
+  ['DERIVED', 'Value computed from read speed and altitude using standard physics (proper G, dynamic pressure Q, Mach, flight-path angle).'],
+  ['MODEL', 'Modelled fill across an overlay gap or ground-track reconstruction; never a direct webcast read.'],
+  ['DETECTED', 'Mission milestone detected automatically from the telemetry curve (such as Max Q, MECO, staging, or SECO).'],
+  ['>= LOWER BOUND', 'Largest or earliest value observed in readable telemetry; the true peak or cutoff may lie in a telemetry gap or after data ends.'],
+  ['WITHHELD', 'Event or reading intentionally omitted because telemetry coverage or quality around that moment did not meet the reporting rule.'],
+  ['NAVBALL', 'Flight-director attitude indicator showing derived flight-path angle (FPA), launch azimuth heading, Mach, dynamic pressure Q, and felt G.'],
+  ['FPA', 'Flight-path angle: angle of the velocity vector above the local horizontal (90 deg is straight up, 0 deg is level flight). Blank until altitude rate resolves over at least 3 altitude steps.'],
+  ['PROOF', 'Split-screen Source Proof mode comparing cropped webcast HUD frames and synced video against extracted telemetry JSON.'],
+  ['Apogee', 'Highest altitude reached on a trajectory (shown as Last Altitude Read / >= lower bound when data ends while still climbing).'],
+  ['Perigee', 'Lowest point of an orbit around Earth; a perigee above ~100 km clears the dense atmosphere.'],
+  ['Max Q', 'Maximum dynamic pressure: the window of peak aerodynamic load during ascent, usually about a minute after liftoff.'],
+  ['Q (dynamic pressure)', 'Aerodynamic pressure of air rushing past the vehicle, q = 1/2 x air density x speed squared (kPa, U.S. Standard Atmosphere 1976, no wind).'],
   ['MECO', 'Main engine cutoff: the first stage or booster shuts down its main engines near the end of its burn.'],
   ['SECO', 'Second stage engine cutoff: the upper stage shuts down its engine at the end of its burn.'],
-  ['G-LOAD', 'Acceleration felt along the flight path, in units of Earth gravity (g). 1 g is the pull of gravity at the surface.'],
-  ['Savitzky-Golay', 'A smoothing filter that fits a small polynomial to neighbouring samples. Here it estimates acceleration from the speed curve over a 7 s window, which reduces OCR jitter while keeping the overall trend.'],
-  ['clockless_jump', 'A quality flag for a run of overlay readings whose on-screen clock could not be read and whose speed or altitude does not continue the trend of the clocked readings around it. Such runs are not used, because they can be a replay or a mismatched overlay.'],
+  ['G-LOAD', 'Felt acceleration (proper G) along the flight path, in units of Earth gravity (g). 1 g is the felt acceleration standing on the pad.'],
+  ['NOT FULLY ASSESSED', 'Full baseline assessment could not be completed (fewer than 5 comparable baseline flights or overlay gaps). It is not a mission failure and not a full pass.'],
+  ['ANOMALY', 'A data-quality or trajectory baseline deviation flag (not a mission failure): one or more checks found a deviation from comparable flights of the same family.'],
+  ['ALTITUDE x6', 'Altitude is drawn 6 times larger than true scale relative to Earth radius so the arc is visible above the globe. HUD and chart values are real km.'],
+  ['Savitzky-Golay', 'A smoothing filter that fits a small polynomial to neighbouring samples over a 7 s window to estimate acceleration from speed while reducing OCR jitter.'],
+  ['Clockless jump', 'A quality flag for a run of overlay readings whose on-screen clock could not be read and whose speed or altitude breaks the trend of clocked readings around it.'],
 ];
+function humanTok(s) {
+  const m = {
+    bound_only: 'bound only', speed_kmh: 'speed', alt_km: 'altitude', proper_g: 'proper G',
+    q_kpa: 'dynamic pressure', stage_sep: 'stage separation', peak_speed: 'peak speed',
+    ses1: 'SES-1', stage1: 'stage 1', stage2: 'stage 2', clockless_jump: 'clockless jump',
+    not_comparable: 'not comparable', too_few_flights: 'too few baseline flights',
+  };
+  const k = String(s || '');
+  return m[k] || k.replace(/_/g, ' ');
+}
 const tipOf = (k) => (GLOSSARY.find((g) => g[0] === k) || ['', ''])[1];
 const TIP_Q = tipOf('Q (dynamic pressure)');
 const TIP_G = tipOf('G-LOAD');
@@ -477,7 +499,7 @@ export class Hud {
       } else if (F.family === 'newglenn') {
         discEl.textContent = 'Read from public webcast, not Blue Origin data. Independent project.';
       } else {
-        discEl.textContent = 'Read from public webcast, not SpaceX data. Independent project.';
+        discEl.textContent = 'Read from public launch webcasts and published reports. Independent project, not affiliated with any launch provider.';
       }
     }
     if (!ab) {
@@ -561,6 +583,14 @@ export class Hud {
       const s = document.createElement('span');
       s.textContent = ev.short;
       el.appendChild(s);
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (window.__fr && typeof window.__fr.seek === 'function') window.__fr.seek(ev.t);
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.__fr && typeof window.__fr.seek === 'function') window.__fr.seek(ev.t);
+      });
       flags.appendChild(el);
       this.flags.push({ ev, el, span: s, past: false, frac: clamp((ev.t - F.tStart) / span, 0, 1) });
     }
@@ -586,6 +616,11 @@ export class Hud {
       h += '<p class="fr-disclaimer">' + esc(PLAIN_DISCLAIMER) + '</p>';
       h += '<details class="fr-prov-details" open><summary>DATA PROVENANCE AND CREDITS</summary><p>' + esc(PROVENANCE) + '</p></details>';
     }
+    // T-06: Open Help on the Glossary first; move pipeline assumptions and baseline checks into Method details
+    h += '<h3>GLOSSARY</h3><dl class="fr-gloss">';
+    for (const g of GLOSSARY) h += '<dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd>';
+    h += '</dl>';
+    h += '<details class="fr-prov-details"><summary>METHOD, ASSUMPTIONS &amp; BASELINE CHECKS</summary>';
     if (F.assumptions.length) {
       h += '<h3>ASSUMPTIONS</h3><ul>';
       for (const a of F.assumptions) h += '<li>' + esc(a) + '</li>';
@@ -609,7 +644,7 @@ export class Hud {
           }
           if (f.kind === 'event') {
             if (f.floor_bound) tail += ' [threshold at the 3 s floor]';
-            h += '<li>' + esc(String(f.key || '')) + ' (' + esc(String(f.vehicle || '')) + ') at T+' +
+            h += '<li>' + esc(humanTok(f.key)) + ' (' + esc(humanTok(f.vehicle)) + ') at T+' +
               esc(String(f.t)) + ' s is ' + (f.deviation > 0 ? '+' : '') + esc(isNum(f.deviation) ? Number(f.deviation).toFixed(1) : String(f.deviation)) +
               ' s from the baseline median ' + esc(String(f.baseline_median)) + ' s (threshold ' +
               esc(String(f.threshold)) + ' s; ' + esc((f.baseline_names || []).join(', ')) + ')' +
@@ -617,7 +652,7 @@ export class Hud {
           } else {
             const qUnit = f.quantity === 'alt_km' ? ' km' : f.quantity === 'speed_kmh' ? ' km/h' : f.quantity === 'proper_g' ? ' g' : f.quantity === 'q_kpa' ? ' kPa' : '';
             const devFmt = isNum(f.max_abs_deviation) ? Number(f.max_abs_deviation).toFixed(1) + qUnit : esc(String(f.max_abs_deviation));
-            h += '<li>' + esc(String(f.vehicle || '')) + ' ' + esc(String(f.quantity || '')) +
+            h += '<li>' + esc(humanTok(f.vehicle)) + ' ' + esc(humanTok(f.quantity)) +
               ' T+' + esc(String(f.t0)) + ' to T+' + esc(String(f.t1)) + ' s, max profile difference ' +
               esc(devFmt) + ' at T+' + esc(String(f.at_t)) + ' s' +
               tail + '</li>';
@@ -636,8 +671,8 @@ export class Hud {
           } else if (it.t0 != null && it.t1 != null) {
             when = ' T+' + esc(String(it.t0)) + ' to T+' + esc(String(it.t1)) + ' s';
           }
-          h += '<li>' + esc(String(it.status || '')) + ' ' + esc(String(it.kind || '')) + ' ' +
-            esc(String(it.key || it.quantity || '')) + ' ' + esc(String(it.vehicle || '')) +
+          h += '<li>' + esc(humanTok(it.status)) + ' ' + esc(humanTok(it.kind)) + ' ' +
+            esc(humanTok(it.key || it.quantity)) + ' ' + esc(humanTok(it.vehicle)) +
             when + '</li>';
         }
         if (ainc.length > 20) {
@@ -647,7 +682,7 @@ export class Hud {
       }
       if (auninf.length) {
         h += '<p>Uninformative checks: ' + auninf.map(u =>
-          esc(String(u.key || '')) + ' (' + esc(String(u.vehicle || '')) + ', n=' +
+          esc(humanTok(u.key)) + ' (' + esc(humanTok(u.vehicle)) + ', n=' +
           esc(String(u.n)) + '): check cannot flag a realistic deviation (threshold ' +
           esc(String(u.threshold)) + ' s)').join('; ') + '</p>';
       }
@@ -663,9 +698,7 @@ export class Hud {
       }
       h += '</ul>';
     }
-    h += '<h3>GLOSSARY</h3><dl class="fr-gloss">';
-    for (const g of GLOSSARY) h += '<dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd>';
-    h += '</dl>';
+    h += '</details>';
     h += '<h3>KEYBOARD</h3><p>' +
       '<kbd>Space</kbd> play / pause &nbsp; ' +
       '<kbd>1</kbd>-<kbd>4</kbd> cameras (Globe, Chase, Onboard, Pad) &nbsp; ' +
@@ -782,6 +815,10 @@ export class Hud {
     if (now && !now.quiet && t - now.t > 30 && snap.phase && t < F.tEnd - 0.5 &&
         capNow === now.title && !/^(STANDBY|PRE-LAUNCH|IGNITION|LIFTOFF)$/.test(snap.phase)) {
       capNow = snap.phase;
+    }
+    // T-03: Blank the caption when the selected vehicle has no telemetry at time t.
+    if (snap.active && t > 0 && (t < snap.active.t0 || t > snap.active.t1)) {
+      capNow = '';
     }
     this._text('capNow', $('cap-now'), capNow);
     this._text('capNext', $('cap-next'), next ? 'NEXT: ' + next.short + ' ' + fmtClock(next.t, false) : '');

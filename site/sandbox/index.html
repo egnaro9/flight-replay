@@ -174,26 +174,31 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
           <div class="slider-head"><span>Liftoff TWR</span><b id="val-twr">1.42</b></div>
           <input type="range" id="sl-twr" min="1.10" max="1.90" step="0.01" value="1.42" aria-label="Liftoff Thrust to Weight Ratio">
           <div class="slider-range"><span>1.10</span><span>1.90</span></div>
+          <div class="slider-note" style="font-size:11px;color:var(--muted);margin-top:4px">Higher thrust climbs steeper at fixed kick angle, which can raise integrated gravity loss unless pitch-over is steeper.</div>
         </div>
         <div class="slider-box">
-          <div class="slider-head"><span>Pitch-over kick angle</span><b id="val-kick-deg">9.0 deg</b></div>
-          <input type="range" id="sl-kick-deg" min="1.0" max="18.0" step="0.5" value="9.0" aria-label="Pitch over kick angle in degrees">
+          <div class="slider-head"><span>Pitch-over kick angle</span><b id="val-kick-deg">10.0 deg</b></div>
+          <input type="range" id="sl-kick-deg" min="1.0" max="18.0" step="0.5" value="10.0" aria-label="Pitch over kick angle in degrees">
           <div class="slider-range"><span>1.0 deg</span><span>18.0 deg</span></div>
+          <div class="slider-note" style="font-size:11px;color:var(--muted);margin-top:4px">Initial tilt downrange; larger kicks fly flatter (lower gravity loss, higher Max Q).</div>
         </div>
         <div class="slider-box">
           <div class="slider-head"><span>Pitch-over start time</span><b id="val-kick-t">16 s</b></div>
           <input type="range" id="sl-kick-t" min="5" max="40" step="1" value="16" aria-label="Pitch over start time in seconds">
           <div class="slider-range"><span>T+5 s</span><span>T+40 s</span></div>
+          <div class="slider-note" style="font-size:11px;color:var(--muted);margin-top:4px">Earlier pitch-over builds horizontal speed sooner; late pitch-over climbs steeper.</div>
         </div>
         <div class="slider-box">
           <div class="slider-head"><span>Stage 1 MECO / staging</span><b id="val-meco">142 s</b></div>
           <input type="range" id="sl-meco" min="100" max="200" step="1" value="142" aria-label="Stage 1 MECO staging time in seconds">
           <div class="slider-range"><span>T+100 s</span><span>T+200 s</span></div>
+          <div class="slider-note" style="font-size:11px;color:var(--muted);margin-top:4px">Time when Stage 1 cuts off and Stage 2 takes over.</div>
         </div>
         <div class="slider-box">
           <div class="slider-head"><span>Drag coefficient (Cd)</span><b id="val-cd">0.40</b></div>
           <input type="range" id="sl-cd" min="0.10" max="1.00" step="0.05" value="0.40" aria-label="Aerodynamic drag coefficient">
           <div class="slider-range"><span>0.10</span><span>1.00</span></div>
+          <div class="slider-note" style="font-size:11px;color:var(--muted);margin-top:4px">Scales aerodynamic drag; higher drag slows early vertical climb, letting the gravity turn flatten slightly.</div>
         </div>
       </div>
 
@@ -206,6 +211,7 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       <div class="metric-card">
         <h3><span>Simulated RK4 Metrics</span><span class="badge modelled">MODELLED</span></h3>
         <div class="stat-grid" id="sb-sim-stats"></div>
+        <div id="sb-sim-explain" style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.45"></div>
       </div>
       <div class="metric-card">
         <h3><span id="sb-ov-title">Flight Telemetry Overlay</span><span id="sb-ov-badge" class="badge read">WEBCAST READ</span></h3>
@@ -259,7 +265,7 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
 
   <footer class="foot">
     <span>Flight Replay by Erik Hill</span>
-    <span><a href="/">3D App</a> | <a href="/flights/">All Flights</a> | <a href="/compare/">Compare</a> | <a href="/llms.txt">llms.txt</a> | <a href="https://github.com/egnaro9/flight-replay" rel="noopener">GitHub</a></span>
+    <span><a href="/">Replay</a> | <a href="/flights/">All Flights</a> | <a href="/compare/">Compare</a> | <a href="/llms.txt">llms.txt</a> | <a href="https://github.com/egnaro9/flight-replay" rel="noopener">GitHub</a></span>
   </footer>
 </div>
 
@@ -278,7 +284,7 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       defaultOverlay: 'ss15',
       m0: 5000000, m1Dry: 300000, m1Prop: 3350000, m2Dry: 150000, m2Prop: 1200000,
       twr: 1.42, isp1Sl: 327, isp1Vac: 350, t2Vac: 13800000, isp2Vac: 378,
-      area: 63.6, cd: 0.40, kickDeg: 9.0, kickTime: 16, mecoTime: 142, coastTime: 2,
+      area: 63.6, cd: 0.40, kickDeg: 10.0, kickTime: 16, mecoTime: 142, coastTime: 2,
       maxG: 3.2, latDeg: 26.0, azDeg: 97, maxSimT: 600
     },
     falcon9: {
@@ -377,7 +383,7 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
     var dvGrav = 0, dvDrag = 0, maxQ = 0, maxQT = 0, peakG = 0, peakGT = 0;
     var vRot = OMEGA_E * R_E * Math.cos(params.latDeg * Math.PI / 180) * Math.sin(params.azDeg * Math.PI / 180);
     var series = { t: [], alt_km: [], speed_kmh: [], proper_g: [], q_kpa: [] };
-    var mecoSpeed = null, mecoAlt = null, secoT = params.maxSimT;
+    var mecoSpeed = null, mecoAlt = null, secoT = params.maxSimT, impacted = false, impactT = null, impactSpeedMs = 0, maxAltKm = 0;
 
     function deriv(t, st) {
       var rr = st[0], vrr = st[2], vtt = st[3], mm = st[4];
@@ -453,7 +459,9 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
         series.q_kpa.push(qKpa);
       }
 
-      if (qKpa > maxQ) { maxQ = qKpa; maxQT = t; }
+      if (hKm > maxAltKm) maxAltKm = hKm;
+      var descending = (t > 20 && vr < -5);
+      if (!descending && qKpa > maxQ) { maxQ = qKpa; maxQT = t; }
       if (propG > peakG) { peakG = propG; peakGT = t; }
       if (cur.thrust > 0) {
         var gm = cur.v > 1 ? Math.atan2(vr, vt) : Math.PI / 2;
@@ -462,9 +470,21 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       }
 
       var vInertNow = Math.hypot(vr, vt + vRot);
-      if (stage === 2 && (s2PropLeft <= 0 || (vInertNow >= 7840 && (r - R_E) >= 150000))) {
-        secoT = t;
-        break;
+      if (stage === 2) {
+        var epsNow = 0.5 * vInertNow * vInertNow - MU / r;
+        var hAngNow = r * (vt + vRot);
+        var perNow = -6371, apoNow = -6371;
+        if (epsNow < 0) {
+          var smaNow = -MU / (2 * epsNow);
+          var eccNow = Math.sqrt(Math.max(0, 1 + (2 * epsNow * hAngNow * hAngNow) / (MU * MU)));
+          perNow = (smaNow * (1 - eccNow) - R_E) / 1000;
+          apoNow = (smaNow * (1 + eccNow) - R_E) / 1000;
+        }
+        // Cut engine when propellant is exhausted OR target LEO is reached (prevents runaway eccentric apogee)
+        if (s2PropLeft <= 0 || (perNow >= 150 && apoNow >= 180) || (vInertNow >= 7820 && (r - R_E) >= 150000)) {
+          secoT = t;
+          break;
+        }
       }
 
       var y0 = [r, th, vr, vt, m];
@@ -482,9 +502,12 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       if (stage === 1) s1PropLeft += dmStep;
       else if (t >= params.mecoTime + params.coastTime) s2PropLeft += dmStep;
 
-      if (r < R_E) {
+      if (r < R_E && t > 2) {
         r = R_E;
-        secoT = t;
+        impacted = true;
+        impactT = t;
+        impactSpeedMs = Math.hypot(vr, vt);
+        secoT = null;
         break;
       }
     }
@@ -493,16 +516,24 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
     var eps = 0.5 * vInert * vInert - MU / r;
     var hAng = r * (vt + vRot);
     var perigeeKm = -6371;
+    var apogeeKm = maxAltKm;
     var orbitStatus = 'Suborbital';
     var orbitClass = 'warn';
-    if (eps >= 0) {
+    if (impacted) {
+      orbitStatus = 'Surface Impact';
+      orbitClass = 'warn';
+      perigeeKm = 0;
+      apogeeKm = maxAltKm;
+    } else if (eps >= 0) {
       orbitStatus = 'Escape / Hyperbolic';
       orbitClass = 'ok';
       perigeeKm = (r - R_E) / 1000;
+      apogeeKm = Infinity;
     } else {
       var sma = -MU / (2 * eps);
       var ecc = Math.sqrt(Math.max(0, 1 + (2 * eps * hAng * hAng) / (MU * MU)));
       perigeeKm = (sma * (1 - ecc) - R_E) / 1000;
+      apogeeKm = (sma * (1 + ecc) - R_E) / 1000;
       if (perigeeKm >= 100) {
         orbitStatus = 'Orbital';
         orbitClass = 'ok';
@@ -522,8 +553,12 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       dvGrav: dvGrav, dvDrag: dvDrag,
       epsMJ: eps / 1e6,
       perigeeKm: perigeeKm,
+      apogeeKm: apogeeKm,
       orbitStatus: orbitStatus,
       orbitClass: orbitClass,
+      impacted: impacted,
+      impactT: impactT,
+      impactSpeedMs: impactSpeedMs,
       finalAltKm: Math.max(0, (r - R_E) / 1000),
       finalSpeedKmh: Math.hypot(vr, vt) * 3.6,
       mecoSpeed: mecoSpeed,
@@ -713,14 +748,29 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
     var ov = state.flights[state.overlayKey];
     var ovStats = summarizeOverlayFlight(ov);
 
+    var apTxt = !isFinite(sim.apogeeKm) ? 'Escape' : (fmtNum(sim.apogeeKm, 0) + ' km');
+    var orbNote = sim.impacted
+      ? ('Peak alt ' + apTxt + ' | Impact ' + fmtT(sim.impactT) + ' (' + Math.round(sim.impactSpeedMs) + ' m/s)')
+      : ('Apogee ' + apTxt + ' | Perigee ' + fmtNum(sim.perigeeKm, 0) + ' km');
+    var energyNote = sim.impacted ? ('Ground impact at ' + fmtT(sim.impactT)) : ('SECO ' + fmtT(sim.secoT));
     $('sb-sim-stats').innerHTML = [
-      '<div class="stat"><div class="lbl">Orbit Status</div><div class="val ' + sim.orbitClass + '">' + esc(sim.orbitStatus) + '</div><div class="note">Perigee ' + fmtNum(sim.perigeeKm, 0) + ' km</div></div>',
-      '<div class="stat"><div class="lbl">Simulated Max Q</div><div class="val">' + fmtNum(sim.maxQ, 1) + ' kPa</div><div class="note">at ' + fmtT(sim.maxQT) + '</div></div>',
+      '<div class="stat"><div class="lbl">Orbit Status</div><div class="val ' + sim.orbitClass + '">' + esc(sim.orbitStatus) + '</div><div class="note">' + orbNote + '</div></div>',
+      '<div class="stat"><div class="lbl">Simulated Max Q</div><div class="val">' + fmtNum(sim.maxQ, 1) + ' kPa</div><div class="note">ascent peak at ' + fmtT(sim.maxQT) + '</div></div>',
       '<div class="stat"><div class="lbl">Peak Proper G</div><div class="val">' + fmtNum(sim.peakG, 2) + ' g</div><div class="note">at ' + fmtT(sim.peakGT) + '</div></div>',
       '<div class="stat"><div class="lbl">Gravity Loss</div><div class="val">' + fmtNum(sim.dvGrav, 0) + ' m/s</div><div class="note">Integrated thrusting</div></div>',
       '<div class="stat"><div class="lbl">Drag Loss</div><div class="val">' + fmtNum(sim.dvDrag, 0) + ' m/s</div><div class="note">USSA76 zero-wind</div></div>',
-      '<div class="stat"><div class="lbl">Orbital Energy</div><div class="val">' + fmtNum(sim.epsMJ, 2) + ' MJ/kg</div><div class="note">SECO ' + fmtT(sim.secoT) + '</div></div>'
+      '<div class="stat"><div class="lbl">Orbital Energy</div><div class="val">' + fmtNum(sim.epsMJ, 2) + ' MJ/kg</div><div class="note">' + energyNote + '</div></div>'
     ].join('');
+    var expEl = $('sb-sim-explain');
+    if (expEl) {
+      if (sim.impacted) {
+        expEl.textContent = 'Trajectory pitched too low or lacked liftoff TWR to sustain ascent and impacted the surface at ' + fmtT(sim.impactT) + ' (Max Q search stops at apogee before descent).';
+      } else if (sim.orbitStatus === 'Orbital') {
+        expEl.textContent = 'Reached orbit (' + apTxt + ' x ' + fmtNum(sim.perigeeKm, 0) + ' km). Note: in a gravity turn, changing TWR or Cd shifts pitch angle as well as speed, so higher TWR with a fixed kick can climb steeper and raise gravity loss.';
+      } else {
+        expEl.textContent = 'Did not reach a 100 km perigee (' + apTxt + ' x ' + fmtNum(sim.perigeeKm, 0) + ' km). Adjust pitch-over kick angle or liftoff TWR to trade vertical climb for horizontal orbital velocity.';
+      }
+    }
 
     $('sb-ov-title').textContent = ov ? (ov.meta.title + ' (Overlay)') : 'Flight Telemetry Overlay';
     var ovBadge = $('sb-ov-badge');
@@ -740,7 +790,7 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#54c7ff" stroke-width="2.2" stroke-dasharray="5 3"/></svg>' + srcLabel + ': Stage 1 / Booster</span>' +
       '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#5be0a5" stroke-width="2.2" stroke-dasharray="3 3"/></svg>' + srcLabel + ': Stage 2 / Ship</span>';
 
-    var tMax = Math.max(sim.secoT, 540);
+    var tMax = Math.max(sim.secoT || sim.impactT || 0, 540);
     var vehicles = ov ? (ov.vehicles || {}) : {};
     var vKeys = Object.keys(vehicles);
     var lowerV = vehicles.booster || vehicles.stage1 || (vKeys.length ? vehicles[vKeys[0]] : null);
@@ -933,31 +983,40 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
         var pMed = buildPolylineSegments(envMed, ax.xOf, ax.yOf);
         var pSel = buildPolylineSegments(selTrack, ax.xOf, ax.yOf);
 
+        var selSeco = null;
+        (selected.events || []).forEach(function (ev) { if (ev.key === 'seco' && ev.t != null) selSeco = ev.t; });
         var maxDev = 0, maxDevT = null, maxDevVal = null, maxDevMed = null, maxDevPct = 0;
         var excursionStart = null, excursionEnd = null, bestSpanLen = 0, curStart = null, curCount = 0;
+        var curPeak = null, bestPeak = null;
         selTrack.forEach(function (p) {
-          if (!p) { curStart = null; curCount = 0; return; }
+          if (!p) { curStart = null; curCount = 0; curPeak = null; return; }
           var ti = Math.round(p.t);
           var md = medByT[ti];
-          if (md == null) { curStart = null; curCount = 0; return; }
+          if (md == null) { curStart = null; curCount = 0; curPeak = null; return; }
           var diff = p.v - md;
           var absDiff = Math.abs(diff);
           var absThresh = m.key === 'speed_kmh' ? 350 : m.key === 'alt_km' ? 5.0 : m.key === 'q_kpa' ? 4.0 : 0.35;
           var pct = Math.abs(md) > 1e-3 ? (absDiff / Math.abs(md)) * 100 : 0;
-          var selSeco = null;
-          (selected.events || []).forEach(function (ev) { if (ev.key === 'seco' && ev.t != null) selSeco = ev.t; });
-          var nearSeco = (selSeco != null && ti >= selSeco - 8);
-          var inBurnPhase = !nearSeco && ((m.key !== 'proper_g') || (p.v > 0.35 && md > 0.35));
+          // F-41: Never compare proper G across SECO timing differences (after flight's own SECO or when either flight is in coast)
+          var nearSeco = (selSeco != null && ti >= selSeco - 12);
+          var inBurnPhase = (m.key !== 'proper_g') || (!nearSeco && p.v > 0.35 && md > 0.35);
           if (inBurnPhase && absDiff > absThresh && pct > 8) {
-            if (curStart == null) { curStart = ti; curCount = 1; } else { curCount++; }
-            if (curCount > bestSpanLen) { bestSpanLen = curCount; excursionStart = curStart; excursionEnd = ti; }
+            if (curStart == null) { curStart = ti; curCount = 1; curPeak = null; } else { curCount++; }
+            if (!curPeak || absDiff > curPeak.absDiff) {
+              curPeak = { absDiff: absDiff, t: ti, val: p.v, med: md, pct: (diff / Math.max(Math.abs(md), 0.1)) * 100 };
+            }
+            if (curCount > bestSpanLen) { bestSpanLen = curCount; excursionStart = curStart; excursionEnd = ti; bestPeak = curPeak; }
           } else {
-            curStart = null; curCount = 0;
+            curStart = null; curCount = 0; curPeak = null;
           }
-          if (absDiff > maxDev && ti >= 20) {
+          if (inBurnPhase && absDiff > maxDev && ti >= 20) {
             maxDev = absDiff; maxDevT = ti; maxDevVal = p.v; maxDevMed = md; maxDevPct = (diff / Math.max(Math.abs(md), 0.1)) * 100;
           }
         });
+        // F-41: When elevated, peak offset must come from inside [excursionStart, excursionEnd]
+        if (bestSpanLen >= 8 && bestPeak) {
+          maxDev = bestPeak.absDiff; maxDevT = bestPeak.t; maxDevVal = bestPeak.val; maxDevMed = bestPeak.med; maxDevPct = bestPeak.pct;
+        }
 
         var nBaseline = activeFlights ? Math.max(0, activeFlights.length - 1) : 0;
         var isElevated = (nBaseline >= 5) && (bestSpanLen >= 8);

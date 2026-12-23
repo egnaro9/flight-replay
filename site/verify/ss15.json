@@ -10,8 +10,8 @@
   "t0_video_s": 2594,
   "phase_s": 0.45,
   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
-  "matches": 19,
-  "compared": 19,
+  "matches": 27,
+  "compared": 27,
   "rows_checked": 9,
   "clock_offset_note": "0 s offset from T+1 to T+25 and at every row through T+532 (08:52). Countdown shows T-00:00:00 for about two sample points around liftoff. HUD T+00:00:01 first appears about video 2595.2 s, JSON t=0 is video 2594.0 s plus 0.45 s sample phase.",
   "clock_badge": "0 s clock offset (T+1 to T+532)",
@@ -122,7 +122,7 @@
     {
       "t_s": 47,
       "label": "Mid ascent (onboard)",
-      "status": "match",
+      "status": "not_compared",
       "webcast": {
         "speed_kmh": 980,
         "alt_km": 4.7,
@@ -136,7 +136,7 @@
       "note": "Exact match on booster speed (980 km/h), altitude (4.7 km), and 33/33 Raptors lit at T+00:00:47.",
       "fields_compared": 0,
       "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "match_label": "NOT COMPARED"
     },
     {
       "idx": 3,
@@ -275,7 +275,7 @@
         }
       },
       "json_clock_expected": "T+00:02:25",
-      "status": "partial",
+      "status": "match",
       "differences": [],
       "note": "Ship altitude: HUD shows an icon instead of digits (JSON status model). Booster: JSON missing, HUD booster gauge greyed.",
       "fields_compared": 1,
@@ -323,7 +323,7 @@
         }
       },
       "json_clock_expected": "T+00:03:41",
-      "status": "partial",
+      "status": "match",
       "differences": [],
       "note": "Ship altitude: HUD shows an icon instead of digits (JSON status model).",
       "fields_compared": 3,
@@ -371,7 +371,7 @@
         }
       },
       "json_clock_expected": "T+00:05:32",
-      "status": "partial",
+      "status": "match",
       "differences": [],
       "note": "Ship altitude: HUD shows an icon instead of digits (JSON status model).",
       "fields_compared": 3,
@@ -381,7 +381,7 @@
     {
       "t_s": 370,
       "label": "Booster descent (wide)",
-      "status": "match",
+      "status": "not_compared",
       "webcast": {
         "booster_alt_km": 3,
         "booster_engines_lit": 0,
@@ -397,12 +397,12 @@
       "note": "Exact match on booster altitude (3.0 km, 0 engines lit) and ship speed (14562 km/h, 6/6 lit) at T+00:06:10. Webcast HUD omits booster speed and ship altitude.",
       "fields_compared": 0,
       "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "match_label": "NOT COMPARED"
     },
     {
       "t_s": 380,
       "label": "Booster landing burn (13 engines)",
-      "status": "match",
+      "status": "not_compared",
       "webcast": {
         "booster_alt_km": 0.7,
         "booster_engines_lit": 13,
@@ -418,12 +418,12 @@
       "note": "Exact match on booster altitude (0.7 km, 13 engines lit) and ship speed (15296 km/h, 6/6 lit) at T+00:06:20.",
       "fields_compared": 0,
       "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "match_label": "NOT COMPARED"
     },
     {
       "t_s": 392,
       "label": "Booster terminal burn (3 engines)",
-      "status": "match",
+      "status": "not_compared",
       "webcast": {
         "booster_alt_km": 0.1,
         "booster_engines_lit": 3,
@@ -439,12 +439,12 @@
       "note": "Exact match on booster altitude (0.1 km, 3 center engines lit) and ship speed (16228 km/h, 6/6 lit) at T+00:06:32.",
       "fields_compared": 0,
       "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "match_label": "NOT COMPARED"
     },
     {
       "t_s": 406,
       "label": "Post-splashdown ship ascent",
-      "status": "match",
+      "status": "not_compared",
       "webcast": {
         "booster_alt_km": 0,
         "booster_engines_lit": 0,
@@ -460,12 +460,12 @@
       "note": "Exact match on booster altitude (0.0 km, 0 engines lit) and ship speed (17388 km/h, 6/6 lit) at T+00:06:46.",
       "fields_compared": 0,
       "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "match_label": "NOT COMPARED"
     },
     {
       "t_s": 411,
       "label": "Booster splashdown plume",
-      "status": "match",
+      "status": "not_compared",
       "webcast": {
         "booster_alt_km": 0,
         "booster_engines_lit": 0,
@@ -481,7 +481,7 @@
       "note": "Exact match on booster altitude (0.0 km, 0 engines lit) and ship speed (17819 km/h, 6/6 lit) at T+00:06:51.",
       "fields_compared": 0,
       "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "match_label": "NOT COMPARED"
     },
     {
       "idx": 8,

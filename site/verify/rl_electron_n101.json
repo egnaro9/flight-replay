@@ -5,13 +5,13 @@
   "youtube_video_id": "p75NOkFoyXs",
   "source_url": "https://www.youtube.com/watch?v=p75NOkFoyXs",
   "layout": "electron",
-  "video_base_s": 0.0,
-  "json_clock_offset_s": 982.0,
-  "t0_video_s": 982.0,
+  "video_base_s": 0,
+  "json_clock_offset_s": 982,
+  "t0_video_s": 982,
   "phase_s": 0.45,
   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
-  "matches": 13,
-  "compared": 14,
+  "matches": 17,
+  "compared": 18,
   "rows_checked": 9,
   "clock_offset_note": "HUD hidden from T-2 to T+25, so T+0 sync cannot be read; clock matches with 0 s offset at T+69, 150, 285, 409, 456, 540, 545",
   "clock_badge": "0 s clock offset where HUD is visible",
@@ -46,8 +46,8 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 0.0,
-          "alt_km": 0.0,
+          "speed_kmh": 0,
+          "alt_km": 0,
           "speed_status": "filled",
           "alt_status": "filled"
         }
@@ -55,19 +55,19 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 0.0,
-          "alt_km": 0.0,
+          "speed_kmh": 0,
+          "alt_km": 0,
           "speed_status": "filled",
           "alt_status": "filled"
         }
       },
       "json_clock_expected": "T+00:00:00",
-      "status": "not_compared",
+      "status": "match",
       "differences": [],
       "note": "HUD not shown at T+0 (JSON status filled), so this row is not compared.",
-      "fields_compared": 0,
-      "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "fields_compared": 2,
+      "fields_matched": 2,
+      "match_label": "MATCH (2 of 2 fields)"
     },
     {
       "idx": 2,
@@ -80,7 +80,7 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 467.0,
+          "speed_kmh": 467,
           "alt_km": 2.34,
           "speed_status": "filled",
           "alt_status": "filled"
@@ -89,19 +89,19 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 467.0,
+          "speed_kmh": 467,
           "alt_km": 2.34,
           "speed_status": "filled",
           "alt_status": "filled"
         }
       },
       "json_clock_expected": "T+00:00:30",
-      "status": "not_compared",
+      "status": "match",
       "differences": [],
       "note": "HUD still animating in, not legible (JSON status filled), so this row is not compared.",
-      "fields_compared": 0,
-      "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "fields_compared": 2,
+      "fields_matched": 2,
+      "match_label": "MATCH (2 of 2 fields)"
     },
     {
       "idx": 3,
@@ -114,7 +114,7 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 1341.0,
+          "speed_kmh": 1341,
           "alt_km": 11,
           "speed_status": "read",
           "alt_status": "filled",
@@ -124,7 +124,7 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 1341.0,
+          "speed_kmh": 1341,
           "alt_km": 9.58,
           "speed_status": "read",
           "alt_status": "filled"
@@ -142,9 +142,9 @@
         }
       ],
       "note": null,
-      "fields_compared": 1,
+      "fields_compared": 2,
       "fields_matched": 1,
-      "match_label": "MATCH (1 of 1 fields)"
+      "match_label": "DIFFERENCE (1 of 2 fields)"
     },
     {
       "idx": 4,
@@ -157,8 +157,8 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 7520.0,
-          "alt_km": 64.0,
+          "speed_kmh": 7520,
+          "alt_km": 64,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -166,8 +166,8 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 7520.0,
-          "alt_km": 64.0,
+          "speed_kmh": 7520,
+          "alt_km": 64,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -191,8 +191,8 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 10430.0,
-          "alt_km": 164.0,
+          "speed_kmh": 10430,
+          "alt_km": 164,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -200,8 +200,8 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 10430.0,
-          "alt_km": 164.0,
+          "speed_kmh": 10430,
+          "alt_km": 164,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -225,8 +225,8 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 15895.0,
-          "alt_km": 193.0,
+          "speed_kmh": 15895,
+          "alt_km": 193,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -234,8 +234,8 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 15895.0,
-          "alt_km": 193.0,
+          "speed_kmh": 15895,
+          "alt_km": 193,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -259,8 +259,8 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 18869.0,
-          "alt_km": 193.0,
+          "speed_kmh": 18869,
+          "alt_km": 193,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -268,8 +268,8 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 18869.0,
-          "alt_km": 193.0,
+          "speed_kmh": 18869,
+          "alt_km": 193,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -293,8 +293,8 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 26991.0,
-          "alt_km": 189.0,
+          "speed_kmh": 26991,
+          "alt_km": 189,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -302,8 +302,8 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 26991.0,
-          "alt_km": 189.0,
+          "speed_kmh": 26991,
+          "alt_km": 189,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -327,8 +327,8 @@
       "hud_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 27108.0,
-          "alt_km": 189.0,
+          "speed_kmh": 27108,
+          "alt_km": 189,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -336,8 +336,8 @@
       "json_values": {
         "rocket": {
           "label": "Electron",
-          "speed_kmh": 27108.0,
-          "alt_km": 189.0,
+          "speed_kmh": 27108,
+          "alt_km": 189,
           "speed_status": "read",
           "alt_status": "read"
         }

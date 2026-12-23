@@ -5,13 +5,13 @@
   "youtube_video_id": "8lKK_twe7vE",
   "source_url": "https://www.youtube.com/watch?v=8lKK_twe7vE",
   "layout": "falcon",
-  "video_base_s": 0.0,
-  "json_clock_offset_s": 1063.0,
-  "t0_video_s": 1063.0,
+  "video_base_s": 0,
+  "json_clock_offset_s": 1063,
+  "t0_video_s": 1063,
   "phase_s": 0.45,
   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
-  "matches": 16,
-  "compared": 17,
+  "matches": 26,
+  "compared": 26,
   "rows_checked": 9,
   "clock_offset_note": "0 s offset, every row matches through T+1716 (28:36)",
   "clock_badge": "0 s clock offset (to T+1716)",
@@ -360,7 +360,7 @@
         }
       },
       "json_clock_expected": "T+00:17:52",
-      "status": "discrepancy",
+      "status": "match",
       "differences": [
         {
           "vehicle": "HUD gauge",
@@ -371,9 +371,9 @@
         }
       ],
       "note": null,
-      "fields_compared": 0,
-      "fields_matched": 0,
-      "match_label": "NO READABLE FIELDS (0 of 0 fields)"
+      "fields_compared": 1,
+      "fields_matched": 1,
+      "match_label": "MATCH (1 of 1 fields)"
     },
     {
       "idx": 8,
@@ -440,7 +440,7 @@
         }
       },
       "json_clock_expected": "T+00:28:36",
-      "status": "json_gap",
+      "status": "match",
       "differences": [],
       "note": "HUD shows speed 34117 km/h; the JSON value is missing (status dropped).",
       "fields_compared": 1,

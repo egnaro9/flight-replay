@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script type="importmap">
-{"imports": {"three": "/vendor/three.module.js?v=20261222h", "three/addons/": "/vendor/addons/"}}
+{"imports": {"three": "/vendor/three.module.js?v=20261223a", "three/addons/": "/vendor/addons/"}}
 </script>
 <style>
 :root {
@@ -320,6 +320,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       <label class="btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px" title="Load an exported 9-column Sim or Flight Replay CSV">Load Sim CSV<input id="load-sim-csv" type="file" accept=".csv,text/csv" style="display:none"></label>
     <label><input type="checkbox" id="tg-events" checked> Show event markers</label>
   </div>
+  <div id="sim-csv-status" style="margin:6px 0 10px;color:#c084fc;font-size:12px;font-family:'JetBrains Mono',monospace;min-height:16px" aria-live="polite"></div>
   <div class="status" id="status" role="status"></div>
   <section class="c3d-panel" id="compare-3d-panel" aria-label="3D dual-vehicle comparison globe">
     <div class="c3d-head">
@@ -426,7 +427,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
   var STAGE_ORDER = ['booster', 'stage1', 'ship', 'stage2'];
   var FLIGHT_COLORS = {
     a: { lower: '#4cc9f0', upper: '#80ed99' },
-    b: { lower: '#ffb703', upper: '#f28482' }
+    b: { lower: '#ffb703', upper: '#f28482' },
+    sim: { lower: '#c084fc', upper: '#e879f9' }
   };
   var METRICS = [
     { key: 'alt_km', title: 'Altitude', unit: 'km', kind: 'read', digits: 1 },
@@ -441,7 +443,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     { key: 'seco', label: 'SECO', unit: 'km/h', digits: 0 },
     { key: 'apogee', label: 'Last altitude read', unit: 'km', digits: 1 }
   ];
-  var state = { index: [], a: 'ss15', b: 'ss14', flights: {}, includeTainted: false, showEvents: true, cursorT: null };
+  var state = { index: [], a: 'ss15', b: 'ss14', flights: {}, simCsv: null, includeTainted: false, showEvents: true, cursorT: null };
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -562,6 +564,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     var groups = [];
     if (fa) seriesFor(fa, m.key).forEach(function (s) { groups.push({ side: 'a', flight: fa, s: s }); });
     if (fb) seriesFor(fb, m.key).forEach(function (s) { groups.push({ side: 'b', flight: fb, s: s }); });
+    if (state.simCsv) seriesFor(state.simCsv, m.key).forEach(function (s) { groups.push({ side: 'sim', flight: state.simCsv, s: s }); });
     var t0 = 0, t1 = 1, vmin = Infinity, vmax = -Infinity;
     groups.forEach(function (g) {
       g.s.pts.forEach(function (p) {
@@ -598,7 +601,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     if (state.showEvents) {
       // F-19: Merge nearby events (<36 px apart) on each flight and stagger vertically so zero labels overlap
       var placedBoxes = [];
-      [['a', fa], ['b', fb]].forEach(function (pair) {
+      [['a', fa], ['b', fb]].concat(state.simCsv ? [['sim', state.simCsv]] : []).forEach(function (pair) {
         var f = pair[1];
         if (!f) return;
         var rawEvs = (f.ins.events || []).filter(function (ev) {
@@ -828,15 +831,27 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     }).catch(function (err) { $('status').textContent = 'Could not load flight index: ' + err.message; });
   }
 
+  window.__setCompareSimCsv = function (obj) {
+    state.simCsv = obj || null;
+    renderLegend();
+    drawAll();
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script type="module" src="/compare/compare3d.js?v=20261222h"></script>
+<script type="module" src="/compare/compare3d.js?v=20261223a"></script>
 
 <script>
 (function(){
   var inp = document.getElementById('load-sim-csv');
   if (!inp) return;
+  function numOrNull(s) {
+    if (s === undefined || s === null) return null;
+    var t = String(s).trim();
+    if (!t) return null;
+    var n = Number(t);
+    return isFinite(n) ? n : null;
+  }
   inp.addEventListener('change', function(e){
     var file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -846,28 +861,43 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       if (lines.length < 2) return;
       var hdr = lines[0].split(',').map(function(s){ return s.trim(); });
       var iT = hdr.indexOf('t_s'), iSt = hdr.indexOf('stage'), iSp = hdr.indexOf('speed_kmh'), iAl = hdr.indexOf('alt_km'), iG = hdr.indexOf('proper_g'), iQ = hdr.indexOf('q_kpa');
-      if (iT < 0 || iSp < 0 || iAl < 0) { alert('Expected 9-column Flight Replay CSV header (t_s,stage,speed_kmh,alt_km,...)'); return; }
-      var veh = { booster: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] }, ship: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] } };
+      if (iT < 0 || iSp < 0 || iAl < 0) {
+        var stErr = document.getElementById('sim-csv-status');
+        if (stErr) stErr.textContent = 'Invalid CSV: expected Flight Replay 9-column header (t_s,stage,speed_kmh,alt_km,...)';
+        return;
+      }
+      var veh = {
+        booster: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] },
+        ship: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] }
+      };
+      var nRows = 0;
       for (var i = 1; i < lines.length; i++) {
         var c = lines[i].split(',');
-        var st = (c[iSt] || 'booster').trim().toLowerCase();
+        var tv = numOrNull(c[iT]);
+        if (tv === null) continue;
+        var st = (iSt >= 0 && c[iSt] ? c[iSt] : 'booster').trim().toLowerCase();
         var k = (st === 'ship' || st === 'stage2') ? 'ship' : 'booster';
-        veh[k].t.push(Number(c[iT]));
-        veh[k].speed_kmh.push(Number(c[iSp]));
-        veh[k].alt_km.push(Number(c[iAl]));
-        veh[k].proper_g.push(iG >= 0 ? Number(c[iG]) : null);
-        veh[k].q_kpa.push(iQ >= 0 ? Number(c[iQ]) : null);
+        veh[k].t.push(tv);
+        veh[k].speed_kmh.push(numOrNull(c[iSp]));
+        veh[k].alt_km.push(numOrNull(c[iAl]));
+        veh[k].proper_g.push(iG >= 0 ? numOrNull(c[iG]) : null);
+        veh[k].q_kpa.push(iQ >= 0 ? numOrNull(c[iQ]) : null);
         veh[k].alt_status.push('read');
         veh[k].speed_status.push('read');
         veh[k].tainted.push(0);
+        nRows++;
       }
-      window.__loadedSimCsv = { file: file.name, vehicles: veh };
-      var stEl = document.getElementById('status');
-      if (stEl) stEl.textContent = 'Loaded Sim CSV: ' + file.name + ' (' + (lines.length - 1) + ' rows) ready for comparison.';
+      if (!veh.booster.t.length) delete veh.booster;
+      if (!veh.ship.t.length) delete veh.ship;
+      var simObj = { name: 'sim_csv', title: 'Sim CSV: ' + file.name, file: file.name, tel: { vehicles: veh, meta: { name: 'sim_csv', title: file.name } }, ins: { events: [] } };
+      window.__loadedSimCsv = simObj;
+      if (typeof window.__setCompareSimCsv === 'function') window.__setCompareSimCsv(simObj);
+      var stEl = document.getElementById('sim-csv-status');
+      if (stEl) stEl.textContent = 'Loaded Sim CSV: ' + file.name + ' (' + nRows + ' rows) drawn on all 4 charts.';
     };
     reader.readAsText(file);
   });
 })();
-<\/script>
+</script>
 </body>
 </html>

@@ -2,9 +2,9 @@
 // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
 // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
 // the browser (URL.createObjectURL, no upload).
-import { fmtClock, isNum } from './hud.js?v=20261222h';
-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261222h';
-import { createFeedback } from './feedback.js?v=20261222h';
+import { fmtClock, isNum } from './hud.js?v=20261223a';
+import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261223a';
+import { createFeedback } from './feedback.js?v=20261223a';
 
 const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
@@ -559,15 +559,11 @@ export function initProof(api) {
       const info = el('div', 'proof-info');
       const h = el('div', 'proof-row-h');
       h.append(el('b', null, fmtClock(ms.t_s, false)), el('span', 'proof-lbl', ms.label), el('span', 'proof-chip proof-chip-' + ms.status, (function(){
+        const fc = typeof ms.fields_compared === 'number' ? ms.fields_compared : 0;
+        const fm = typeof ms.fields_matched === 'number' ? ms.fields_matched : 0;
+        if (fc === 0) return 'NOT COMPARED';
         const base = STATUS_TEXT[ms.status] || String(ms.status || '').replace(/_/g, ' ').toUpperCase();
-        const flds = valueLines(ms);
-        let okN = 0, totN = 0;
-        for (const ln of flds) {
-          const txt = ln.textContent || '';
-          totN++;
-          if (txt.indexOf('[missing]') === -1 && txt.indexOf('[model]') === -1 && txt.indexOf('vs --') === -1) okN++;
-        }
-        return totN > 0 ? (base + ' (' + okN + ' of ' + totN + ' fields)') : base;
+        return base + ' (' + fm + ' of ' + fc + ' fields)';
       })()));
       info.append(h);
       for (const l of valueLines(ms)) info.append(l);
@@ -726,6 +722,7 @@ export function initProof(api) {
     else if (!V.mode) s = 'No video loaded.';
     else if (!V.ready) s = 'Loading player...';
     else if (!V.sync) s = 'Sync is off. The video plays on its own.';
+    else if (V.mode === 'yt' && V.player && V.player.getPlayerState && (V.player.getPlayerState() === -1 || V.player.getPlayerState() === 5)) s = 'Press play to load the frame.';
     else s = 'Synced: video time = T+0 offset + replay time + fine-tune. ' + (V.rateNote || '');
     vUI.status.textContent = s;
   }

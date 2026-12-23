@@ -1753,3 +1753,40 @@ body.zoom-locked #zoom-in, body.zoom-locked #zoom-out { opacity: 0.35; pointer-e
 /* BH-115: the hidden anomaly badge (empty, hidden attribute) was still painted as a small red box on phone Proof Mode,
    because the badge display rule overrides the hidden attribute. Keep hidden badges hidden. */
 #anomaly-badge[hidden] { display: none !important; }
+
+
+/* Round 3 fixes: T-05 tagline, T-03 illustration banner, T-13 clickable timeline flags, T-10 mobile legibility */
+.site-tagline {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #cfe0f8;
+  margin-top: 3px;
+  max-width: 520px;
+}
+.v10-illus-badge {
+  position: fixed;
+  top: calc(var(--topbar-bottom, 96px) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 183, 3, 0.78);
+  background: rgba(24, 17, 5, 0.88);
+  color: #fde68a;
+  font: 700 11px/1.35 var(--mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+  max-width: min(92vw, 620px);
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+.v10-illus-badge[hidden] { display: none !important; }
+.tl-flag { pointer-events: auto; cursor: pointer; }
+.tl-flag span { pointer-events: auto; cursor: pointer; }
+body.help-open #zoom-ctl, .info-open #zoom-ctl, #info:not([hidden]) ~ #zoom-ctl { display: none !important; }
+@media (max-width: 768px) {
+  .site-tagline { font-size: 11px; margin-top: 2px; }
+  .g-lbl, .g-unit, .veh-name, .v10-nb-lbl { font-size: 11px !important; }
+  #v10-illus-badge { font-size: 11px; padding: 5px 10px; }
+}

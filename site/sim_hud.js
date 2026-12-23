@@ -1,5 +1,5 @@
 // flightreplay viewer - Flight Simulator cockpit HUD (pitch ladder, Mach, G, Max Q, verification badge).
-import { isNum, clamp } from './hud.js?v=20261222h';
+import { isNum, clamp } from './hud.js?v=20261223a';
 
 const $ = (id) => document.getElementById(id);
 
@@ -108,10 +108,11 @@ export class SimHud {
       }
     }
 
-    // Pitch / horizon ladder
-    const pDeg = isNum(pitchDeg) ? clamp(pitchDeg, -90, 90) : 90;
-    if (this.elPitch) this.elPitch.textContent = pDeg.toFixed(1) + ' deg';
-    if (this.elPitchRead) this.elPitchRead.textContent = 'PITCH ' + pDeg.toFixed(0) + ' DEG';
+    // Flight-path angle / horizon ladder (F-35 / T-07: blank when unresolved or no data)
+    const hasPitch = isNum(pitchDeg);
+    const pDeg = hasPitch ? clamp(pitchDeg, -90, 90) : 90;
+    if (this.elPitch) this.elPitch.textContent = hasPitch ? pDeg.toFixed(1) + ' deg' : '--';
+    if (this.elPitchRead) this.elPitchRead.textContent = hasPitch ? 'FPA ' + pDeg.toFixed(0) + ' DEG' : 'FPA --';
     if (this.elLadder) {
       // Shift ladder so current pitch sits at center reticle (y = 0)
       const dy = pDeg * 3.2;
@@ -120,7 +121,7 @@ export class SimHud {
 
     // G-force meter
     if (this.elG && this.elGBar) {
-      const gVal = isNum(properG) ? properG : null;
+      const gVal = isNum(properG) ? (Math.abs(properG) < 0.005 ? 0 : properG) : null;
       this.elG.textContent = gVal == null ? '--' : gVal.toFixed(2) + ' g';
       const frac = gVal == null ? 0 : clamp(gVal / 6, 0, 1);
       this.elGBar.style.transform = 'scaleX(' + frac.toFixed(3) + ')';
