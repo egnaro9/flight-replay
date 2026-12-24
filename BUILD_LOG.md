@@ -1952,3 +1952,10 @@ Cache version bumped from ?v=20261219e to ?v=20261220a across all HTML/CSS/JS mo
 - Rebuilt Sim Stage 2 coast + circularization autopilot and step-invariant guidance so all four presets reach orbit across 180-400 km targets with separate recovery reserve propellant and matching ghost staging.
 - Versioned all same-origin JS/CSS references and ES module imports to ?v=20261222c and added cache-bust regression test.
 - Completed multi-surface label sweep, normalized API/CSV/reports, fixed mobile Sim bottom-bar spacing, and restored GitHub Actions CI.
+
+## 2026-12-22 - Dataset structured data for Google Dataset Search
+- Search Console (Dec 21) reported 3 Datasets issues on flightreplay.org: missing "description" (critical, keeps the page out of Dataset Search), and missing "license" and "creator" (recommended).
+- Cause: the /flights/ catalog's CollectionPage JSON-LD listed each flight in hasPart as a Dataset with only name and url. It also listed 129 of the 187 flights, with older titles.
+- Fix (in the committed site/ tree): hasPart is rebuilt from /api/flights.json, one Dataset per flight (187), each with a description (vehicle, launch site, derived Max Q, highest altitude read, not-affiliated note), license (CC-BY-4.0, the telemetry data licence the live pages state; code stays MIT), creator, isAccessibleForFree and CSV/JSON DataDownload links. A license line is added to the home page corpus Dataset and all 187 flight page Datasets. No visible page text changed.
+- Tests: tests/test_site_integrity.py checks that every Dataset has a 50 to 5000 character description, a license and a creator, and that the catalog lists every API flight. Test count 1386 in README and validation/results/REPORT.md (REPORT.md still said 1381, which also failed test_results_report_rebuilds_from_the_committed_results on master).
+- Not deployed: the live site on Cloudflare Pages needs a redeploy after merge.

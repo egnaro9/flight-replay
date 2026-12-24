@@ -196,3 +196,38 @@ def test_f34_progressive_textures_present():
     for name in ("starbase_regional", "starbase_sat", "starbase_mid", "starbase_tight", "starbase_ground"):
         assert (SITE_DIR / "assets" / "pads" / f"{name}_1024.webp").is_file(), name
     assert (SITE_DIR / "assets" / "earth" / "earth_day_1024.webp").is_file()
+
+
+def _datasets_in(html_text: str):
+    """Yield every schema.org Dataset node in a page's JSON-LD blocks."""
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html_text, re.S):
+        stack = [json.loads(block)]
+        while stack:
+            node = stack.pop()
+            if isinstance(node, list):
+                stack.extend(node)
+            elif isinstance(node, dict):
+                if node.get("@type") == "Dataset":
+                    yield node
+                stack.extend(v for v in node.values() if isinstance(v, (dict, list)))
+
+
+def test_dataset_structured_data_has_required_fields():
+    """Google Dataset Search skips a Dataset without description (critical); license and creator are recommended."""
+    pages = [SITE_DIR / "index.html", SITE_DIR / "flights" / "index.html", *sorted((SITE_DIR / "flights").glob("*/index.html"))]
+    seen = 0
+    for page in pages:
+        for ds in _datasets_in(page.read_text()):
+            seen += 1
+            desc = ds.get("description") or ""
+            assert 50 <= len(desc) <= 5000, f"Dataset description length {len(desc)} in {page}: {ds.get('name')}"
+            assert ds.get("license"), f"Dataset without license in {page}: {ds.get('name')}"
+            assert ds.get("creator"), f"Dataset without creator in {page}: {ds.get('name')}"
+    assert seen > 0
+
+
+def test_catalog_haspart_covers_every_api_flight():
+    api = json.loads((SITE_DIR / "api" / "flights.json").read_text())["flights"]
+    cat = (SITE_DIR / "flights" / "index.html").read_text()
+    urls = {ds["url"] for ds in _datasets_in(cat)}
+    assert urls == {f["report_url"] for f in api}
