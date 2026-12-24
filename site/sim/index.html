@@ -6,9 +6,9 @@
 <title>Flight Replay /sim/ - 3-DOF Orbital Ascent Simulator (Fly vs. Real Flight)</title>
 <meta name="description" content="Opt-in 3-DOF orbital ascent physics simulator. Fly Starship, Falcon 9, Electron, or New Glenn against real launch trajectory ghosts.">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="./sim.css?v=20261223b">
+<link rel="stylesheet" href="./sim.css?v=20261223c">
 <script type="importmap">
-{"imports": {"three": "../vendor/three.module.js?v=20261223b", "three/addons/": "../vendor/addons/"}}
+{"imports": {"three": "../vendor/three.module.js?v=20261223c", "three/addons/": "../vendor/addons/"}}
 </script>
 </head>
 <body>
@@ -167,6 +167,7 @@
         <div class="kv"><span>dVEL (Sim-Real)</span><strong id="g-dvel">--</strong></div>
         <div class="kv"><span>MAX-Q (Sim / Real)</span><strong id="g-maxq">--</strong></div>
         <div class="kv"><span>MECO (Sim / Real)</span><strong id="g-meco">--</strong></div>
+        <div class="kv"><span>PEAK G (Sim / Real)</span><strong id="g-peakg">--</strong></div>
         <div class="kv"><span>Apogee Miss</span><strong id="g-ap-miss">--</strong></div>
         <div class="kv wide"><span>PEAK ALT / APOGEE (Sim / Real)</span><strong id="g-ap">--</strong></div>
       </div>
@@ -179,6 +180,7 @@
     </section>
   </aside>
 
+  <div id="mob-flight-bar" class="mob-flight-bar" aria-live="polite"><span id="mf-t">T+00:00</span><span>ALT <b id="mf-alt">0.0 km</b></span><span>SPD <b id="mf-spd">0 km/h</b></span></div>
   <div id="mob-dock" class="mob-dock">
     <button id="btn-mob-launch" class="pill btn-primary" type="button">LAUNCH</button>
     <button id="btn-mob-left" class="pill" type="button">CONTROLS</button>
@@ -198,6 +200,6 @@
   </div>
 </div>
 
-<script type="module" src="./sim.js?v=20261223b"></script>
+<script type="module" src="./sim.js?v=20261223c"></script>
 </body>
 </html>

@@ -219,7 +219,7 @@ dl.cols dd { margin: 0; }
 
 @media (max-width: 640px) {
   .table-wrap { overflow-x: visible; }
-  table, thead, tbody, tr, td { display: block; width: 100%; }
+  table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; } td { overflow-wrap: anywhere; word-break: break-word; }
   thead { display: none; }
   tbody tr { border: 1px solid rgba(150,185,255,0.18); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; background: rgba(15,23,42,0.55); }
   tbody td { border: 0; padding: 3px 0; font-size: 12px; white-space: normal; word-break: break-word; }
@@ -250,7 +250,7 @@ dl.cols dd { margin: 0; }
     <div class="kicker">
       <span class="badge falcon">FALCON</span>
       <span class="badge tag-withheld">Not Fully Assessed</span>
-      <span class="badge tag-withheld">Source-Proofed (12/18)</span>
+      <span class="badge tag-withheld">Source-Proofed (24/32)</span>
     </div>
     <h1>Falcon 9 NG-25 (Nov 29 2026 UTC)</h1>
     <p class="sub">
@@ -294,7 +294,7 @@ dl.cols dd { margin: 0; }
       </thead>
       <tbody>
         <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
-        <tr><td>Max Q</td><td>T+00:01:11 (+/-1 s)</td><td>34 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (34.4 kPa in CSV); +/-1 s is the largest distance from the reported midpoint to an edge of this flight's own window where q stays within 1 percent of its peak (T+70 s to T+71 s); Falcon 9 derived Max Q runs 1.5 to 5.5 s later than callouts on exact window midpoints</td></tr>
+        <tr><td>Max Q</td><td>T+00:01:11 (plateau +/-1 s; +1.5..5.5 s bias)</td><td>34 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (34.4 kPa in CSV); +/-1 s is the largest distance from the reported midpoint to an edge of this flight's own window where q stays within 1 percent of its peak (T+70 s to T+71 s); Falcon 9 derived Max Q runs 1.5 to 5.5 s later than callouts on exact window midpoints</td></tr>
         <tr><td>Booster MECO</td><td>T+00:02:17 (+/-2 s)</td><td>6,092 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Booster main engine cutoff from proper-G transition</td></tr>
         <tr><td>Last Altitude Read</td><td>&gt;= T+00:08:06 (+/-1 s)</td><td>&gt;= 252 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher; time from the 1 Hz overlay samples (+/-1 s)</td></tr>
       </tbody>
@@ -327,7 +327,7 @@ dl.cols dd { margin: 0; }
     Speed and altitude digits are read at 1 Hz from public operator webcasts and third-party re-streams (source channel named on each flight page) using template-matching OCR.
     Dynamic pressure (Max Q) is derived from Earth-relative speed and USSA76 standard-atmosphere density with zero wind;
     a 5% density change or 20 m/s wind shifts Max Q by roughly 2 kPa. Proper acceleration (G) is derived from speed and altitude
-    derivatives because webcast overlays do not display a G channel. Post-SECO coast is labelled "coast to apogee" whenever computed perigee is below 100 km.
+    derivatives because proper G in telemetry.csv is derived from speed and altitude; webcast overlay G samples (where displayed) are published in data/ng25.json. Post-SECO coast is labelled "coast to apogee" whenever computed perigee is below 100 km.
   </p>
 
     <p class="sub">
@@ -355,7 +355,7 @@ dl.cols dd { margin: 0; }
   </div>
 
   <h2>Source Proof</h2>
-  <p class="sub">Automated OCR extraction + automated frame comparison (Claude vision) matched <strong>24 of 32</strong> readable HUD fields against cropped frames from source video <code>OARw-flyNQ4</code> (channel: <strong>SPACE AFFAIRS (re-stream of SpaceX webcast)</strong>). <a href="/verify/ng25.json">Inspect verify/ng25.json</a> or <a href="/?flight=ng25&amp;proof=1&amp;split=1">open frame-locked Proof Mode</a>.</p>
+  <p class="sub">Automated OCR extraction + automated frame comparison on static proof sheets matched <strong>24 of 32</strong> readable HUD fields against cropped frames from source video <code>OARw-flyNQ4</code> (channel: <strong>SPACE AFFAIRS (re-stream of SpaceX webcast)</strong>). <a href="/verify/ng25.json">Inspect verify/ng25.json</a> or <a href="/?flight=ng25&amp;proof=1&amp;split=1">open frame-locked Proof Mode</a>.</p>
 
   <h2>Provenance &amp; Verification</h2>
   <p class="sub">

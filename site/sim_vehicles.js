@@ -1,7 +1,7 @@
 // flightreplay viewer - high-detail PBR 3D rockets, volumetric plumes, Max-Q vapor, launchpad architecture & shadows.
 import * as THREE from 'three';
-import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261223b';
-import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261223b';
+import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261223c';
+import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261223c';
 import {
   createStarshipSteelTextures,
   createHeatShieldTextures,
@@ -12,7 +12,7 @@ import {
   createConcreteApronTextures,
   createContactShadowTexture,
   createHorizonFadeAlphaMap,
-} from './sim_textures.js?v=20261223b';
+} from './sim_textures.js?v=20261223c';
 
 const DEG = Math.PI / 180;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
@@ -2168,8 +2168,9 @@ export function createLiftoffSteam(dim) {
       }
 
       const wide = 0.50 + 0.36 * smooth(-5.5, -0.5, t);
-      // T-05: keep launch cloud translucent during the first 10 s so the vehicle stays clearly visible on desktop and phone
-      const steamThin = 0.42 - 0.14 * smooth(-1.5, 0.4, t) * (1 - smooth(12.0, 22.0, t));
+      // T-05: keep launch cloud low and translucent during the first 10 s so the vehicle outline stays clearly visible on desktop and phone
+      const earlyClear = smooth(-1.5, 0.4, t) * (1 - smooth(10.0, 18.0, t));
+      const steamThin = 0.36 - 0.23 * earlyClear;
       for (let i = 0; i < puffs.length; i++) {
         const p = puffs[i];
         if (p.kind === 'column') {
@@ -2178,25 +2179,26 @@ export function createLiftoffSteam(dim) {
           p.sp.visible = true;
           const rise = Math.pow(age, 0.72);
           const swirl = Math.sin(p.tb * 1.7 + age * 4.6);
-          const lateral = H * (0.30 * rise) + R * (p.j1 * 7.0 * (0.4 + age) + swirl * 2.2 * age);
-          const depth = H * (-0.95 * rise) + R * (p.j2 * 7.0 * (0.4 + age));
-          p.sp.position.set(lateral, H * (0.05 + 2.55 * rise), depth);
-          const sc = R * (6.8 + 13.5 * Math.sqrt(age)) * p.sz;
-          p.sp.scale.set(sc * 1.1, sc * 0.98, 1);
-          p.sp.position.y = Math.max(p.sp.position.y, sc * 0.28);
+          // Push smoke column downwind and behind the pad so it frames the vehicle rather than occluding it
+          const lateral = R * (7.5 + 3.0 * rise) + H * (0.48 * rise) + R * (p.j1 * 5.0 * (0.4 + age) + swirl * 1.8 * age);
+          const depth = -R * 6.0 + H * (-1.15 * rise) + R * (p.j2 * 5.0 * (0.4 + age));
+          p.sp.position.set(lateral, H * (0.04 + 1.10 * rise), depth);
+          const sc = R * (4.2 + 8.5 * Math.sqrt(age)) * p.sz;
+          p.sp.scale.set(sc * 1.1, sc * 0.92, 1);
+          p.sp.position.y = Math.max(p.sp.position.y, sc * 0.22);
           const warm = Math.pow(1 - age, 2.2) * 0.85;
           const k = (0.74 + 0.52 * dayMul) * (1 - 0.12 * age);
           p.mat.color.setRGB(k * (1.0 + 0.12 * warm), k * (0.96 - 0.10 * warm), k * (0.90 - 0.30 * warm));
-          p.mat.opacity = smooth(-1.6, 0.6, t) * smooth(0.0, 0.10, age) * (1 - smooth(0.45, 1.0, age)) * 0.74 * (1 - smooth(11.0, 19.0, t));
+          p.mat.opacity = smooth(-1.6, 0.6, t) * smooth(0.0, 0.10, age) * (1 - smooth(0.45, 1.0, age)) * (0.18 + 0.22 * (1 - earlyClear)) * (1 - smooth(11.0, 19.0, t));
           continue;
         }
         if (p.kind === 'trench') {
           const age = (dt * 0.28 * p.speed + p.phase) % 1.0;
-          const dist = wide * R * (2.2 + age * 21.0 * p.speed);
+          const dist = wide * R * (3.2 + age * 22.0 * p.speed);
           const lat = R * p.spread * (1.8 + age * 8.0);
-          const y = H * (0.02 + Math.pow(age, 1.45) * 0.46 * p.curl);
+          const y = H * (0.015 + Math.pow(age, 1.45) * 0.22 * p.curl);
           p.sp.position.set(lat, y, p.side * dist);
-          const sc = R * (5.4 + age * 13.5);
+          const sc = R * (3.8 + age * 9.5);
           p.sp.scale.set(sc * 1.28, sc * 0.96, 1);
           p.sp.position.y = Math.max(p.sp.position.y, sc * 0.30);
 

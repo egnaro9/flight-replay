@@ -219,7 +219,7 @@ dl.cols dd { margin: 0; }
 
 @media (max-width: 640px) {
   .table-wrap { overflow-x: visible; }
-  table, thead, tbody, tr, td { display: block; width: 100%; }
+  table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; } td { overflow-wrap: anywhere; word-break: break-word; }
   thead { display: none; }
   tbody tr { border: 1px solid rgba(150,185,255,0.18); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; background: rgba(15,23,42,0.55); }
   tbody td { border: 0; padding: 3px 0; font-size: 12px; white-space: normal; word-break: break-word; }
@@ -250,7 +250,7 @@ dl.cols dd { margin: 0; }
     <div class="kicker">
       <span class="badge electron">ELECTRON</span>
       <span class="badge tag-withheld">Not Fully Assessed</span>
-      <span class="badge tag-exact">Source-Proofed (13/14)</span>
+      <span class="badge tag-exact">Source-Proofed (17/18)</span>
     </div>
     <h1>Rocket Lab Electron Night Owls Never Sleep (Nov 27 2026 UTC)</h1>
     <p class="sub">
@@ -356,7 +356,7 @@ dl.cols dd { margin: 0; }
   </div>
 
   <h2>Source Proof</h2>
-  <p class="sub">Automated OCR extraction + automated frame comparison (Claude vision) matched <strong>17 of 18</strong> readable HUD fields against cropped frames from source video <code>p75NOkFoyXs</code> (channel: <strong>Rocket Lab (official webcast)</strong>). <a href="/verify/rl_electron_n101.json">Inspect verify/rl_electron_n101.json</a> or <a href="/?flight=rl_electron_n101&amp;proof=1&amp;split=1">open frame-locked Proof Mode</a>.</p>
+  <p class="sub">Automated OCR extraction + automated frame comparison on static proof sheets matched <strong>17 of 18</strong> readable HUD fields against cropped frames from source video <code>p75NOkFoyXs</code> (channel: <strong>Rocket Lab (official webcast)</strong>). <a href="/verify/rl_electron_n101.json">Inspect verify/rl_electron_n101.json</a> or <a href="/?flight=rl_electron_n101&amp;proof=1&amp;split=1">open frame-locked Proof Mode</a>.</p>
 
   <h2>Provenance &amp; Verification</h2>
   <p class="sub">

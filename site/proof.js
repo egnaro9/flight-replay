@@ -2,9 +2,9 @@
 // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
 // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
 // the browser (URL.createObjectURL, no upload).
-import { fmtClock, isNum } from './hud.js?v=20261223b';
-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261223b';
-import { createFeedback } from './feedback.js?v=20261223b';
+import { fmtClock, isNum } from './hud.js?v=20261223c';
+import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261223c';
+import { createFeedback } from './feedback.js?v=20261223c';
 
 const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
@@ -972,7 +972,8 @@ export function initProof(api) {
   function liveStatus(target, cur) {
     if (!vUI.status || V.err) return;
     if (target == null) return;
-    const txt = 'Synced | replay ' + fmtClock(api.getT(), false) + ' | video ' + cur.toFixed(1) + ' s (target ' + target.toFixed(1) + ' s)' + (V.rateNote ? ' | ' + V.rateNote : '');
+    const ytState = (V.mode === 'yt' && V.player && V.player.getPlayerState) ? V.player.getPlayerState() : 1;
+      const txt = (ytState === -1 || ytState === 5) ? 'Press play to load the frame.' : ('Synced | replay ' + fmtClock(api.getT(), false) + ' | video ' + cur.toFixed(1) + ' s (target ' + target.toFixed(1) + ' s)' + (V.rateNote ? ' | ' + V.rateNote : ''));
     if (vUI.status.textContent !== txt) vUI.status.textContent = txt;
   }
 

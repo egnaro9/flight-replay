@@ -72,13 +72,13 @@
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/style.css?v=20261223b">
-<link rel="stylesheet" href="/readout.css?v=20261223b">
-<link rel="stylesheet" href="/proof.css?v=20261223b">
-<link rel="stylesheet" href="/split.css?v=20261223b">
-<link rel="stylesheet" href="/tlm.css?v=20261223b">
+<link rel="stylesheet" href="/style.css?v=20261223c">
+<link rel="stylesheet" href="/readout.css?v=20261223c">
+<link rel="stylesheet" href="/proof.css?v=20261223c">
+<link rel="stylesheet" href="/split.css?v=20261223c">
+<link rel="stylesheet" href="/tlm.css?v=20261223c">
 <script type="importmap">
-{"imports": {"three": "./vendor/three.module.js?v=20261223b", "three/addons/": "./vendor/addons/"}}
+{"imports": {"three": "./vendor/three.module.js?v=20261223c", "three/addons/": "./vendor/addons/"}}
 </script>
 </head>
 <body>
@@ -219,7 +219,7 @@
         <path d="M-14 0 H-5 M5 0 H14 M0 -5 V-2 M-5 0 L0 4 L5 0" fill="none" stroke="#ffbe4a" stroke-width="1.6"/>
       </svg>
       <div class="v10-nb-grid">
-        <div><span title="Flight path angle (derived from speed and altitude rate; held at 90 deg until altitude rate resolves)">FPA</span><b id="v10-nb-pitch">90.0 deg</b></div>
+        <div><span title="Flight path angle (derived from speed and altitude rate; vertical below 1 km, monotonic through Max Q)">FPA</span><b id="v10-nb-pitch">90.0 deg</b></div>
         <div><span title="Assumed launch azimuth in degrees clockwise from true north (not read from webcast)">AZM (est)</span><b id="v10-nb-hdg">090 deg</b></div>
         <div><span>MACH</span><b id="v10-nb-mach">--</b></div>
         <div><span title="Q: dynamic pressure, the aerodynamic pressure of the air rushing past the vehicle.">Q</span><b id="v10-nb-q">--</b></div>
@@ -300,7 +300,7 @@ if (location.protocol === 'file:') {
   document.getElementById('error').hidden = false;
 }
 </script>
-<script type="module" src="/app.js?v=20261223b"></script>
+<script type="module" src="/app.js?v=20261223c"></script>
 <div id="sky-labels" aria-hidden="true"></div>
 <div id="more-pop" class="v9-pop glass more-pop" role="dialog" aria-label="More tools and links" hidden>
   <div class="v9-pop-head">

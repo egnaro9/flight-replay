@@ -28,7 +28,7 @@ function computeSmoothedFpaDeg(veh, t) {
   if (!veh || typeof veh.sample !== 'function') return null;
   const sp = veh.sample('speed_kmh', t);
   const al = veh.sample('alt_km', t);
-  if (!isNum(sp) || sp < 180 || !isNum(al) || al < 3.0) return null;
+  if (!isNum(sp) || sp < 180 || !isNum(al) || al < 1.5) return null;
   // Linear regression of alt_km over a 13 s centered window (smooths 1 km quantization over >= 3 steps)
   const halfW = 6;
   let sumT = 0, sumA = 0, sumTT = 0, sumTA = 0, n = 0;
@@ -41,7 +41,7 @@ function computeSmoothedFpaDeg(veh, t) {
       if (a > maxA) maxA = a;
     }
   }
-  if (n < 5 || (maxA - minA) < 3.0) {
+  if (n < 5 || (maxA - minA) < 1.0) {
     // Fallback to gamma_deg only if already well above 20 km
     if (al >= 20.0) {
       const g = veh.sample('gamma_deg', t);
@@ -202,8 +202,10 @@ export class V10Hud {
     const altKm = hasData ? veh.sample('alt_km', t) : null;
     const speedKmh = hasData ? veh.sample('speed_kmh', t) : null;
     const qKpa = hasData ? veh.sample('q_kpa', t) : null;
-    const properGRaw = hasData ? veh.sample('proper_g', t) : null;
+    const atPadRest = hasData && t <= 0 && (!isNum(speedKmh) || speedKmh <= 1);
+    const properGRaw = atPadRest ? 1.0 : (hasData ? veh.sample('proper_g', t) : null);
     const properG = isNum(properGRaw) ? (Math.abs(properGRaw) < 0.005 ? 0 : properGRaw) : null;
+    const altModelled = !!(hasData && typeof veh.status === 'function' && veh.status('alt_status', t) === 'model');
 
     // F-35 & R-04: Blank FPA until altitude rate resolves (>= 3 altitude steps, alt >= 3 km).
     // Once resolved, use the exact same smoothed 3D pose angle (simInfo.pitchDeg) so panel and 3D pose agree.
@@ -227,6 +229,8 @@ export class V10Hud {
       if (this.elMach) this.elMach.textContent = isNum(mach) ? 'M ' + mach.toFixed(2) : '--';
       if (this.elQ) this.elQ.textContent = isNum(qKpa) ? qKpa.toFixed(1) + ' kPa' : '--';
       if (this.elG) this.elG.textContent = isNum(properG) ? properG.toFixed(2) + ' g' : '--';
+      const nbTag = this.navEl.querySelector('.v10-nb-tag');
+      if (nbTag) nbTag.textContent = altModelled ? 'MODELLED' : 'DERIVED';
     }
 
     // 2. Update Event Callout Beats
@@ -262,7 +266,7 @@ export class V10Hud {
             : ev.key === 'seco' ? 'SECO'
             : ev.title;
           const parts = [];
-          if (ev.valueText) parts.push(ev.key === 'max_q' ? (ev.valueText + ' (DERIVED)') : ev.valueText);
+          if (ev.valueText) parts.push(ev.key === 'max_q' ? (ev.valueText + ' peak (DERIVED)') : ev.valueText);
           if (isNum(altKm)) parts.push('ALT ' + altKm.toFixed(1) + ' km');
           this._triggerCallout(keyId, label, parts.join('  |  '), wall);
           break;

@@ -29,7 +29,7 @@
   "matches": 25,
   "compared": 27,
   "rows_checked": 9,
-  "clock_offset_note": "0 s offset from T+0 to T+395 (video offset 35 s), followed by a SpaceX broadcast clock reset (T-12:00:00 and blank clock across video t=431..492), then 0 s offset from T+455 to T+606 (video offset 38 s).",
+  "clock_offset_note": "0 s offset from T+0 to T+395 (video offset 35 s), followed by a SpaceX broadcast clock reset (T-12:00:00 and blank clock across video t=431..492), then 0 s offset from T+455 to T+606 (video offset 38 s). Independent public recording sZ1Q-9AcoAs (SPACE AFFAIRS) shows the exact same 62.2 s video span between T+06:35 and T+07:35 (matching p4PIplDxSOo to 0.2 s), confirming the +2.2 s (+3 s integer offset) step is in the SpaceX webcast clock itself.",
   "clock_badge": "0 s clock offset (2 segments: +35 s / +38 s)",
   "discrepancies": [
     "T+67 (Max Q): HUD speed 1630 km/h at vt=102.45 s vs JSON 1631 km/h (1 km/h sub-frame phase tick during 25 km/h/s ascent)"
@@ -38,7 +38,7 @@
     "ship alt_km rows T+145, T+220, T+335: HUD shows an icon, JSON status is model (3 fields)",
     "booster T+145: JSON missing, HUD booster gauge greyed"
   ],
-  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and manual frame spot-check (Erik Hill) on static proof sheets.",
+  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and automated frame comparison on static proof sheets.",
   "generated": "2026-12-21T17:45:00-0500",
   "milestones": [
     {
@@ -559,5 +559,5 @@
       }
     }
   ],
-  "checker": "Automated OCR pipeline + manual frame spot-check by Erik Hill"
+  "checker": "Automated OCR extraction + automated frame comparison on static proof sheets"
 }

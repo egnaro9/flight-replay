@@ -32,7 +32,7 @@
     "T+0: HUD not shown (JSON status filled)",
     "T+30: HUD still animating in, not legible (JSON status filled)"
   ],
-  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and manual frame spot-check (Erik Hill) on static proof sheets. For matched fields the HUD digits equal the JSON value; hud_values lists the HUD value only where it differs.",
+  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and automated frame comparison on static proof sheets. For matched fields the HUD digits equal the JSON value; hud_values lists the HUD value only where it differs.",
   "generated": "2026-12-19T22:59:49-0500",
   "milestones": [
     {
@@ -351,5 +351,5 @@
       "match_label": "MATCH (2 of 2 fields)"
     }
   ],
-  "checker": "Automated OCR pipeline + manual frame spot-check by Erik Hill"
+  "checker": "Automated OCR extraction + automated frame comparison on static proof sheets"
 }

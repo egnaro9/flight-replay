@@ -1,5 +1,5 @@
 // flightreplay viewer - Flight Simulator cockpit HUD (pitch ladder, Mach, G, Max Q, verification badge).
-import { isNum, clamp } from './hud.js?v=20261223b';
+import { isNum, clamp } from './hud.js?v=20261223c';
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,6 +36,7 @@ export class SimHud {
     this.elQRow = $('sh-q-row');
     this.elLadder = $('sh-ladder-g');
     this.elPitchRead = $('sh-pitch-read');
+    this.elBadge = $('sh-badge');
 
     this._buildLadder();
   }
@@ -73,7 +74,18 @@ export class SimHud {
 
   update(info) {
     if (!this.visible || !this.root || !info) return;
-    const { camMode, phase, pitchDeg, speedKmh, altKm, properG, qKpa, qPeak, thrust } = info;
+    const { camMode, phase, pitchDeg, speedKmh, altKm, properG, qKpa, qPeak, thrust, altModelled, isHistoric } = info;
+    if (this.elBadge) {
+      if (isHistoric) {
+        this.elBadge.textContent = altModelled
+          ? 'NASA REPORT: speed | MODELLED: alt, FPA, Q, ground track | DERIVED: G'
+          : 'NASA REPORT: speed, alt | DERIVED: G, Q, FPA | MODELLED: ground track';
+      } else if (altModelled) {
+        this.elBadge.textContent = 'READ: speed | MODELLED: alt, FPA, Q, ground track | DERIVED: G';
+      } else {
+        this.elBadge.textContent = 'READ: speed, alt | DERIVED: G, Q, FPA | MODELLED: ground track';
+      }
+    }
 
     if (this.elCamTag) {
       const labels = {

@@ -1,5 +1,5 @@
 t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
-0,booster,0,0.1,0.899,0,0,speed:read;alt:read,35
+0,booster,0,0.1,1.000,0,0,speed:read;alt:read,35
 1,booster,0,0.1,0.995,0,0,speed:read;alt:read,36
 2,booster,0,0.1,1.090,0,0,speed:read;alt:read,37
 3,booster,4,0.1,1.186,0,0,speed:read;alt:read,38
@@ -345,7 +345,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 343,booster,3835,18.9,-3.485,59.94,0,speed:read;alt:read,378
 344,booster,3737,17.8,-3.864,67.63,0,speed:read;alt:read,379
 345,booster,3631,16.9,-4.245,73.53,0,speed:read;alt:read,380
-0,ship,0,0.1,0.899,0,0,speed:read;alt:read,35
+0,ship,0,0.1,1.000,0,0,speed:read;alt:read,35
 1,ship,0,0.1,0.995,0,0,speed:read;alt:read,36
 2,ship,0,0.1,1.090,0,0,speed:read;alt:read,37
 3,ship,4,0.1,1.186,0,0,speed:read;alt:read,38

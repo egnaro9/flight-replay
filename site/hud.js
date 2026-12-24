@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261223b';
+import { createFeedback } from './feedback.js?v=20261223c';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -461,6 +461,8 @@ export class Hud {
   // ------------------------------------------------------------ flight setup
 
   setFlight(F) {
+    const chSub = document.querySelector('.ch-sub');
+    if (chSub) chSub.textContent = (F && (F.isHistoric || F.family === 'historic')) ? 'NASA flight report' : 'webcast overlay';
     this.F = F;
     this.cache = {};
     this._clearToasts();
@@ -690,15 +692,24 @@ export class Hud {
       }
     }
     if (F.fills.length) {
-      h += '<h3>MODELLED ALTITUDE SPANS</h3><ul>';
-      for (const f of F.fills) {
-        if (!f) continue;
+      const visibleFills = F.fills.filter((f) => {
+        if (!f) return false;
         const v = F.byId[f.vehicle];
-        h += '<li>' + esc(v ? v.label : String(f.vehicle || '?')) + ': ' +
-          (isNum(f.t_a) ? fmtClock(f.t_a, false) : '?') + ' to ' + (isNum(f.t_b) ? fmtClock(f.t_b, false) : '?') +
-          (f.kind ? ' (' + esc(f.kind) + ')' : '') + '</li>';
+        if (!v) return true;
+        return !isNum(f.t_a) || f.t_a <= v.t1;
+      });
+      if (visibleFills.length) {
+        h += '<h3>MODELLED ALTITUDE SPANS</h3><ul>';
+        for (const f of visibleFills) {
+          const v = F.byId[f.vehicle];
+          const ta = isNum(f.t_a) ? (v ? Math.max(f.t_a, v.t0) : f.t_a) : null;
+          const tb = isNum(f.t_b) ? (v ? Math.min(f.t_b, v.t1) : f.t_b) : null;
+          h += '<li>' + esc(v ? v.label : String(f.vehicle || '?')) + ': ' +
+            (ta !== null ? fmtClock(ta, false) : '?') + ' to ' + (tb !== null ? fmtClock(tb, false) : '?') +
+            (f.kind ? ' (' + esc(f.kind) + ')' : '') + '</li>';
+        }
+        h += '</ul>';
       }
-      h += '</ul>';
     }
     h += '</details>';
     h += '<h3>KEYBOARD</h3><p>' +
@@ -850,7 +861,8 @@ export class Hud {
       const model = al != null && v.status('alt_status', tRead) === 'model';
       if (p.al.model !== model) { p.al.el.classList.toggle('model', model); p.al.model = model; }
 
-      const rawG = shown ? v.sample('proper_g', tRead) : null;
+      const atRest = shown && tRead <= 0 && (sp == null || sp <= 1);
+      const rawG = atRest ? 1.0 : (shown ? v.sample('proper_g', tRead) : null);
       const g = rawG == null ? null : Math.max(0, rawG);
       const gTxt = g == null ? '--' : g.toFixed(1);
       if (p.gTxt !== gTxt) { p.gmNum.textContent = gTxt; p.gTxt = gTxt; }

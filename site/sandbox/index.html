@@ -223,7 +223,10 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
     <div class="charts" id="sb-charts" aria-label="Sandbox comparison charts"></div>
 
     <div class="panel">
-      <p><strong>Physics model notes:</strong> Uses a 4th-order Runge-Kutta (RK4) integrator (<code>dt = 0.5 s</code>) over a spherical Earth (<code>R = 6371 km</code>, <code>mu = 3.986e14 m^3/s^2</code>) with U.S. Standard Atmosphere 1976 density (<code>0</code> to <code>86 km</code> plus exponential upper tail), zero wind, sea-level to vacuum Isp blending on Stage 1, a gravity turn after the initial pitch-over kick, and a simple upper-stage altitude-keeping pitch law. Earth rotation eastward velocity at the preset launch latitude is included in specific orbital energy (<code>eps = 0.5 * v_inertial^2 - mu / r</code>) and perigee calculation. This is an educational model, not a flight-certified trajectory solver or SpaceX data.</p>
+      <p><strong>Physics model notes:</strong> Uses a 4th-order Runge-Kutta (RK4) integrator (<code>dt = 0.5 s</code>) over a spherical Earth (<code>R = 6371 km</code>, <code>mu = 3.986e14 m^3/s^2</code>) with U.S. Standard Atmosphere 1976 density (<code>0</code> to <code>86 km</code> plus exponential upper tail), zero wind, sea-level to vacuum Isp blending on Stage 1, a gravity turn after the initial pitch-over kick, and an upper-stage pitch law with orbital-insertion SECO cutoff once perigee reaches 100 km and apogee reaches 180 km (or circular orbital speed is reached above 115 km). Earth rotation eastward velocity at the preset launch latitude is included in specific orbital energy (<code>eps = 0.5 * v_inertial^2 - mu / r</code>) and perigee calculation. Classification uses one perigee rule: <code>perigee &gt;= 100 km</code> Orbital, <code>0 &lt;= perigee &lt; 100 km</code> Near-orbital, <code>perigee &lt; 0 km</code> Suborbital. This is an educational model, not a flight-certified trajectory solver or official operator data.</p>
+      <p style="margin-top:8px"><strong>Preset starting parameters (approximate educational values):</strong><br>
+      <em>Starship-class:</em> liftoff mass <code>5,000 t</code> (Stage 1 dry <code>300 t</code>, prop <code>3,350 t</code>; Stage 2 dry <code>150 t</code>, prop <code>1,200 t</code>), liftoff TWR <code>1.42</code> (Stage 1 thrust <code>69.6 MN</code>), Stage 1 Isp <code>327 s SL / 350 s vac</code>, Stage 2 thrust <code>13.8 MN vac</code>, Stage 2 Isp <code>378 s vac</code>, reference area <code>63.6 m^2</code>, Cd <code>0.40</code>, pitch kick <code>10.0 deg</code> at <code>T+16 s</code>, staging <code>T+142 s</code> (coast <code>2 s</code>), axial g throttle cap <code>3.2 g</code>, launch latitude <code>26.0 deg</code>, azimuth <code>97 deg</code>.<br>
+      <em>Falcon 9-class:</em> liftoff mass <code>549 t</code> (Stage 1 dry <code>28 t</code>, prop <code>405 t</code>; Stage 2 dry <code>20 t</code>, prop <code>96 t</code>), liftoff TWR <code>1.38</code> (Stage 1 thrust <code>7.43 MN</code>), Stage 1 Isp <code>282 s SL / 311 s vac</code>, Stage 2 thrust <code>934 kN vac</code>, Stage 2 Isp <code>348 s vac</code>, reference area <code>10.75 m^2</code>, Cd <code>0.35</code>, pitch kick <code>7.5 deg</code> at <code>T+14 s</code>, staging <code>T+150 s</code> (coast <code>5 s</code>), axial g throttle cap <code>3.8 g</code>, launch latitude <code>28.5 deg</code>, azimuth <code>90 deg</code>.</p>
     </div>
   </section>
 
@@ -383,7 +386,7 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
     var dvGrav = 0, dvDrag = 0, maxQ = 0, maxQT = 0, peakG = 0, peakGT = 0;
     var vRot = OMEGA_E * R_E * Math.cos(params.latDeg * Math.PI / 180) * Math.sin(params.azDeg * Math.PI / 180);
     var series = { t: [], alt_km: [], speed_kmh: [], proper_g: [], q_kpa: [] };
-    var mecoSpeed = null, mecoAlt = null, secoT = params.maxSimT, impacted = false, impactT = null, impactSpeedMs = 0, maxAltKm = 0;
+    var mecoSpeed = null, mecoAlt = null, secoT = params.maxSimT, impacted = false, impactT = null, impactSpeedMs = 0, maxAltKm = 0, hasDescended = false;
 
     function deriv(t, st) {
       var rr = st[0], vrr = st[2], vtt = st[3], mm = st[4];
@@ -414,10 +417,13 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
         var gamma1 = v > 15 ? Math.atan2(vrr, vtt) : (Math.PI / 2 - kickRad);
         pitch = Math.max(0.15, Math.min(Math.PI / 2 - kickRad * 0.4, gamma1));
       } else {
-        var hTarget = 185000;
-        var altErr = (hTarget - h) / 60000;
-        var targetVr = Math.max(-50, Math.min(450, altErr * 260));
-        var pitchCmdDeg = Math.max(-8, Math.min(28, 6 + (targetVr - vrr) * 0.045));
+        var hTarget = 178000;
+        var altErr = (hTarget - h) / 30000;
+        var targetVr = Math.max(-160, Math.min(400, altErr * 220));
+        // Gravity compensation diminishes as centrifugal support approaches g
+        var vCircH = Math.sqrt(MU / rr);
+        var gravFrac = Math.max(0, 1 - (vtt + vRot) * (vtt + vRot) / (vCircH * vCircH));
+        var pitchCmdDeg = Math.max(-15, Math.min(35, 14 * gravFrac + (targetVr - vrr) * 0.14));
         var t2 = Math.max(0, t - (params.mecoTime + params.coastTime));
         var gamma2 = v > 15 ? Math.atan2(vrr, vtt) : 0.3;
         var blend = Math.min(1, t2 / 45);
@@ -460,8 +466,9 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       }
 
       if (hKm > maxAltKm) maxAltKm = hKm;
-      var descending = (t > 20 && vr < -5);
-      if (!descending && qKpa > maxQ) { maxQ = qKpa; maxQT = t; }
+      if (t > 20 && vr < -1) hasDescended = true;
+      var ascending = !hasDescended && vr >= 0 && hKm >= (maxAltKm - 0.5) && t <= Math.max(params.mecoTime + 20, 180);
+      if (ascending && qKpa > maxQ) { maxQ = qKpa; maxQT = t; }
       if (propG > peakG) { peakG = propG; peakGT = t; }
       if (cur.thrust > 0) {
         var gm = cur.v > 1 ? Math.atan2(vr, vt) : Math.PI / 2;
@@ -480,8 +487,10 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
           perNow = (smaNow * (1 - eccNow) - R_E) / 1000;
           apoNow = (smaNow * (1 + eccNow) - R_E) / 1000;
         }
-        // Cut engine when propellant is exhausted OR target LEO is reached (prevents runaway eccentric apogee)
-        if (s2PropLeft <= 0 || (perNow >= 150 && apoNow >= 180) || (vInertNow >= 7820 && (r - R_E) >= 150000)) {
+        // Cut engine when propellant is exhausted OR target LEO is reached (T-04: prevents runaway eccentric apogee)
+        var altNowKm = (r - R_E) / 1000;
+        var vCircNow = Math.sqrt(MU / r);
+        if (s2PropLeft <= 0 || (perNow >= 100 && apoNow >= 180) || (perNow >= 100 && apoNow >= 120 && vr <= 50) || (altNowKm >= 115 && vInertNow >= vCircNow * 1.002 && perNow >= 100) || (apoNow >= 950 && epsNow < 0 && perNow >= 0)) {
           secoT = t;
           break;
         }
@@ -537,7 +546,7 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       if (perigeeKm >= 100) {
         orbitStatus = 'Orbital';
         orbitClass = 'ok';
-      } else if (perigeeKm >= 0 && (r - R_E) / 1000 >= 130) {
+      } else if (perigeeKm >= 0) {
         orbitStatus = 'Near-orbital';
         orbitClass = 'warm';
       } else {

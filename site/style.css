@@ -209,7 +209,7 @@ select.btn option { background: #0b111d; color: var(--ink); }
 .g-num { font-size: calc(var(--g) * 0.2); font-weight: 600; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; margin: 0.2em 0 0.14em; white-space: nowrap; }
 .g-unit { font-size: calc(var(--g) * 0.085); color: var(--dim); }
 .g-tag {
-  position: absolute; bottom: 2%; font-size: calc(var(--g) * 0.074); letter-spacing: 0.12em;
+  position: absolute; bottom: 2%; font-size: max(11px, calc(var(--g) * 0.074)); letter-spacing: 0.08em;
   color: #ffd27a; border: 1px solid rgba(255, 210, 122, 0.55); background: rgba(30, 20, 0, 0.5);
   padding: 2px 5px; border-radius: 3px; opacity: 0; transition: opacity 0.25s;
 }
@@ -1789,4 +1789,36 @@ body.help-open #zoom-ctl, .info-open #zoom-ctl, #info:not([hidden]) ~ #zoom-ctl 
   .site-tagline { font-size: 11px; margin-top: 2px; }
   .g-lbl, .g-unit, .veh-name, .v10-nb-lbl { font-size: 11px !important; }
   #v10-illus-badge { font-size: 11px; padding: 5px 10px; }
+}
+
+/* T-10: Round 4 phone layout guarantees at <= 768px (tested at 360px and 390px) */
+@media (max-width: 768px) {
+  .badge, #subtitle, .g-lbl, .g-unit, .gm-lbl, .gm-unit, #cap-next, #qrow, .q-lbl, .q-val,
+  #topbar .btn, #flight-select, .chip, .chip span, .chip em, .v10-nb-grid span, .v10-nb-grid b,
+  .sh-lbl, .tl-flag, .spd, #clock-sub, .ch-top, .ch-head {
+    font-size: max(11px, 1em) !important;
+  }
+  .g-lbl, .g-unit, .gm-lbl, .gm-unit, .badge, #subtitle, #cap-next, .q-lbl, .chip span, .chip em {
+    font-size: 11px !important;
+  }
+  #topbar .btn, #topbar .btn.round, #flight-select, #play, #mute, .spd, #btn-more, .chip,
+  #zoom button, .ch-simbtn, #analysis-exit {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  #charts {
+    top: 168px !important;
+    bottom: 136px !important;
+    z-index: 18 !important;
+  }
+  #zoom {
+    bottom: 148px !important;
+    right: 8px !important;
+    z-index: 16 !important;
+  }
+  #v10-callout {
+    top: 164px !important;
+  }
 }

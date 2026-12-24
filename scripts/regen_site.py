@@ -266,7 +266,21 @@ def set_uncertainty(time_cell, u):
 
 BIAS = {"starship": "Starship derived Max Q typically runs 4 to 10.5 s later than nominal callouts",
         "falcon": "Falcon 9 derived Max Q runs 1.5 to 5.5 s later than callouts on exact window midpoints"}
+BIAS_SHORT = {"starship": "+4..10.5 s bias", "falcon": "+1.5..5.5 s bias"}
 ALT_SUFFIX = "; time from the 1 Hz overlay samples (+/-1 s)"
+SS16_GAP_NOTE = (
+    "; includes +/-3 s clock-step uncertainty across the T+06:35..07:35 SpaceX HUD reset "
+    "(independent recording sZ1Q-9AcoAs / SPACE AFFAIRS confirms the same 62.2 s video span for 60 s of on-screen clock, "
+    "a +2.2 s shift in the SpaceX broadcast clock itself)"
+)
+
+
+def has_g_overlay(fl):
+    for v in (fl.doc.get("vehicles") or {}).values():
+        go = v.get("g_overlay") or []
+        if any(x is not None for x in go):
+            return True
+    return False
 
 
 def rebuild_report(site, name, index, sources):
@@ -278,11 +292,22 @@ def rebuild_report(site, name, index, sources):
     st, label = status_of(fl)
     n = baseline_n(fl, index)
 
-    # status badge in the hero
+    # T-10: ensure stacked mobile event cards wrap cleanly inside 360px viewports
+    if "table { min-width: 0; }" not in page:
+        page = page.replace(
+            "table, thead, tbody, tr, td { display: block; width: 100%; }",
+            "table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; } td { overflow-wrap: anywhere; word-break: break-word; }",
+            1,
+        )
+
+    # status & Source-Proofed badges in the hero (F-33, R-05)
     hs = page.index('<section class="hero">')
     he = page.index("</section>", hs)
     hero = re.sub(r'<span class="badge tag-(?:withheld|bound)">(?:Not Fully Assessed|Flagged)</span>',
                   status_badge(st, label), page[hs:he], count=1)
+    if fl.verify and fl.verify.get("compared"):
+        score = "%d/%d" % (int(fl.verify["matches"]), int(fl.verify["compared"]))
+        hero = re.sub(r'Source-Proofed \(\d+/\d+\)', "Source-Proofed (%s)" % score, hero, count=1)
     page = page[:hs] + hero + page[he:]
 
     # mission events table
@@ -298,7 +323,9 @@ def rebuild_report(site, name, index, sources):
         if evname == "Max Q" and "+/-" in tcell:
             e = fl.event("max_q")
             u = stored_u(e)
-            nt = set_uncertainty(tcell, u)
+            bshort = BIAS_SHORT.get(fl.family)
+            base_t = re.sub(r"\s*\([^)]*\)$", "", tcell)
+            nt = "%s (plateau +/-%d s; %s)" % (base_t, u, bshort) if (u is not None and bshort) else set_uncertainty(tcell, u)
             if "DERIVED" in tag:
                 base = note.split("; +/-")[0]
                 for b in BIAS.values():
@@ -313,14 +340,25 @@ def rebuild_report(site, name, index, sources):
         elif evname in ("Booster MECO", "Upper Stage SECO"):
             e = fl.event("meco" if evname == "Booster MECO" else "seco")
             if e is not None:
-                nt = set_uncertainty(tcell, None if e.get("bound") else (stored_u(e) if stored_u(e) is not None else 1))
+                u_val = None if e.get("bound") else (stored_u(e) if stored_u(e) is not None else 1)
+                if name == "ss16" and e.get("t", 0) >= 455 and u_val is not None:
+                    u_val = max(3, u_val)
+                    if "sZ1Q-9AcoAs" not in note:
+                        nn = note + SS16_GAP_NOTE
+                nt = set_uncertainty(tcell, u_val)
         elif "Altitude" in evname:
             t = clock_of(tcell)
             e = apogee_at(fl, t)
-            nt = set_uncertainty(tcell, stored_u(e) if e is not None and stored_u(e) is not None else 1)
+            u_val = stored_u(e) if e is not None and stored_u(e) is not None else 1
+            if name == "ss16" and t is not None and t >= 455:
+                u_val = max(3, u_val)
+                if "sZ1Q-9AcoAs" not in note:
+                    nn = (note if "1 Hz overlay samples" in note else note + ALT_SUFFIX) + SS16_GAP_NOTE
+            else:
+                if "1 Hz overlay samples" not in note:
+                    nn = note + ALT_SUFFIX
+            nt = set_uncertainty(tcell, u_val)
             nv = strip_alt_decimals(vcell, fl, t)
-            if "1 Hz overlay samples" not in note:
-                nn = note + ALT_SUFFIX
         for old, new, col in ((tcell, nt, 1), (vcell, nv, 2), (note, nn, 4)):
             if old != new:
                 row = row.replace("<td>" + old + "</td>", "<td>" + new + "</td>", 1)
@@ -344,7 +382,8 @@ def rebuild_report(site, name, index, sources):
                 if e.get("bound"):
                     note = re.sub(r"\s*\(\+/-\d+ s\)", "", note)
                 elif stored_u(e) is not None:
-                    note = re.sub(r"\(\+/-\d+ s\)", "(+/-%d s)" % stored_u(e), note)
+                    u_t = max(3, stored_u(e)) if (name == "ss16" and e.get("t", 0) >= 455) else stored_u(e)
+                    note = re.sub(r"\(\+/-\d+ s\)", "(+/-%d s)" % u_t, note)
         elif "Altitude Read" in lab:
             t = clock_of(note)
             if t is not None:
@@ -372,6 +411,20 @@ def rebuild_report(site, name, index, sources):
                     + page[m.end(1):])
     page = re.sub(r"video ID <code>[^<]*</code>", "video ID <code>%s</code>" % vid, page)
     page = re.sub(r"(source video <code>)[^<]*(</code>)", lambda m: m.group(1) + vid + m.group(2), page)
+    # F-33 & R-05: unify Source Proof count and method wording (no Erik Hill manual spot-check credit, no unsupported model name)
+    if fl.verify and fl.verify.get("compared"):
+        pm, pc = int(fl.verify["matches"]), int(fl.verify["compared"])
+        page = re.sub(
+            r"Automated OCR extraction \+ (?:manual frame spot-check by Erik Hill|automated frame comparison \(Claude vision\)|automated frame comparison on static proof sheets) matched <strong>\d+ of \d+</strong>",
+            "Automated OCR extraction + automated frame comparison on static proof sheets matched <strong>%d of %d</strong>" % (pm, pc),
+            page,
+        )
+    # U-02: do not say overlays have no G channel when data/<flight>.json holds read g_overlay samples
+    if has_g_overlay(fl):
+        page = page.replace(
+            "webcast overlays do not display a G channel",
+            "proper G in telemetry.csv is derived from speed and altitude; webcast overlay G samples (where displayed) are published in data/%s.json" % name,
+        )
     return page
 
 
@@ -391,9 +444,23 @@ def rebuild_catalog(site, index):
                       status_badge(st, label), card, count=1)
         card = re.sub(r'(data-search="[^"]*?)(not fully assessed|flagged)(")',
                       lambda mm: mm.group(1) + label.lower() + mm.group(3), card, count=1)
+        if fl.verify and fl.verify.get("compared"):
+            score = "%d/%d" % (int(fl.verify["matches"]), int(fl.verify["compared"]))
+            card = re.sub(r'Source-Proofed \(\d+/\d+\)', "Source-Proofed (%s)" % score, card, count=1)
         return card
 
-    return re.sub(r'<article class="card" data-id="([^"]+)".*?</article>', fix_card, page, flags=re.S)
+    page = re.sub(r'<article class="card" data-id="([^"]+)".*?</article>', fix_card, page, flags=re.S)
+    page = page.replace("Zenodo DOI pending v1.1 release", "Zenodo DOI pending v1.2 release")
+    page = page.replace("pending the v1.1 release", "pending the v1.2 release")
+    page = page.replace(
+        "not SpaceX data; not affiliated with or endorsed by SpaceX",
+        "not official operator data; not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA",
+    )
+    page = page.replace(
+        "is not SpaceX data, and is not affiliated with or endorsed by SpaceX",
+        "is not official operator data, and is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA",
+    )
+    return page
 
 
 def rebuild_api(site, index, sources):
@@ -416,6 +483,10 @@ def rebuild_api(site, index, sources):
         f["youtube_video_id"] = sources[name]["video_id"]
         f["baseline_n"] = baseline_n(fl, index)
         f["source_channel"] = sources[name]["channel"]
+        if fl.verify and fl.verify.get("compared"):
+            f["source_proof_score"] = "%d/%d" % (int(fl.verify["matches"]), int(fl.verify["compared"]))
+    if "license" in api:
+        api["license"] = "CC-BY-4.0 (telemetry data); MIT (code)"
     out = json.dumps(api, indent=2, ensure_ascii=False)
     if text.endswith("\n"):
         out += "\n"

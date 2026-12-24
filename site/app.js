@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
-import { Globe } from './globe.js?v=20261223b';
-import { initSkyUi } from './sim_sky_ui.js?v=20261223b';
-import { Charts } from './charts.js?v=20261223b';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261223b';
-import { eventInfo } from './readout.js?v=20261223b';
-import { SimHud } from './sim_hud.js?v=20261223b';
-import { V10Hud } from './sim_v10_hud.js?v=20261223b';
-import { SimAudio } from './sim_audio.js?v=20261223b';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261223b';
-import { TlmPanel } from './tlm_panel.js?v=20261223b';
-import { SimOverlay } from './sim_overlay.js?v=20261223b';
-import { initProof } from './proof.js?v=20261223b';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261223b';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261223b';
+import { Globe } from './globe.js?v=20261223c';
+import { initSkyUi } from './sim_sky_ui.js?v=20261223c';
+import { Charts } from './charts.js?v=20261223c';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261223c';
+import { eventInfo } from './readout.js?v=20261223c';
+import { SimHud } from './sim_hud.js?v=20261223c';
+import { V10Hud } from './sim_v10_hud.js?v=20261223c';
+import { SimAudio } from './sim_audio.js?v=20261223c';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261223c';
+import { TlmPanel } from './tlm_panel.js?v=20261223c';
+import { SimOverlay } from './sim_overlay.js?v=20261223c';
+import { initProof } from './proof.js?v=20261223c';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261223c';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261223c';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -1001,7 +1001,7 @@ function renderProvPanel() {
       if (ss[i] !== 'model' && isNum(sp[i])) readSp++;
     }
   }
-  const coveragePct = totalSamples > 0 ? Math.round(((readAlt + modelAlt) / totalSamples) * 100) : 0;
+  const coveragePct = totalSamples > 0 ? Math.round((readAlt / totalSamples) * 100) : 0;
   const meta = F.meta || {};
   const tb = meta.timebase || null;
   const tbClocked = tb && Array.isArray(tb.segments)
@@ -1045,7 +1045,7 @@ function renderProvPanel() {
   };
   addStat('STATUS', statusLabel);
   addStat('DURATION', fmtClock(F.tEnd, false));
-  addStat('SAMPLES', fmtInt(totalSamples) + ' (' + coveragePct + '% alt)');
+  addStat('SAMPLES', fmtInt(totalSamples) + ' (' + coveragePct + '% read alt)');
   if (meta.isLocalCsv && meta.csvStats) {
     addStat('CSV UNITS', meta.csvStats.altUnit + ', ' + meta.csvStats.velUnit);
   } else if (isNum(meta.n_strips)) {
@@ -1257,13 +1257,13 @@ function ensureExportPanel() {
     hud.notice('JSON DOWNLOADED', 'flight-replay_' + F.name + '.json', '#6df2b4', S.wall);
   });
 
-  addItem('exp-cite', 'Copy Citation', 'Plain text + BibTeX (v1.1)', async () => {
+  addItem('exp-cite', 'Copy Citation', 'Plain text + BibTeX (v1.2)', async () => {
     const F = S.flight;
     if (!F) return;
     const cite = buildCitation(F);
     window.__fr.lastCitation = cite;
     await copyText(cite);
-    hud.notice('CITATION COPIED', 'Flight Replay v1.1 (' + F.name + ')', '#54c7ff', S.wall);
+    hud.notice('CITATION COPIED', 'Flight Replay v1.2 (' + F.name + ')', '#54c7ff', S.wall);
   });
 
   addItem('exp-load-csv', 'Load Local CSV...', 'Replay your own telemetry file', () => {
@@ -2337,7 +2337,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20261223b').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20261223c').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));

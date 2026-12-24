@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script type="importmap">
-{"imports": {"three": "/vendor/three.module.js?v=20261223b", "three/addons/": "/vendor/addons/"}}
+{"imports": {"three": "/vendor/three.module.js?v=20261223c", "three/addons/": "/vendor/addons/"}}
 </script>
 <style>
 :root {
@@ -443,7 +443,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     { key: 'seco', label: 'SECO', unit: 'km/h', digits: 0 },
     { key: 'apogee', label: 'Last altitude read', unit: 'km', digits: 1 }
   ];
-  var state = { index: [], a: 'ss15', b: 'ss14', flights: {}, simCsv: null, includeTainted: false, showEvents: true, cursorT: null };
+  var state = { index: [], a: 'ss16', b: 'ss15', flights: {}, simCsv: null, includeTainted: false, showEvents: true, cursorT: null };
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -693,6 +693,9 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
         html += '<span class="item">' + legendLine(FLIGHT_COLORS[pair[0]][lower ? 'lower' : 'upper'], !lower) + pair[0].toUpperCase() + ': ' + esc(shortTitle(f.title)) + ', ' + esc(stageLabel(st)) + ' (' + (lower ? 'lower stage' : 'upper stage') + ')</span>';
       });
     });
+    if (state.simCsv) {
+      html += '<span class="item">' + legendLine('#ff6b6b', false) + 'SIM: ' + esc(state.simCsv.title || 'Loaded Sim CSV') + ' (simulated)</span>';
+    }
     html += '<span class="item">Solid: lower stage. Dashed: upper stage. Altitude and speed are read from the overlay; proper G and q are derived.</span>';
     $('legend').innerHTML = html;
   }
@@ -719,7 +722,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     var tg = tagOf(ev);
     if (tg === 'exact') {
       if (row && (row.key === 'max_q' || row.key === 'peak_g')) return '<span class="badge tag-withheld">DERIVED</span>';
-      return '<span class="badge tag-exact">DETECTED (+/-3 s)</span>';
+      var uSec = (ev && ev.uncertainty_s != null) ? ev.uncertainty_s : ((ev && ev._fid === 'ss16' && ev.t >= 455) ? 3 : 2);
+      return '<span class="badge tag-exact">DETECTED (+/-' + uSec + ' s)</span>';
     }
     if (tg === 'bound') return '<span class="badge tag-bound">&gt;= LOWER BOUND</span>';
     return '<span class="badge tag-withheld">WITHHELD</span>';
@@ -729,7 +733,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     if (!ev) return '<span class="sub2">Not listed for this flight</span>' + badge(null);
     var tg = tagOf(ev);
     var t = (tg === 'withheld' || ev.t === null || ev.t === undefined) ? '--' : fmtClock(ev.t);
-    var val = (tg === 'withheld' || ev.value === null || ev.value === undefined) ? '--' : (tg === 'bound' ? '&gt;= ' : '') + fmtNum(ev.value, row.digits) + ' ' + row.unit;
+    var dDig = (row.key === 'apogee' && tg === 'bound' && Math.abs(ev.value - Math.round(ev.value)) < 1e-6) ? 0 : row.digits;
+    var val = (tg === 'withheld' || ev.value === null || ev.value === undefined) ? '--' : (tg === 'bound' ? '&gt;= ' : '') + fmtNum(ev.value, dDig) + ' ' + row.unit;
     var veh = ev.vehicle ? '<span class="sub2">' + esc(stageLabel(ev.vehicle)) + (ev.label && ev.label !== row.label ? ': ' + esc(ev.label) : '') + '</span>' : '';
     var reason = ev.reason ? '<span class="reason">' + esc(ev.reason) + '</span>' : '';
     return '<span class="num">' + t + '</span> &nbsp; ' + val + '<br>' + badge(ev, row) + veh + reason;
@@ -763,7 +768,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
         }
         if (!bothBounds && ta !== 'withheld' && tbb !== 'withheld' && ea.value != null && eb.value != null) {
           var va = roundHalfUp(ea.value, row.digits), vb = roundHalfUp(eb.value, row.digits);
-          dv = fmtDelta(roundHalfUp(vb - va, row.digits), row.digits, row.unit) + star;
+          var rawDv = roundHalfUp(vb - va, row.digits);
+          dv = (row.key === 'max_q' && Math.abs(rawDv) < 2.0) ? 'within +/-2 kPa' : (fmtDelta(rawDv, row.digits, row.unit) + star);
         }
       }
       html += '<tr><td><strong>' + esc(label) + '</strong></td><td>' + eventCell(ea, row) + '</td><td>' + eventCell(eb, row) + '</td><td class="num">' + dt + '</td><td class="num">' + dv + '</td></tr>';
@@ -778,7 +784,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       var n = esc(pair[1]);
       html += '<div class="panel"><h3>' + pair[0] + ': ' + esc(f ? f.title : pair[1]) + '</h3>' +
         '<div class="cta-row">' +
-        '<a class="btn primary" href="/?flight=' + n + '&amp;cam=chase&amp;speed=1">Open in 3D Chase Sim</a>' +
+        '<a class="btn primary" href="/?flight=' + n + '&amp;cam=chase&amp;speed=1">Open in 3D Replay</a>' +
         '<a class="btn dl" href="/flights/' + n + '/telemetry.csv" download="' + n + '-telemetry.csv">Download CSV</a>' +
         '<a class="btn" href="/flights/' + n + '/">Flight report</a>' +
         '</div></div>';
@@ -813,8 +819,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       state.index = idx;
       var params = new URLSearchParams(window.location.search);
       var a = params.get('a'), b = params.get('b');
-      state.a = validName(a) ? a : (validName('ss15') ? 'ss15' : idx[0].name);
-      state.b = validName(b) ? b : (validName('ss14') ? 'ss14' : idx[Math.min(1, idx.length - 1)].name);
+      state.a = validName(a) ? a : (validName('ss16') ? 'ss16' : idx[0].name);
+      state.b = validName(b) ? b : (validName('ss15') ? 'ss15' : idx[Math.min(1, idx.length - 1)].name);
       if ((a && !validName(a)) || (b && !validName(b))) $('status').textContent = 'Unknown flight in URL; showing defaults.';
       ['sel-a', 'sel-b'].forEach(function (id) {
         var sel = $(id);
@@ -839,7 +845,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script type="module" src="/compare/compare3d.js?v=20261223b"></script>
+<script type="module" src="/compare/compare3d.js?v=20261223c"></script>
 
 <script>
 (function(){

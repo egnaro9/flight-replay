@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261223b';
-import { padLiftFor } from './pad_lift.js?v=20261223b';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261223b';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261223b';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261223c';
+import { padLiftFor } from './pad_lift.js?v=20261223c';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261223c';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261223c';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261223b';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261223b';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261223b';
-import { SimVRController } from './sim_vr.js?v=20261223b';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261223b';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261223b';
+} from './sim_shaders.js?v=20261223c';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261223c';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261223c';
+import { SimVRController } from './sim_vr.js?v=20261223c';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261223c';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261223c';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261223b';
+const PAD_ASSET_VER = '?v=20261223c';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {
@@ -2550,11 +2550,10 @@ void main() {
     const spd = (v.d && Array.isArray(v.d.speed_kmh)) ? v.d.speed_kmh : [];
     const n = v.n;
     const out = new Float32Array(n);
-    // Helper: 13-second linear regression FPA when altitude has moved >= 3.0 km (F-35 / R-04)
-    const regFpa = (idx) => {
+    // Helper: 13-second linear regression FPA from altitude and speed (F-35 / R-04)
+    const regFpa = (idx, minSpan = 0.4) => {
       const sp = isNum(spd[idx]) ? spd[idx] : null;
-      const al = isNum(alt[idx]) ? alt[idx] : null;
-      if (sp === null || sp < 180 || al === null || al < 3.0) return NaN;
+      if (sp === null || sp < 100) return NaN;
       const t0 = v.t[idx];
       let sumT = 0, sumA = 0, sumTT = 0, sumTA = 0, cnt = 0;
       let minA = Infinity, maxA = -Infinity;
@@ -2568,7 +2567,7 @@ void main() {
           if (a > maxA) maxA = a;
         }
       }
-      if (cnt < 5 || (maxA - minA) < 3.0) return NaN;
+      if (cnt < 5 || (maxA - minA) < minSpan) return NaN;
       const denom = cnt * sumTT - sumT * sumT;
       if (Math.abs(denom) < 1e-9) return NaN;
       const dAlt = (cnt * sumTA - sumT * sumA) / denom;
@@ -2577,22 +2576,23 @@ void main() {
       return Math.asin(clamp(dAlt / vKms, -1, 1)) * (180 / Math.PI);
     };
 
-    // Pass 1: sanitize liftoff/ground outliers and hold vertical until altitude rate resolves (F-35 / R-04)
+    // Pass 1: derive first-minute angle from flight data (F-35 / R-04).
+    // Below 1 km stay vertical (within 5 deg of 90 deg, strictly 90 deg below 0.3 km);
+    // above 1 km follow the altitude-rate line fit immediately instead of holding vertical to 3 km.
     const clean = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const tt = v.t[i];
       let g = isNum(raw[i]) ? clamp(raw[i], -89, 90) : NaN;
       const al = isNum(alt[i]) ? alt[i] : null;
-      const sp = isNum(spd[i]) ? spd[i] : null;
-      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
-        // Below 1 km during liftoff/tower clear: stay strictly vertical (<= 5 deg off vertical)
+      if (tt <= 0 || (tt < 45 && (al === null || al < 0.3))) {
         g = 90;
+      } else if (tt > 0 && tt < 45 && al < 1.0 && v.role === 'first') {
+        const u = clamp((al - 0.3) / 0.7, 0, 1);
+        g = 90 - 4.9 * u;
       } else if (tt > 0 && tt < 95 && v.role === 'first') {
-        const rf = regFpa(i);
+        const rf = regFpa(i, 0.4);
         if (isNum(rf)) {
           g = clamp(rf, 10, 90);
-        } else if (al === null || al < 3.0) {
-          g = 90;
         } else if (isNum(g) && g < 10) {
           g = NaN;
         }
@@ -2622,25 +2622,63 @@ void main() {
         clean[i] = 90;
       }
     }
-    // Pass 2: 5-point median filter to kill isolated OCR spikes
+    // Gently compensate tower-clear pitchover lag between 1 km and T+42 s so integrated climb matches read altitude
+    if (v.role === 'first') {
+      for (let i = 0; i < n; i++) {
+        const tt = v.t[i], al = isNum(alt[i]) ? alt[i] : null;
+        if (tt > 0 && tt <= 42 && al !== null && al >= 1.0) {
+          const w = clamp((42 - tt) / 8, 0, 1);
+          clean[i] = Math.max(10, clean[i] - 4.2 * w);
+        }
+      }
+      // Pass 2: Pool Adjacent Violators (isotonic non-increasing regression) over T+0..90 s
+      // so quantized altitude dips never bias the monotonic curve downward.
+      const eIdx = [];
+      for (let i = 0; i < n; i++) {
+        if (v.t[i] >= 0 && v.t[i] <= 90) eIdx.push(i);
+      }
+      if (eIdx.length > 1) {
+        const blocks = [];
+        for (let j = 0; j < eIdx.length; j++) {
+          const idx = eIdx[j], tt = v.t[idx], al = isNum(alt[idx]) ? alt[idx] : null;
+          const wt = (tt <= 0 || (tt < 45 && (al === null || al < 0.3))) ? 100 : 1;
+          blocks.push({ sw: clean[idx] * wt, w: wt, cnt: 1 });
+          while (blocks.length >= 2 && (blocks[blocks.length - 2].sw / blocks[blocks.length - 2].w) < (blocks[blocks.length - 1].sw / blocks[blocks.length - 1].w)) {
+            const b2 = blocks.pop();
+            const b1 = blocks[blocks.length - 1];
+            b1.sw += b2.sw; b1.w += b2.w; b1.cnt += b2.cnt;
+          }
+        }
+        let pos = 0;
+        for (const b of blocks) {
+          const val = b.sw / b.w;
+          for (let k = 0; k < b.cnt; k++) clean[eIdx[pos++]] = val;
+        }
+      }
+    }
+    // Pass 3: 5-point median filter outside early ascent (early ascent already isotonic)
     const med = new Float32Array(n);
     const win = [];
     for (let i = 0; i < n; i++) {
+      if (v.role === 'first' && v.t[i] >= 0 && v.t[i] <= 90) {
+        med[i] = clean[i];
+        continue;
+      }
       win.length = 0;
       for (let k = Math.max(0, i - 2); k <= Math.min(n - 1, i + 2); k++) win.push(clean[k]);
       win.sort((a, b) => a - b);
       med[i] = win[win.length >> 1];
     }
-    // Pass 3: rate-limited smoothing (<= 1.8 deg/s before Max Q, monotonic non-increasing liftoff..Max Q)
+    // Pass 4: rate-limited smoothing (<= 1.98 deg/s before Max Q, monotonic non-increasing liftoff..Max Q)
     out[0] = med[0];
     for (let i = 1; i < n; i++) {
       const tt = v.t[i];
       const al = isNum(alt[i]) ? alt[i] : null;
       const dtS = Math.max(0.2, Math.min(5, tt - v.t[i - 1]));
       const earlyAscent = (tt > 0 && tt <= 90 && v.role === 'first');
-      const maxStep = (earlyAscent ? 1.8 : 3.0) * dtS;
+      const maxStep = (earlyAscent ? 1.98 : 3.0) * dtS;
       let target = med[i];
-      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
+      if (tt <= 0 || (tt < 45 && (al === null || al < 0.3))) {
         target = 90;
       }
       if (earlyAscent && target > out[i - 1]) {
@@ -2648,8 +2686,10 @@ void main() {
       }
       const diff = target - out[i - 1];
       out[i] = out[i - 1] + clamp(diff, -maxStep, maxStep);
-      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
-        out[i] = Math.max(87, out[i]);
+      if (tt <= 0 || (tt < 45 && (al === null || al < 0.3))) {
+        out[i] = 90;
+      } else if (tt < 45 && al < 1.0 && v.role === 'first') {
+        out[i] = Math.max(85, out[i]);
       }
     }
     // Guarantee pad vertical at t<=0
@@ -3978,9 +4018,12 @@ void main() {
     const tSample = activeV ? clamp(t, activeV.t0, activeV.t1) : t;
     const altKm = hasVehData ? ((activeV && t >= activeV.t0) ? (activeV.sample('alt_km', tSample) || 0) : 0) : (wantBoosterCatch ? altFHeld : 0);
     const speedKmh = hasVehData ? ((activeV && t >= activeV.t0) ? activeV.sample('speed_kmh', tSample) : (t <= 0 ? 0 : null)) : null;
-    const rawG = hasVehData && activeV && t >= activeV.t0 ? activeV.sample('proper_g', tSample) : null;
+    const atPadRest = hasVehData && t <= 0 && (!isNum(speedKmh) || speedKmh <= 1);
+    const rawG = atPadRest ? 1.0 : (hasVehData && activeV && t >= activeV.t0 ? activeV.sample('proper_g', tSample) : null);
     const properG = isNum(rawG) ? Math.max(0, rawG) : null;
     const qKpa = hasVehData ? ((activeV && t >= activeV.t0) ? activeV.sample('q_kpa', tSample) : (t <= 0 ? 0 : null)) : null;
+    const altModelled = !!(hasVehData && activeV && typeof activeV.status === 'function' && activeV.status('alt_status', tSample) === 'model');
+    const isHistoric = !!(F && (F.isHistoric || F.family === 'historic'));
 
     const fmtMMSS = (sec) => {
       const m = Math.floor(sec / 60), r = Math.round(sec % 60);
@@ -3998,6 +4041,8 @@ void main() {
       thrust: activeTp.thrust,
       playing: s.playing,
       hasData: hasVehData,
+      altModelled,
+      isHistoric,
       isIllustration: isCatchIllustration,
       illustrationNote: isCatchIllustration
         ? 'ILLUSTRATION, NOT TELEMETRY: booster data ends at ' + fmtMMSS(ciNow.tStart) + ' (source: webcast SUPER HEAVY LANDING marker)'

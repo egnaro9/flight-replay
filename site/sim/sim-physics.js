@@ -110,7 +110,7 @@ export const VEHICLE_PRESETS = {
         ispVac: 372,
         area: 63.62,
         cdBase: 0.26,
-        maxG: 4.5,
+        maxG: 3.9,
       },
     ],
   },
@@ -519,7 +519,10 @@ export class AscentSimulator {
       const aT = stage.thrustVac / Math.max(1.0, curMass);
       const sinP = clamp(-vUp / (15.0 * aT), -0.18, 0.18);
       this.pitch_deg = Math.asin(sinP) * RAD;
-      this.throttle = peRem < 20 ? clamp(peRem / 20, 0.08, 1.0) : 1.0;
+      let thrCirc = peRem < 20 ? clamp(peRem / 20, 0.08, 1.0) : 1.0;
+      const fullGCirc = stage.thrustVac / (Math.max(1.0, curMass) * G0);
+      if (fullGCirc > stage.maxG) thrCirc = Math.min(thrCirc, stage.maxG / fullGCirc);
+      this.throttle = clamp(thrCirc, 0.08, 1.0);
       return;
     }
 

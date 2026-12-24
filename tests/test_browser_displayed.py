@@ -153,6 +153,15 @@ def test_replay_viewer_t05_f35_t03_f33(base_url, pw_browser):
     assert page.locator("#v10-nb-g").inner_text().strip() == "--"
     assert page.locator("#cap-now").inner_text().strip() == ""
     assert page.locator("#v10-illus-badge").is_visible()
+    # T-07: pad G reads 1.00 g at rest (T-5)
+    page.evaluate("() => { window.__fr.setFollow('booster'); window.__fr.seek(-5); }")
+    page.wait_for_timeout(300)
+    assert page.locator("#v10-nb-g").inner_text().strip() == "1.00 g"
+    # F-35/R-04: FPA at T+50 within 5 deg of 58.0 deg line fit
+    page.evaluate("() => { window.__fr.seek(50); }")
+    page.wait_for_timeout(300)
+    fpa50_txt = page.locator("#v10-nb-pitch").inner_text().strip()
+    assert fpa50_txt.endswith("deg") and abs(float(fpa50_txt.split()[0]) - 58.0) <= 5.0, f"Expected FPA at T+50 near 58 deg, got {fpa50_txt!r}"
     assert "ILLUSTRATION, NOT TELEMETRY" in page.locator("#v10-illus-badge").inner_text()
     page.close()
 
@@ -166,6 +175,7 @@ def test_sim_phone_t10_and_t09(base_url, pw_browser):
     assert page.locator("#sim-banner").is_visible(), "NOT REAL FLIGHT DATA banner must be visible at 360px"
     assert "NOT REAL FLIGHT DATA" in page.locator("#sim-banner").inner_text()
     assert page.locator("#t-g").inner_text().strip() == "1.00 g"
+    assert page.locator("#mob-flight-bar").is_visible(), "Mobile flight bar (clock/alt/speed) must be visible at 360px without tap"
     page.screenshot(path=str(SHOT_DIR / "sim_phone_360.png"), full_page=False)
     page.close()
 
@@ -179,6 +189,9 @@ def test_sandbox_t04_and_f41(base_url, pw_browser):
     stats_txt = page.locator("#sb-sim-stats").inner_text()
     assert "Orbital" in stats_txt, f"Expected default Starship preset to read Orbital, got: {stats_txt}"
     assert "Apogee" in stats_txt and "Perigee" in stats_txt
+    import re as _re
+    m_ap = _re.search(r"Apogee\s+([\d,]+)\s*km", stats_txt)
+    assert m_ap and int(m_ap.group(1).replace(",", "")) < 300, f"Default apogee must be < 300 km: {stats_txt}"
 
     # Set TWR to 1.20 -> Surface Impact (not Suborbital / SECO)
     page.evaluate("() => { const el = document.getElementById('sl-twr'); el.value = '1.20'; el.dispatchEvent(new Event('input')); }")
@@ -210,7 +223,13 @@ def test_catalog_t10_t14_and_ss16_report_f33(base_url, pw_browser):
 
     page.goto(f"{base_url}/flights/ss16/", wait_until="domcontentloaded")
     body = page.locator("body").inner_text()
+    assert "source-proofed (25/27)" in body.lower()
     assert "25 of 27" in body
-    assert "manual frame spot-check by Erik Hill" in body
+    assert "automated frame comparison on static proof sheets" in body
+    assert "manual frame spot-check" not in body
+    assert "sZ1Q-9AcoAs" in body
     assert "9-column CSV schema key" in body
+    # T-10: stacked report cards must fit inside 360px viewport
+    max_card_w = page.evaluate("() => Math.max(...Array.from(document.querySelectorAll('table tr')).map(r => r.getBoundingClientRect().width))")
+    assert max_card_w <= 360, f"Report card overflowed 360px viewport: {max_card_w}px"
     page.close()
