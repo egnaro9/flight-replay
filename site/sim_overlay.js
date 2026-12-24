@@ -2,8 +2,8 @@
 // Load a simulated trajectory CSV and draw it dashed on the observed telemetry charts (and the 3D ground track when the CSV has
 // lat/lon), then compare it sample by sample against the observed 1 Hz telemetry. Everything stays in the tab: no upload.
 // Statistics use only samples whose status is "read" (never filled or modelled values), and say how many samples that was.
-import { parseSimOverlayCsv } from './sim_csv_drop.js?v=20261223c';
-import { sampleAt } from './readout.js?v=20261223c';
+import { parseSimOverlayCsv } from './sim_csv_drop.js?v=20261224a';
+import { sampleAt } from './readout.js?v=20261224a';
 
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

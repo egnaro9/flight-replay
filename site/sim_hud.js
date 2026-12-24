@@ -1,5 +1,5 @@
 // flightreplay viewer - Flight Simulator cockpit HUD (pitch ladder, Mach, G, Max Q, verification badge).
-import { isNum, clamp } from './hud.js?v=20261223c';
+import { isNum, clamp } from './hud.js?v=20261224a';
 
 const $ = (id) => document.getElementById(id);
 

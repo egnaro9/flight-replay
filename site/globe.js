@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261223c';
-import { padLiftFor } from './pad_lift.js?v=20261223c';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261223c';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261223c';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261224a';
+import { padLiftFor } from './pad_lift.js?v=20261224a';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261224a';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261224a';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261223c';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261223c';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261223c';
-import { SimVRController } from './sim_vr.js?v=20261223c';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261223c';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261223c';
+} from './sim_shaders.js?v=20261224a';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261224a';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261224a';
+import { SimVRController } from './sim_vr.js?v=20261224a';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261224a';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261224a';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261223c';
+const PAD_ASSET_VER = '?v=20261224a';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {
@@ -2577,18 +2577,14 @@ void main() {
     };
 
     // Pass 1: derive first-minute angle from flight data (F-35 / R-04).
-    // Below 1 km stay vertical (within 5 deg of 90 deg, strictly 90 deg below 0.3 km);
-    // above 1 km follow the altitude-rate line fit immediately instead of holding vertical to 3 km.
+    // Below 1 km stay strictly vertical (90 deg); above 1 km follow the 13 s altitude-rate line fit.
     const clean = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const tt = v.t[i];
       let g = isNum(raw[i]) ? clamp(raw[i], -89, 90) : NaN;
       const al = isNum(alt[i]) ? alt[i] : null;
-      if (tt <= 0 || (tt < 45 && (al === null || al < 0.3))) {
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
         g = 90;
-      } else if (tt > 0 && tt < 45 && al < 1.0 && v.role === 'first') {
-        const u = clamp((al - 0.3) / 0.7, 0, 1);
-        g = 90 - 4.9 * u;
       } else if (tt > 0 && tt < 95 && v.role === 'first') {
         const rf = regFpa(i, 0.4);
         if (isNum(rf)) {
@@ -2622,17 +2618,9 @@ void main() {
         clean[i] = 90;
       }
     }
-    // Gently compensate tower-clear pitchover lag between 1 km and T+42 s so integrated climb matches read altitude
     if (v.role === 'first') {
-      for (let i = 0; i < n; i++) {
-        const tt = v.t[i], al = isNum(alt[i]) ? alt[i] : null;
-        if (tt > 0 && tt <= 42 && al !== null && al >= 1.0) {
-          const w = clamp((42 - tt) / 8, 0, 1);
-          clean[i] = Math.max(10, clean[i] - 4.2 * w);
-        }
-      }
       // Pass 2: Pool Adjacent Violators (isotonic non-increasing regression) over T+0..90 s
-      // so quantized altitude dips never bias the monotonic curve downward.
+      // so quantized altitude dips never bias the monotonic curve downward, keeping below 1 km anchored at 90 deg.
       const eIdx = [];
       for (let i = 0; i < n; i++) {
         if (v.t[i] >= 0 && v.t[i] <= 90) eIdx.push(i);
@@ -2641,7 +2629,7 @@ void main() {
         const blocks = [];
         for (let j = 0; j < eIdx.length; j++) {
           const idx = eIdx[j], tt = v.t[idx], al = isNum(alt[idx]) ? alt[idx] : null;
-          const wt = (tt <= 0 || (tt < 45 && (al === null || al < 0.3))) ? 100 : 1;
+          const wt = (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) ? 1e6 : 1;
           blocks.push({ sw: clean[idx] * wt, w: wt, cnt: 1 });
           while (blocks.length >= 2 && (blocks[blocks.length - 2].sw / blocks[blocks.length - 2].w) < (blocks[blocks.length - 1].sw / blocks[blocks.length - 1].w)) {
             const b2 = blocks.pop();
@@ -2669,16 +2657,16 @@ void main() {
       win.sort((a, b) => a - b);
       med[i] = win[win.length >> 1];
     }
-    // Pass 4: rate-limited smoothing (<= 1.98 deg/s before Max Q, monotonic non-increasing liftoff..Max Q)
+    // Pass 4: rate-limited smoothing (<= 1.8 deg/s before Max Q, monotonic non-increasing liftoff..Max Q, strictly 90 deg below 1 km)
     out[0] = med[0];
     for (let i = 1; i < n; i++) {
       const tt = v.t[i];
       const al = isNum(alt[i]) ? alt[i] : null;
       const dtS = Math.max(0.2, Math.min(5, tt - v.t[i - 1]));
       const earlyAscent = (tt > 0 && tt <= 90 && v.role === 'first');
-      const maxStep = (earlyAscent ? 1.98 : 3.0) * dtS;
+      const maxStep = (earlyAscent ? 1.8 : 3.0) * dtS;
       let target = med[i];
-      if (tt <= 0 || (tt < 45 && (al === null || al < 0.3))) {
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
         target = 90;
       }
       if (earlyAscent && target > out[i - 1]) {
@@ -2686,10 +2674,8 @@ void main() {
       }
       const diff = target - out[i - 1];
       out[i] = out[i - 1] + clamp(diff, -maxStep, maxStep);
-      if (tt <= 0 || (tt < 45 && (al === null || al < 0.3))) {
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
         out[i] = 90;
-      } else if (tt < 45 && al < 1.0 && v.role === 'first') {
-        out[i] = Math.max(85, out[i]);
       }
     }
     // Guarantee pad vertical at t<=0
