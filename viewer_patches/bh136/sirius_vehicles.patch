@@ -1,0 +1,15 @@
+--- a/flightreplay/vehicles.py
++++ b/flightreplay/vehicles.py
+@@ -531,8 +531,11 @@
+     # nothing to either stage (tainted), since either pairing may be the wrong one.
+     with np.errstate(invalid="ignore"):
+         one_alt = np.isfinite(l2) != np.isfinite(r2)
++        # Only treat as unverifiable swap if the two speeds could physically swap
++        # (e.g. not when R1 > STAGE1_MAX_KMH and L1 <= STAGE1_MAX_KMH, where R1 cannot be stage 1).
++        unambig_sep = (r1 > STAGE1_MAX_KMH) & (l1 <= STAGE1_MAX_KMH)
+         dual_after = (~cin & after & l1_int & r1_int & np.isfinite(l1) & np.isfinite(r1)
+-                      & one_alt)
++                      & one_alt & ~unambig_sep)
+     for i in np.flatnonzero(dual_after):
+         v1[i] = h1[i] = v2[i] = h2[i] = np.nan
+         t = int(mt[i])
