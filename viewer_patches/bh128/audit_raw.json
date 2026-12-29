@@ -1,0 +1,3830 @@
+{
+ "f9-20251217-starlink-15-13": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "110 null/nan in t/alt/speed"
+  ],
+  "nulls": 110,
+  "max_alt": 155.0,
+  "max_sp": 27767,
+  "dur": 564,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 518,
+   "stage2": 565
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-13 (Dec 17 2025)",
+  "sha": "64eaf03670872f9d1b78dfd1cb1d0dfc2b6755e8fe005b2da0d22cff65b9791f"
+ },
+ "f9-20251217-starlink-6-99": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "92 null/nan in t/alt/speed"
+  ],
+  "nulls": 92,
+  "max_alt": 151.0,
+  "max_sp": 27087,
+  "dur": 560,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 513,
+   "stage2": 561
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-99 (Dec 17 2025)",
+  "sha": "689ba4a7c976c095e09a213c3fdef2353d75b61c33735dfe1686674c326ef305"
+ },
+ "f9-20251215-starlink-6-82": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "95 null/nan in t/alt/speed"
+  ],
+  "nulls": 95,
+  "max_alt": 151.0,
+  "max_sp": 27085,
+  "dur": 554,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 555
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-82 (Dec 15 2025)",
+  "sha": "9f777675a1e5a8d3315833da9a0afe13cf1a5a45531b4a42dff7096797b1c37a"
+ },
+ "f9-20251214-starlink-15-12": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "94 null/nan in t/alt/speed"
+  ],
+  "nulls": 94,
+  "max_alt": 153.0,
+  "max_sp": 27765,
+  "dur": 560,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 513,
+   "stage2": 561
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-12 (Dec 14 2025)",
+  "sha": "cf4a46ad275290444918c82308fb47f0199e7d619710841a0d4eb153d7d8b402"
+ },
+ "f9-20251211-starlink-6-90": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "96 null/nan in t/alt/speed"
+  ],
+  "nulls": 96,
+  "max_alt": 152.0,
+  "max_sp": 27087,
+  "dur": 547,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 513,
+   "stage2": 548
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-90 (Dec 11 2025)",
+  "sha": "b4f74febf675f9e4280dd4d8f9b2e256543905eed3b52628c2d5decbca52ffbb"
+ },
+ "f9-20251210-starlink-15-11": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "94 null/nan in t/alt/speed"
+  ],
+  "nulls": 94,
+  "max_alt": 156.0,
+  "max_sp": 27765,
+  "dur": 551,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 517,
+   "stage2": 552
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-11 (Dec 10 2025)",
+  "sha": "78bf5ab93f99de408d9d8aa857028617ac3f542d368d6fb0b98698fd19e5e075"
+ },
+ "f9-20251209-nrol-77": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [],
+  "nulls": 0,
+  "max_alt": 140.0,
+  "max_sp": 6097,
+  "dur": 530,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 531
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 12,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 NROL-77 (Dec 9 2025)",
+  "sha": "aef19b1190b5301bb8185a672a22138e7b6a8da67dc9fa9b77f86289361ea684"
+ },
+ "f9-20251208-starlink-6-92": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "92 null/nan in t/alt/speed"
+  ],
+  "nulls": 92,
+  "max_alt": 152.0,
+  "max_sp": 27087,
+  "dur": 558,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 559
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-92 (Dec 8 2025)",
+  "sha": "06111c69c758532233fc119b7c39fe326bcd9c3336a83f4589a39893da6684d1"
+ },
+ "f9-20251207-starlink-11-15": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "99 null/nan in t/alt/speed"
+  ],
+  "nulls": 99,
+  "max_alt": 155.0,
+  "max_sp": 27317,
+  "dur": 558,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 518,
+   "stage2": 559
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-15 (Dec 7 2025)",
+  "sha": "d01254d61ed555c1bb507edc2c2becc0e7fcc6001bed0a3bc537d0ba7c67400b"
+ },
+ "f9-20251204-starlink-11-25": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "95 null/nan in t/alt/speed"
+  ],
+  "nulls": 95,
+  "max_alt": 155.0,
+  "max_sp": 27310,
+  "dur": 541,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 518,
+   "stage2": 542
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-25 (Dec 4 2025)",
+  "sha": "5988e80a07d61ad1bcbbf3bce2230d6a6613758e271c2474546568358061c85a"
+ },
+ "f9-20251202-starlink-6-95": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "93 null/nan in t/alt/speed"
+  ],
+  "nulls": 93,
+  "max_alt": 151.0,
+  "max_sp": 27084,
+  "dur": 559,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 560
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 16,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-95 (Dec 2 2025)",
+  "sha": "7ace92ab4def3068dca2d93b10a25a4906149c5019cc61ad3ea25cba2be2f1e2"
+ },
+ "f9-20251202-starlink-15-10": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "96 null/nan in t/alt/speed"
+  ],
+  "nulls": 96,
+  "max_alt": 156.0,
+  "max_sp": 27765,
+  "dur": 560,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 515,
+   "stage2": 561
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-10 (Dec 2 2025)",
+  "sha": "1545181db2a330fa73483db8670e01d2ddf0422d11d5a84dd5011603e7251a9a"
+ },
+ "f9-20251201-starlink-6-86": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "93 null/nan in t/alt/speed"
+  ],
+  "nulls": 93,
+  "max_alt": 152.0,
+  "max_sp": 27082,
+  "dur": 561,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 514,
+   "stage2": 562
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-86 (Dec 1 2025)",
+  "sha": "842754220518f0e8a1fc1437f7ccc527392494bbcfbe65ae736c9f142073b65a"
+ },
+ "f9-20251128-transporter-15": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "30136 null/nan in t/alt/speed"
+  ],
+  "nulls": 30136,
+  "max_alt": 168.0,
+  "max_sp": 28761,
+  "dur": 9813,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 8354,
+   "stage2": 9814
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 31,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Transporter 15 (Nov 28 2025)",
+  "sha": "f6fd1f3bccd48d122fb99429e042a42c1a788bd9a599de025feeee57e0104009"
+ },
+ "f9-20251123-starlink-11-30": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "99 null/nan in t/alt/speed"
+  ],
+  "nulls": 99,
+  "max_alt": 152.0,
+  "max_sp": 27313,
+  "dur": 557,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 558
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-30 (Nov 23 2025)",
+  "sha": "36f7d8b2bf2d7b000cc52a96d355cf97e0dd9a9812a2e9d1868321532fc4ec43"
+ },
+ "f9-20251122-starlink-6-79": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "95 null/nan in t/alt/speed"
+  ],
+  "nulls": 95,
+  "max_alt": 153.0,
+  "max_sp": 27086,
+  "dur": 549,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 515,
+   "stage2": 550
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-79 (Nov 22 2025)",
+  "sha": "c2cc132a55e18c9c662798cdeb69185a35c766fff71e0acc1e80963870c2bf40"
+ },
+ "f9-20251121-starlink-6-78": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "93 null/nan in t/alt/speed"
+  ],
+  "nulls": 93,
+  "max_alt": 152.0,
+  "max_sp": 27086,
+  "dur": 558,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 559
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-78 (Nov 21 2025)",
+  "sha": "870480b07197ffa3a3b6c121f6bfa69a993e1b393bcb435f1417ba28c6dc19dd"
+ },
+ "f9-20251119-starlink-6-94": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "137 null/nan in t/alt/speed"
+  ],
+  "nulls": 137,
+  "max_alt": 152.0,
+  "max_sp": 27086,
+  "dur": 559,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 513,
+   "stage2": 560
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-94 (Nov 19 2025)",
+  "sha": "6d95be94ab4a7e22765420c6ed700010cfefd66a037c68f96ac1e57bbda0cb09"
+ },
+ "f9-20251117-sentinel-6b": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "4710 null/nan in t/alt/speed"
+  ],
+  "nulls": 4710,
+  "max_alt": 208.0,
+  "max_sp": 28539,
+  "dur": 3538,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 565,
+   "stage2": 3539
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 31,
+  "n_ev": 6,
+  "attempts": 1,
+  "title": "Falcon 9 Sentinel-6B (Nov 17 2025)",
+  "sha": "4714b9fb35c0c11d8604a808e0954b65040b55c5e1bd00b91f54a530a19c4a00"
+ },
+ "f9-20251115-starlink-6-85": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "96 null/nan in t/alt/speed"
+  ],
+  "nulls": 96,
+  "max_alt": 152.0,
+  "max_sp": 27082,
+  "dur": 559,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 560
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 17,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-85 (Nov 15 2025)",
+  "sha": "c9ec00c3169d3cd405ca8949ca877fe4373e4f8b1d7dc1e6f32f70bc3cfe0e95"
+ },
+ "f9-20251115-starlink-6-89": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "93 null/nan in t/alt/speed"
+  ],
+  "nulls": 93,
+  "max_alt": 151.0,
+  "max_sp": 27084,
+  "dur": 545,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 508,
+   "stage2": 546
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-89 (Nov 15 2025)",
+  "sha": "5a7fe43d2b08e025b445b5698b26fc11f917b325220c0d0dd2143f18e27edd6b"
+ },
+ "f9-20251111-starlink-6-87": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "94 null/nan in t/alt/speed"
+  ],
+  "nulls": 94,
+  "max_alt": 150.0,
+  "max_sp": 27083,
+  "dur": 560,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 514,
+   "stage2": 561
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-87 (Nov 11 2025)",
+  "sha": "7bd59a88d6227ae5c31a1bbb3d56f58a0cc4ca2887c711a36069a6296f0ea619"
+ },
+ "f9-20251109-starlink-10-51": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "90 null/nan in t/alt/speed"
+  ],
+  "nulls": 90,
+  "max_alt": 152.0,
+  "max_sp": 27289,
+  "dur": 546,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 510,
+   "stage2": 547
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-51 (Nov 9 2025)",
+  "sha": "00a20b736e776aa550604b05f08ee0308d2ea67559a4156de636cc5110bcb5da"
+ },
+ "f9-20251106-starlink-11-14": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "390 null/nan in t/alt/speed"
+  ],
+  "nulls": 390,
+  "max_alt": 156.0,
+  "max_sp": 27313,
+  "dur": 563,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 516,
+   "stage2": 564
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 23,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-14 (Nov 6 2025)",
+  "sha": "2b79dafdcdc6b05d0ff6a159480e8e4a284cac2426a67d4f95a072741e17c266"
+ },
+ "f9-20251106-starlink-6-81": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "210 null/nan in t/alt/speed"
+  ],
+  "nulls": 210,
+  "max_alt": 152.0,
+  "max_sp": 27088,
+  "dur": 585,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 539,
+   "stage2": 586
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-81 (Nov 6 2025)",
+  "sha": "698fba9b71bbbea3394219b866b0efaa06ce910dcc66d1b7d47eafbeb6629220"
+ },
+ "f9-20251102-bandwagon-4": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "7136 null/nan in t/alt/speed"
+  ],
+  "nulls": 7136,
+  "max_alt": 133.0,
+  "max_sp": 26210,
+  "dur": 4505,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 463,
+   "stage2": 4506
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 8,
+  "attempts": 1,
+  "title": "Falcon 9 Bandwagon 4 (Nov 2 2025)",
+  "sha": "a060ccd901ef3179fd1956bafd74e16d37cec24b971e99aee85e9a5886a46cd1"
+ },
+ "f9-20251031-starlink-11-23": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "97 null/nan in t/alt/speed"
+  ],
+  "nulls": 97,
+  "max_alt": 155.0,
+  "max_sp": 27314,
+  "dur": 547,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 514,
+   "stage2": 548
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-23 (Oct 31 2025)",
+  "sha": "ba3ba14df1557d12bfff2e3f52abe919f11d081eddd3614fc72f77d9eeaf6056"
+ },
+ "f9-20251029-starlink-10-37": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "129 null/nan in t/alt/speed"
+  ],
+  "nulls": 129,
+  "max_alt": 153.0,
+  "max_sp": 23778,
+  "dur": 493,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 494,
+   "stage2": 494
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-37 (Oct 29 2025)",
+  "sha": "ab5d216d561bddac867acab2f8b8159e040acbf96a832a62db251adce020908f"
+ },
+ "f9-20251028-starlink-11-21": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "99 null/nan in t/alt/speed"
+  ],
+  "nulls": 99,
+  "max_alt": 155.0,
+  "max_sp": 27318,
+  "dur": 558,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 559
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-21 (Oct 28 2025)",
+  "sha": "e131cc8b27ed036ec61aecf7413fbdb77d36c3be2630fa6ccd12140a3a7c2c13"
+ },
+ "f9-20251026-starlink-10-21": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "110 null/nan in t/alt/speed"
+  ],
+  "nulls": 110,
+  "max_alt": 153.0,
+  "max_sp": 27294,
+  "dur": 558,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 559
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-21 (Oct 26 2025)",
+  "sha": "3d3362298ccd7eaca460eafa813b78cdfab70dc48591f767aa7e704c0b44738f"
+ },
+ "f9-20251025-starlink-11-12": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "96 null/nan in t/alt/speed"
+  ],
+  "nulls": 96,
+  "max_alt": 157.0,
+  "max_sp": 27316,
+  "dur": 557,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 517,
+   "stage2": 558
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-12 (Oct 25 2025)",
+  "sha": "b55e83dfefa14eececc6d05e572b01181b1c2e9c5d9c5991494e09c1ce24d580"
+ },
+ "f9-20251024-spainsat-ng-ii": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "2997 null/nan in t/alt/speed"
+  ],
+  "nulls": 2997,
+  "max_alt": 450.0,
+  "max_sp": 31959,
+  "dur": 2115,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 2116
+  },
+  "tb": "high",
+  "anom": "flagged",
+  "n_warn": 21,
+  "n_ev": 4,
+  "attempts": 1,
+  "title": "Falcon 9 SpainSat NG II (Oct 24 2025)",
+  "sha": "5c30aaf3733539e017620f13bf34e5a850057410bad0aeb8d932823d0793a57c"
+ },
+ "f9-20251022-starlink-11-5": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "115 null/nan in t/alt/speed"
+  ],
+  "nulls": 115,
+  "max_alt": 154.0,
+  "max_sp": 27312,
+  "dur": 554,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 555
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-5 (Oct 22 2025)",
+  "sha": "05dd7afec936008f8fcdb550b763ae3cdafab2a29f29e007fa3ad03a2723bb17"
+ },
+ "f9-20251019-starlink-11-19": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "95 null/nan in t/alt/speed"
+  ],
+  "nulls": 95,
+  "max_alt": 155.0,
+  "max_sp": 25173,
+  "dur": 547,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 513,
+   "stage2": 548
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-19 (Oct 19 2025)",
+  "sha": "35c85f3175161419ade668063549ef97622524ac5fd33a7b240c321c328b17e7"
+ },
+ "f9-20251019-starlink-10-17": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "114 null/nan in t/alt/speed"
+  ],
+  "nulls": 114,
+  "max_alt": 153.0,
+  "max_sp": 27292,
+  "dur": 555,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 508,
+   "stage2": 556
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-17 (Oct 19 2025)",
+  "sha": "f9c66b0d14b8aa49888304c53a093fa5506a985a230b381679354e809e7ad400"
+ },
+ "f9-20251016-starlink-10-52": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "90 null/nan in t/alt/speed"
+  ],
+  "nulls": 90,
+  "max_alt": 153.0,
+  "max_sp": 27291,
+  "dur": 538,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 508,
+   "stage2": 539
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-52 (Oct 16 2025)",
+  "sha": "83ce18e9b3dea0141efaeb745852d465d5154a884ba3177c18de5933414536f7"
+ },
+ "f9-20251015-sda-tranche-1-transport-layer-c": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [],
+  "nulls": 0,
+  "max_alt": 127.0,
+  "max_sp": 8125,
+  "dur": 575,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 576
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 15,
+  "n_ev": 4,
+  "attempts": 1,
+  "title": "Falcon 9 SDA Tranche 1 Transport Layer C (Oct 15 2025)",
+  "sha": "8404623fb3cdd3b3626a202d3bd036dd42f81e366eff21b300e3777a14ea3b16"
+ },
+ "f9-20251014-amazon-leo": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "205 null/nan in t/alt/speed"
+  ],
+  "nulls": 205,
+  "max_alt": 168.0,
+  "max_sp": 27382,
+  "dur": 539,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 461,
+   "stage2": 469
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 31,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Amazon Leo (Oct 14 2025)",
+  "sha": "bc26aa621fa565a15fe76c9cf2438a6de6d3362fe41ffb3d40bf92f35db62271"
+ },
+ "f9-20251008-starlink-11-17": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "95 null/nan in t/alt/speed"
+  ],
+  "nulls": 95,
+  "max_alt": 155.0,
+  "max_sp": 27313,
+  "dur": 536,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 537
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-17 (Oct 8 2025)",
+  "sha": "1815876d50312b2387f51fa5b356f8244e2f4f7104e7a9e0e064e1d293f5bc5e"
+ },
+ "f9-20251007-starlink-10-59": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "186 null/nan in t/alt/speed"
+  ],
+  "nulls": 186,
+  "max_alt": 152.0,
+  "max_sp": 27290,
+  "dur": 542,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 509,
+   "stage2": 543
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 22,
+  "n_ev": 6,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-59 (Oct 7 2025)",
+  "sha": "424ab8f9a93a2ac89e31c4eda1da024dcbee6c76aff0ad16650358e7be123792"
+ },
+ "f9-20251003-starlink-11-39": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "98 null/nan in t/alt/speed"
+  ],
+  "nulls": 98,
+  "max_alt": 155.0,
+  "max_sp": 27317,
+  "dur": 559,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 560
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-39 (Oct 3 2025)",
+  "sha": "f4839f64df824213a2313a74b5bdbc2be274942ab0f8a6d6a086886ac65af9f4"
+ },
+ "f9-20250929-starlink-11-20": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "98 null/nan in t/alt/speed"
+  ],
+  "nulls": 98,
+  "max_alt": 154.0,
+  "max_sp": 27313,
+  "dur": 558,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 559
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-20 (Sep 29 2025)",
+  "sha": "fa2dd82b3c2bd875826e0656feda32ff081dcea9a67cf32fbe1c5cce0334e00a"
+ },
+ "f9-20250926-starlink-17-11": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "98 null/nan in t/alt/speed"
+  ],
+  "nulls": 98,
+  "max_alt": 155.0,
+  "max_sp": 28581,
+  "dur": 555,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 509,
+   "stage2": 556
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-11 (Sep 26 2025)",
+  "sha": "82ddd99eca5bf157ddf8f21825682fc4096b0dbda1994c32fad69f9467f71294"
+ },
+ "f9-20250925-starlink-10-15": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "93 null/nan in t/alt/speed"
+  ],
+  "nulls": 93,
+  "max_alt": 155.0,
+  "max_sp": 27296,
+  "dur": 560,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 514,
+   "stage2": 561
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-15 (Sep 25 2025)",
+  "sha": "2399478e3b5463e565e8cd2635dcf8dafd1b644f8586c5042945abb152e114cb"
+ },
+ "f9-20250924-imap-others": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "10756 null/nan in t/alt/speed"
+  ],
+  "nulls": 10756,
+  "max_alt": 450.0,
+  "max_sp": 31997,
+  "dur": 5860,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 4433,
+   "stage2": 5861
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 32,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 IMAP & others (Sep 24 2025)",
+  "sha": "f8d0dfee756aa5c1739b8ea1056c1b183b3c008bdc4059d2c31d4dee81a3b9ce"
+ },
+ "f9-20250922-nrol-48": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [],
+  "nulls": 0,
+  "max_alt": 120.0,
+  "max_sp": 6161,
+  "dur": 472,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 473
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 9,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 NROL-48 (Sep 22 2025)",
+  "sha": "8b0a503dfa6c6c6ebf4f1cd9c1e50dce8c2b68f1765fb126868bbcb72ec33131"
+ },
+ "f9-20250921-starlink-10-27": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "106 null/nan in t/alt/speed"
+  ],
+  "nulls": 106,
+  "max_alt": 153.0,
+  "max_sp": 27293,
+  "dur": 542,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 543
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-27 (Sep 21 2025)",
+  "sha": "003a85325525170af75c454d64a716c3ebe039c52fdac850e89b8782d1eee232"
+ },
+ "f9-20250919-starlink-17-12": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "98 null/nan in t/alt/speed"
+  ],
+  "nulls": 98,
+  "max_alt": 156.0,
+  "max_sp": 28560,
+  "dur": 524,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 510,
+   "stage2": 525
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-12 (Sep 19 2025)",
+  "sha": "5e2de9250651ad7bd0a83fc5b9eccc0a66b93a6251af479235de187679e015bc"
+ },
+ "f9-20250918-starlink-10-61": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "95 null/nan in t/alt/speed"
+  ],
+  "nulls": 95,
+  "max_alt": 153.0,
+  "max_sp": 27294,
+  "dur": 550,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 508,
+   "stage2": 551
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-61 (Sep 18 2025)",
+  "sha": "5c0deb7c54660e377eba97d792307bb54bdd31743fc5b47283fe571001f9a2d0"
+ },
+ "f9-20250914-cygnus-crs-2-ng-23": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "321 null/nan in t/alt/speed"
+  ],
+  "nulls": 321,
+  "max_alt": 257.0,
+  "max_sp": 26867,
+  "dur": 924,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 493,
+   "stage2": 925
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 24,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Cygnus CRS-2 NG-23 (Sep 14 2025)",
+  "sha": "2c9780e8a2a411a8ecc7e127a868e6efb83f7598db4bb50b6a8bf06393317506"
+ },
+ "f9-20250913-starlink-17-10": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "97 null/nan in t/alt/speed"
+  ],
+  "nulls": 97,
+  "max_alt": 154.0,
+  "max_sp": 28579,
+  "dur": 537,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 508,
+   "stage2": 538
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-10 (Sep 13 2025)",
+  "sha": "737f48cc7df32a3515f567b61528cbe2784896bc36adee902137eaed53a60e1a"
+ },
+ "f9-20250912-nusantara-lima": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "988 null/nan in t/alt/speed"
+  ],
+  "nulls": 988,
+  "max_alt": 435.0,
+  "max_sp": 31996,
+  "dur": 1888,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 500,
+   "stage2": 1853
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 24,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Nusantara Lima (Sep 12 2025)",
+  "sha": "02b5a4cdb5ebfe32584b0ecd0cdbaf10376effbd549ed0288fde5def172fdf91"
+ },
+ "f9-20250910-sda-tranche-1-transport-layer-b": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [],
+  "nulls": 0,
+  "max_alt": 123.0,
+  "max_sp": 8084,
+  "dur": 528,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 529
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 13,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 SDA Tranche 1 Transport Layer B (Sep 10 2025)",
+  "sha": "425b3a13a17b1a2d86734211b11edb1f75bc542baf2ec907c22d4ed8f8473519"
+ },
+ "f9-20250906-starlink-17-9": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "98 null/nan in t/alt/speed"
+  ],
+  "nulls": 98,
+  "max_alt": 155.0,
+  "max_sp": 28580,
+  "dur": 539,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 507,
+   "stage2": 540
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-9 (Sep 6 2025)",
+  "sha": "932542a30c0ca6e0397a685fcd9dcb61a4ba6587a3c5a65e4f436fdf94069b5c"
+ },
+ "f9-20250905-starlink-10-57": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "91 null/nan in t/alt/speed"
+  ],
+  "nulls": 91,
+  "max_alt": 154.0,
+  "max_sp": 27295,
+  "dur": 541,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 542
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-57 (Sep 5 2025)",
+  "sha": "05f962788a9f681ce94c2e63331d4c295f2dc4d6ee317b2443f0fe1f6a743938"
+ },
+ "f9-20250903-starlink-10-22": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "93 null/nan in t/alt/speed"
+  ],
+  "nulls": 93,
+  "max_alt": 153.0,
+  "max_sp": 27290,
+  "dur": 543,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 544
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-22 (Sep 3 2025)",
+  "sha": "1039fdc6fd9b0c555841cd0b6dfcbdfceab2ad3f541ca6001d138f83ec7de6e0"
+ },
+ "f9-20250903-starlink-17-8": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "97 null/nan in t/alt/speed"
+  ],
+  "nulls": 97,
+  "max_alt": 155.0,
+  "max_sp": 28592,
+  "dur": 542,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 543
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-8 (Sep 3 2025)",
+  "sha": "eb8e16030f5170c8b266b1a2181ee5bace06b8f56052f59b20dee133555bd1bb"
+ },
+ "f9-20250831-starlink-10-14": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "89 null/nan in t/alt/speed"
+  ],
+  "nulls": 89,
+  "max_alt": 153.0,
+  "max_sp": 27297,
+  "dur": 544,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 509,
+   "stage2": 545
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-14 (Aug 31 2025)",
+  "sha": "41d27626f48786162cfab2d57df0e392057066b644276825c3d932f01420a881"
+ },
+ "f9-20250830-starlink-17-7": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "183 null/nan in t/alt/speed"
+  ],
+  "nulls": 183,
+  "max_alt": 155.0,
+  "max_sp": 28590,
+  "dur": 550,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 512,
+   "stage2": 551
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 24,
+  "n_ev": 6,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-7 (Aug 30 2025)",
+  "sha": "94e0a73b833c92af190a9f1b2d6ec3d0eae63529c5bae22c89c2473d3eea9100"
+ },
+ "f9-20250828-starlink-10-11": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "90 null/nan in t/alt/speed"
+  ],
+  "nulls": 90,
+  "max_alt": 153.0,
+  "max_sp": 27295,
+  "dur": 541,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 510,
+   "stage2": 542
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-11 (Aug 28 2025)",
+  "sha": "f5573a83578ab625d8fa0e0b3d1539d3f61797af814276a6f4c8912e9d1e563e"
+ },
+ "f9-20250827-starlink-10-56": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "106 null/nan in t/alt/speed"
+  ],
+  "nulls": 106,
+  "max_alt": 154.0,
+  "max_sp": 27294,
+  "dur": 557,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 558
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-56 (Aug 27 2025)",
+  "sha": "287247f0f07176e6d1b1036954b7e8ad87a25f7131ce4b246d4eaf6d7dc7deb1"
+ },
+ "f9-20250826-naos": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "10889 null/nan in t/alt/speed"
+  ],
+  "nulls": 10889,
+  "max_alt": 464.0,
+  "max_sp": 27962,
+  "dur": 4326,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 4001,
+   "stage2": 4327
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 NAOS (Aug 26 2025)",
+  "sha": "3c013af638bca32a97467eb4e4e9edc34488c8dfcb413153cfdef22e29b9f348"
+ },
+ "f9-20250824-dragon-crs-2-spx-33": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "110 null/nan in t/alt/speed"
+  ],
+  "nulls": 110,
+  "max_alt": 210.0,
+  "max_sp": 27179,
+  "dur": 879,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 551,
+   "stage2": 880
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Dragon CRS-2 SpX-33 (Aug 24 2025)",
+  "sha": "dc0f7fc42491fce03d68cc8a19a3c9e5afa415c9093ef84b291ff2c679e18bb4"
+ },
+ "f9-20250822-starlink-17-6": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "95 null/nan in t/alt/speed"
+  ],
+  "nulls": 95,
+  "max_alt": 155.0,
+  "max_sp": 28591,
+  "dur": 557,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 510,
+   "stage2": 558
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-6 (Aug 22 2025)",
+  "sha": "c1554366f24c0122fb50cea06657bbc24bf4864371c8d89c4eaa4312259f90e5"
+ },
+ "f9-20250818-starlink-17-5": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "92 null/nan in t/alt/speed"
+  ],
+  "nulls": 92,
+  "max_alt": 154.0,
+  "max_sp": 28589,
+  "dur": 530,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 509,
+   "stage2": 531
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-5 (Aug 18 2025)",
+  "sha": "71ba22470db2ba5cab89599e11646d3ae6cc7e49c789e77c02e4d704c451c93b"
+ },
+ "f9-20250814-starlink-10-20": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "93 null/nan in t/alt/speed"
+  ],
+  "nulls": 93,
+  "max_alt": 156.0,
+  "max_sp": 27295,
+  "dur": 536,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 514,
+   "stage2": 537
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-20 (Aug 14 2025)",
+  "sha": "a8824f2a721ff266299d820b0feee2aa1f3e3d083f2104e35ce675811737ba9f"
+ },
+ "f9-20250814-starlink-17-4": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "91 null/nan in t/alt/speed"
+  ],
+  "nulls": 91,
+  "max_alt": 157.0,
+  "max_sp": 28591,
+  "dur": 558,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 559
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-4 (Aug 14 2025)",
+  "sha": "a369c99bdc8e90f81bf317dabb99c6adf70653484bc98dcbc9d43ebd81eaa54b"
+ },
+ "f9-20250811-amazon-leo": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "104 null/nan in t/alt/speed"
+  ],
+  "nulls": 104,
+  "max_alt": 169.0,
+  "max_sp": 27379,
+  "dur": 581,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 514,
+   "stage2": 582
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Amazon Leo (Aug 11 2025)",
+  "sha": "1c5eb07d4190f5d573741a3aa92a4fa498326e6cd3e905ed54bdf2911d50bf12"
+ },
+ "f9-20250804-starlink-10-30": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "92 null/nan in t/alt/speed"
+  ],
+  "nulls": 92,
+  "max_alt": 156.0,
+  "max_sp": 27297,
+  "dur": 555,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 515,
+   "stage2": 556
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-30 (Aug 4 2025)",
+  "sha": "11ec78edfd04476ade8e9111ac5de9f16a57bcb0df60d50422e5136e978ff16d"
+ },
+ "f9-20250801-crew-11": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "153 null/nan in t/alt/speed"
+  ],
+  "nulls": 153,
+  "max_alt": 209.0,
+  "max_sp": 27010,
+  "dur": 1308,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 1276
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Crew-11 (Aug 1 2025)",
+  "sha": "3945cf890ef263958198534961e287195912caf839e160bbf87f98e20f67a2cd"
+ },
+ "f9-20250731-starlink-13-4": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "94 null/nan in t/alt/speed"
+  ],
+  "nulls": 94,
+  "max_alt": 157.0,
+  "max_sp": 28636,
+  "dur": 556,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 513,
+   "stage2": 557
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 17,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 13-4 (Jul 31 2025)",
+  "sha": "87b1e5628a09baf92083e47c2ce14f952ec4e294b57c1430ffdfd7c390e4d742"
+ },
+ "f9-20250730-starlink-10-29": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "91 null/nan in t/alt/speed"
+  ],
+  "nulls": 91,
+  "max_alt": 153.0,
+  "max_sp": 27298,
+  "dur": 560,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 513,
+   "stage2": 561
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-29 (Jul 30 2025)",
+  "sha": "9fbae47612cab8b7c4a4cd2d29a843a37988c8042a02f36a6a087325a8aacce6"
+ },
+ "f9-20250727-starlink-17-2": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "91 null/nan in t/alt/speed"
+  ],
+  "nulls": 91,
+  "max_alt": 154.0,
+  "max_sp": 28593,
+  "dur": 554,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 507,
+   "stage2": 555
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-2 (Jul 27 2025)",
+  "sha": "7831c16f46cd45f05e181d559c919c2ad9a0a2410d4b1a3bfdce7d08a881b1bc"
+ },
+ "f9-20250726-starlink-10-26": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "89 null/nan in t/alt/speed"
+  ],
+  "nulls": 89,
+  "max_alt": 153.0,
+  "max_sp": 27297,
+  "dur": 558,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 511,
+   "stage2": 559
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-26 (Jul 26 2025)",
+  "sha": "5d44d576a50c6ae767b693d6db46487786a24ae963aae3272d2d732a3a906da1"
+ },
+ "f9-20250723-tracers": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "402 null/nan in t/alt/speed"
+  ],
+  "nulls": 402,
+  "max_alt": 176.0,
+  "max_sp": 28775,
+  "dur": 530,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 489,
+   "stage2": 531
+  },
+  "tb": "warn",
+  "anom": "flagged",
+  "n_warn": 20,
+  "n_ev": 9,
+  "attempts": 1,
+  "title": "Falcon 9 TRACERS (Jul 23 2025)",
+  "sha": "52c50843c03249147137ac6f79bed5d9466ab1abdbed0097e4aea16697c990f2"
+ },
+ "f9-20250722-o3b-mpower-9-10": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "234 null/nan in t/alt/speed"
+  ],
+  "nulls": 234,
+  "max_alt": 167.0,
+  "max_sp": 26672,
+  "dur": 635,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 487,
+   "stage2": 636
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 O3b mPower 9-10 (Jul 22 2025)",
+  "sha": "4845201f45424f87cbb19550929862709475472121e5406d0a603790b33d1033"
+ },
+ "f9-20250719-starlink-17-3": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "228 null/nan in t/alt/speed"
+  ],
+  "nulls": 228,
+  "max_alt": 155.0,
+  "max_sp": 28590,
+  "dur": 548,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 474,
+   "stage2": 549
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-3 (Jul 19 2025)",
+  "sha": "901f6cfa6fef9c2a1e89a98903b429d5cf9ffccc1cca806977c475212246ed2a"
+ },
+ "f9-20250716-amazon-leo": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "248 null/nan in t/alt/speed"
+  ],
+  "nulls": 248,
+  "max_alt": 170.0,
+  "max_sp": 27378,
+  "dur": 564,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 481,
+   "stage2": 565
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Amazon Leo (Jul 16 2025)",
+  "sha": "8fe7005f1ee3af37e37adeb5ad8e9d12eea5ea9d9a7773d2ef70905c5b914aff"
+ },
+ "f9-20250716-starlink-15-2": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "232 null/nan in t/alt/speed"
+  ],
+  "nulls": 232,
+  "max_alt": 157.0,
+  "max_sp": 27775,
+  "dur": 561,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 478,
+   "stage2": 562
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-2 (Jul 16 2025)",
+  "sha": "62803e1868f076681e87c5c6a03e9e1637b9768f7f6275860ca71d307721f468"
+ },
+ "f9-20250713-dror-1": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [],
+  "nulls": 0,
+  "max_alt": 120.0,
+  "max_sp": 8478,
+  "dur": 528,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 529
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 12,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Dror-1 (Jul 13 2025)",
+  "sha": "23824155e2db65e5d4f5bc809e9ce21c8d37e86fabc8fa8edfb4034a2ac733c6"
+ },
+ "f9-20250708-starlink-10-28": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "234 null/nan in t/alt/speed"
+  ],
+  "nulls": 234,
+  "max_alt": 155.0,
+  "max_sp": 27297,
+  "dur": 548,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 464,
+   "stage2": 549
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 21,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-28 (Jul 8 2025)",
+  "sha": "a53983977d1ded8622bd74a738544cf8ef6725d9ae66d7d78aff2ff118a02a0d"
+ },
+ "f9-20250702-starlink-10-25": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "252 null/nan in t/alt/speed"
+  ],
+  "nulls": 252,
+  "max_alt": 155.0,
+  "max_sp": 27298,
+  "dur": 548,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 463,
+   "stage2": 549
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-25 (Jul 2 2025)",
+  "sha": "6e154655dd151b02ee0fa36176be2f7edc219ae5fcebf4b7e4f884c8da7d29a7"
+ },
+ "f9-20250701-mtg-s1": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "2628 null/nan in t/alt/speed"
+  ],
+  "nulls": 2628,
+  "max_alt": 449.0,
+  "max_sp": 31929,
+  "dur": 2166,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 482,
+   "stage2": 2167
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 23,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 MTG-S1 (Jul 1 2025)",
+  "sha": "6fd08d68dd4b59371d46ec7fb9d76734dbdd9522bfe0fa7b62a1c901992f5388"
+ },
+ "f9-20250628-starlink-15-7": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "238 null/nan in t/alt/speed"
+  ],
+  "nulls": 238,
+  "max_alt": 156.0,
+  "max_sp": 27777,
+  "dur": 538,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 467,
+   "stage2": 539
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-7 (Jun 28 2025)",
+  "sha": "5ca51fe1e986d7e04355f3bbc581e3c575282f36b343ae9277fa81632063380b"
+ },
+ "f9-20250628-starlink-10-34": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "242 null/nan in t/alt/speed"
+  ],
+  "nulls": 242,
+  "max_alt": 155.0,
+  "max_sp": 27297,
+  "dur": 536,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 468,
+   "stage2": 537
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-34 (Jun 28 2025)",
+  "sha": "1e9c0e5c20052d02aee71e6311a175f2f5a64e13f45c0abf6d7e3469eb7af2ae"
+ },
+ "f9-20250625-starlink-10-16": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "234 null/nan in t/alt/speed"
+  ],
+  "nulls": 234,
+  "max_alt": 151.0,
+  "max_sp": 27298,
+  "dur": 537,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 458,
+   "stage2": 538
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-16 (Jun 25 2025)",
+  "sha": "c1edf20bd9c3f231d73ae1c4bb9037aeaf3272d554b9d6b00c22cf325b258715"
+ },
+ "f9-20250625-axiom-4": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "402 null/nan in t/alt/speed"
+  ],
+  "nulls": 402,
+  "max_alt": 206.0,
+  "max_sp": 27011,
+  "dur": 980,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 581,
+   "stage2": 981
+  },
+  "tb": "warn",
+  "anom": "flagged",
+  "n_warn": 20,
+  "n_ev": 9,
+  "attempts": 1,
+  "title": "Falcon 9 Axiom 4 (Jun 25 2025)",
+  "sha": "19530954578489d3ae67477f4d6b44817194b535fe4857b0ecd203517d903b6b"
+ },
+ "f9-20250623-transporter-14": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "11230 null/nan in t/alt/speed"
+  ],
+  "nulls": 11230,
+  "max_alt": 171.0,
+  "max_sp": 28771,
+  "dur": 9916,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 482,
+   "stage2": 9917
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Transporter 14 (Jun 23 2025)",
+  "sha": "243580eb5084668ec6782d592bfb7006598fd81abb03a22353cd89b0d011f2fb"
+ },
+ "f9-20250623-starlink-10-23": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "234 null/nan in t/alt/speed"
+  ],
+  "nulls": 234,
+  "max_alt": 157.0,
+  "max_sp": 27295,
+  "dur": 533,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 466,
+   "stage2": 534
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 22,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-23 (Jun 23 2025)",
+  "sha": "bc6ef5bf872bebef8b5a290306e071065b9fdac8651e26892bf1f5d5879fd405"
+ },
+ "f9-20250618-starlink-10-18": {
+  "status": "clean",
+  "issues": [
+   "duplicate id in deploy"
+  ],
+  "warn": [
+   "226 null/nan in t/alt/speed"
+  ],
+  "nulls": 226,
+  "max_alt": 155.0,
+  "max_sp": 27297,
+  "dur": 530,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 463,
+   "stage2": 531
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-18 (Jun 18 2025)",
+  "sha": "016748ebb21fe1993481f97e42b6ab06a643fe04f490ecddf316a7d82aa66159"
+ },
+ "f9-20250617-starlink-15-9": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "224 null/nan in t/alt/speed"
+  ],
+  "nulls": 224,
+  "max_alt": 157.0,
+  "max_sp": 27775,
+  "dur": 546,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 468,
+   "stage2": 547
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-9 (Jun 17 2025)",
+  "sha": "331e08052b7798c5655c2941a35e701bcd9389cb68ac97742a338e9a78bd5285"
+ },
+ "f9-20250613-starlink-12-26": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "234 null/nan in t/alt/speed"
+  ],
+  "nulls": 234,
+  "max_alt": 153.0,
+  "max_sp": 27107,
+  "dur": 530,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 461,
+   "stage2": 531
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-26 (Jun 13 2025)",
+  "sha": "7399543dd7c8ae3e45525a2f647c2d1f4f531bdc61f2158e189ab95a64d21a4e"
+ },
+ "f9-20250613-starlink-15-6": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "224 null/nan in t/alt/speed"
+  ],
+  "nulls": 224,
+  "max_alt": 157.0,
+  "max_sp": 27774,
+  "dur": 540,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 467,
+   "stage2": 541
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-6 (Jun 13 2025)",
+  "sha": "866537445e502975b0134665b4ebba87b2d3b460163c18448bda5c2d014f48ae"
+ },
+ "f9-20250610-starlink-12-24": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "292 null/nan in t/alt/speed"
+  ],
+  "nulls": 292,
+  "max_alt": 153.0,
+  "max_sp": 27105,
+  "dur": 530,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 497,
+   "stage2": 531
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 21,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-24 (Jun 10 2025)",
+  "sha": "db787453be79219a81b70884e1e0bb5a42719af1e1d97f6fb325761f8f37a8ff"
+ },
+ "f9-20250608-starlink-15-8": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "232 null/nan in t/alt/speed"
+  ],
+  "nulls": 232,
+  "max_alt": 157.0,
+  "max_sp": 27775,
+  "dur": 537,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 469,
+   "stage2": 538
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-8 (Jun 8 2025)",
+  "sha": "440f0812db60b71e7075fb27b6b319c8aac1874aa0f5a36386bf5a9f7f04749d"
+ },
+ "f9-20250607-sirius-sxm-10": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "915 null/nan in t/alt/speed"
+  ],
+  "nulls": 915,
+  "max_alt": 450.0,
+  "max_sp": 31997,
+  "dur": 1975,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 469,
+   "stage2": 1976
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Sirius SXM-10 (Jun 7 2025)",
+  "sha": "73dadce860452ead68a66086353e610326e5ed75a59d5f91f0219672d6631159"
+ },
+ "f9-20250604-starlink-11-22": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "248 null/nan in t/alt/speed"
+  ],
+  "nulls": 248,
+  "max_alt": 155.0,
+  "max_sp": 27319,
+  "dur": 529,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 463,
+   "stage2": 530
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-22 (Jun 4 2025)",
+  "sha": "66f970920a972374aedbfb107e0dcba8c8eaccff4442d40ce11be8fd393ad26d"
+ },
+ "f9-20250603-starlink-12-19": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "306 null/nan in t/alt/speed"
+  ],
+  "nulls": 306,
+  "max_alt": 152.0,
+  "max_sp": 27106,
+  "dur": 527,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 461,
+   "stage2": 528
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 24,
+  "n_ev": 6,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-19 (Jun 3 2025)",
+  "sha": "811145e7cd0aae462aeda9371704a7989e63e6e33f7fd87f905ac25f281496ea"
+ },
+ "f9-20250531-starlink-11-18": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "226 null/nan in t/alt/speed"
+  ],
+  "nulls": 226,
+  "max_alt": 155.0,
+  "max_sp": 27320,
+  "dur": 536,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 461,
+   "stage2": 537
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-18 (May 31 2025)",
+  "sha": "869782927e91fcb7810443565c871a89634315acbbe9ee909097ed42a5879150"
+ },
+ "f9-20250530-gps-iii-sv08": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "262 null/nan in t/alt/speed"
+  ],
+  "nulls": 262,
+  "max_alt": 181.0,
+  "max_sp": 27427,
+  "dur": 801,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 476,
+   "stage2": 802
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 18,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 GPS III SV08 (May 30 2025)",
+  "sha": "7723d580c3f18ef4d1640b5feee9c03506b4074b0eaac2433dadfcad4fe6d2d9"
+ },
+ "f9-20250528-starlink-10-32": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "258 null/nan in t/alt/speed"
+  ],
+  "nulls": 258,
+  "max_alt": 151.0,
+  "max_sp": 27296,
+  "dur": 533,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 457,
+   "stage2": 534
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-32 (May 28 2025)",
+  "sha": "3f8652c4e4f876120b279184c6547431955e3b1f0b3b5e18282cbdfe244f72ba"
+ },
+ "f9-20250527-starlink-17-1": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "1199 null/nan in t/alt/speed"
+  ],
+  "nulls": 1199,
+  "max_alt": 158.0,
+  "max_sp": 17947,
+  "dur": 423,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 411,
+   "stage2": 411
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 41,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 17-1 (May 27 2025)",
+  "sha": "d6d9a93cc7db047e9d4df1fe4cc5e2d540e19afa5ac9932727fe213549f5b5a3"
+ },
+ "f9-20250524-starlink-12-22": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1083 null/nan in t/alt/speed"
+  ],
+  "nulls": 1083,
+  "max_alt": 152.0,
+  "max_sp": 21875,
+  "dur": 489,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 472,
+   "stage2": 476
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 29,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-22 (May 24 2025)",
+  "sha": "f2e3e7073eda5db249f6eccfc63a1c133233e55e60523030b398d656d4526f44"
+ },
+ "f9-20250523-starlink-11-16": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1030 null/nan in t/alt/speed"
+  ],
+  "nulls": 1030,
+  "max_alt": 155.0,
+  "max_sp": 26754,
+  "dur": 514,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 494,
+   "stage2": 505
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 27,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-16 (May 23 2025)",
+  "sha": "03497f197d095d9429fe0e4f0a4cac7a7e089205a4675c43dc56e885f4a020b0"
+ },
+ "f9-20250521-starlink-12-15": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "674 null/nan in t/alt/speed"
+  ],
+  "nulls": 674,
+  "max_alt": 153.0,
+  "max_sp": 27104,
+  "dur": 529,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 488,
+   "stage2": 528
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 24,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-15 (May 21 2025)",
+  "sha": "4115edf91b5c26766f27a73cf763a1f6ebdd27e96dc12687c2a0193bc41ec361"
+ },
+ "f9-20250516-starlink-15-5": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "494 null/nan in t/alt/speed"
+  ],
+  "nulls": 494,
+  "max_alt": 155.0,
+  "max_sp": 27777,
+  "dur": 550,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 484,
+   "stage2": 547
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 29,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-5 (May 16 2025)",
+  "sha": "ddbffbb60399732d59d895c7b31486fc633b98fbd13f281865407ee27c5f6a5e"
+ },
+ "f9-20250514-starlink-6-67": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "632 null/nan in t/alt/speed"
+  ],
+  "nulls": 632,
+  "max_alt": 153.0,
+  "max_sp": 27059,
+  "dur": 534,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 501,
+   "stage2": 533
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-67 (May 14 2025)",
+  "sha": "d28fdd5a121c43e23410c1a120293fde4dd911ece3e76bc862ea6ccb943e4780"
+ },
+ "f9-20250513-starlink-6-83": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "223 null/nan in t/alt/speed"
+  ],
+  "nulls": 223,
+  "max_alt": 151.0,
+  "max_sp": 27087,
+  "dur": 532,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 176,
+   "stage2": 134
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 26,
+  "n_ev": 3,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-83 (May 13 2025)",
+  "sha": "17ab7228663d6a104bb10f43005dea2660dbd8c39d4d8a6704a7c88f0c943490"
+ },
+ "f9-20250513-starlink-15-4": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "604 null/nan in t/alt/speed"
+  ],
+  "nulls": 604,
+  "max_alt": 157.0,
+  "max_sp": 27778,
+  "dur": 551,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 501,
+   "stage2": 551
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-4 (May 13 2025)",
+  "sha": "74a89097435e53088c499935559828c0fef85ca49f1bd53b810bb21235b4ffa1"
+ },
+ "f9-20250510-starlink-6-91": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "801 null/nan in t/alt/speed"
+  ],
+  "nulls": 801,
+  "max_alt": 153.0,
+  "max_sp": 20611,
+  "dur": 465,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 452,
+   "stage2": 452
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 30,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-91 (May 10 2025)",
+  "sha": "1ec8d7d0bb8f024f27b0e72f704d6acad7e233c5b3e531f7fe72776cca48f57d"
+ },
+ "f9-20250510-starlink-15-3": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "520 null/nan in t/alt/speed"
+  ],
+  "nulls": 520,
+  "max_alt": 117.0,
+  "max_sp": 7655,
+  "dur": 471,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 286
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 22,
+  "n_ev": 2,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-3 (May 10 2025)",
+  "sha": "fce70b8bfa59c4412a24ad90c68bac3da66b4a2b7cf24a480b23b06f5985dbf5"
+ },
+ "f9-20250507-starlink-6-93": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "810 null/nan in t/alt/speed"
+  ],
+  "nulls": 810,
+  "max_alt": 153.0,
+  "max_sp": 24181,
+  "dur": 514,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 489,
+   "stage2": 509
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-93 (May 7 2025)",
+  "sha": "8f2116aab6a3b0fc2ed99a6f26709e1c609bdc939573840f9953be71e41d74dc"
+ },
+ "f9-20250504-starlink-6-84": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1193 null/nan in t/alt/speed"
+  ],
+  "nulls": 1193,
+  "max_alt": 149.0,
+  "max_sp": 25554,
+  "dur": 513,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 496,
+   "stage2": 500
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 31,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-84 (May 4 2025)",
+  "sha": "ea200012b8caf7355d531506092cf7b561dcb275ce762b5e6cb06988c115b130"
+ },
+ "f9-20250502-starlink-6-75": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "784 null/nan in t/alt/speed"
+  ],
+  "nulls": 784,
+  "max_alt": 151.0,
+  "max_sp": 24177,
+  "dur": 513,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 481,
+   "stage2": 506
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-75 (May 2 2025)",
+  "sha": "77372fd02bc09b6c8d0ee7bfc589d8d7fbfdd945e89a10d0ba71235afa2e871a"
+ },
+ "f9-20250429-starlink-12-10": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "864 null/nan in t/alt/speed"
+  ],
+  "nulls": 864,
+  "max_alt": 153.0,
+  "max_sp": 27107,
+  "dur": 539,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 502,
+   "stage2": 539
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 27,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-10 (Apr 29 2025)",
+  "sha": "c87e64c1b109550be05302592d1da3161862494b37da1d78112060e64fdf2c39"
+ },
+ "f9-20250428-starlink-11-9": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1070 null/nan in t/alt/speed"
+  ],
+  "nulls": 1070,
+  "max_alt": 154.0,
+  "max_sp": 21540,
+  "dur": 498,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 486,
+   "stage2": 490
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-9 (Apr 28 2025)",
+  "sha": "0a298d3645498746240c3c2c0d99592670ab128fc7c9a90dca677408e1855f18"
+ },
+ "f9-20250425-starlink-6-74": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1075 null/nan in t/alt/speed"
+  ],
+  "nulls": 1075,
+  "max_alt": 159.7,
+  "max_sp": 25957,
+  "dur": 539,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 515,
+   "stage2": 539
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 24,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-74 (Apr 25 2025)",
+  "sha": "e5aee06c8535ff07914f6cd34acc8179a597b38ba7da5b18abc1734ea0886aa1"
+ },
+ "f9-20250422-bandwagon-3": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1396 null/nan in t/alt/speed"
+  ],
+  "nulls": 1396,
+  "max_alt": 450.0,
+  "max_sp": 21945,
+  "dur": 544,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 484,
+   "stage2": 543
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Bandwagon 3 (Apr 22 2025)",
+  "sha": "73f06cb12a76a6be3c872596fb9120e8a2c90f49b9fbb85beacf65960bcd2b2b"
+ },
+ "f9-20250421-dragon-crs-2-spx-32": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "28 null/nan in t/alt/speed"
+  ],
+  "nulls": 28,
+  "max_alt": 199.0,
+  "max_sp": 27011,
+  "dur": 629,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 486,
+   "stage2": 630
+  },
+  "tb": "warn",
+  "anom": "flagged",
+  "n_warn": 20,
+  "n_ev": 9,
+  "attempts": 1,
+  "title": "Falcon 9 Dragon CRS-2 SpX-32 (Apr 21 2025)",
+  "sha": "29ff954f75ffcc95204e8e4222dab616129d4f3b21b04a40ef6ffb8443ebdc06"
+ },
+ "f9-20250420-nrol-145": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "482 null/nan in t/alt/speed"
+  ],
+  "nulls": 482,
+  "max_alt": 119.0,
+  "max_sp": 7977,
+  "dur": 497,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 496
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 3,
+  "attempts": 1,
+  "title": "Falcon 9 NROL-145 (Apr 20 2025)",
+  "sha": "cb613eae5dc0b3057f21e5c4d35dabed690034e1baa4df6c31cf6b7920805435"
+ },
+ "f9-20250414-starlink-6-73": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1136 null/nan in t/alt/speed"
+  ],
+  "nulls": 1136,
+  "max_alt": 153.0,
+  "max_sp": 24464,
+  "dur": 511,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 486,
+   "stage2": 502
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-73 (Apr 14 2025)",
+  "sha": "830d33ee7983e71836a0be79823183a57ee257982dbadf8b4d715c1c17b8fb60"
+ },
+ "f9-20250413-starlink-12-17": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1158 null/nan in t/alt/speed"
+  ],
+  "nulls": 1158,
+  "max_alt": 152.0,
+  "max_sp": 27101,
+  "dur": 537,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 496,
+   "stage2": 530
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-17 (Apr 13 2025)",
+  "sha": "01adb554bdd1d67340ae38d52d9e594931933ea8b5426ac732b694ca705b0533"
+ },
+ "f9-20250412-nrol-192": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "492 null/nan in t/alt/speed"
+  ],
+  "nulls": 492,
+  "max_alt": 118.0,
+  "max_sp": 7974,
+  "dur": 488,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 488
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 3,
+  "attempts": 1,
+  "title": "Falcon 9 NROL-192 (Apr 12 2025)",
+  "sha": "eaf2f0c6fa25218fa30956a1978886574f39a2f8efd4132339c1b6027636d8b3"
+ },
+ "f9-20250407-starlink-11-11": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "1156 null/nan in t/alt/speed"
+  ],
+  "nulls": 1156,
+  "max_alt": 154.0,
+  "max_sp": 27146,
+  "dur": 518,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 501,
+   "stage2": 516
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 30,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-11 (Apr 7 2025)",
+  "sha": "8dbf0fc4bcad4e12d11b431399c6937bb4469b90b7e4d3b72e28948ee2bbb986"
+ },
+ "f9-20250406-starlink-6-72": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "846 null/nan in t/alt/speed"
+  ],
+  "nulls": 846,
+  "max_alt": 153.0,
+  "max_sp": 24148,
+  "dur": 513,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 487,
+   "stage2": 503
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-72 (Apr 6 2025)",
+  "sha": "374f8215353e858f408f60d0d70be2534716588a953a9b9ce552e29473aac2c5"
+ },
+ "f9-20250404-starlink-11-13": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1076 null/nan in t/alt/speed"
+  ],
+  "nulls": 1076,
+  "max_alt": 157.0,
+  "max_sp": 25717,
+  "dur": 507,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 500,
+   "stage2": 500
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 29,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-13 (Apr 4 2025)",
+  "sha": "1f5a02323e0c75ec41d20c13e9aa203b92abd4b6258a39e6f9d6ce1a4346d043"
+ },
+ "f9-20250401-fram2": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1146 null/nan in t/alt/speed"
+  ],
+  "nulls": 1146,
+  "max_alt": 197.0,
+  "max_sp": 28115,
+  "dur": 619,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 492,
+   "stage2": 619
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 26,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Fram2 (Apr 1 2025)",
+  "sha": "0b15f553c4e269dffb1a945d644db2d7bdc9c7dd8162e21a89f73891aa8aecef"
+ },
+ "f9-20250331-starlink-6-80": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "489 null/nan in t/alt/speed"
+  ],
+  "nulls": 489,
+  "max_alt": 153.0,
+  "max_sp": 25185,
+  "dur": 512,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 388,
+   "stage2": 314
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 26,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-80 (Mar 31 2025)",
+  "sha": "b3ddb7d9d0e4cd709e3b02566d543347dc7b6afe9145224d8dd67b7610908fc1"
+ },
+ "f9-20250326-starlink-11-7": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "723 null/nan in t/alt/speed"
+  ],
+  "nulls": 723,
+  "max_alt": 155.0,
+  "max_sp": 27142,
+  "dur": 518,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 502,
+   "stage2": 518
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-7 (Mar 26 2025)",
+  "sha": "e66becbbbd9ea6c1efb7c5650b22c81406d8c98d1cb9780018a160ca7c47bc3c"
+ },
+ "f9-20250324-nrol-69": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "635 null/nan in t/alt/speed"
+  ],
+  "nulls": 635,
+  "max_alt": 135.5,
+  "max_sp": 5811,
+  "dur": 503,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 503
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 19,
+  "n_ev": 3,
+  "attempts": 1,
+  "title": "Falcon 9 NROL-69 (Mar 24 2025)",
+  "sha": "bd40c8adef9946a0a5f15da4258ddd6f68e4fd59f4d22ef3ff9f01b42fb03d8c"
+ },
+ "f9-20250321-nrol-57": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "563 null/nan in t/alt/speed"
+  ],
+  "nulls": 563,
+  "max_alt": 119.0,
+  "max_sp": 6177,
+  "dur": 460,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 460
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 20,
+  "n_ev": 3,
+  "attempts": 1,
+  "title": "Falcon 9 NROL-57 (Mar 21 2025)",
+  "sha": "0c6ef411be9acbdc2ab171233a62eaaf82487275ed8d12af5d790be522f94ff2"
+ },
+ "f9-20250318-starlink-12-25": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1054 null/nan in t/alt/speed"
+  ],
+  "nulls": 1054,
+  "max_alt": 153.0,
+  "max_sp": 27107,
+  "dur": 531,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 502,
+   "stage2": 531
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-25 (Mar 18 2025)",
+  "sha": "e1cd80ee657f6852ead61ac6dcfba3eb2380cd7a54a1da8869f93af3719d13e6"
+ },
+ "f9-20250315-starlink-12-16": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "1417 null/nan in t/alt/speed"
+  ],
+  "nulls": 1417,
+  "max_alt": 151.0,
+  "max_sp": 24475,
+  "dur": 510,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 423,
+   "stage2": 501
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 36,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-16 (Mar 15 2025)",
+  "sha": "4f2a6bd83122ee46382fe3c028cb2394ef7477db75286429554ba05b11790c1e"
+ },
+ "f9-20250315-transporter-13": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1252 null/nan in t/alt/speed"
+  ],
+  "nulls": 1252,
+  "max_alt": 176.0,
+  "max_sp": 27011,
+  "dur": 564,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 450,
+   "stage2": 564
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 26,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Transporter 13 (Mar 15 2025)",
+  "sha": "09fe7a9a567bb338f992c586d0a1eb156963c684b7f8eb07c3f074a89ced8bfd"
+ },
+ "f9-20250313-starlink-12-21": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1146 null/nan in t/alt/speed"
+  ],
+  "nulls": 1146,
+  "max_alt": 161.1,
+  "max_sp": 24757,
+  "dur": 514,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 495,
+   "stage2": 505
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 29,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-21 (Mar 13 2025)",
+  "sha": "e53f495791c8c67a74763df0e5d4e9e6fd3122744b01a1542afe6bf09483bec4"
+ },
+ "f9-20250312-spherex-punch": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "4336 null/nan in t/alt/speed"
+  ],
+  "nulls": 4336,
+  "max_alt": 183.0,
+  "max_sp": 28974,
+  "dur": 2877,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 496,
+   "stage2": 2870
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 29,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 SPHEREx & PUNCH (Mar 12 2025)",
+  "sha": "4944f16a3ef4fbd6d062ef3798e1420104210a6e9beb8f39100af293df7f8a7e"
+ },
+ "f9-20250303-starlink-12-20": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "818 null/nan in t/alt/speed"
+  ],
+  "nulls": 818,
+  "max_alt": 151.0,
+  "max_sp": 25017,
+  "dur": 507,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 488,
+   "stage2": 507
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-20 (Mar 3 2025)",
+  "sha": "6812c5a97849fc080d387f541cf085bbcc983d92e1f99b707f75143d12251f90"
+ },
+ "f9-20250227-starlink-12-13": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "732 null/nan in t/alt/speed"
+  ],
+  "nulls": 732,
+  "max_alt": 153.0,
+  "max_sp": 27105,
+  "dur": 533,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 485,
+   "stage2": 526
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-13 (Feb 27 2025)",
+  "sha": "bb716b798dd5eba53b38da16f27f490fc7630f57a97c6ad1f549144350a37a7c"
+ },
+ "f9-20250227-nova-c-im-2-others": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "4267 null/nan in t/alt/speed"
+  ],
+  "nulls": 4267,
+  "max_alt": 449.0,
+  "max_sp": 31975,
+  "dur": 3012,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 540,
+   "stage2": 3013
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 6,
+  "attempts": 1,
+  "title": "Falcon 9 Nova-C IM-2 & Others (Feb 27 2025)",
+  "sha": "d1147db79f0270f3ca327405db5da055b8769cc758c30a9fa814e00f4ef2e787"
+ },
+ "f9-20250223-starlink-15-1": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1107 null/nan in t/alt/speed"
+  ],
+  "nulls": 1107,
+  "max_alt": 155.0,
+  "max_sp": 27779,
+  "dur": 552,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 502,
+   "stage2": 547
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 32,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 15-1 (Feb 23 2025)",
+  "sha": "c2810e8556b68b2c312a2e39ebf636d1c1f25466eac6e190df385e9b0bcae120"
+ },
+ "f9-20250221-starlink-12-14": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1045 null/nan in t/alt/speed"
+  ],
+  "nulls": 1045,
+  "max_alt": 153.0,
+  "max_sp": 25484,
+  "dur": 508,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 485,
+   "stage2": 496
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-14 (Feb 21 2025)",
+  "sha": "fcb0618a1db62b7ea344f7cb9b22a13450046dbc5b3ea087e5b65e8f8c3eb722"
+ },
+ "f9-20250218-starlink-10-12": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "776 null/nan in t/alt/speed"
+  ],
+  "nulls": 776,
+  "max_alt": 156.0,
+  "max_sp": 27146,
+  "dur": 518,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 487,
+   "stage2": 509
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 10-12 (Feb 18 2025)",
+  "sha": "8e6aad140cd7b2f35b7f42890280988c3ece6e0af05c3dad435344c718948e31"
+ },
+ "f9-20250215-starlink-12-8": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1093 null/nan in t/alt/speed"
+  ],
+  "nulls": 1093,
+  "max_alt": 152.0,
+  "max_sp": 24377,
+  "dur": 527,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 483,
+   "stage2": 527
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 27,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-8 (Feb 15 2025)",
+  "sha": "29a7798d92fac95eb485cb790d99b92404b4996bf448bc9acf4337025353eb6e"
+ },
+ "f9-20250211-starlink-12-18": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "811 null/nan in t/alt/speed"
+  ],
+  "nulls": 811,
+  "max_alt": 152.0,
+  "max_sp": 23414,
+  "dur": 511,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 484,
+   "stage2": 504
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 27,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-18 (Feb 11 2025)",
+  "sha": "0039312ea15153ff56c63da6eba408a08c09c7ba768ec49c0d4b0bc9ab498925"
+ },
+ "f9-20250211-starlink-11-10": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "880 null/nan in t/alt/speed"
+  ],
+  "nulls": 880,
+  "max_alt": 153.0,
+  "max_sp": 25453,
+  "dur": 519,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 502,
+   "stage2": 519
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 27,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-10 (Feb 11 2025)",
+  "sha": "23d6d2ff042da4e19a43857584f9b260b8ea1b86e85d089a236fa5800b76956f"
+ },
+ "f9-20250208-starlink-12-9": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1014 null/nan in t/alt/speed"
+  ],
+  "nulls": 1014,
+  "max_alt": 153.0,
+  "max_sp": 24453,
+  "dur": 522,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 478,
+   "stage2": 511
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-9 (Feb 8 2025)",
+  "sha": "5ecf3166ff679f12efe9307a37e3d18f3f47d4d154c51880b731dd79ceab940f"
+ },
+ "f9-20250204-starlink-12-3": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "948 null/nan in t/alt/speed"
+  ],
+  "nulls": 948,
+  "max_alt": 152.0,
+  "max_sp": 27107,
+  "dur": 530,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 484,
+   "stage2": 521
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-3 (Feb 4 2025)",
+  "sha": "cb15f7cad7421e10a0172267f77a7b62305c2d8753419bbd04b48b1125222689"
+ },
+ "f9-20250201-starlink-11-4": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1162 null/nan in t/alt/speed"
+  ],
+  "nulls": 1162,
+  "max_alt": 155.0,
+  "max_sp": 22744,
+  "dur": 493,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 492,
+   "stage2": 493
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-4 (Feb 1 2025)",
+  "sha": "4ba6ef759db1d29e2465330ffa0e098cccbbf335949412d2746d50f63ba558f5"
+ },
+ "f9-20250130-spainsat-ng-i": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "3466 null/nan in t/alt/speed"
+  ],
+  "nulls": 3466,
+  "max_alt": 450.0,
+  "max_sp": 29154,
+  "dur": 1945,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 163,
+   "stage2": 1936
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 29,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 SpainSat NG I (Jan 30 2025)",
+  "sha": "34a714b28ffe8d9e8abd5d77d5b4ab1acd302578a9e94beae5057d323c2c0ff5"
+ },
+ "f9-20250127-starlink-12-7": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "921 null/nan in t/alt/speed"
+  ],
+  "nulls": 921,
+  "max_alt": 151.0,
+  "max_sp": 24158,
+  "dur": 529,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 486,
+   "stage2": 527
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 25,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-7 (Jan 27 2025)",
+  "sha": "30e75883533213b22012badeef2ce8a20cede1c903c923e2f4bdf0e87e04d6c1"
+ },
+ "f9-20250124-starlink-11-6": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "886 null/nan in t/alt/speed"
+  ],
+  "nulls": 886,
+  "max_alt": 155.0,
+  "max_sp": 25644,
+  "dur": 525,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 501,
+   "stage2": 521
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 27,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-6 (Jan 24 2025)",
+  "sha": "eaea56e410ad24af0269a43657d50eef36bfb15c82a9861ae44cb07be14f366c"
+ },
+ "f9-20250121-starlink-11-8": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1079 null/nan in t/alt/speed"
+  ],
+  "nulls": 1079,
+  "max_alt": 155.0,
+  "max_sp": 27054,
+  "dur": 519,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 506,
+   "stage2": 519
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 11-8 (Jan 21 2025)",
+  "sha": "c49f7fd37f3e032eb8189025f47457ebcfc5b36c753efab14d654f0c8c0ba894"
+ },
+ "f9-20250115-blue-ghost-1-and-hakuto-r-m2": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "5469 null/nan in t/alt/speed"
+  ],
+  "nulls": 5469,
+  "max_alt": 449.0,
+  "max_sp": 31948,
+  "dur": 5577,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 497,
+   "stage2": 5576
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 27,
+  "n_ev": 7,
+  "attempts": 1,
+  "title": "Falcon 9 Blue Ghost 1 and Hakuto-R M2 (Jan 15 2025)",
+  "sha": "bd1ade5197044fab980db4ed53f8ec50ced21a86029597e6d343787db90cb38e"
+ },
+ "f9-20250114-transporter-12": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "15326 null/nan in t/alt/speed"
+  ],
+  "nulls": 15326,
+  "max_alt": 177.0,
+  "max_sp": 27781,
+  "dur": 8566,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 453,
+   "stage2": 8559
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 48,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Transporter 12 (Jan 14 2025)",
+  "sha": "d4ce9c06c22d2b31d5d8faf2093a9f7f7ecaf53034ba837ed2a5fc7c9b7f21ae"
+ },
+ "f9-20250113-starlink-12-4": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "894 null/nan in t/alt/speed"
+  ],
+  "nulls": 894,
+  "max_alt": 155.0,
+  "max_sp": 27107,
+  "dur": 533,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 489,
+   "stage2": 531
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 26,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-4 (Jan 13 2025)",
+  "sha": "86f3bed7f368f683d05e48627b4e00d7eae286ac4a7c19c1d0e7b9695f200215"
+ },
+ "f9-20250110-starlink-12-12": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1166 null/nan in t/alt/speed"
+  ],
+  "nulls": 1166,
+  "max_alt": 155.0,
+  "max_sp": 24771,
+  "dur": 524,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 490,
+   "stage2": 511
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 29,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-12 (Jan 10 2025)",
+  "sha": "c7c1347374de31eb82b291cd3a3dd3a796e0df44711652fd4467d7dd6d232af2"
+ },
+ "f9-20250110-nrol-153": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "424 null/nan in t/alt/speed"
+  ],
+  "nulls": 424,
+  "max_alt": 119.0,
+  "max_sp": 7977,
+  "dur": 502,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 502
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 21,
+  "n_ev": 3,
+  "attempts": 1,
+  "title": "Falcon 9 NROL-153 (Jan 10 2025)",
+  "sha": "df1de668191002ba45856349fd72c4c22f88fcfd2cc78dea34b02291b4f2614c"
+ },
+ "f9-20250108-starlink-12-11": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "1074 null/nan in t/alt/speed"
+  ],
+  "nulls": 1074,
+  "max_alt": 152.0,
+  "max_sp": 24444,
+  "dur": 532,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 492,
+   "stage2": 518
+  },
+  "tb": "warn",
+  "anom": "incomplete",
+  "n_warn": 28,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 12-11 (Jan 8 2025)",
+  "sha": "98a7cdddb3d8a3b763f1876091a3d829d4c2b13d8676e3e3b91f763ca36b1488"
+ },
+ "f9-20250106-starlink-6-71": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "982 null/nan in t/alt/speed"
+  ],
+  "nulls": 982,
+  "max_alt": 152.0,
+  "max_sp": 24715,
+  "dur": 528,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 489,
+   "stage2": 527
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 30,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Starlink 6-71 (Jan 6 2025)",
+  "sha": "10b7c6cbaf474fd6903d28b2b8a4952eec2ae30f20441f444cce06caaf4271dd"
+ },
+ "f9-20250104-thuraya-4-ngs": {
+  "status": "review",
+  "issues": [],
+  "warn": [
+   "4510 null/nan in t/alt/speed"
+  ],
+  "nulls": 4510,
+  "max_alt": 449.0,
+  "max_sp": 31512,
+  "dur": 2142,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 513,
+   "stage2": 2142
+  },
+  "tb": "high",
+  "anom": "incomplete",
+  "n_warn": 62,
+  "n_ev": 5,
+  "attempts": 1,
+  "title": "Falcon 9 Thuraya 4-NGS (Jan 4 2025)",
+  "sha": "8f7a0bf7ecc9e965378d924a01b01103610cd86c9ef91e6c2f53557caae736fa"
+ },
+ "rl-20261114-the-mountain-god-rises": {
+  "status": "review",
+  "issues": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "warn": []
+ },
+ "rl-20261102-the-sea-god-surveys": {
+  "status": "clean",
+  "issues": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "warn": []
+ },
+ "rl-20261023-we-re-not-hawking-around": {
+  "status": "clean",
+  "issues": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "warn": []
+ },
+ "rl-20260619-victus-haze-puma": {
+  "status": "clean",
+  "issues": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "warn": []
+ },
+ "rl-20260522-viva-la-strix": {
+  "status": "clean",
+  "issues": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "warn": []
+ },
+ "rl-20250208-iot-4-you-and-me": {
+  "status": "clean",
+  "issues": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "warn": []
+ },
+ "bo_newglenn_ng1": {
+  "status": "review",
+  "issues": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "warn": []
+ },
+ "bo_newglenn_ng3": {
+  "status": "review",
+  "issues": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "warn": []
+ }
+}
