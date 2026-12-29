@@ -1,0 +1,546 @@
+{
+ "f9-20250104-thuraya-4-ngs": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:30 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+1398, last T+2162); not used; stage1: 25 samples (T+412 to T+436) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude c"
+  ],
+  "m": {
+   "stage1": {
+    "n": 548,
+    "win": 548,
+    "vf": 1.0,
+    "mxa": 126.0,
+    "mxs": 8148.0,
+    "jumps": 0,
+    "worst": 163
+   },
+   "stage2": {
+    "n": 1727,
+    "win": 701,
+    "vf": 0.94,
+    "mxa": 173.0,
+    "mxs": 27326.0,
+    "jumps": 0,
+    "worst": 163
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 3, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250106-starlink-6-71": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+505, last T+524); not used; stage1: 24 samples (T+387 to T+410) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 504,
+    "win": 504,
+    "vf": 1.0,
+    "mxa": 113.0,
+    "mxs": 7976.0,
+    "jumps": 0,
+    "worst": 174
+   },
+   "stage2": {
+    "n": 530,
+    "win": 530,
+    "vf": 0.94,
+    "mxa": 152.0,
+    "mxs": 27097.0,
+    "jumps": 0,
+    "worst": 121
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250114-transporter-12": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:708 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+155, last T+8436); not used; 3 frames around separation (T+187 to T+189) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 4596 km/h apart; a swap of the t"
+  ],
+  "m": {
+   "stage1": {
+    "n": 482,
+    "win": 482,
+    "vf": 1.0,
+    "mxa": 122.0,
+    "mxs": 6686.0,
+    "jumps": 0,
+    "worst": 195
+   },
+   "stage2": {
+    "n": 600,
+    "win": 600,
+    "vf": 0.93,
+    "mxa": 177.0,
+    "mxs": 28767.0,
+    "jumps": 0,
+    "worst": 186
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 7, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250204-starlink-12-3": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+508, last T+527); not used; stage1: 21 samples (T+390 to T+410) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 497,
+    "win": 497,
+    "vf": 1.0,
+    "mxa": 113.0,
+    "mxs": 7850.0,
+    "jumps": 0,
+    "worst": 175
+   },
+   "stage2": {
+    "n": 524,
+    "win": 524,
+    "vf": 0.94,
+    "mxa": 152.0,
+    "mxs": 27109.0,
+    "jumps": 0,
+    "worst": 121
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250428-starlink-11-9": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+511, last T+530); not used; stage1: 24 samples (T+390 to T+413) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 505,
+    "win": 505,
+    "vf": 1.0,
+    "mxa": 116.0,
+    "mxs": 7915.0,
+    "jumps": 0,
+    "worst": 169
+   },
+   "stage2": {
+    "n": 533,
+    "win": 533,
+    "vf": 0.95,
+    "mxa": 154.0,
+    "mxs": 27322.0,
+    "jumps": 0,
+    "worst": 132
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250429-starlink-12-10": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+511, last T+530); not used; stage1: 23 samples (T+391 to T+413) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 509,
+    "win": 509,
+    "vf": 1.0,
+    "mxa": 115.0,
+    "mxs": 7869.0,
+    "jumps": 0,
+    "worst": 171
+   },
+   "stage2": {
+    "n": 540,
+    "win": 540,
+    "vf": 0.95,
+    "mxa": 153.0,
+    "mxs": 27107.0,
+    "jumps": 0,
+    "worst": 125
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250502-starlink-6-75": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:17 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+512, last T+528); not used; stage1: 23 samples (T+387 to T+409) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 502,
+    "win": 502,
+    "vf": 1.0,
+    "mxa": 113.0,
+    "mxs": 7859.0,
+    "jumps": 0,
+    "worst": 168
+   },
+   "stage2": {
+    "n": 512,
+    "win": 512,
+    "vf": 0.98,
+    "mxa": 151.0,
+    "mxs": 25825.0,
+    "jumps": 0,
+    "worst": 124
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250504-starlink-6-84": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:14 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+513, last T+526); not used; stage1: 20 samples (T+391 to T+474) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 513,
+    "win": 513,
+    "vf": 1.0,
+    "mxa": 111.0,
+    "mxs": 8178.0,
+    "jumps": 0,
+    "worst": 176
+   },
+   "stage2": {
+    "n": 513,
+    "win": 513,
+    "vf": 0.98,
+    "mxa": 149.0,
+    "mxs": 25913.0,
+    "jumps": 0,
+    "worst": 125
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 2, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250507-starlink-6-93": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+513, last T+532); not used; stage1: 24 samples (T+391 to T+414) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 1.0,
+    "mxa": 114.0,
+    "mxs": 7805.0,
+    "jumps": 0,
+    "worst": 166
+   },
+   "stage2": {
+    "n": 535,
+    "win": 535,
+    "vf": 0.94,
+    "mxa": 153.0,
+    "mxs": 27098.0,
+    "jumps": 0,
+    "worst": 122
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250510-starlink-15-3": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:13 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+509, last T+521); not used; stage1: 23 samples (T+390 to T+412) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 501,
+    "win": 501,
+    "vf": 1.0,
+    "mxa": 117.0,
+    "mxs": 7934.0,
+    "jumps": 0,
+    "worst": 190
+   },
+   "stage2": {
+    "n": 502,
+    "win": 502,
+    "vf": 0.98,
+    "mxa": 155.0,
+    "mxs": 25213.0,
+    "jumps": 0,
+    "worst": 129
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250513-starlink-15-4": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:19 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+524, last T+542); not used; stage1: 23 samples (T+393 to T+415) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 0.95,
+    "mxa": 119.0,
+    "mxs": 7952.0,
+    "jumps": 0,
+    "worst": 187
+   },
+   "stage2": {
+    "n": 552,
+    "win": 552,
+    "vf": 0.91,
+    "mxa": 157.0,
+    "mxs": 27778.0,
+    "jumps": 0,
+    "worst": 141
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 3, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250513-starlink-6-83": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:21 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+504, last T+532); not used; 1 frames around separation (T+504 to T+504) show an integer speed on both sides (stage 1 or stack, and stage 2), up to 24847 km/h apart; a swap of the tw"
+  ],
+  "m": {
+   "stage1": {
+    "n": 504,
+    "win": 504,
+    "vf": 0.97,
+    "mxa": 114.0,
+    "mxs": 7820.0,
+    "jumps": 0,
+    "worst": 160
+   },
+   "stage2": {
+    "n": 513,
+    "win": 513,
+    "vf": 0.96,
+    "mxa": 153.0,
+    "mxs": 25789.0,
+    "jumps": 0,
+    "worst": 123
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 0, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250514-starlink-6-67": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+511, last T+530); not used; stage1: 23 samples (T+390 to T+412) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 1.0,
+    "mxa": 115.0,
+    "mxs": 7850.0,
+    "jumps": 0,
+    "worst": 180
+   },
+   "stage2": {
+    "n": 535,
+    "win": 535,
+    "vf": 0.95,
+    "mxa": 153.0,
+    "mxs": 27090.0,
+    "jumps": 0,
+    "worst": 130
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250516-starlink-15-5": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+520, last T+539); not used; stage1: 22 samples (T+392 to T+413) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 507,
+    "win": 507,
+    "vf": 1.0,
+    "mxa": 118.0,
+    "mxs": 7957.0,
+    "jumps": 0,
+    "worst": 191
+   },
+   "stage2": {
+    "n": 551,
+    "win": 551,
+    "vf": 0.95,
+    "mxa": 155.0,
+    "mxs": 27777.0,
+    "jumps": 0,
+    "worst": 131
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 3, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250521-starlink-12-15": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+508, last T+527); not used; stage1: 23 samples (T+388 to T+410) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 504,
+    "win": 504,
+    "vf": 1.0,
+    "mxa": 114.0,
+    "mxs": 7868.0,
+    "jumps": 0,
+    "worst": 186
+   },
+   "stage2": {
+    "n": 531,
+    "win": 531,
+    "vf": 0.95,
+    "mxa": 153.0,
+    "mxs": 27107.0,
+    "jumps": 0,
+    "worst": 121
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250523-starlink-11-16": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:20 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+510, last T+529); not used; stage1: 23 samples (T+389 to T+411) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude cha"
+  ],
+  "m": {
+   "stage1": {
+    "n": 504,
+    "win": 504,
+    "vf": 1.0,
+    "mxa": 116.0,
+    "mxs": 7924.0,
+    "jumps": 0,
+    "worst": 185
+   },
+   "stage2": {
+    "n": 548,
+    "win": 548,
+    "vf": 0.93,
+    "mxa": 155.0,
+    "mxs": 27320.0,
+    "jumps": 0,
+    "worst": 135
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 3, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ },
+ "f9-20250524-starlink-12-22": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:stage1: 22 samples (T+388 to T+409) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude change does not fit; a flat run of speed (fitted slope within 0.25 g, flicker of any amplitude up to 50 km/h about it) for 5 s or more that is not fol"
+  ],
+  "m": {
+   "stage1": {
+    "n": 498,
+    "win": 498,
+    "vf": 1.0,
+    "mxa": 114.0,
+    "mxs": 7924.0,
+    "jumps": 0,
+    "worst": 182
+   },
+   "stage2": {
+    "n": 530,
+    "win": 530,
+    "vf": 0.93,
+    "mxa": 152.0,
+    "mxs": 27105.0,
+    "jumps": 0,
+    "worst": 121
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ }
+}

@@ -1,0 +1,54 @@
+ss16 status incomplete flags 0 family N 5
+f9-20260716-sda-tranche-1-transport-layer-e status incomplete flags 0 family N 273
+318 flights, 275 file(s) rewritten
+counts 303 305 261 35
+Traceback (most recent call last):
+  File "/workspace/bh138-work/catalog.py", line 63, in <module>
+    assert len(re.findall(r'<article class="card"',out))==W
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Building batch v=20261229h with 17 flights
+Staged f9-20250104-thuraya-4-ngs (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250106-starlink-6-71 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250114-transporter-12 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250204-starlink-12-3 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250428-starlink-11-9 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250429-starlink-12-10 (falcon, LC-39A, Kennedy)
+Staged f9-20250502-starlink-6-75 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250504-starlink-6-84 (falcon, LC-39A, Kennedy)
+Staged f9-20250507-starlink-6-93 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250510-starlink-15-3 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250513-starlink-15-4 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250513-starlink-6-83 (falcon, LC-39A, Kennedy)
+Staged f9-20250514-starlink-6-67 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250516-starlink-15-5 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250521-starlink-12-15 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250523-starlink-11-16 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250524-starlink-12-22 (falcon, SLC-40, Cape Canaveral)
+Total index.json: 318
+Family baseline complete and original ss16.json restored
+Page ok (F9, has_mq=True): f9-20250104-thuraya-4-ngs
+Page ok (F9, has_mq=True): f9-20250106-starlink-6-71
+Page ok (F9, has_mq=True): f9-20250114-transporter-12
+Page ok (F9, has_mq=True): f9-20250204-starlink-12-3
+Page ok (F9, has_mq=True): f9-20250428-starlink-11-9
+Page ok (F9, has_mq=True): f9-20250429-starlink-12-10
+Page ok (F9, has_mq=True): f9-20250502-starlink-6-75
+Page ok (F9, has_mq=True): f9-20250504-starlink-6-84
+Page ok (F9, has_mq=True): f9-20250507-starlink-6-93
+Page ok (F9, has_mq=True): f9-20250510-starlink-15-3
+Page ok (F9, has_mq=True): f9-20250513-starlink-15-4
+Page ok (F9, has_mq=True): f9-20250513-starlink-6-83
+Page ok (F9, has_mq=True): f9-20250514-starlink-6-67
+Page ok (F9, has_mq=True): f9-20250516-starlink-15-5
+Page ok (F9, has_mq=True): f9-20250521-starlink-12-15
+Page ok (F9, has_mq=True): f9-20250523-starlink-11-16
+Page ok (F9, has_mq=True): f9-20250524-starlink-12-22
+Traceback (most recent call last):
+  File "/workspace/bh138-work/build_bh138.py", line 218, in <module>
+    subprocess.run(['python3', W + 'catalog.py'], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['python3', '/workspace/bh138-work/catalog.py']' returned non-zero exit status 1.
