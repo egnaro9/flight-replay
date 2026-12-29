@@ -1,0 +1,434 @@
+{
+ "rl-20250626-get-the-hawk-outta-here": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.3,
+   "alt_read_pct": 94.47
+  },
+  "meco_t": 147,
+  "m": {
+   "stage1": {
+    "n": 148,
+    "win": 148,
+    "vf": 1.0,
+    "mxa": 64.9,
+    "mxs": 7526.0,
+    "jumps": 0,
+    "worst": 118
+   },
+   "stage2": {
+    "n": 413,
+    "win": 413,
+    "vf": 1.0,
+    "mxa": 205.5,
+    "mxs": 28606.0,
+    "jumps": 0,
+    "worst": 158
+   }
+  },
+  "worst_speed_increase_per_s": 158,
+  "end_t": 560,
+  "seco_t": 545,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250628-symphony-in-the-stars": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.2,
+   "alt_read_pct": 94.38
+  },
+  "meco_t": 150,
+  "m": {
+   "stage1": {
+    "n": 151,
+    "win": 151,
+    "vf": 1.0,
+    "mxa": 68.1,
+    "mxs": 7672.0,
+    "jumps": 0,
+    "worst": 112
+   },
+   "stage2": {
+    "n": 401,
+    "win": 401,
+    "vf": 1.0,
+    "mxa": 204.3,
+    "mxs": 28695.0,
+    "jumps": 0,
+    "worst": 166
+   }
+  },
+  "worst_speed_increase_per_s": 166,
+  "end_t": 551,
+  "seco_t": 536,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20251105-the-nation-god-navigates": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.4,
+   "alt_read_pct": 94.4
+  },
+  "meco_t": 147,
+  "m": {
+   "stage1": {
+    "n": 148,
+    "win": 148,
+    "vf": 0.79,
+    "mxa": 69.8,
+    "mxs": 7501.0,
+    "jumps": 0,
+    "worst": 109
+   },
+   "stage2": {
+    "n": 406,
+    "win": 406,
+    "vf": 1.0,
+    "mxa": 266.7,
+    "mxs": 26910.0,
+    "jumps": 0,
+    "worst": 137
+   }
+  },
+  "worst_speed_increase_per_s": 137,
+  "end_t": 553,
+  "seco_t": 538,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20251120-follow-my-speed": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.46,
+   "alt_read_pct": 94.46
+  },
+  "meco_t": 154,
+  "m": {
+   "stage1": {
+    "n": 155,
+    "win": 155,
+    "vf": 0.8,
+    "mxa": 68.7,
+    "mxs": 7469.0,
+    "jumps": 0,
+    "worst": 111
+   },
+   "stage2": {
+    "n": 405,
+    "win": 405,
+    "vf": 1.0,
+    "mxa": 191.7,
+    "mxs": 27087.0,
+    "jumps": 0,
+    "worst": 144
+   }
+  },
+  "worst_speed_increase_per_s": 144,
+  "end_t": 559,
+  "seco_t": 539,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20251214-raise-and-shine": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.24,
+   "alt_read_pct": 94.42
+  },
+  "meco_t": 148,
+  "m": {
+   "stage1": {
+    "n": 149,
+    "win": 149,
+    "vf": 0.79,
+    "mxa": 65.2,
+    "mxs": 7488.0,
+    "jumps": 0,
+    "worst": 112
+   },
+   "stage2": {
+    "n": 407,
+    "win": 407,
+    "vf": 1.0,
+    "mxa": 207.5,
+    "mxs": 28632.0,
+    "jumps": 0,
+    "worst": 156
+   }
+  },
+  "worst_speed_increase_per_s": 156,
+  "end_t": 555,
+  "seco_t": 540,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20251218-don-t-be-such-a-square": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.57,
+   "alt_read_pct": 94.57
+  },
+  "meco_t": 158,
+  "m": {
+   "stage1": {
+    "n": 159,
+    "win": 159,
+    "vf": 1.0,
+    "mxa": 67.7,
+    "mxs": 7017.0,
+    "jumps": 0,
+    "worst": 121
+   },
+   "stage2": {
+    "n": 412,
+    "win": 412,
+    "vf": 1.0,
+    "mxa": 301.1,
+    "mxs": 26862.0,
+    "jumps": 0,
+    "worst": 150
+   }
+  },
+  "worst_speed_increase_per_s": 156,
+  "end_t": 570,
+  "seco_t": 555,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260122-the-cosmos-will-see-you-now": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.17,
+   "alt_read_pct": 94.35
+  },
+  "meco_t": 142,
+  "m": {
+   "stage1": {
+    "n": 143,
+    "win": 143,
+    "vf": 1.0,
+    "mxa": 67.6,
+    "mxs": 7693.0,
+    "jumps": 0,
+    "worst": 131
+   },
+   "stage2": {
+    "n": 406,
+    "win": 406,
+    "vf": 1.0,
+    "mxa": 293.9,
+    "mxs": 28528.0,
+    "jumps": 0,
+    "worst": 161
+   }
+  },
+  "worst_speed_increase_per_s": 161,
+  "end_t": 548,
+  "seco_t": 533,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260130-bridging-the-swarm": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.27,
+   "alt_read_pct": 94.44
+  },
+  "meco_t": 153,
+  "m": {
+   "stage1": {
+    "n": 154,
+    "win": 154,
+    "vf": 1.0,
+    "mxa": 68.8,
+    "mxs": 7547.0,
+    "jumps": 0,
+    "worst": 110
+   },
+   "stage2": {
+    "n": 404,
+    "win": 404,
+    "vf": 1.0,
+    "mxa": 203.4,
+    "mxs": 28628.0,
+    "jumps": 0,
+    "worst": 156
+   }
+  },
+  "worst_speed_increase_per_s": 156,
+  "end_t": 557,
+  "seco_t": 542,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260305-insight-at-speed-is-a-friend-indeed": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.43,
+   "alt_read_pct": 94.43
+  },
+  "meco_t": 158,
+  "m": {
+   "stage1": {
+    "n": 159,
+    "win": 159,
+    "vf": 0.81,
+    "mxa": 70.4,
+    "mxs": 7304.0,
+    "jumps": 0,
+    "worst": 109
+   },
+   "stage2": {
+    "n": 398,
+    "win": 398,
+    "vf": 1.0,
+    "mxa": 193.1,
+    "mxs": 27085.0,
+    "jumps": 0,
+    "worst": 137
+   }
+  },
+  "worst_speed_increase_per_s": 137,
+  "end_t": 556,
+  "seco_t": 544,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260423-kakushin-rising": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.02,
+   "alt_read_pct": 94.38
+  },
+  "meco_t": 150,
+  "m": {
+   "stage1": {
+    "n": 151,
+    "win": 151,
+    "vf": 1.0,
+    "mxa": 69.0,
+    "mxs": 7758.0,
+    "jumps": 0,
+    "worst": 111
+   },
+   "stage2": {
+    "n": 401,
+    "win": 401,
+    "vf": 1.0,
+    "mxa": 208.3,
+    "mxs": 28609.0,
+    "jumps": 0,
+    "worst": 156
+   }
+  },
+  "worst_speed_increase_per_s": 156,
+  "end_t": 551,
+  "seco_t": 536,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260522-viva-la-strix": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.36,
+   "alt_read_pct": 94.36
+  },
+  "meco_t": 152,
+  "m": {
+   "stage1": {
+    "n": 153,
+    "win": 153,
+    "vf": 0.8,
+    "mxa": 64.1,
+    "mxs": 7358.0,
+    "jumps": 0,
+    "worst": 107
+   },
+   "stage2": {
+    "n": 397,
+    "win": 397,
+    "vf": 1.0,
+    "mxa": 196.7,
+    "mxs": 27242.0,
+    "jumps": 0,
+    "worst": 141
+   }
+  },
+  "worst_speed_increase_per_s": 141,
+  "end_t": 549,
+  "seco_t": 541,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20261023-we-re-not-hawking-around": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.3,
+   "alt_read_pct": 94.3
+  },
+  "meco_t": 147,
+  "m": {
+   "stage1": {
+    "n": 148,
+    "win": 148,
+    "vf": 0.79,
+    "mxa": 64.3,
+    "mxs": 7611.0,
+    "jumps": 0,
+    "worst": 130
+   },
+   "stage2": {
+    "n": 396,
+    "win": 396,
+    "vf": 1.0,
+    "mxa": 206.9,
+    "mxs": 28588.0,
+    "jumps": 0,
+    "worst": 164
+   }
+  },
+  "worst_speed_increase_per_s": 164,
+  "end_t": 543,
+  "seco_t": 533,
+  "verdict": "pass",
+  "status": "clean"
+ }
+}
