@@ -1,0 +1,407 @@
+{
+ "rl-20250208-iot-4-you-and-me": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.6,
+   "alt_read_pct": 94.42
+  },
+  "meco_t": 142,
+  "m": {
+   "stage1": {
+    "n": 143,
+    "win": 143,
+    "vf": 1.0,
+    "mxa": 63.8,
+    "mxs": 7702.0,
+    "jumps": 0,
+    "worst": 115
+   },
+   "stage2": {
+    "n": 413,
+    "win": 413,
+    "vf": 1.0,
+    "mxa": 207.1,
+    "mxs": 28738.0,
+    "jumps": 0,
+    "worst": 189
+   }
+  },
+  "worst_speed_increase_per_s": 189,
+  "end_t": 555,
+  "seco_t": 536,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260522-viva-la-strix": {
+  "fail": [],
+  "hold": [
+   "implausible speed jump [[31, 32, 41.0, 504.0, 463]]"
+  ],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.36,
+   "alt_read_pct": 94.36
+  },
+  "meco_t": 152,
+  "m": {
+   "stage1": {
+    "n": 153,
+    "win": 153,
+    "vf": 1.0,
+    "mxa": 64.1,
+    "mxs": 7358.0,
+    "jumps": 0,
+    "worst": 463
+   },
+   "stage2": {
+    "n": 397,
+    "win": 397,
+    "vf": 1.0,
+    "mxa": 196.7,
+    "mxs": 27242.0,
+    "jumps": 0,
+    "worst": 141
+   }
+  },
+  "worst_speed_increase_per_s": 463,
+  "end_t": 549,
+  "seco_t": 541,
+  "verdict": "hold",
+  "status": "clean"
+ },
+ "rl-20260619-victus-haze-puma": {
+  "fail": [
+   "stage2 maxspeed 15576.0"
+  ],
+  "hold": [
+   "truncated track: no SECO event, track ends at T+389",
+   "truncated track: ends at T+389, before T+500"
+  ],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 92.05,
+   "alt_read_pct": 92.05
+  },
+  "meco_t": 142,
+  "m": {
+   "stage1": {
+    "n": 143,
+    "win": 143,
+    "vf": 1.0,
+    "mxa": 63.9,
+    "mxs": 7658.0,
+    "jumps": 0,
+    "worst": 131
+   },
+   "stage2": {
+    "n": 247,
+    "win": 247,
+    "vf": 1.0,
+    "mxa": 206.0,
+    "mxs": 15576.0,
+    "jumps": 0,
+    "worst": 134
+   }
+  },
+  "worst_speed_increase_per_s": 134,
+  "end_t": 389,
+  "seco_t": null,
+  "verdict": "hold",
+  "status": "clean"
+ },
+ "rl-20260626-ten-owl-of-ten": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.4,
+   "alt_read_pct": 94.4
+  },
+  "meco_t": 147,
+  "m": {
+   "stage1": {
+    "n": 148,
+    "win": 148,
+    "vf": 1.0,
+    "mxa": 64.4,
+    "mxs": 7320.0,
+    "jumps": 0,
+    "worst": 121
+   },
+   "stage2": {
+    "n": 406,
+    "win": 406,
+    "vf": 1.0,
+    "mxa": 260.1,
+    "mxs": 26930.0,
+    "jumps": 0,
+    "worst": 141
+   }
+  },
+  "worst_speed_increase_per_s": 141,
+  "end_t": 553,
+  "seco_t": 539,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260806-the-grain-goddess-provides": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.47,
+   "alt_read_pct": 94.47
+  },
+  "meco_t": 147,
+  "m": {
+   "stage1": {
+    "n": 148,
+    "win": 148,
+    "vf": 1.0,
+    "mxa": 69.1,
+    "mxs": 7508.0,
+    "jumps": 0,
+    "worst": 108
+   },
+   "stage2": {
+    "n": 413,
+    "win": 413,
+    "vf": 1.0,
+    "mxa": 266.8,
+    "mxs": 26909.0,
+    "jumps": 0,
+    "worst": 143
+   }
+  },
+  "worst_speed_increase_per_s": 143,
+  "end_t": 560,
+  "seco_t": 539,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260820-the-lightning-god-defends": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.36,
+   "alt_read_pct": 94.36
+  },
+  "meco_t": 143,
+  "m": {
+   "stage1": {
+    "n": 144,
+    "win": 144,
+    "vf": 1.0,
+    "mxa": 63.6,
+    "mxs": 7614.0,
+    "jumps": 0,
+    "worst": 127
+   },
+   "stage2": {
+    "n": 406,
+    "win": 406,
+    "vf": 1.0,
+    "mxa": 266.6,
+    "mxs": 26910.0,
+    "jumps": 0,
+    "worst": 140
+   }
+  },
+  "worst_speed_increase_per_s": 140,
+  "end_t": 549,
+  "seco_t": 532,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260902-owl-around-the-world": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.38,
+   "alt_read_pct": 94.38
+  },
+  "meco_t": 150,
+  "m": {
+   "stage1": {
+    "n": 151,
+    "win": 151,
+    "vf": 1.0,
+    "mxa": 63.1,
+    "mxs": 7303.0,
+    "jumps": 0,
+    "worst": 144
+   },
+   "stage2": {
+    "n": 401,
+    "win": 401,
+    "vf": 1.0,
+    "mxa": 221.0,
+    "mxs": 27012.0,
+    "jumps": 0,
+    "worst": 141
+   }
+  },
+  "worst_speed_increase_per_s": 144,
+  "end_t": 551,
+  "seco_t": 540,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260919-owl-by-the-dozen": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.62,
+   "alt_read_pct": 94.62
+  },
+  "meco_t": 153,
+  "m": {
+   "stage1": {
+    "n": 154,
+    "win": 154,
+    "vf": 1.0,
+    "mxa": 63.7,
+    "mxs": 7328.0,
+    "jumps": 0,
+    "worst": 113
+   },
+   "stage2": {
+    "n": 404,
+    "win": 404,
+    "vf": 1.0,
+    "mxa": 194.2,
+    "mxs": 27098.0,
+    "jumps": 0,
+    "worst": 136
+   }
+  },
+  "worst_speed_increase_per_s": 136,
+  "end_t": 557,
+  "seco_t": 542,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260926-owlright-owlright-owlright": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.47,
+   "alt_read_pct": 94.47
+  },
+  "meco_t": 150,
+  "m": {
+   "stage1": {
+    "n": 151,
+    "win": 151,
+    "vf": 1.0,
+    "mxa": 63.6,
+    "mxs": 7349.0,
+    "jumps": 0,
+    "worst": 113
+   },
+   "stage2": {
+    "n": 410,
+    "win": 410,
+    "vf": 1.0,
+    "mxa": 193.2,
+    "mxs": 27112.0,
+    "jumps": 0,
+    "worst": 140
+   }
+  },
+  "worst_speed_increase_per_s": 140,
+  "end_t": 560,
+  "seco_t": 543,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20261023-we-re-not-hawking-around": {
+  "fail": [],
+  "hold": [
+   "implausible speed jump [[31, 32, 49.0, 517.0, 468]]"
+  ],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.3,
+   "alt_read_pct": 94.3
+  },
+  "meco_t": 147,
+  "m": {
+   "stage1": {
+    "n": 148,
+    "win": 148,
+    "vf": 1.0,
+    "mxa": 64.3,
+    "mxs": 7611.0,
+    "jumps": 0,
+    "worst": 468
+   },
+   "stage2": {
+    "n": 396,
+    "win": 396,
+    "vf": 1.0,
+    "mxa": 206.9,
+    "mxs": 28588.0,
+    "jumps": 0,
+    "worst": 164
+   }
+  },
+  "worst_speed_increase_per_s": 468,
+  "end_t": 543,
+  "seco_t": 533,
+  "verdict": "hold",
+  "status": "clean"
+ },
+ "rl-20261102-the-sea-god-surveys": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.33,
+   "alt_read_pct": 94.33
+  },
+  "meco_t": 142,
+  "m": {
+   "stage1": {
+    "n": 143,
+    "win": 143,
+    "vf": 1.0,
+    "mxa": 65.2,
+    "mxs": 7527.0,
+    "jumps": 0,
+    "worst": 133
+   },
+   "stage2": {
+    "n": 404,
+    "win": 404,
+    "vf": 1.0,
+    "mxa": 265.1,
+    "mxs": 26922.0,
+    "jumps": 0,
+    "worst": 176
+   }
+  },
+  "worst_speed_increase_per_s": 176,
+  "end_t": 546,
+  "seco_t": 535,
+  "verdict": "pass",
+  "status": "clean"
+ }
+}

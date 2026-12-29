@@ -1,0 +1,34 @@
+{
+ "f9-20250121-starlink-13-1": {
+  "status": "clean",
+  "fail": [],
+  "note": [
+   "warnings:18 frames with readings given to no stage (stage identity uncertain or physically implausible for every stage; first T+67, last T+527); not used; stage1: 23 samples (T+391 to T+413) are implausibly still (speed within 2 km/h for 5 s or more that the data after it do not continue or the altitude chan"
+  ],
+  "m": {
+   "stage1": {
+    "n": 508,
+    "win": 508,
+    "vf": 1.0,
+    "mxa": 116.0,
+    "mxs": 7880.0,
+    "jumps": 0,
+    "worst": 171
+   },
+   "stage2": {
+    "n": 511,
+    "win": 511,
+    "vf": 0.97,
+    "mxa": 155.0,
+    "mxs": 25890.0,
+    "jumps": 0,
+    "worst": 130
+   }
+  },
+  "ev": [
+   "None"
+  ],
+  "overlay": "{\"source\": \"telemetry.json vehicles\", \"status\": \"assessed\", \"summary\": {\"by_kind\": {\"frozen_or_glitch_span\": 1, \"implied_accel\": 0, \"overlay_g_mismatch\": 0, \"sp",
+  "orbit_truth": "{\"apogee_range_km\": null, \"derived\": {\"apogee_km\": null, \"perigee_km\": null, \"source\": \"derived: overlay speed as Earth-relative, co-rotatio"
+ }
+}
