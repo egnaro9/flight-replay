@@ -1,0 +1,25 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Uploading... (1088/1171)
+Uploading... (1116/1171)
+Uploading... (1143/1171)
+Uploading... (1171/1171)
+✨ Success! Uploaded 83 files (1088 already uploaded) (1.65 sec)
+
+✨ Uploading _headers
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA permission error occurred while accessing the file system.[0m
+
+  
+  Affected path: /node_modules/.cache/wrangler
+  
+  This is typically caused by:
+    - Insufficient file or directory permissions
+    - Files or directories being locked by another process
+    - Antivirus or security software blocking access
+  
+  Please check the file permissions and try again.
+
+
+🪵  Logs were written to "/home/box/.config/.wrangler/logs/wrangler-2026-12-29_13-18-22_375.log"

@@ -1,0 +1,158 @@
+{
+ "rl-20250318-high-five T+60": {
+  "frame_speed": 1309,
+  "frame_alt": 8.7,
+  "tel_speed": 1323.0,
+  "tel_alt": 8.9,
+  "best_t": 59,
+  "best_speed": 1292.0,
+  "best_alt": 8.6,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250318-high-five T+146": {
+  "frame_speed": 8093,
+  "frame_alt": 67.9,
+  "tel_speed": 8083.0,
+  "tel_alt": 68.6,
+  "best_t": 145,
+  "best_speed": 8109.0,
+  "best_alt": 67.4,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250318-high-five T+300": {
+  "frame_speed": 11686,
+  "frame_alt": 181.8,
+  "tel_speed": 11706.0,
+  "tel_alt": 182.1,
+  "best_t": 299,
+  "best_speed": 11666.0,
+  "best_alt": 181.6,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250318-high-five T+500": {
+  "frame_speed": 24085,
+  "frame_alt": 204.7,
+  "tel_speed": 24133.0,
+  "tel_alt": 204.7,
+  "best_t": 500,
+  "best_speed": 24133.0,
+  "best_alt": 204.7,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250517-the-sea-god-sees T+60": {
+  "frame_speed": 1284,
+  "frame_alt": 8.7,
+  "tel_speed": 1300.0,
+  "tel_alt": 8.8,
+  "best_t": 60,
+  "best_speed": 1300.0,
+  "best_alt": 8.8,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250517-the-sea-god-sees T+146": {
+  "frame_speed": 7828,
+  "frame_alt": 68.8,
+  "tel_speed": 7873.0,
+  "tel_alt": 69.4,
+  "best_t": 146,
+  "best_speed": 7873.0,
+  "best_alt": 69.4,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250517-the-sea-god-sees T+300": {
+  "frame_speed": 10979,
+  "frame_alt": 196.9,
+  "tel_speed": 10996.0,
+  "tel_alt": 197.2,
+  "best_t": 299,
+  "best_speed": 10963.0,
+  "best_alt": 196.6,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250517-the-sea-god-sees T+500": {
+  "frame_speed": 22609,
+  "frame_alt": 263.6,
+  "tel_speed": 22660.0,
+  "tel_alt": 263.7,
+  "best_t": 499,
+  "best_speed": 22562.0,
+  "best_alt": 263.6,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250611-the-mountain-god-guards T+60": {
+  "frame_speed": 1309,
+  "frame_alt": 8.7,
+  "tel_speed": 1315.0,
+  "tel_alt": 8.9,
+  "best_t": 60,
+  "best_speed": 1315.0,
+  "best_alt": 8.9,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250611-the-mountain-god-guards T+146": {
+  "frame_speed": 7944,
+  "frame_alt": 68.9,
+  "tel_speed": 7944.0,
+  "tel_alt": 69.3,
+  "best_t": 146,
+  "best_speed": 7944.0,
+  "best_alt": 69.3,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250611-the-mountain-god-guards T+300": {
+  "frame_speed": 11082,
+  "frame_alt": 196.3,
+  "tel_speed": 11099.0,
+  "tel_alt": 196.6,
+  "best_t": 300,
+  "best_speed": 11099.0,
+  "best_alt": 196.6,
+  "status": [
+   "read",
+   "read"
+  ]
+ },
+ "rl-20250611-the-mountain-god-guards T+500": {
+  "frame_speed": 22768,
+  "frame_alt": 259.8,
+  "tel_speed": 22817.0,
+  "tel_alt": 259.9,
+  "best_t": 499,
+  "best_speed": 22719.0,
+  "best_alt": 259.8,
+  "status": [
+   "read",
+   "read"
+  ]
+ }
+}
