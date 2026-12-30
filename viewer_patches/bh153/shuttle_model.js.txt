@@ -1,0 +1,253 @@
+
+// SHUTTLE MODEL BEGIN (apply_shuttle_model.py). Procedural Space Shuttle stack for the shuttle family only.
+// Real proportions in metres: stack 56.14, ET 46.9 x 8.4, SRB 45.5 x 3.7, orbiter 37.2 long, 23.8 wingspan.
+const SHUTTLE_M = 0.0020 / 70; // world units per metre, same metre scale as the Falcon 9 model (70 m = 0.0020)
+function shuttleOgivePoints(R, L, n) {
+  // Tangent ogive profile from base radius R to tip over length L
+  const rho = (R * R + L * L) / (2 * R);
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const y = L * i / n;
+    // The ogive formula measures from the tip, so mirror y: radius R at y = 0, tip at y = L.
+    const r = Math.sqrt(Math.max(0, rho * rho - y * y)) + R - rho;
+    pts.push(new THREE.Vector2(Math.max(0.0005 * R, r), y));
+  }
+  return pts;
+}
+function shuttlePlumeRig(plumes) {
+  return {
+    group: plumes[0] ? plumes[0].group : new THREE.Group(),
+    update(thrust, altKm, wall, engines, shape) {
+      for (const p of plumes) p.update(thrust, altKm, wall, engines, shape);
+    },
+  };
+}
+function buildShuttleSrbs(dim) {
+  const g = new THREE.Group();
+  const U = SHUTTLE_M;
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe9edf1, metalness: 0.06, roughness: 0.48 });
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0x2a2f38, metalness: 0.25, roughness: 0.55 });
+  const skirtMat = new THREE.MeshStandardMaterial({ color: 0xd9dee4, metalness: 0.08, roughness: 0.5 });
+  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x3a3f47, metalness: 0.8, roughness: 0.3 });
+  const throatMat = new THREE.MeshStandardMaterial({ color: 0x1a1410, emissive: new THREE.Color(0x000000), roughness: 0.5 });
+  const srbR = 1.85 * U;
+  const srbLen = 45.5 * U;
+  const srbX = (4.2 + 1.85 + 0.25) * U;
+  const nozLen = 2.6 * U;
+  const body0 = nozLen;               // aft skirt base
+  const noseLen = 6.2 * U;
+  const bodyLen = srbLen - nozLen - noseLen;
+  const srbs = [];
+  const plumes = [];
+  for (const side of [-1, 1]) {
+    const sg = new THREE.Group();
+    sg.name = side < 0 ? 'shuttleSrbLeft' : 'shuttleSrbRight';
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(srbR, srbR, bodyLen, 28), whiteMat);
+    body.position.y = body0 + bodyLen * 0.5;
+    sg.add(body);
+    for (const f of [0.2, 0.4, 0.6, 0.8]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(srbR * 1.025, srbR * 1.025, 0.55 * U, 28), bandMat);
+      band.position.y = body0 + bodyLen * f;
+      sg.add(band);
+    }
+    const fwd = new THREE.Mesh(new THREE.CylinderGeometry(srbR * 0.98, srbR, 1.6 * U, 28), whiteMat);
+    fwd.position.y = body0 + bodyLen - 0.8 * U;
+    sg.add(fwd);
+    const nose = new THREE.Mesh(new THREE.LatheGeometry(shuttleOgivePoints(srbR * 0.98, noseLen, 18), 28), whiteMat);
+    nose.position.y = body0 + bodyLen;
+    sg.add(nose);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(srbR * 0.2, 1.0 * U, 16), bandMat);
+    tip.position.y = body0 + bodyLen + noseLen + 0.3 * U;
+    sg.add(tip);
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(srbR * 1.12, srbR * 1.2, 2.2 * U, 28), skirtMat);
+    skirt.position.y = body0 + 1.1 * U;
+    sg.add(skirt);
+    const noz = new THREE.Mesh(new THREE.CylinderGeometry(srbR * 0.42, srbR * 0.78, nozLen, 20, 1, true), nozzleMat);
+    noz.position.y = nozLen * 0.5;
+    sg.add(noz);
+    const plume = makePlume(srbR * 0.95, 30 * U, 0xfff4d6, 0xffa23a, false, throatMat);
+    plume.group.position.y = 0.1 * U;
+    sg.add(plume.group);
+    sg.position.set(side * srbX, 0, 0);
+    enableShadows(sg, true, true);
+    g.add(sg);
+    srbs.push({ side, group: sg, baseX: side * srbX });
+    plumes.push(plume);
+  }
+  const setSep = (dt) => {
+    for (const s of srbs) {
+      if (dt < 0) {
+        s.group.visible = true;
+        s.group.position.set(s.baseX, 0, 0);
+        s.group.rotation.set(0, 0, 0);
+      } else if (dt < 30) {
+        s.group.visible = true;
+        const spread = Math.min(40, 1.1 * dt + 0.10 * dt * dt) * U;
+        const drop = Math.min(90, 0.9 * dt + 0.16 * dt * dt) * U;
+        s.group.position.set(s.baseX + s.side * spread, -drop, 0);
+        s.group.rotation.set(0, 0, s.side * Math.min(0.9, 0.035 * dt));
+      } else {
+        s.group.visible = false;
+      }
+    }
+  };
+  const yawS = new THREE.Group();
+  while (g.children.length) yawS.add(g.children[0]);
+  yawS.rotation.y = -Math.PI / 2;
+  g.add(yawS);
+  return { group: g, plume: shuttlePlumeRig(plumes), srbs, setSep, height: 45.5 * U, isMethalox: false, shuttle: true };
+}
+function buildShuttleOrbiterEt(dim) {
+  const g = new THREE.Group();
+  const U = SHUTTLE_M;
+  const stackH = 56.14 * U;
+  const etLen = 46.9 * U, etR = 4.2 * U;
+  const etBase = stackH - etLen;
+  const orangeMat = new THREE.MeshStandardMaterial({ color: 0xc8642a, metalness: 0.03, roughness: 0.82 });
+  const orangeDarkMat = new THREE.MeshStandardMaterial({ color: 0xa84e1e, metalness: 0.04, roughness: 0.84 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xeceff2, metalness: 0.05, roughness: 0.46 });
+  const whiteWingMat = new THREE.MeshStandardMaterial({ color: 0xe3e7eb, metalness: 0.05, roughness: 0.5, side: THREE.DoubleSide });
+  const blackMat = new THREE.MeshStandardMaterial({ color: 0x141518, metalness: 0.1, roughness: 0.7, side: THREE.DoubleSide });
+  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x4a4f58, metalness: 0.82, roughness: 0.28, side: THREE.DoubleSide });
+  const throatMat = new THREE.MeshStandardMaterial({ color: 0x15100c, emissive: new THREE.Color(0x000000), roughness: 0.5 });
+  const greyMat = new THREE.MeshStandardMaterial({ color: 0x9aa1a9, metalness: 0.2, roughness: 0.5 });
+
+  // External tank: aft dome, barrel, ogive nose up to the top of the stack
+  const etNoseLen = 9.6 * U;
+  const barrelLen = etLen - etNoseLen - 1.6 * U;
+  const aftDome = new THREE.Mesh(new THREE.SphereGeometry(etR, 32, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), orangeMat);
+  aftDome.scale.y = 0.38;
+  aftDome.position.y = etBase + 1.6 * U;
+  g.add(aftDome);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(etR, etR, barrelLen, 40), orangeMat);
+  barrel.position.y = etBase + 1.6 * U + barrelLen * 0.5;
+  g.add(barrel);
+  const intertank = new THREE.Mesh(new THREE.CylinderGeometry(etR * 1.006, etR * 1.006, 6.9 * U, 40), orangeDarkMat);
+  intertank.position.y = etBase + 1.6 * U + barrelLen - 3.45 * U;
+  g.add(intertank);
+  const etNose = new THREE.Mesh(new THREE.LatheGeometry(shuttleOgivePoints(etR, etNoseLen, 22), 40), orangeMat);
+  etNose.position.y = etBase + 1.6 * U + barrelLen;
+  g.add(etNose);
+  const etTip = new THREE.Mesh(new THREE.SphereGeometry(0.35 * U, 12, 8), greyMat);
+  etTip.position.y = stackH - 0.2 * U;
+  g.add(etTip);
+
+  // Orbiter, belly toward the tank (-Z side of the orbiter faces +Z, toward the tank)
+  const orb = new THREE.Group();
+  orb.name = 'shuttleOrbiter';
+  const orbLen = 37.2 * U;
+  const tailY = etBase + 0.4 * U;
+  const noseY = tailY + orbLen;
+  const fW = 2.75 * U;   // fuselage half width
+  const fH = 3.1 * U;    // fuselage half height
+  const zb = 1.55 * U;   // belly plane (local -Z)
+  const zc = -(etR + 0.55 * U + fH); // orbiter axis offset from tank axis
+  orb.position.set(0, 0, zc);
+
+  const fuseLen = 29.5 * U;
+  const fuse = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, fuseLen, 28), whiteMat);
+  fuse.scale.set(fW, 1, fH);
+  fuse.position.set(0, tailY + 2.2 * U + fuseLen * 0.5, 0);
+  orb.add(fuse);
+  // black belly underside
+  const belly = new THREE.Mesh(new THREE.CylinderGeometry(1.012, 1.012, fuseLen * 0.98, 28, 1, true, -1.25, 2.5), blackMat);
+  belly.scale.set(fW, 1, fH);
+  belly.position.copy(fuse.position);
+  orb.add(belly);
+  // nose: white top, black nose cap
+  const noseLen = orbLen - 2.2 * U - fuseLen;
+  const nosePts = shuttleOgivePoints(1, noseLen, 16);
+  const nose = new THREE.Mesh(new THREE.LatheGeometry(nosePts, 28), whiteMat);
+  nose.scale.set(fW, 1, fH);
+  nose.position.set(0, tailY + 2.2 * U + fuseLen, 0);
+  orb.add(nose);
+  const noseCapPts = shuttleOgivePoints(1, noseLen, 16).map((p) => new THREE.Vector2(p.x * 1.015, p.y));
+  const noseCap = new THREE.Mesh(new THREE.LatheGeometry(noseCapPts, 28, -1.35, 2.7), blackMat);
+  noseCap.scale.set(fW, 1, fH);
+  noseCap.position.copy(nose.position);
+  orb.add(noseCap);
+  const noseBlackTop = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), blackMat);
+  noseBlackTop.scale.set(fW * 0.62, noseLen * 0.42, fH * 0.55);
+  noseBlackTop.position.set(0, noseY - noseLen * 0.30, -fH * 0.55);
+  orb.add(noseBlackTop);
+  // aft fuselage / OMS pods block
+  const aftBlock = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.92, 2.4 * U, 24), whiteMat);
+  aftBlock.scale.set(fW * 1.02, 1, fH * 0.98);
+  aftBlock.position.set(0, tailY + 1.1 * U, 0);
+  orb.add(aftBlock);
+
+  // Delta wings. Planform: span along X, chord along the body (Y), thin along Z (belly normal).
+  // Built in local coordinates around the wing root so placement is explicit.
+  const halfSpan = 23.8 * U * 0.5;
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(fW * 0.6, 19.3 * U);
+  wingShape.lineTo(halfSpan, 3.2 * U);
+  wingShape.lineTo(halfSpan, 0.4 * U);
+  wingShape.lineTo(fW * 0.6, 0.0);
+  wingShape.closePath();
+  const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.5 * U, bevelEnabled: false });
+  wingGeo.translate(0, 0, -0.25 * U);
+  const wingZ = -zb + 0.7 * U;
+  for (const side of [-1, 1]) {
+    const wing = new THREE.Mesh(wingGeo, whiteWingMat);
+    if (side < 0) wing.scale.x = -1;
+    wing.position.set(0, tailY + 0.2 * U, wingZ);
+    orb.add(wing);
+    const under = new THREE.Mesh(wingGeo, blackMat);
+    if (side < 0) under.scale.x = -1;
+    under.scale.z = 0.3;
+    under.position.set(0, tailY + 0.2 * U, wingZ + 0.22 * U);
+    orb.add(under);
+  }
+  // Elevon trailing edge dark strip is skipped; wing underside carries the black.
+  // Body flap under the main engines
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(fW * 1.5, 2.2 * U, 0.3 * U), blackMat);
+  flap.position.set(0, tailY + 0.6 * U, zb - 0.1 * U);
+  orb.add(flap);
+
+  // Vertical tail on the top (+Z, away from the tank), swept
+  const tailShape = new THREE.Shape();
+  tailShape.moveTo(tailY + 8.6 * U, fH * 0.75);
+  tailShape.lineTo(tailY + 1.6 * U, fH + 8.0 * U);
+  tailShape.lineTo(tailY + 0.2 * U, fH + 8.0 * U);
+  tailShape.lineTo(tailY + 0.2 * U, fH * 0.75);
+  tailShape.closePath();
+  const tailGeo = new THREE.ExtrudeGeometry(tailShape, { depth: 0.5 * U, bevelEnabled: false });
+  // shape x = along body (world y), shape y = up (world z); extrude along shape z -> world x
+  tailGeo.rotateY(Math.PI / 2);
+  tailGeo.rotateX(Math.PI / 2);
+  tailGeo.translate(0.25 * U, 0, 0);
+  const tail = new THREE.Mesh(tailGeo, whiteWingMat);
+  tail.scale.z = -1;
+  orb.add(tail);
+
+  // Three SSMEs in a triangle at the tail, bells pointing aft (-Y)
+  const ssmeLen = 3.1 * U;
+  const ssmePos = [[0, 1.35], [-1.25, -0.75], [1.25, -0.75]];
+  const ssmePlumes = [];
+  for (const [ex, ez] of ssmePos) {
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * U, 1.2 * U, ssmeLen, 20, 1, true), nozzleMat);
+    bell.position.set(ex * U, tailY - ssmeLen * 0.5 + 0.2 * U, ez * U);
+    orb.add(bell);
+    const p = makePlume(1.15 * U, 20 * U, 0xdff1ff, 0x7cc4ff, true, throatMat);
+    p.group.position.set(ex * U, tailY - ssmeLen + 0.2 * U, ez * U);
+    orb.add(p.group);
+    ssmePlumes.push(p);
+  }
+  // OMS pods either side of the tail top
+  for (const side of [-1, 1]) {
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), whiteMat);
+    pod.scale.set(1.25 * U, 3.6 * U, 1.35 * U);
+    pod.position.set(side * 2.35 * U, tailY + 3.2 * U, fH * 0.72);
+    orb.add(pod);
+  }
+  enableShadows(orb, true, true);
+  g.add(orb);
+  enableShadows(g, true, true);
+  const yawO = new THREE.Group();
+  while (g.children.length) yawO.add(g.children[0]);
+  yawO.rotation.y = -Math.PI / 2;
+  g.add(yawO);
+  return { group: g, plume: shuttlePlumeRig(ssmePlumes), height: stackH, isMethalox: true, shuttle: true, orbiter: orb };
+}
+// SHUTTLE MODEL END
