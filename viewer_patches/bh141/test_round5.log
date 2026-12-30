@@ -1,0 +1,33 @@
+PASS: IndexNow file present
+PASS: createHotStageMaterial preserved
+PASS: analysis-exit preserved
+PASS: proof-webcast-audio preserved
+PASS: wallops preserved
+PASS: ss16.json not bloated (118662 bytes)
+PASS: CSV video_t_s last column preserved (bad=0)
+PASS: V-02: No Electron flight has inconsistent filled altitude at T+10 (bad=0)
+PASS: V-04: Zero non-read speed samples carry proper_g (found=0)
+PASS: V-04: Zero ascent samples carry proper_g > 6g (found=0 [])
+PASS: V-13: Zero report pages falsely say ends during climb (bad=0 [])
+PASS: V-13: ss12 report shows Observed Apogee
+PASS: V-13: ss16 booster apogee no longer lower-bound ({'key': 'apogee', 'label': 'Apogee (booster), at least', 't': 220, 'value': 89.8, 'vehicle': 'booster', 'method': 'altitude maximum inside data (alt_status read); value km; LOWER BOUND: largest READ value in the data; the true maximum and its time may lie in missing data (gap of 54 s without read altitude (T+139..193) could hide a higher value)', 'bound_reason': 'gap of 54 s without read altitude (T+139..193) could hide a higher value', 'basis': 'read from the overlay', 'time_uncertainty_s': 1, 'time_uncertainty_basis': '1 Hz overlay sampling'})
+PASS: V-05: Baseline size matches across JSON/API/HTML for all flights (mismatches=0 [])
+PASS: V-05: Status matches across JSON/API/HTML for all flights (mismatches=0 [])
+PASS: V-05: Zero citations still show Dec 23 urldate (old=0)
+PASS: V-05: api generated_at updated (2026-12-30T03:05:00Z)
+PASS: V-01 desktop CHASE: {'catchLeg': True, 'clock': 'T+22:31:21', 'upperVis': True, 'padVis': True, 'isIllus': True, 'illusNote': 'ILLUSTRATION, NOT TELEMETRY (NO GROUND TRACK): Ship 43 held above Starbase pad at webcast altitude', 'phase': 'TOWER CATCH'}
+PASS: V-07 SHARE inside catch leg: https://flightreplay.org/?flight=ss16&t=81082&cam=chase&leg=catch
+PASS: V-01 desktop PAD: {'upperVis': True, 'padVis': True}
+PASS: V-01 desktop console errors=[]
+PASS: V-01 phone 390px CHASE: {'upperVis': True, 'padVis': True, 'overflowX': False}
+PASS: V-07 unknown flight banner: Flight "does_not_exist_999" not found in catalog. Showing ss16 instead.
+PASS: V-02 Electron T+0:10 no g shown: {'gNum': '--', 'gauges': [{'lbl': 'SPEED', 'num': 'NO DATA', 'tag': 'MODEL', 'filled': False}, {'lbl': 'ALTITUDE', 'num': 'NO DATA', 'tag': 'MODEL', 'filled': False}]}
+PASS: V-02 Electron T+0:10 gauges blank or FILLED: [{'lbl': 'SPEED', 'num': 'NO DATA', 'tag': 'MODEL', 'filled': False}, {'lbl': 'ALTITUDE', 'num': 'NO DATA', 'tag': 'MODEL', 'filled': False}]
+PASS: V-03 Electron T+5:00: {'cap': 'STAGE 2 BURN', 'phase': 'STAGE 2 BURN', 'unavail': False, 'firstVis': False, 'upperVis': True}
+PASS: V-13 ss16 end card carries >=: ×REPLAY COMPLETEStarship Flight 16 (Dec 21 2026 UTC)MAX Q40.2kPaT+01:07MECO5,764km/hT+02:18SECO26,506km/hT+08:07PEAK ALTITUDE>= 184.0kmStarship T+10:06DURATIONT
+PASS: V-06 Compare Electron live cards populated: ['A: ROCKET LAB ELECTRON IOT 4 YOU AND ME STAGE 2 SPEED 11,662 km/h ALTITUDE 183.3 km B: ROCKET LAB ELECTRON FASTEN YOUR SPACE BELTS STAGE 2 SPEED 10,893 km/h ALTITUDE 173.3 km DELTA (B - A) LIVE DELTA SPEED -769 km/h DELTA ALTITUDE -10.0 km', 'A: ROCKET LAB ELECTRON IOT 4 YOU AND ME STAGE 2 SPEED 11,662 km/h ALTITUDE 183.3 km']
+PASS: V-09 Electron stat card present
+PASS: V-09 LC-1B filter matches flights: Showing 17 of 17 matching (324 total flights)
+PASS: V-09 search 'catch' finds Flight 16: Showing 1 of 1 matching (324 total flights)
+PASS: V-09 Flight 16 card links to catch leg: /?flight=ss16&leg=catch&cam=chase&speed=1
+=== SUMMARY: 0 failures ===

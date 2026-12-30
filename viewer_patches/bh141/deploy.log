@@ -1,0 +1,14 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+✨ Compiled Worker successfully
+Uploading... (917/1515)
+Uploading... (1117/1515)
+Uploading... (1316/1515)
+Uploading... (1515/1515)
+✨ Success! Uploaded 598 files (917 already uploaded) (3.88 sec)
+
+✨ Uploading _headers
+✨ Uploading Functions bundle
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://f2cddead.flight-replay.pages.dev

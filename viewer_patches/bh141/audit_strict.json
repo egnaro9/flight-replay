@@ -1,0 +1,64 @@
+{
+ "f9-20250331-starlink-6-80": {
+  "status": "clean",
+  "fail": [],
+  "note": [],
+  "m": {
+   "stage1": {
+    "n": 502,
+    "win": 502,
+    "vf": 0.98,
+    "mxa": 115.0,
+    "mxs": 7867.0,
+    "jumps": 0,
+    "worst": 285
+   },
+   "stage2": {
+    "n": 509,
+    "win": 509,
+    "vf": 0.98,
+    "mxa": 153.0,
+    "mxs": 25807.0,
+    "jumps": 0,
+    "worst": 129
+   }
+  },
+  "ev": [
+   "apogee",
+   "liftoff",
+   "max_q",
+   "meco",
+   "peak_speed"
+  ]
+ },
+ "f9-20250407-starlink-11-11": {
+  "status": "clean",
+  "fail": [],
+  "note": [],
+  "m": {
+   "stage1": {
+    "n": 504,
+    "win": 504,
+    "vf": 1.0,
+    "mxa": 115.0,
+    "mxs": 7922.0,
+    "jumps": 0,
+    "worst": 214
+   },
+   "stage2": {
+    "n": 548,
+    "win": 548,
+    "vf": 0.84,
+    "mxa": 154.0,
+    "mxs": 27333.0,
+    "jumps": 0,
+    "worst": 132
+   }
+  },
+  "ev": [
+   "apogee",
+   "liftoff",
+   "peak_speed"
+  ]
+ }
+}
