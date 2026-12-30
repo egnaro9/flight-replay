@@ -109,8 +109,12 @@ for e in idx:
             st_j = an.get("status")
             st_a = af.get("anomalies_status")
             expected_lbl = "Flagged" if st_j == "flagged" else ("Fully Assessed" if st_j == "ok" else "Not Fully Assessed")
-            if st_j != st_a or af.get("verification_label") != expected_lbl or f"Status: <strong>{expected_lbl}</strong>" not in h:
-                v05_status_mismatch.append((fid, st_j, st_a, af.get("verification_label")))
+            if e.get("partial_replay"):
+                if st_j != st_a or af.get("verification_label") != "Partial Replay" or af.get("verification_status") != "partial_replay" or "Partial Replay" not in h or (f"Status: <strong>{expected_lbl}</strong>" not in h and "Status: <strong>Partial Replay</strong>" not in h):
+                    v05_status_mismatch.append((fid, st_j, st_a, af.get("verification_label")))
+            else:
+                if st_j != st_a or af.get("verification_label") != expected_lbl or f"Status: <strong>{expected_lbl}</strong>" not in h:
+                    v05_status_mismatch.append((fid, st_j, st_a, af.get("verification_label")))
 
 check(csv_bad_last == 0, f"CSV video_t_s last column preserved (bad={csv_bad_last})")
 check(v02_bad == 0, f"V-02: No Electron flight has inconsistent filled altitude at T+10 (bad={v02_bad})")

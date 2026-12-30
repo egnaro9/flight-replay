@@ -126,6 +126,8 @@ def fix_t08_tool_versions(site):
     idx = json.load(open(os.path.join(site, "data", "index.json"), encoding="utf-8"))
     updated = 0
     for e in idx:
+        if e.get("partial_replay"):
+            continue
         jp = os.path.join(site, e["file"]) if os.path.exists(os.path.join(site, e["file"])) else os.path.join(site, "data", e["name"] + ".json")
         raw = open(jp, encoding="utf-8").read()
         if "flightreplay 1.1.0" in raw or '"1.1.0"' in raw:
@@ -177,10 +179,11 @@ def fix_v11_llms_txt(site):
         "is not official launch provider data, and is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA",
     )
     txt = txt.replace("not SpaceX data", "not official launch provider data")
-    # Keep header counts synced
+    # Keep header counts synced (preserve NASA flight-report count and wording)
+    nasa_cnt = max(0, t_cnt - w_cnt)
     txt = re.sub(
-        r"## Webcast Telemetry Catalog \(\d+ webcast-read flights; plus 2 NASA flight-report replays Artemis I and Apollo 11 in the 3D viewer, \d+ total\)",
-        f"## Webcast Telemetry Catalog ({w_cnt} webcast-read flights; plus 2 NASA flight-report replays Artemis I and Apollo 11 in the 3D viewer, {t_cnt} total)",
+        r"(## Webcast Telemetry Catalog \()\d+( webcast-read flights; plus )\d+( NASA flight-report replays [^,]+ in the 3D viewer, )\d+( total\))",
+        lambda m: f"{m.group(1)}{w_cnt}{m.group(2)}{nasa_cnt}{m.group(3)}{t_cnt}{m.group(4)}",
         txt,
     )
     open(lp, "w", encoding="utf-8").write(txt)

@@ -361,7 +361,7 @@ def fix_catalog_html(site, canon_by_id, counts):
     stat_pat = re.compile(r'<section class="stat-grid" aria-label="Catalog overview">.*?</section>', re.S)
     new_stat = (
         '<section class="stat-grid" aria-label="Catalog overview">\n'
-        f'    <div class="stat"><div class="lbl">Webcast Reports</div><div class="val">{w_cnt}</div><div class="note">Plus 2 NASA in 3D ({t_cnt} total)</div></div>\n'
+        f'    <div class="stat"><div class="lbl">Webcast Reports</div><div class="val">{w_cnt}</div><div class="note">Plus {max(0, t_cnt - w_cnt)} NASA in 3D ({t_cnt} total)</div></div>\n'
         f'    <div class="stat"><div class="lbl">Starship</div><div class="val">{ss_cnt}</div><div class="note">Booster + Ship tracks</div></div>\n'
         f'    <div class="stat"><div class="lbl">Falcon 9</div><div class="val">{f9_cnt}</div><div class="note">Stage 1 + Stage 2 tracks</div></div>\n'
         f'    <div class="stat"><div class="lbl">Electron</div><div class="val">{el_cnt}</div><div class="note">Rocket Lab orbital flights</div></div>\n'
@@ -416,6 +416,8 @@ def fix_catalog_html(site, canon_by_id, counts):
         if not c:
             return card
         _, v_st, v_lbl, _ = c
+        if v_st == "partial_replay":
+            return card
         badge_cls = "tag-flagged" if v_st == "flagged" else ("tag-exact" if v_st == "verified" else "tag-withheld")
         card = re.sub(r'data-status="[^"]*"', f'data-status="{v_st}"', card, count=1)
         card = re.sub(
@@ -445,10 +447,13 @@ def main():
     idx_path = os.path.join(site, "data", "index.json")
     idx = json.load(open(idx_path, encoding="utf-8"))
 
-    # Count peers per family
+    # Count peers per family (exclude partial_replay flights from full-flight family baselines)
     fam_counts = {}
+    full_fam_counts = {}
     for e in idx:
         fam_counts[e["family"]] = fam_counts.get(e["family"], 0) + 1
+        if not e.get("partial_replay"):
+            full_fam_counts[e["family"]] = full_fam_counts.get(e["family"], 0) + 1
 
     totals = {
         "json_changed": 0, "csv_changed": 0, "html_changed": 0,
@@ -463,7 +468,20 @@ def main():
         fn = e["file"]
         jp = os.path.join(site, fn) if os.path.exists(os.path.join(site, fn)) else os.path.join(site, "data", fid + ".json")
         doc = json.load(open(jp, encoding="utf-8"))
-        peers_n = max(0, fam_counts.get(fam, 1) - 1)
+        if e.get("partial_replay"):
+            an = doc.get("anomalies") or {}
+            canon_by_id[fid] = (
+                an.get("status") or "incomplete",
+                e.get("verification_status") or "partial_replay",
+                e.get("verification_label") or "Partial Replay",
+                an.get("family_baseline_n", 0),
+            )
+            continue
+        if fam in ("saturnv", "sls") or (doc.get("meta") or {}).get("data_source_type") == "nasa_flight_report":
+            c_st, v_st, v_lbl, bn = canonical_verif(doc.get("anomalies"))
+            canon_by_id[fid] = (c_st, v_st, v_lbl, bn)
+            continue
+        peers_n = max(0, full_fam_counts.get(fam, 1) - 1)
         changed, st, desc_by_veh = fix_flight_json(doc, fam, peers_n)
         for k in ("v02_cleared", "v04_nonread_g", "v04_over6_g", "v13_apogee_fixed"):
             totals[k] += st[k]
