@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Falcon 9 Amazon Leo (Oct 14 2025 UTC) Telemetry &amp; 3D Replay - Flight Replay</title>
-<meta name="description" content="Falcon 9 Amazon Leo (Oct 14 2025 UTC) webcast-read launch telemetry from public webcast overlays. Max Q Withheld. Replay in 3D globe or chase mode.">
+<meta name="description" content="Falcon 9 Amazon Leo (Oct 14 2025 UTC) webcast-read launch telemetry from public webcast overlays. Max Q not shown. Replay in 3D globe or chase mode.">
 <link rel="canonical" href="https://flightreplay.org/flights/f9-20251014-amazon-leo/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Flight Replay">
 <meta property="og:title" content="Falcon 9 Amazon Leo (Oct 14 2025 UTC) Telemetry &amp; 3D Replay">
-<meta property="og:description" content="Falcon 9 Amazon Leo (Oct 14 2025 UTC) webcast-read launch telemetry from public webcast overlays. Max Q Withheld. Replay in 3D globe or chase mode.">
+<meta property="og:description" content="Falcon 9 Amazon Leo (Oct 14 2025 UTC) webcast-read launch telemetry from public webcast overlays. Max Q not shown. Replay in 3D globe or chase mode.">
 <meta property="og:url" content="https://flightreplay.org/flights/f9-20251014-amazon-leo/">
 <meta property="og:image" content="https://flightreplay.org/og-preview.jpg">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -18,7 +18,7 @@
   "@context": "https://schema.org",
   "@type": "Dataset",
   "name": "Falcon 9 Amazon Leo (Oct 14 2025 UTC) Telemetry - Flight Replay",
-  "description": "Falcon 9 Amazon Leo (Oct 14 2025 UTC) webcast-read launch telemetry from public webcast overlays. Max Q Withheld. Replay in 3D globe or chase mode.",
+  "description": "Falcon 9 Amazon Leo (Oct 14 2025 UTC) webcast-read launch telemetry from public webcast overlays. Max Q not shown. Replay in 3D globe or chase mode.",
   "url": "https://flightreplay.org/flights/f9-20251014-amazon-leo/",
   "isAccessibleForFree": true,
   "creator": { "@type": "Person", "name": "Erik Hill", "url": "https://erikhill.dev/" },
@@ -296,7 +296,8 @@ dl.cols dd { margin: 0; }
         <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
         <tr><td>Max Q</td><td>--</td><td>Withheld</td><td><span class="badge tag-withheld" title="Omitted because telemetry coverage or quality around this moment did not meet the reporting rule." data-def="Omitted because telemetry coverage or quality around this moment did not meet the reporting rule.">WITHHELD</span></td><td>Withheld because altitude overlay has a modelled gap across the Max Q window</td></tr>
         <tr><td>Last Altitude Read</td><td>&gt;= T+00:07:53 (+/-1 s)</td><td>&gt;= 168 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher; time from the 1 Hz overlay samples (+/-1 s)</td></tr>
-      </tbody>
+            <tr><td>Flight Outcome (Achieved Orbit)</td><td>Post-insertion</td><td>459 x 467 km, 51.88&deg;</td><td><span class="badge tag-exact">Catalog Data</span></td><td>Object: Kuiper KF03-01. Source: GCAT 2025-228A (catalog data, not webcast telemetry).</td></tr>
+    </tbody>
     </table>
   </div>
 
@@ -346,7 +347,7 @@ dl.cols dd { margin: 0; }
   year = {2025},
   url = {https://flightreplay.org/flights/f9-20251014-amazon-leo/},
   version = {1.2},
-  urldate = {2026-12-23},
+  urldate = {2026-12-30},
   note = {Telemetry data CC-BY-4.0, code MIT. Independently extracted from public launch webcasts and NASA flight reports; not affiliated with any launch provider.}
 }</pre>
     <button type="button" class="btn" data-copy="cite-bib">Copy BibTeX</button>
@@ -358,7 +359,7 @@ dl.cols dd { margin: 0; }
 
   <h2>Provenance &amp; Verification</h2>
   <p class="sub">
-    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=178</strong> (selected flight excluded; anomaly flags require N&gt;=5).
+    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=303</strong> (selected flight excluded; anomaly flags require N&gt;=5).
     Inputs: YouTube video ID <code>eMBGvwjWreA</code> (channel: SPACE AFFAIRS (re-stream of SpaceX webcast)), <a href="/data/f9-20251014-amazon-leo.json">data/f9-20251014-amazon-leo.json</a>, <a href="/flights/f9-20251014-amazon-leo/telemetry.csv">telemetry.csv</a>.
     Inspired by <a href="https://github.com/shahar603" rel="noopener">shahar603</a>'s SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.
   </p>

@@ -13,7 +13,7 @@ const FIELDS = [
   { key: 'accel_g', label: 'Speed rate', unit: 'g', digits: 2 },
 ];
 const EVENT_UNITS = {
-  max_q: ['kPa', 1], meco: ['km/h', 0], seco: ['km/h', 0], peak_speed: ['km/h', 0], apogee: ['km', 1],
+  max_q: ['kPa', 1], meco: ['km/h', 0], seco: ['km/h', 0], peak_speed: ['km/h', 0], apogee: ['km', 1], tower_catch: ['km', 1],
 };
 
 function isNum(x) { return typeof x === 'number' && isFinite(x); }
@@ -85,9 +85,14 @@ export function readout(veh, t) {
 
 export function fmtT(t) {
   if (!isNum(t)) return 'T?';
+  const sign = t < 0 ? '-' : '+';
   const s = Math.abs(Math.round(t));
+  if (s >= 3600) {
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return 'T' + sign + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss;
+  }
   const m = Math.floor(s / 60), ss = s % 60;
-  return 'T' + (t < 0 ? '-' : '+') + m + ':' + (ss < 10 ? '0' : '') + ss;
+  return 'T' + sign + m + ':' + (ss < 10 ? '0' : '') + ss;
 }
 
 function valueText(key, value) {

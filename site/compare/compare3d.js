@@ -1,16 +1,16 @@
 // Dual-vehicle 3D comparison globe for Flight Replay (/compare/).
 // Uses read-only shared shaders/textures from the root bundle without modifying globe.js.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261224a';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261230v';
 import {
   createEarthMaterial,
   createCloudMaterial,
   createAtmosphereMaterial,
   createStarfieldMaterial,
-} from '../sim_shaders.js?v=20261224a';
-import { createDefaultEarthMaskTexture } from '../sim_textures.js?v=20261224a';
-import { computeSunForFlight, resolveSite } from '../sim_sun.js?v=20261224a';
-import { computeSkyForFlight } from '../sim_sky_ephemeris.js?v=20261224a';
+} from '../sim_shaders.js?v=20261230v';
+import { createDefaultEarthMaskTexture } from '../sim_textures.js?v=20261230v';
+import { computeSunForFlight, resolveSite } from '../sim_sun.js?v=20261230v';
+import { computeSkyForFlight } from '../sim_sky_ephemeris.js?v=20261230v';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -101,7 +101,7 @@ function shortTitle(t) {
 }
 
 function stageLabel(s) {
-  return { booster: 'Booster', ship: 'Ship', stage1: 'Stage 1', stage2: 'Stage 2' }[s] || s || '--';
+  return { booster: 'Booster', ship: 'Ship', stage1: 'Stage 1', stage2: 'Stage 2', rocket: 'Rocket' }[s] || s || '--';
 }
 
 function glowTexture(hexColor) {
@@ -127,7 +127,7 @@ function buildTrack(flight) {
   const meta = raw.meta || {};
   const site = meta.site || { lat: 25.9972, lon: -97.156, name: 'Launch Site' };
   const family = (meta.family || 'falcon').toLowerCase();
-  const lowerKey = raw.vehicles.booster ? 'booster' : (raw.vehicles.stage1 ? 'stage1' : null);
+  const lowerKey = raw.vehicles.booster ? 'booster' : (raw.vehicles.stage1 ? 'stage1' : (raw.vehicles.rocket ? 'rocket' : null));
   const upperKey = raw.vehicles.ship ? 'ship' : (raw.vehicles.stage2 ? 'stage2' : null);
 
   function extractStage(key) {
@@ -157,8 +157,8 @@ function buildTrack(flight) {
     return pts;
   }
 
-  const lowerPts = extractStage(lowerKey);
-  const upperPts = extractStage(upperKey);
+  let lowerPts = extractStage(lowerKey);
+  let upperPts = extractStage(upperKey);
 
   // Determine staging handoff time: prefer first upper-stage point where altitude > 20 km or speed > 4000 km/h,
   // or first staging/meco event time.
@@ -169,8 +169,29 @@ function buildTrack(flight) {
       sepT = Math.min(sepT, ev.t);
     }
   }
+// R6FIX BEGIN w01-compare-staging ICBpZiAoIWlzRmluaXRlKHNlcFQpICYmIHVwcGVyUHRzLmxlbmd0aCA+IDAgJiYgbG93ZXJQdHMubGVuZ3RoID4gMCkgewogICAgc2VwVCA9IGxvd2VyUHRzW2xvd2VyUHRzLmxlbmd0aCAtIDFdLnQ7CiAgfQo=
   if (!isFinite(sepT) && upperPts.length > 0 && lowerPts.length > 0) {
-    sepT = lowerPts[lowerPts.length - 1].t;
+    const lMap = new Map();
+    for (const p of lowerPts) { if (isNum(p.spd)) lMap.set(Math.round(p.t), p.spd); }
+    for (const p of upperPts) {
+      const ti = Math.round(p.t);
+      if (ti >= 60 && isNum(p.spd) && lMap.has(ti) && Math.abs(p.spd - lMap.get(ti)) > 150) {
+        sepT = p.t; break;
+      }
+    }
+    if (!isFinite(sepT)) sepT = lowerPts[lowerPts.length - 1].t;
+  }
+// R6FIX END w01-compare-staging
+
+  // V-06: For one-track rocket flights (e.g. Electron), split at sepT into Stage 1 and Stage 2 labels
+  if (lowerKey === 'rocket' && !upperPts.length && lowerPts.length && isFinite(sepT)) {
+    const s1 = [], s2 = [];
+    for (const p of lowerPts) {
+      if (p.t <= sepT) { p.stage = 'stage1'; s1.push(p); }
+      else { p.stage = 'stage2'; s2.push(p); }
+    }
+    lowerPts = s1;
+    upperPts = s2;
   }
 
   // Build primary combined track: lower up to sepT, upper after sepT (or whichever is available)

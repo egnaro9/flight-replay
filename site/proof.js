@@ -2,9 +2,9 @@
 // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
 // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
 // the browser (URL.createObjectURL, no upload).
-import { fmtClock, isNum } from './hud.js?v=20261224a';
-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261224a';
-import { createFeedback } from './feedback.js?v=20261224a';
+import { fmtClock, isNum } from './hud.js?v=20261230w';
+import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261230w';
+import { createFeedback } from './feedback.js?v=20261230w';
 
 const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
@@ -533,6 +533,10 @@ export function initProof(api) {
     const m = S.man;
     if (!m) {
       const F = api.getFlight();
+      if (F && F.catchLeg) {
+        paneHud.append(el('p', 'proof-note', 'Ship 43 reentry and tower catch leg. No YouTube sync offset has been checked against frames for this leg, so there is no synced webcast embed. The source is the SpaceX Starship Flight 16 broadcast replay on X. You can load a local video file in the SYNCED WEBCAST tab and mark where T+0 is.'));
+        return;
+      }
       paneHud.append(el('p', 'proof-note', 'Automated webcast HUD proof for ' + (F ? F.title : 'this flight') + ' is pending. A background batch is matching public webcasts and building HUD stills for the rest of the catalog. Source-proofed flights are marked with a check on the PROOF button.'));
       paneHud.append(el('p', 'proof-note', 'You can still check this replay against a webcast you have: open the SYNCED WEBCAST tab and load a local video file. It stays in your browser.'));
       return;
@@ -1080,6 +1084,7 @@ export function initProof(api) {
     S.flightId = id;
     S.man = await getManifest(id);
     if (api.getFlight() !== F) return;
+    if (F && F.catchLeg) S.man = null;   // catch leg: no checked YouTube sync offset, so no synced embed
     loadCues();
     refreshButton();
     sub.textContent = F ? F.title : '';

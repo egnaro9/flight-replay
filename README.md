@@ -11,6 +11,25 @@ the flight back on a 3D globe.
 
 *Starship Flight 15, replayed from numbers read off the webcast in the Flight Replay viewer (recorded Dec 17, 2026). Speed and the booster altitude are read; the ship altitude for <!-- gen:model_span -->273 s (T+2:20 to T+6:52)<!-- /gen:model_span --> is modelled because the overlay hides it (dashed), the booster boostback span is dimmed where altitude is not read, and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4) | [Hero still (JPG)](docs/hero.jpg).*
 
+## Current flight library (Dec 30, 2026)
+
+The live site, [Flight Replay](https://flightreplay.org/), has **427 replay flights**:
+
+- 368 flights read from public launch webcasts, including 7 H3 launches.
+- 34 flights reconstructed from public NASA flight reports, including Saturn, Apollo, Gemini and Atlas-Centaur missions.
+- 25 Space Shuttle flights based on NASA's planned pre-launch trajectories. These are labeled as planned, not measured. 22 continue through the planned orbital maneuvering system (OMS) burns to orbit insertion; STS-119, STS-121 and STS-135 end at external tank separation because their press kits do not print the burn times or the orbit.
+
+Where part of a recording could not be read, the replay is marked as partial and shows the gaps.
+
+- **Endings:** when the flight data ends, the viewer draws the orbit recorded in the satellite catalog or a NASA post-flight report and labels that source separately. Suborbital flights end at their peak height, and failed flights end with the recorded outcome. Booster endings mark a landing, catch or splashdown where the video shows it.
+- **Compare mode:** overlay two flights on the same globe and compare their altitude and speed charts. Each comparison has a shareable link, for example [Starlink 10-37 and Transporter 14](https://flightreplay.org/?flight=f9-20251029-starlink-10-37&compare=f9-20250623-transporter-14&autoplay=0).
+- **Home page:** six suggested replays explain what each one shows.
+- **Vehicle models:** dedicated 3D models for the Space Shuttle, Gemini, Saturn I, Saturn IB, Atlas-Centaur and H3.
+
+The complete deployed site is in `site/`. The scripts used to update it are in `viewer_patches/`, including [the archived scripts for this build](viewer_patches/archive_20261230/README.md). See [CHANGELOG.md](CHANGELOG.md) for release changes.
+
+Flight Replay is an independent project. It is not affiliated with or endorsed by SpaceX, StarDash, JAXA or NASA.
+
 ## Web app and study materials
 
 Live web app (reads public webcast overlays; not SpaceX data, not affiliated with or endorsed by SpaceX):

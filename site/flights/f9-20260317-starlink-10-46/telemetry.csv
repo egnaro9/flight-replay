@@ -358,7 +358,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 356,stage1,7858,72.5,-0.001,0.14,0,speed:read;alt:read,1022
 357,stage1,7871,71.7,0.001,0.16,0,speed:read;alt:read,1023
 358,stage1,7885,70.8,0.003,0.18,0,speed:read;alt:read,1024
-359,stage1,7898,70,0.004,0.2,0,speed:read;alt:read,1025
+359,stage1,7898,70,,0.2,0,speed:read;alt:read,1025
 360,stage1,,69.1,,,1,speed:missing;alt:read,1026
 361,stage1,,68.2,,,1,speed:missing;alt:read,1027
 362,stage1,,67.3,,,1,speed:missing;alt:read,1028
@@ -390,7 +390,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 388,stage1,,45.5,,,1,speed:missing;alt:read,1054
 389,stage1,,44.8,,,1,speed:missing;alt:read,1055
 390,stage1,,44.2,,,1,speed:missing;alt:read,1056
-391,stage1,5143,43.5,-0.155,2.47,0,speed:read;alt:read,1057
+391,stage1,5143,43.5,,2.47,0,speed:read;alt:read,1057
 392,stage1,5153,42.9,-0.171,2.7,0,speed:read;alt:read,1058
 393,stage1,5164,42.2,-0.188,2.99,0,speed:read;alt:read,1059
 394,stage1,5173,41.5,-0.205,3.32,0,speed:read;alt:read,1060
@@ -472,7 +472,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 470,stage1,1045,4.4,-1.014,33.09,0,speed:read;alt:read,1136
 471,stage1,1034,4.2,-1,33.09,0,speed:read;alt:read,1137
 472,stage1,1023,4,-0.985,33.08,0,speed:read;alt:read,1138
-473,stage1,1013,3.8,-0.971,33.13,0,speed:read;alt:read,1139
+473,stage1,1013,3.8,,33.13,0,speed:read;alt:read,1139
 474,stage1,,3.6,,,1,speed:missing;alt:read,1140
 475,stage1,,3.4,,,1,speed:missing;alt:read,1141
 476,stage1,,3.2,,,1,speed:missing;alt:read,1142
@@ -661,7 +661,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 149,stage2,7979,59.9,1.343,0.77,0,speed:read;alt:read,815
 150,stage2,7983,60.8,0.504,0.69,0,speed:read;alt:read,816
 151,stage2,7970,61.8,-0.333,0.61,0,speed:read;alt:read,817
-152,stage2,7953,62.7,-1.17,0.54,0,speed:read;alt:read,818
+152,stage2,7953,62.7,,0.54,0,speed:read;alt:read,818
 153,stage2,,,,,1,speed:missing;alt:missing,819
 154,stage2,,,,,1,speed:missing;alt:missing,820
 155,stage2,,,,,1,speed:missing;alt:missing,821
@@ -672,7 +672,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 160,stage2,,,,,1,speed:missing;alt:missing,826
 161,stage2,,,,,1,speed:missing;alt:missing,827
 162,stage2,,,,,1,speed:missing;alt:missing,828
-163,stage2,7940,72.9,0.738,0.13,0,speed:read;alt:read,829
+163,stage2,7940,72.9,,0.13,0,speed:read;alt:read,829
 164,stage2,7954,73.7,0.747,0.12,0,speed:read;alt:read,830
 165,stage2,7967,74.6,0.755,0.1,0,speed:read;alt:read,831
 166,stage2,7981,75.4,0.764,0.09,0,speed:read;alt:read,832
@@ -1018,11 +1018,11 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 506,stage2,25168,144,3.304,0,0,speed:read;alt:read,1172
 507,stage2,25285,143,3.319,0,0,speed:read;alt:read,1173
 508,stage2,25404,143,3.332,0,0,speed:read;alt:read,1174
-509,stage2,25521,143,3.342,0,0,speed:read;alt:read,1175
-510,stage2,25639.3,143,3.358,0,1,speed:filled;alt:filled,1176
-511,stage2,25758.2,143,3.38,0,1,speed:filled;alt:filled,1177
-512,stage2,25878,143,3.408,0,1,speed:filled;alt:filled,1178
-513,stage2,25999,143,3.439,0,0,speed:read;alt:read,1179
+509,stage2,25521,143,,0,0,speed:read;alt:read,1175
+510,stage2,25639.3,143,,0,1,speed:filled;alt:filled,1176
+511,stage2,25758.2,143,,0,1,speed:filled;alt:filled,1177
+512,stage2,25878,143,,0,1,speed:filled;alt:filled,1178
+513,stage2,25999,143,,0,0,speed:read;alt:read,1179
 514,stage2,26122,143,3.47,0,0,speed:read;alt:read,1180
 515,stage2,26244,143,3.503,0,0,speed:read;alt:read,1181
 516,stage2,26369,143,3.521,0,0,speed:read;alt:read,1182
@@ -1032,7 +1032,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 520,stage2,26873,143,3.515,0,0,speed:read;alt:read,1186
 521,stage2,27002,143,3.424,0,0,speed:read;alt:read,1187
 522,stage2,27133,143,3.333,0,0,speed:read;alt:read,1188
-523,stage2,27225,143,3.242,0,0,speed:read;alt:read,1189
+523,stage2,27225,143,,0,0,speed:read;alt:read,1189
 524,stage2,27265,143,,,1,speed:frozen;alt:read,1190
 525,stage2,27278,143,,,1,speed:frozen;alt:read,1191
 526,stage2,27283,143,,,1,speed:frozen;alt:read,1192

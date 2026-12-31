@@ -206,8 +206,9 @@ export class V10Hud {
 
     // T-03: Show on-screen illustration banner when vehicle moves after its telemetry ends; blank NAVBALL when no data.
     const isIllustration = !!(simInfo && simInfo.isIllustration);
+    const isCatchLeg = !!(F && F.catchLeg);
     if (this.illusEl) {
-      if (isIllustration && simInfo.illustrationNote) {
+      if (isIllustration && !isCatchLeg && simInfo.illustrationNote) {
         this.illusEl.textContent = simInfo.illustrationNote;
         this.illusEl.hidden = false;
       } else {
@@ -215,7 +216,7 @@ export class V10Hud {
       }
     }
     const vehInRange = (t <= 0) || (t >= veh.t0 && t <= veh.t1);
-    const hasData = !isIllustration && vehInRange && (!simInfo || simInfo.hasData !== false);
+    const hasData = (isCatchLeg || !isIllustration) && vehInRange && (!simInfo || simInfo.hasData !== false);
 
     const altKm = hasData ? veh.sample('alt_km', t) : null;
     const speedKmh = hasData ? veh.sample('speed_kmh', t) : null;

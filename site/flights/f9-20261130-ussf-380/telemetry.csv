@@ -388,7 +388,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 386,stage1,5613,48.7,-4.846,1.47,0,speed:read;alt:read,1168
 387,stage1,5448,47.9,-4.65,1.53,0,speed:read;alt:read,1169
 388,stage1,5293,47.2,-4.454,1.57,0,speed:read;alt:read,1170
-389,stage1,5191,46.5,-4.259,1.66,0,speed:read;alt:read,1171
+389,stage1,5191,46.5,,1.66,0,speed:read;alt:read,1171
 390,stage1,5143,45.8,,,1,speed:frozen;alt:read,1172
 391,stage1,5132,45.1,,,1,speed:frozen;alt:read,1173
 392,stage1,5136,44.4,,,1,speed:frozen;alt:read,1174
@@ -413,7 +413,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 411,stage1,5166,30.6,,,1,speed:frozen;alt:read,1193
 412,stage1,5143,29.7,,,1,speed:frozen;alt:read,1194
 413,stage1,5113,28.9,,,1,speed:frozen;alt:read,1195
-414,stage1,5077,28.1,-1.61,24.55,0,speed:read;alt:read,1196
+414,stage1,5077,28.1,,24.55,0,speed:read;alt:read,1196
 415,stage1,5033,27.3,-1.875,27.32,0,speed:read;alt:read,1197
 416,stage1,4983,26.4,-2.14,30.82,0,speed:read;alt:read,1198
 417,stage1,4923,25.6,-2.405,34.11,0,speed:read;alt:read,1199

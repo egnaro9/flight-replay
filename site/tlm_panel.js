@@ -3,16 +3,23 @@
 // Mach is derived from the shown speed and altitude with a standard atmosphere and is always tagged MODEL.
 // Propellant is deliberately not shown: no flight carries an observed propellant channel, so any bar would be invented.
 // The engine ring shows the webcast engine COUNT (engine_cues in the flight JSON), held at the last observed value.
-import { readout } from './readout.js?v=20261224a';
+import { readout } from './readout.js?v=20261230w';
 
 const NS = 'http://www.w3.org/2000/svg';
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 
 function soundKmh(altKm) {
-  const a = Math.max(0, altKm);
-  if (a < 11) return 1225.0 - 14.8 * a;
-  if (a < 25) return 1062.0;
-  return 1095.0;
+  if (!isNum(altKm) || altKm >= 86.0) return null;
+  const h = Math.max(0, altKm);
+  let T;
+  if (h < 11) T = 288.15 - 6.5 * h;
+  else if (h < 20) T = 216.65;
+  else if (h < 32) T = 216.65 + 1.0 * (h - 20);
+  else if (h < 47) T = 228.65 + 2.8 * (h - 32);
+  else if (h < 51) T = 270.65;
+  else if (h < 71) T = 270.65 - 2.8 * (h - 51);
+  else T = 214.65 - 2.0 * (h - 71);
+  return Math.sqrt(1.4 * 287.05287 * Math.max(150, T)) * 3.6;
 }
 
 // Engine positions on a 64 x 64 viewBox. Order is centre first, then the middle ring, then the outer ring, so a count of 13 reads
@@ -138,8 +145,14 @@ export class TlmPanel {
       else this._setCell(k, '--', f ? 'WITHHELD' : 'NO DATA');
     }
     const sp = byKey.speed_kmh, al = byKey.alt_km;
-    if (sp && al && sp.value != null && al.value != null && al.value < 80) this._setCell('mach', (sp.value / soundKmh(al.value)).toFixed(2), 'MODEL');
-    else this._setCell('mach', '--', sp && al && sp.value != null && al.value != null ? 'N/A ABOVE 80 KM' : 'WITHHELD');
+    if (t <= 0 && (!sp || sp.value == null || sp.value <= 1)) {
+      if (!sp || sp.value == null) this._setCell('speed_kmh', '0', 'PAD');
+      if (!byKey.proper_g || byKey.proper_g.value == null) this._setCell('proper_g', '1.00', 'PAD');
+    }
+    const sos = (sp && al && sp.value != null && al.value != null) ? soundKmh(al.value) : null;
+    const machTag = (al && String(al.status || '').toLowerCase() === 'model') ? 'MODELLED' : 'DERIVED';
+    if (sos && sos > 0) this._setCell('mach', (sp.value / sos).toFixed(2), machTag);
+    else this._setCell('mach', '--', sp && al && sp.value != null && al.value != null ? 'N/A ABOVE 86 KM' : 'WITHHELD');
     this._setCell('t', fmtAt(t), 'CLOCK');
     for (const r of this.ringBoxes) {
       const eng = engineCount(F.engineCues, r.role, t);

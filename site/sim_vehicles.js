@@ -1,7 +1,7 @@
 // flightreplay viewer - high-detail PBR 3D rockets, volumetric plumes, Max-Q vapor, launchpad architecture & shadows.
 import * as THREE from 'three';
-import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261224a';
-import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261224a';
+import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261230v';
+import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261230v';
 import {
   createStarshipSteelTextures,
   createHeatShieldTextures,
@@ -12,7 +12,7 @@ import {
   createConcreteApronTextures,
   createContactShadowTexture,
   createHorizonFadeAlphaMap,
-} from './sim_textures.js?v=20261224a';
+} from './sim_textures.js?v=20261230v';
 
 const DEG = Math.PI / 180;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
@@ -27,6 +27,7 @@ export const SIM_SCALE = {
   newglenn: { totalH: 0.00235, firstH: 0.00148, upperH: 0.00087, radius: 0.000082 },
   sls:      { totalH: 0.00238, firstH: 0.00152, upperH: 0.00086, radius: 0.000084 },
   saturnv:  { totalH: 0.00255, firstH: 0.00105, upperH: 0.00150, radius: 0.000098 },
+  shuttle:  { totalH: 0.001604, firstH: 0.001300, upperH: 0.001604, radius: 0.000120 },
 };
 
 // BH-98: public dimensional references the procedural geometry is checked against (metres). The height split and
@@ -2357,9 +2358,11 @@ export function computeThrustAndPhase(F, v, t) {
   else if (maxQT != null && Math.abs(t - maxQT) <= 7) phase = 'MAX Q';
   else if (mecoT != null && Math.abs(t - mecoT) <= 3.5 && v.role === 'first') phase = 'MECO';
   else if (stagT != null && Math.abs(t - stagT) <= 4.0) phase = 'STAGE SEP';
-  else if (secoT != null && Math.abs(t - secoT) <= 5.0 && v.role === 'upper') phase = 'SECO';
-  else if (secoT != null && t > secoT + 5 && v.role === 'upper') phase = 'COAST TO APOGEE';
-  else if (v.role === 'first' && mecoT != null && t > mecoT + 3.5) {
+  else if (secoT != null && Math.abs(t - secoT) <= 5.0 && (v.role === 'upper' || (v.id === 'rocket' && F.vehicles && F.vehicles.length === 1))) phase = 'SECO';
+  else if (secoT != null && t > secoT + 5 && (v.role === 'upper' || (v.id === 'rocket' && F.vehicles && F.vehicles.length === 1))) phase = 'COAST TO APOGEE';
+  else if (v.id === 'rocket' && F.vehicles && F.vehicles.length === 1 && ((stagT != null && t > stagT + 0.5) || (mecoT != null && t > mecoT + 3.5))) {
+    phase = thrust > 0.05 ? 'STAGE 2 BURN' : 'SECOND STAGE COAST';
+  } else if (v.role === 'first' && mecoT != null && t > mecoT + 3.5) {
     if (thrust > 0.15) phase = (isNum(altC) && altC < 15) ? 'LANDING BURN' : 'BOOSTBACK / ENTRY';
     else phase = 'BALLISTIC COAST';
   } else if (v.role === 'upper' && thrust > 0.15) {
@@ -2368,7 +2371,7 @@ export function computeThrustAndPhase(F, v, t) {
     phase = isNum(q) && q > 20 ? 'ASCENT (HIGH Q)' : 'ASCENT';
   }
 
-  if (v.role === 'first' && mecoT != null && t > mecoT + 3.5 && thrust > 0.05 && phase === 'COAST') {
+  if (v.role === 'first' && !(v.id === 'rocket' && F.vehicles && F.vehicles.length === 1) && mecoT != null && t > mecoT + 3.5 && thrust > 0.05 && phase === 'COAST') {
     phase = 'BOOSTBACK';
   }
   return { thrust, phase, engines };
@@ -3070,11 +3073,1221 @@ export function createSplashdownCloud(dim) {
   };
 }
 
+// SHUTTLE MODEL BEGIN (apply_shuttle_model.py). Procedural Space Shuttle stack for the shuttle family only.
+// Real proportions in metres: stack 56.14, ET 46.9 x 8.4, SRB 45.5 x 3.7, orbiter 37.2 long, 23.8 wingspan.
+// Model revision 2: closed solids and a continuous rounded orbiter nose.
+const SHUTTLE_M = 0.0020 / 70; // world units per metre, same metre scale as the Falcon 9 model (70 m = 0.0020)
+function shuttleOgivePoints(R, L, n) {
+  // Closed tangent ogive: base center, base rim, rounded body, then the tip on the axis.
+  const rho = (R * R + L * L) / (2 * R);
+  const pts = [new THREE.Vector2(0, 0)];
+  for (let i = 0; i < n; i++) {
+    const y = L * i / n;
+    const r = Math.sqrt(Math.max(0, rho * rho - y * y)) + R - rho;
+    pts.push(new THREE.Vector2(Math.max(0.0005 * R, r), y));
+  }
+  pts.push(new THREE.Vector2(0, L));
+  return pts;
+}
+function shuttleNozzleGeometry(U, len, topR, exitR) {
+  // Closed solid bell with a recessed, dark-looking exit. Profile runs from the bottom axis upward.
+  const pts = [
+    new THREE.Vector2(0, len * 0.28),
+    new THREE.Vector2(exitR * 0.84, 0),
+    new THREE.Vector2(exitR, 0),
+    new THREE.Vector2(exitR * 0.88, len * 0.28),
+    new THREE.Vector2(exitR * 0.70, len * 0.58),
+    new THREE.Vector2(topR, len),
+    new THREE.Vector2(0, len),
+  ];
+  return new THREE.LatheGeometry(pts, 24);
+}
+function shuttleMirror(geo, sx, sz) {
+  const out = geo.index ? geo.toNonIndexed() : geo.clone();
+  out.scale(sx, 1, sz);
+  for (const name of Object.keys(out.attributes)) {
+    const a = out.attributes[name];
+    for (let i = 0; i < a.count; i += 3) {
+      for (let k = 0; k < a.itemSize; k++) {
+        const q = a.array[(i + 1) * a.itemSize + k];
+        a.array[(i + 1) * a.itemSize + k] = a.array[(i + 2) * a.itemSize + k];
+        a.array[(i + 2) * a.itemSize + k] = q;
+      }
+    }
+    a.needsUpdate = true;
+  }
+  out.computeVertexNormals();
+  out.computeBoundingSphere();
+  return out;
+}
+function shuttlePlumeRig(plumes) {
+  return {
+    group: plumes[0] ? plumes[0].group : new THREE.Group(),
+    update(thrust, altKm, wall, engines, shape) {
+      for (const p of plumes) p.update(thrust, altKm, wall, engines, shape);
+    },
+  };
+}
+function buildShuttleSrbs(dim) {
+  const g = new THREE.Group();
+  const U = SHUTTLE_M;
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe9edf1, metalness: 0.06, roughness: 0.48 });
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0x2a2f38, metalness: 0.25, roughness: 0.55 });
+  const skirtMat = new THREE.MeshStandardMaterial({ color: 0xd9dee4, metalness: 0.08, roughness: 0.5 });
+  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x3a3f47, metalness: 0.8, roughness: 0.3 });
+  const throatMat = new THREE.MeshStandardMaterial({ color: 0x1a1410, emissive: new THREE.Color(0x000000), roughness: 0.5 });
+  const srbR = 1.85 * U;
+  const srbLen = 45.5 * U;
+  const srbX = (4.2 + 1.85 + 0.25) * U;
+  const nozLen = 2.6 * U;
+  const body0 = nozLen;               // aft skirt base
+  const noseLen = 6.2 * U;
+  const bodyLen = srbLen - nozLen - noseLen;
+  const srbs = [];
+  const plumes = [];
+  for (const side of [-1, 1]) {
+    const sg = new THREE.Group();
+    sg.name = side < 0 ? 'shuttleSrbLeft' : 'shuttleSrbRight';
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(srbR, srbR, bodyLen, 28), whiteMat);
+    body.position.y = body0 + bodyLen * 0.5;
+    sg.add(body);
+    for (const f of [0.2, 0.4, 0.6, 0.8]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(srbR * 1.025, srbR * 1.025, 0.55 * U, 28), bandMat);
+      band.position.y = body0 + bodyLen * f;
+      sg.add(band);
+    }
+    const fwd = new THREE.Mesh(new THREE.CylinderGeometry(srbR * 0.98, srbR, 1.6 * U, 28), whiteMat);
+    fwd.position.y = body0 + bodyLen - 0.8 * U;
+    sg.add(fwd);
+    const nose = new THREE.Mesh(new THREE.LatheGeometry(shuttleOgivePoints(srbR * 0.98, noseLen, 18), 28), whiteMat);
+    nose.position.y = body0 + bodyLen;
+    sg.add(nose);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(srbR * 0.2, 1.0 * U, 16), bandMat);
+    tip.position.y = body0 + bodyLen + noseLen + 0.3 * U;
+    sg.add(tip);
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(srbR * 1.12, srbR * 1.2, 2.2 * U, 28), skirtMat);
+    skirt.position.y = body0 + 1.1 * U;
+    sg.add(skirt);
+    const noz = new THREE.Mesh(shuttleNozzleGeometry(U, nozLen, srbR * 0.42, srbR * 0.78), nozzleMat);
+    noz.position.y = 0;
+    sg.add(noz);
+    const plume = makePlume(srbR * 0.95, 30 * U, 0xfff4d6, 0xffa23a, false, throatMat);
+    plume.group.position.y = 0.1 * U;
+    sg.add(plume.group);
+    sg.position.set(side * srbX, 0, 0);
+    enableShadows(sg, true, true);
+    g.add(sg);
+    srbs.push({ side, group: sg, baseX: side * srbX });
+    plumes.push(plume);
+  }
+  const setSep = (dt) => {
+    for (const s of srbs) {
+      if (dt < 0) {
+        s.group.visible = true;
+        s.group.position.set(s.baseX, 0, 0);
+        s.group.rotation.set(0, 0, 0);
+      } else if (dt < 30) {
+        s.group.visible = true;
+        const spread = Math.min(40, 1.1 * dt + 0.10 * dt * dt) * U;
+        const drop = Math.min(90, 0.9 * dt + 0.16 * dt * dt) * U;
+        s.group.position.set(s.baseX + s.side * spread, -drop, 0);
+        s.group.rotation.set(0, 0, s.side * Math.min(0.9, 0.035 * dt));
+      } else {
+        s.group.visible = false;
+      }
+    }
+  };
+  const yawS = new THREE.Group();
+  while (g.children.length) yawS.add(g.children[0]);
+  yawS.rotation.y = -Math.PI / 2;
+  g.add(yawS);
+  return { group: g, plume: shuttlePlumeRig(plumes), srbs, setSep, height: 45.5 * U, isMethalox: false, shuttle: true };
+}
+function buildShuttleOrbiterEt(dim) {
+  const g = new THREE.Group();
+  const U = SHUTTLE_M;
+  const stackH = 56.14 * U;
+  const etLen = 46.9 * U, etR = 4.2 * U;
+  const etBase = stackH - etLen;
+  const orangeMat = new THREE.MeshStandardMaterial({ color: 0xc8642a, metalness: 0.03, roughness: 0.82 });
+  const orangeDarkMat = new THREE.MeshStandardMaterial({ color: 0xa84e1e, metalness: 0.04, roughness: 0.84 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xeceff2, metalness: 0.05, roughness: 0.46 });
+  const whiteWingMat = new THREE.MeshStandardMaterial({ color: 0xe3e7eb, metalness: 0.05, roughness: 0.5, side: THREE.FrontSide });
+  const blackMat = new THREE.MeshStandardMaterial({ color: 0x141518, metalness: 0.1, roughness: 0.7, side: THREE.FrontSide });
+  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x4a4f58, metalness: 0.82, roughness: 0.28, side: THREE.FrontSide });
+  const throatMat = new THREE.MeshStandardMaterial({ color: 0x15100c, emissive: new THREE.Color(0x000000), roughness: 0.5 });
+  const greyMat = new THREE.MeshStandardMaterial({ color: 0x9aa1a9, metalness: 0.2, roughness: 0.5 });
+
+  // External tank: aft dome, barrel, ogive nose up to the top of the stack
+  const etNoseLen = 9.6 * U;
+  const barrelLen = etLen - etNoseLen - 1.6 * U;
+  const domePts = [];
+  for (let i = 16; i >= 0; i--) {
+    const a = (i / 16) * Math.PI * 0.5;
+    domePts.push(new THREE.Vector2(i === 16 ? 0 : etR * Math.cos(a), -1.6 * U * Math.sin(a)));
+  }
+  domePts.push(new THREE.Vector2(0, 0));
+  const aftDome = new THREE.Mesh(new THREE.LatheGeometry(domePts, 40), orangeMat);
+  aftDome.position.y = etBase + 1.6 * U;
+  g.add(aftDome);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(etR, etR, barrelLen, 40), orangeMat);
+  barrel.position.y = etBase + 1.6 * U + barrelLen * 0.5;
+  g.add(barrel);
+  const intertank = new THREE.Mesh(new THREE.CylinderGeometry(etR * 1.006, etR * 1.006, 6.9 * U, 40), orangeDarkMat);
+  intertank.position.y = etBase + 1.6 * U + barrelLen - 3.45 * U;
+  g.add(intertank);
+  const etNose = new THREE.Mesh(new THREE.LatheGeometry(shuttleOgivePoints(etR, etNoseLen, 22), 40), orangeMat);
+  etNose.position.y = etBase + 1.6 * U + barrelLen;
+  g.add(etNose);
+  const etTip = new THREE.Mesh(new THREE.SphereGeometry(0.35 * U, 12, 8), greyMat);
+  etTip.position.y = stackH - 0.2 * U;
+  g.add(etTip);
+
+  // Orbiter: one continuous closed hull. Local +Z is the belly (toward the tank), -Z is the white top.
+  const orb = new THREE.Group();
+  orb.name = 'shuttleOrbiter';
+  const orbLen = 37.2 * U;
+  const tailY = etBase + 0.4 * U;
+  const fW = 2.75 * U;   // fuselage half width
+  const fH = 3.1 * U;    // fuselage half height
+  const zb = 1.55 * U;
+  const zc = -(etR + 0.55 * U + fH); // orbiter axis offset from tank axis
+  orb.position.set(0, 0, zc);
+
+  const smooth01 = (v) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 - 2 * x); };
+  // Section at distance m metres forward of the orbiter tail.
+  const section = (m) => {
+    let k = 1;
+    if (m < 1.6) k = 0.90 + 0.10 * smooth01(m / 1.6);
+    let drop = 0;
+    if (m > 25.5) {
+      const t = Math.max(0, Math.min(1, (m - 25.5) / (37.2 - 25.5)));
+      // Full width at the start, then a smooth taper into a rounded, blunt tip.
+      k = Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.15)));
+      drop = 1.05 * smooth01(t);
+    }
+    return { w: 2.75 * k, h: 3.1 * k, c: drop };
+  };
+  const spow = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+  const surface = (m, th, lift) => {
+    const s = section(m);
+    const sn = Math.sin(th), cs = Math.cos(th);
+    // Slightly squared cross section, typical of the orbiter mid fuselage.
+    const x = s.w * spow(sn, 0.88);
+    const z = s.c + s.h * spow(cs, 0.88);
+    return new THREE.Vector3(
+      (x + (lift || 0) * sn) * U,
+      tailY + m * U,
+      (z + (lift || 0) * cs) * U
+    );
+  };
+
+  const whiteC = new THREE.Color(0xeceff2);
+  const blackC = new THREE.Color(0x17181b);
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 0.05, roughness: 0.55, side: THREE.FrontSide });
+  {
+    const stations = [0, 0.4, 0.8, 1.2, 1.6, 4, 8, 12, 16, 20, 23, 25.5];
+    // Denser rings toward the rounded tip.
+    const noseSteps = 48;
+    for (let i = 1; i < noseSteps; i++) {
+      const a = (i / noseSteps) * Math.PI * 0.5;
+      stations.push(25.5 + (37.2 - 25.5) * Math.sin(a));
+    }
+    const seg = 96;
+    const rings = stations.map((m) => {
+      const ring = [];
+      for (let j = 0; j < seg; j++) ring.push(surface(m, -Math.PI + 2 * Math.PI * j / seg, 0));
+      return ring;
+    });
+    const normals = stations.map((m, i) => rings[i].map((p, j) => {
+      const along = rings[Math.min(i + 1, rings.length - 1)][j].clone().sub(rings[Math.max(i - 1, 0)][j]);
+      const around = rings[i][(j + 1) % seg].clone().sub(rings[i][(j - 1 + seg) % seg]);
+      const n = new THREE.Vector3().crossVectors(around, along);
+      return n.lengthSq() > 0 ? n.normalize() : new THREE.Vector3(0, 1, 0);
+    }));
+    const pos = [], nor = [], col = [];
+    const put = (p, n, c) => {
+      pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b);
+    };
+    // Positive values are black thermal tiles: belly, sides of the forward fuselage, and the whole nose cap.
+    const tileField = (m, th) => {
+      const a = Math.abs(Math.atan2(Math.sin(th), Math.cos(th))); // 0 belly, PI top
+      // Blend the black belly into a rounded nose cap without a sharp corner.
+      const belly = 1.42 + 0.20 * smooth01((m - 29.0) / 5.0) - a;
+      const cap = (m - 35.75) * 0.70;
+      const k = 0.65;
+      const h = Math.max(k - Math.abs(belly - cap), 0) / k;
+      return Math.max(belly, cap) + h * h * k * 0.25;
+    };
+    const vertex = (i, j) => {
+      const jj = j % seg;
+      const th = -Math.PI + 2 * Math.PI * j / seg;
+      return { p: rings[i][jj], n: normals[i][jj], f: tileField(stations[i], th) };
+    };
+    // Cut each triangle along the tile boundary so the black and white paint meet along a smooth line.
+    const clip = (tri, black) => {
+      const out = [];
+      for (let e = 0; e < 3; e++) {
+        const a = tri[e], b = tri[(e + 1) % 3];
+        const ai = black ? a.f >= 0 : a.f < 0;
+        const bi = black ? b.f >= 0 : b.f < 0;
+        if (ai) out.push(a);
+        if (ai !== bi) {
+          const t = a.f / (a.f - b.f);
+          const n = a.n.clone().lerp(b.n, t);
+          out.push({ p: a.p.clone().lerp(b.p, t), n: n.lengthSq() > 0 ? n.normalize() : a.n.clone(), f: 0 });
+        }
+      }
+      return out;
+    };
+    const paint = (tri) => {
+      for (const black of [true, false]) {
+        const poly = clip(tri, black);
+        const c = black ? blackC : whiteC;
+        for (let k = 1; k + 1 < poly.length; k++) {
+          const a = poly[0], b = poly[k], d = poly[k + 1];
+          const area = new THREE.Vector3().subVectors(b.p, a.p).cross(new THREE.Vector3().subVectors(d.p, a.p));
+          if (area.lengthSq() === 0) continue;
+          put(a.p, a.n, c); put(b.p, b.n, c); put(d.p, d.n, c);
+        }
+      }
+    };
+    for (let i = 0; i < rings.length - 1; i++) {
+      for (let j = 0; j < seg; j++) {
+        const a = vertex(i, j), b = vertex(i, j + 1);
+        const c = vertex(i + 1, j + 1), d = vertex(i + 1, j);
+        paint([a, b, c]);
+        paint([a, c, d]);
+      }
+    }
+    const last = rings.length - 1;
+    const tip = new THREE.Vector3(0, tailY + 37.2 * U, section(37.2).c * U);
+    const tipN = new THREE.Vector3(0, 1, 0);
+    const aftN = new THREE.Vector3(0, -1, 0);
+    const aft = new THREE.Vector3(0, tailY, 0);
+    for (let j = 0; j < seg; j++) {
+      const j1 = (j + 1) % seg;
+      put(rings[last][j], normals[last][j], blackC);
+      put(rings[last][j1], normals[last][j1], blackC);
+      put(tip, tipN, blackC);
+      const a = vertex(0, j1), b = vertex(0, j);
+      const edge = [a.p];
+      if ((a.f >= 0) !== (b.f >= 0)) {
+        const t = a.f / (a.f - b.f);
+        edge.push(a.p.clone().lerp(b.p, t));
+      }
+      edge.push(b.p);
+      for (let e = 0; e + 1 < edge.length; e++) {
+        put(aft, aftN, blackC);
+        put(edge[e], aftN, blackC);
+        put(edge[e + 1], aftN, blackC);
+      }
+    }
+    const hullGeo = new THREE.BufferGeometry();
+    hullGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    hullGeo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    hullGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    hullGeo.computeBoundingSphere();
+    const hull = new THREE.Mesh(hullGeo, hullMat);
+    hull.name = 'shuttleOrbiterHull';
+    orb.add(hull);
+  }
+
+  // Forward cockpit windows: six dark panes in a band across the upper forward fuselage, behind the nose.
+  {
+    const windowMat = new THREE.MeshStandardMaterial({ color: 0x0b1119, metalness: 0.25, roughness: 0.25, side: THREE.FrontSide });
+    const pos = [];
+    // Each pane is a thin closed slab conforming to the hull.
+    const panes = [
+      [-1.48, -1.02, 31.85, 32.65],
+      [-0.96, -0.51, 32.05, 33.00],
+      [-0.45, -0.05, 32.20, 33.20],
+      [0.05, 0.45, 32.20, 33.20],
+      [0.51, 0.96, 32.05, 33.00],
+      [1.02, 1.48, 31.85, 32.65],
+    ];
+    for (const [a0, a1, rear, front] of panes) {
+      const nu = 4, nv = 3;
+      const grid = (lift) => {
+        const out = [];
+        for (let v = 0; v <= nv; v++) {
+          const row = [];
+          for (let u = 0; u <= nu; u++) {
+            const fu = u / nu, fv = v / nv;
+            const a = a0 + (a1 - a0) * fu;
+            // Forward edge sweeps downward toward the sides.
+            const sweep = (Math.abs(a) - Math.abs((a0 + a1) * 0.5)) * 0.35;
+            const m = rear + (front - rear) * fv - sweep;
+            // Keep angle continuous across the top (theta = PI).
+            row.push(surface(m, Math.PI + a, lift));
+          }
+          out.push(row);
+        }
+        return out;
+      };
+      const outer = grid(0.09), inner = grid(-0.04);
+      const tri = (a, b, c) => pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+      for (let v = 0; v < nv; v++) {
+        for (let u = 0; u < nu; u++) {
+          tri(outer[v][u], outer[v][u + 1], outer[v + 1][u + 1]);
+          tri(outer[v][u], outer[v + 1][u + 1], outer[v + 1][u]);
+          tri(inner[v][u], inner[v + 1][u + 1], inner[v][u + 1]);
+          tri(inner[v][u], inner[v + 1][u], inner[v + 1][u + 1]);
+        }
+      }
+      // Perimeter, counterclockwise in (u, v): bottom, right, top, left.
+      const edge = [];
+      for (let u = 0; u < nu; u++) edge.push([u, 0]);
+      for (let v = 0; v < nv; v++) edge.push([nu, v]);
+      for (let u = nu; u > 0; u--) edge.push([u, nv]);
+      for (let v = nv; v > 0; v--) edge.push([0, v]);
+      for (let e = 0; e < edge.length; e++) {
+        const [u0, v0] = edge[e], [u1, v1] = edge[(e + 1) % edge.length];
+        tri(inner[v0][u0], inner[v1][u1], outer[v1][u1]);
+        tri(inner[v0][u0], outer[v1][u1], outer[v0][u0]);
+      }
+    }
+    const wg = new THREE.BufferGeometry();
+    wg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    wg.computeVertexNormals();
+    const windows = new THREE.Mesh(wg, windowMat);
+    windows.name = 'shuttleCockpitWindows';
+    orb.add(windows);
+  }
+
+  // Payload bay door seam along the white top, closed thin strip.
+  {
+    const seamMat = new THREE.MeshStandardMaterial({ color: 0xaeb5bd, metalness: 0.05, roughness: 0.6, side: THREE.FrontSide });
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.10 * U, 17.0 * U, 0.06 * U), seamMat);
+    seam.name = 'shuttleBaySeam';
+    seam.position.set(0, tailY + 18.0 * U, -fH - 0.005 * U);
+    orb.add(seam);
+  }
+
+  // Delta wings. Planform: span along X, chord along the body (Y), thin along Z.
+  const halfSpan = 23.8 * U * 0.5;
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(fW * 0.6, 22.0 * U);
+  wingShape.lineTo(fW * 1.65, 14.0 * U);
+  wingShape.lineTo(halfSpan, 3.2 * U);
+  wingShape.lineTo(halfSpan, 0.4 * U);
+  wingShape.lineTo(fW * 0.6, 0.0);
+  wingShape.closePath();
+  const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.5 * U, bevelEnabled: false });
+  wingGeo.translate(0, 0, -0.25 * U);
+  const leftWingGeo = shuttleMirror(wingGeo, -1, 1);
+  const wingZ = fH * 0.48;
+  for (const side of [-1, 1]) {
+    const wg = side < 0 ? leftWingGeo : wingGeo;
+    const wing = new THREE.Mesh(wg, whiteWingMat);
+    wing.name = 'shuttleWing';
+    wing.position.set(0, tailY + 0.2 * U, wingZ);
+    orb.add(wing);
+    const under = new THREE.Mesh(wg, blackMat);
+    under.name = 'shuttleWingTiles';
+    under.scale.z = 0.4;
+    under.position.set(0, tailY + 0.2 * U, wingZ + 0.18 * U);
+    orb.add(under);
+  }
+  // Elevon trailing edge dark strip is skipped; wing underside carries the black.
+  // Body flap under the main engines
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(fW * 1.5, 2.2 * U, 0.3 * U), blackMat);
+  flap.position.set(0, tailY + 0.6 * U, zb - 0.1 * U);
+  orb.add(flap);
+
+  // Vertical tail on the top (-Z, away from the tank), swept
+  const tailShape = new THREE.Shape();
+  tailShape.moveTo(tailY + 8.6 * U, fH * 0.75);
+  tailShape.lineTo(tailY + 1.6 * U, fH + 8.0 * U);
+  tailShape.lineTo(tailY + 0.2 * U, fH + 8.0 * U);
+  tailShape.lineTo(tailY + 0.2 * U, fH * 0.75);
+  tailShape.closePath();
+  const tailGeo = new THREE.ExtrudeGeometry(tailShape, { depth: 0.5 * U, bevelEnabled: false });
+  // shape x = along body (world y), shape y = up (world z); extrude along shape z -> world x
+  tailGeo.rotateY(Math.PI / 2);
+  tailGeo.rotateX(Math.PI / 2);
+  tailGeo.translate(0.25 * U, 0, 0);
+  const tail = new THREE.Mesh(shuttleMirror(tailGeo, 1, -1), whiteWingMat);
+  tail.name = 'shuttleVerticalTail';
+  orb.add(tail);
+
+  // Three SSMEs in a triangle at the tail, bells pointing aft (-Y)
+  const ssmeLen = 3.1 * U;
+  const ssmePos = [[0, -1.35], [-1.25, 0.75], [1.25, 0.75]];
+  const ssmePlumes = [];
+  for (const [ex, ez] of ssmePos) {
+    const bell = new THREE.Mesh(shuttleNozzleGeometry(U, ssmeLen, 0.62 * U, 1.2 * U), nozzleMat);
+    bell.position.set(ex * U, tailY - ssmeLen + 0.2 * U, ez * U);
+    orb.add(bell);
+    const p = makePlume(1.15 * U, 20 * U, 0xdff1ff, 0x7cc4ff, true, throatMat);
+    p.group.position.set(ex * U, tailY - ssmeLen + 0.2 * U, ez * U);
+    orb.add(p.group);
+    ssmePlumes.push(p);
+  }
+  // OMS pods either side of the tail top
+  for (const side of [-1, 1]) {
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), whiteMat);
+    pod.scale.set(1.25 * U, 3.6 * U, 1.35 * U);
+    pod.position.set(side * 2.35 * U, tailY + 3.2 * U, -fH * 0.72);
+    orb.add(pod);
+  }
+  enableShadows(orb, true, true);
+  g.add(orb);
+  enableShadows(g, true, true);
+  const yawO = new THREE.Group();
+  while (g.children.length) yawO.add(g.children[0]);
+  yawO.rotation.y = -Math.PI / 2;
+  g.add(yawO);
+  return { group: g, plume: shuttlePlumeRig(ssmePlumes), height: stackH, isMethalox: true, shuttle: true, orbiter: orb };
+}
+// SHUTTLE MODEL END
+
+// MODELS BUILD BEGIN (apply_models.py): procedural models for gemini, saturn1, saturnib, atlascentaur and h3.
+// Visual units follow the Saturn V entry of SIM_SCALE (0.00255 for 110.6 m), so these stacks keep real proportions.
+const MB_U = 0.00255 / 110.6;
+const MB_FAMILIES = ['gemini', 'saturn1', 'saturnib', 'atlascentaur', 'h3'];
+// Metres. Sources are listed in /workspace/flight-replay-archive/models_build/REPORT.md.
+const MB_DIMS = {
+  gemini:       { totalM: 33.2, firstM: 19.0, diaM: 3.05 },
+  saturn1:      { totalM: 57.3, firstM: 24.4, diaM: 6.52 },
+  saturnib:     { totalM: 68.0, firstM: 24.4, diaM: 6.60 },
+  atlascentaur: { totalM: 35.0, firstM: 3.0,  diaM: 3.05 },
+  h3:           { totalM: 57.0, firstM: 37.0, diaM: 5.20 },
+};
+function mbScaleFor(family, flightName) {
+  const d = MB_DIMS[family];
+  if (!d) return null;
+  let totalM = d.totalM, firstM = d.firstM;
+  const n = String(flightName || '').toLowerCase();
+  if (family === 'saturn1' && (n === 'sa8' || n === 'sa9' || n === 'sa10')) totalM = 50.0;
+  if (family === 'saturnib' && n === 'as203') totalM = 52.0;
+  if (family === 'h3' && (n === 'h3f7' || n === 'h3f10')) { totalM = 63.0; firstM = 37.6; }
+  const totalH = totalM * MB_U;
+  const firstH = firstM * MB_U;
+  return { totalH, firstH, upperH: totalH - firstH, radius: d.diaM * 0.5 * MB_U };
+}
+
+function mbMat(color, metalness, roughness) {
+  return new THREE.MeshStandardMaterial({ color, metalness: metalness == null ? 0.1 : metalness, roughness: roughness == null ? 0.45 : roughness });
+}
+function mbCyl(rTop, rBot, h, mat, seg) {
+  return new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg || 28), mat);
+}
+function mbBell(rTop, rBot, len, mat, throat) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 16, 1, true), mat);
+  b.position.y = -len * 0.5;
+  g.add(b);
+  if (throat) {
+    const c = new THREE.Mesh(new THREE.CircleGeometry(rBot * 0.92, 14), throat);
+    c.rotation.x = Math.PI * 0.5;
+    c.position.y = -len * 0.98;
+    g.add(c);
+  }
+  return g;
+}
+// Flat fin in the radial plane: root chord along Y at the body, tip further out.
+function mbFin(rootChord, tipChord, span, thick, sweep, mat) {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(span, sweep);
+  s.lineTo(span, sweep + tipChord);
+  s.lineTo(0, rootChord);
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false });
+  geo.translate(0, 0, -thick * 0.5);
+  const m = new THREE.Mesh(geo, mat);
+  m.rotation.y = -Math.PI * 0.5;
+  return m;
+}
+function mbRing(count, fn, phase) {
+  for (let i = 0; i < count; i++) {
+    const piv = new THREE.Group();
+    piv.rotation.y = (i / count) * Math.PI * 2 + (phase || 0);
+    fn(piv, i);
+  }
+}
+function mbNozzleMat() {
+  return new THREE.MeshStandardMaterial({ color: 0x3a3f47, metalness: 0.82, roughness: 0.3 });
+}
+function mbThroatMat() {
+  return new THREE.MeshStandardMaterial({ color: 0x161412, emissive: new THREE.Color(0x000000), emissiveIntensity: 1.0, roughness: 0.5 });
+}
+function mbFinish(g) {
+  enableShadows(g, true, true);
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    if (o.renderOrder === 0 && mats.every((m) => m && !m.transparent)) o.renderOrder = 2.7;
+  });
+}
+
+// ---------------------------------------------------------------- Saturn I and Saturn IB clustered first stage
+function mbBuildSaturnClusterFirst(dim, isIB) {
+  const g = new THREE.Group();
+  const R = dim.radius, H = dim.firstH, U = MB_U;
+  const white = mbMat(0xe9edf1, 0.08, 0.46);
+  const black = mbMat(0x15181d, 0.18, 0.52);
+  const silver = mbMat(0xaeb6bf, 0.7, 0.32);
+  const nozzle = mbNozzleMat();
+  const throat = mbThroatMat();
+
+  const rOut = 0.89 * U;          // 70 inch outer tank
+  const rCen = 1.335 * U;         // 105 inch centre tank
+  const ring = rCen + rOut;       // outer tank centre circle
+  const tankH = 20.4 * U;
+  const baseY = 2.6 * U;
+
+  // Centre LOX tank with rounded top
+  const cen = mbCyl(rCen, rCen, tankH + 1.2 * U, white, 28);
+  cen.position.y = baseY + (tankH + 1.2 * U) * 0.5;
+  g.add(cen);
+  const cenTop = new THREE.Mesh(new THREE.SphereGeometry(rCen, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), white);
+  cenTop.scale.y = 0.55;
+  cenTop.position.y = baseY + tankH + 1.2 * U;
+  g.add(cenTop);
+
+  // Eight outer tanks, alternating black and white
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const mat = (i % 2 === 0) ? black : white;
+    const x = Math.cos(a) * ring, z = Math.sin(a) * ring;
+    const t = mbCyl(rOut, rOut, tankH, mat, 20);
+    t.position.set(x, baseY + tankH * 0.5, z);
+    g.add(t);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(rOut, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mat);
+    dome.scale.y = 0.8;
+    dome.position.set(x, baseY + tankH, z);
+    g.add(dome);
+    const bot = new THREE.Mesh(new THREE.SphereGeometry(rOut, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mat);
+    bot.scale.y = 0.7;
+    bot.rotation.x = Math.PI;
+    bot.position.set(x, baseY, z);
+    g.add(bot);
+  }
+
+  // Tail section: engine compartment shroud and heat shield
+  const tail = mbCyl(R * 0.99, R * 0.93, baseY, isIB ? white : silver, 32);
+  tail.position.y = baseY * 0.5;
+  g.add(tail);
+  const shield = mbCyl(R * 0.93, R * 0.9, 0.5 * U, black, 32);
+  shield.position.y = 0.25 * U;
+  g.add(shield);
+
+  // Spider beam: tapered upper shroud from the tank tops to the upper stage, with the tank tops showing
+  const topY = baseY + tankH + 0.6 * U;
+  const spiderH = H - topY;
+  const upR = isIB ? R : R * 0.845;
+  const spider = mbCyl(upR, R * 1.0, spiderH, black, 32);
+  spider.position.y = topY + spiderH * 0.5;
+  g.add(spider);
+  if (isIB) {
+    const stripe = mbCyl(upR * 1.005, R * 1.005, spiderH * 0.16, white, 32);
+    stripe.position.y = topY + spiderH * 0.5;
+    g.add(stripe);
+  }
+
+  // Eight fins on the tail, one at each outer tank
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const piv = new THREE.Group();
+    piv.rotation.y = -a;
+    const fin = mbFin(3.0 * U, 1.3 * U, 1.55 * U, 0.12 * U, 1.5 * U, black);
+    fin.position.set(R * 0.9, 0.1 * U, 0);
+    piv.add(fin);
+    g.add(piv);
+  }
+
+  // Eight H-1 engines: four inboard, four outboard
+  const bellLen = 1.9 * U;
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const b1 = mbBell(0.28 * U, 0.52 * U, bellLen, nozzle, throat);
+    b1.position.set(Math.cos(a) * 0.75 * U, 0.1 * U, Math.sin(a) * 0.75 * U);
+    g.add(b1);
+    const b2 = mbBell(0.28 * U, 0.56 * U, bellLen * 1.05, nozzle, throat);
+    b2.position.set(Math.cos(a) * 2.25 * U, 0.1 * U, Math.sin(a) * 2.25 * U);
+    g.add(b2);
+  }
+
+  mbFinish(g);
+  const plume = makePlume(R * 1.05, H * 1.6, 0xfff1c4, 0xff7a1a, false, throat, 8);
+  plume.group.position.y = -bellLen * 0.9;
+  g.add(plume.group);
+  const rcs = makeRcsSystem(R, H, false);
+  g.add(rcs.group);
+  const reentry = makeReentryPlasma(R, H, false);
+  g.add(reentry.group);
+  return { group: g, plume, nozzleMat: throat, rcs, reentry, height: H, isMethalox: false };
+}
+
+// Apollo boilerplate / CSM with optional launch escape tower, built upward from y0.
+function mbApolloTop(parent, y0, smR, U, withLes, bpOnly) {
+  const white = mbMat(0xe9edf1, 0.08, 0.46);
+  const silver = mbMat(0xb9c1cb, 0.72, 0.28);
+  const cmMat = mbMat(bpOnly ? 0xdfe4ea : 0x8b95a3, 0.55, 0.34);
+  const dark = mbMat(0x1a1d22, 0.2, 0.5);
+  const smH = (bpOnly ? 6.0 : 7.0) * U;
+  const sm = mbCyl(smR, smR, smH, bpOnly ? white : silver, 26);
+  sm.position.y = y0 + smH * 0.5;
+  parent.add(sm);
+  if (bpOnly) {
+    const band = mbCyl(smR * 1.01, smR * 1.01, smH * 0.12, dark, 26);
+    band.position.y = y0 + smH * 0.2;
+    parent.add(band);
+  }
+  const cmH = 3.5 * U;
+  const cm = mbCyl(smR * 0.2, smR, cmH, cmMat, 26);
+  cm.position.y = y0 + smH + cmH * 0.5;
+  parent.add(cm);
+  let top = y0 + smH + cmH;
+  if (withLes) {
+  // Lattice tower: four legs from the command module shoulders up to the escape motor, with cross braces
+  const towerH = 3.1 * U;
+  const legBase = smR * 0.62, legTop = 0.3 * U;
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const p0 = new THREE.Vector3(Math.cos(a) * legBase, top, Math.sin(a) * legBase);
+    const p1 = new THREE.Vector3(Math.cos(a) * legTop, top + towerH, Math.sin(a) * legTop);
+    parent.add(makeStrutBetween(p0, p1, 0.09 * U, white));
+  }
+  for (const fy of [0.36, 0.7]) {
+    const rr = legBase + (legTop - legBase) * fy;
+    for (let i = 0; i < 4; i++) {
+      const a0 = (i / 4) * Math.PI * 2 + Math.PI / 4, a1 = ((i + 1) / 4) * Math.PI * 2 + Math.PI / 4;
+      const q0 = new THREE.Vector3(Math.cos(a0) * rr, top + towerH * fy, Math.sin(a0) * rr);
+      const q1 = new THREE.Vector3(Math.cos(a1) * rr, top + towerH * fy, Math.sin(a1) * rr);
+      parent.add(makeStrutBetween(q0, q1, 0.06 * U, white));
+    }
+  }
+    const motorH = 4.6 * U;
+    const motor = mbCyl(0.38 * U, 0.38 * U, motorH, white, 14);
+    motor.position.y = top + towerH + motorH * 0.5;
+    parent.add(motor);
+    const skirt = mbCyl(0.33 * U, 0.5 * U, 0.6 * U, white, 14);
+    skirt.position.y = top + towerH + 0.3 * U;
+    parent.add(skirt);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.33 * U, 1.6 * U, 14), white);
+    nose.position.y = top + towerH + motorH + 0.8 * U;
+    parent.add(nose);
+    const tip = mbCyl(0.05 * U, 0.05 * U, 1.2 * U, dark, 6);
+    tip.position.y = top + towerH + motorH + 1.6 * U + 0.6 * U;
+    parent.add(tip);
+    top = top + towerH + motorH + 2.8 * U;
+  }
+  return top;
+}
+
+function mbBuildSaturnUpper(dim, family, flightName) {
+  const g = new THREE.Group();
+  const R = dim.radius, H = dim.upperH, U = MB_U;
+  const n = String(flightName || '').toLowerCase();
+  const white = mbMat(0xe9edf1, 0.08, 0.46);
+  const black = mbMat(0x15181d, 0.18, 0.52);
+  const nozzle = mbNozzleMat();
+  const throat = mbThroatMat();
+  const isIB = family === 'saturnib';
+  let y = 0;
+  let plumeR;
+
+  if (!isIB) {
+    // S-IV stage, 5.5 m diameter, six RL10 engines
+    const s4R = 2.75 * U;
+    const s4H = 12.2 * U;
+    const body = mbCyl(s4R, s4R, s4H, white, 30);
+    body.position.y = y + s4H * 0.5;
+    g.add(body);
+    const band = mbCyl(s4R * 1.01, s4R * 1.01, s4H * 0.16, black, 30);
+    band.position.y = y + s4H * 0.1;
+    g.add(band);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const b = mbBell(0.12 * U, 0.3 * U, 1.3 * U, nozzle, throat);
+      b.position.set(Math.cos(a) * s4R * 0.55, y + 0.1 * U, Math.sin(a) * s4R * 0.55);
+      g.add(b);
+    }
+    plumeR = s4R;
+    y += s4H;
+    const pegasus = (n === 'sa8' || n === 'sa9' || n === 'sa10');
+    if (pegasus) {
+      // Pegasus meteoroid satellite inside its shroud, conical nose
+      const shH = 6.2 * U;
+      const sh = mbCyl(s4R, s4R, shH, white, 30);
+      sh.position.y = y + shH * 0.5;
+      g.add(sh);
+      const noseH = 4.6 * U;
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(s4R, noseH, 30), white);
+      nose.position.y = y + shH + noseH * 0.5;
+      g.add(nose);
+    } else {
+      // Instrument unit, adapter, Apollo boilerplate and LES
+      const iuH = 0.9 * U;
+      const iu = mbCyl(s4R * 1.01, s4R * 1.01, iuH, black, 30);
+      iu.position.y = y + iuH * 0.5;
+      g.add(iu);
+      y += iuH;
+      const adH = 2.4 * U;
+      const smR = 1.95 * U;
+      const ad = mbCyl(smR, s4R, adH, white, 30);
+      ad.position.y = y + adH * 0.5;
+      g.add(ad);
+      y += adH;
+      mbApolloTop(g, y, smR, U, true, true);
+    }
+  } else {
+    // S-IVB stage, 6.6 m diameter, single J-2
+    const s4R = R;
+    const s4H = 17.8 * U;
+    const body = mbCyl(s4R, s4R, s4H, white, 32);
+    body.position.y = y + s4H * 0.5;
+    g.add(body);
+    const aft = mbCyl(s4R * 1.005, s4R * 1.005, 1.2 * U, black, 32);
+    aft.position.y = y + 0.6 * U;
+    g.add(aft);
+    const j2 = mbBell(0.45 * U, 1.0 * U, 2.6 * U, nozzle, throat);
+    j2.position.y = y + 0.1 * U;
+    g.add(j2);
+    plumeR = s4R * 0.8;
+    y += s4H;
+    const iuH = 0.91 * U;
+    const iu = mbCyl(s4R * 1.01, s4R * 1.01, iuH, black, 32);
+    iu.position.y = y + iuH * 0.5;
+    g.add(iu);
+    y += iuH;
+    if (n === 'as203') {
+      const noseC = mbCyl(s4R * 0.98, s4R, 1.5 * U, white, 32);
+      noseC.position.y = y + 0.75 * U;
+      g.add(noseC);
+      const cone = new THREE.Mesh(new THREE.SphereGeometry(s4R, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), white);
+      cone.scale.y = 0.9;
+      cone.position.y = y + 1.5 * U;
+      g.add(cone);
+    } else {
+      const slaH = 8.5 * U;
+      const smR = 1.95 * U;
+      const sla = mbCyl(smR, s4R, slaH, white, 32);
+      sla.position.y = y + slaH * 0.5;
+      g.add(sla);
+      y += slaH;
+      mbApolloTop(g, y, smR, U, true, false);
+    }
+  }
+
+  mbFinish(g);
+  const plume = makePlume(plumeR * 0.9, H * 0.9, 0xe8f7ff, 0x62b4ff, true, throat);
+  plume.group.position.y = -1.6 * U;
+  g.add(plume.group);
+  const rcs = makeRcsSystem(R, H, true);
+  g.add(rcs.group);
+  const reentry = makeReentryPlasma(R, H, false);
+  g.add(reentry.group);
+  return { group: g, plume, nozzleMat: throat, rcs, reentry, height: H, isMethalox: true };
+}
+
+// ---------------------------------------------------------------- Titan II GLV with Gemini
+function mbBuildGeminiFirst(dim) {
+  const g = new THREE.Group();
+  const R = dim.radius, H = dim.firstH, U = MB_U;
+  const white = mbMat(0xe8e6df, 0.06, 0.5);
+  const black = mbMat(0x141518, 0.15, 0.5);
+  const nozzle = mbNozzleMat();
+  const throat = mbThroatMat();
+  const body = mbCyl(R, R, H, white, 32);
+  body.position.y = H * 0.5;
+  g.add(body);
+  // Black roll pattern bands on the Titan II GLV first stage
+  const bands = [[0.06, 0.05], [0.40, 0.07], [0.86, 0.06]];
+  for (const [c, w] of bands) {
+    const b = mbCyl(R * 1.008, R * 1.008, H * w, black, 32);
+    b.position.y = H * c;
+    g.add(b);
+  }
+  // Two LR-87 bells
+  const bellLen = 1.8 * U;
+  for (const s of [-1, 1]) {
+    const b = mbBell(0.42 * U, 0.72 * U, bellLen, nozzle, throat);
+    b.position.set(s * R * 0.46, 0.05 * U, 0);
+    g.add(b);
+  }
+  mbFinish(g);
+  const plume = makePlume(R * 1.0, H * 1.5, 0xffe2b0, 0xff6a1e, false, throat, 2);
+  plume.group.position.y = -bellLen * 0.9;
+  g.add(plume.group);
+  const rcs = makeRcsSystem(R, H, false);
+  g.add(rcs.group);
+  const reentry = makeReentryPlasma(R, H, false);
+  g.add(reentry.group);
+  return { group: g, plume, nozzleMat: throat, rcs, reentry, height: H, isMethalox: false };
+}
+
+function mbBuildGeminiUpper(dim) {
+  const g = new THREE.Group();
+  const R = dim.radius, H = dim.upperH, U = MB_U;
+  const white = mbMat(0xe8e6df, 0.06, 0.5);
+  const black = mbMat(0x141518, 0.15, 0.5);
+  const dark = mbMat(0x2a2c30, 0.35, 0.45);
+  const nozzle = mbNozzleMat();
+  const throat = mbThroatMat();
+  let y = 0;
+  const s2H = 5.8 * U;
+  const s2 = mbCyl(R, R, s2H, white, 32);
+  s2.position.y = y + s2H * 0.5;
+  g.add(s2);
+  const s2b = mbCyl(R * 1.008, R * 1.008, s2H * 0.22, black, 32);
+  s2b.position.y = y + s2H * 0.14;
+  g.add(s2b);
+  const lr91 = mbBell(0.35 * U, 0.85 * U, 1.6 * U, nozzle, throat);
+  lr91.position.y = y;
+  g.add(lr91);
+  y += s2H;
+  // Gemini equipment adapter (black), reentry module, RCS section and nose
+  const eqH = 2.3 * U;
+  const eq = mbCyl(R * 0.99, R, eqH, black, 32);
+  eq.position.y = y + eqH * 0.5;
+  g.add(eq);
+  y += eqH;
+  const rmH = 3.4 * U;
+  const rm = mbCyl(R * 0.5, R * 0.98, rmH, dark, 32);
+  rm.position.y = y + rmH * 0.5;
+  g.add(rm);
+  y += rmH;
+  const rcsH = 0.9 * U;
+  const rc = mbCyl(R * 0.42, R * 0.5, rcsH, white, 28);
+  rc.position.y = y + rcsH * 0.5;
+  g.add(rc);
+  y += rcsH;
+  const noseH = 1.5 * U;
+  const nose = mbCyl(R * 0.36, R * 0.42, noseH, white, 28);
+  nose.position.y = y + noseH * 0.5;
+  g.add(nose);
+  mbFinish(g);
+  const plume = makePlume(R * 0.9, H * 1.1, 0xffe2b0, 0xff6a1e, false, throat);
+  plume.group.position.y = -1.5 * U;
+  g.add(plume.group);
+  const rcs = makeRcsSystem(R, H, true);
+  g.add(rcs.group);
+  const reentry = makeReentryPlasma(R, H, false);
+  g.add(reentry.group);
+  return { group: g, plume, nozzleMat: throat, rcs, reentry, height: H, isMethalox: false };
+}
+
+// ---------------------------------------------------------------- Atlas-Centaur
+// The first group holds only the booster package (skirt and two booster engines), which drops at BECO.
+// Its height is the skirt height, and the upper group (Atlas tank, sustainer, Centaur, fairing) is shifted
+// down by that height so the stack base lines up.
+function mbBuildAtlasBooster(dim) {
+  const g = new THREE.Group();
+  const R = dim.radius, H = dim.firstH, U = MB_U;
+  const steel = mbMat(0xb8bec6, 0.85, 0.28);
+  const skirtMat = mbMat(0x9aa2ab, 0.8, 0.34);
+  const nozzle = mbNozzleMat();
+  const throat = mbThroatMat();
+  const skirt = mbCyl(R * 1.03, R * 1.06, H, skirtMat, 32);
+  skirt.position.y = H * 0.5;
+  g.add(skirt);
+  const bellLen = 1.7 * U;
+  const pods = [];
+  for (const s of [-1, 1]) {
+    const pod = new THREE.Group();
+    const nac = mbCyl(0.62 * U, 0.7 * U, 1.6 * U, steel, 18);
+    nac.position.set(s * R * 1.02, 1.0 * U, 0);
+    pod.add(nac);
+    const b = mbBell(0.36 * U, 0.66 * U, bellLen, nozzle, throat);
+    b.position.set(s * R * 1.02, 0.3 * U, 0);
+    pod.add(b);
+    g.add(pod);
+    pods.push({ group: pod, side: s });
+  }
+  mbFinish(g);
+  const plume = makePlume(R * 1.25, H * 9.0, 0xfff1c4, 0xff7a1a, false, throat, 3);
+  plume.group.position.y = -bellLen * 0.9;
+  g.add(plume.group);
+  const rcs = makeRcsSystem(R, H * 4, false);
+  g.add(rcs.group);
+  const reentry = makeReentryPlasma(R, H * 4, false);
+  g.add(reentry.group);
+  return { group: g, plume, nozzleMat: throat, rcs, reentry, height: H, isMethalox: false, atlasBooster: true };
+}
+
+function mbBuildAtlasCentaurUpper(dim) {
+  const g = new THREE.Group();
+  const R = dim.radius, U = MB_U;
+  const H = dim.firstH + dim.upperH;
+  const steel = mbMat(0xc3c9d0, 0.88, 0.26);
+  const white = mbMat(0xe9edf1, 0.08, 0.46);
+  const dark = mbMat(0x2b2f35, 0.3, 0.5);
+  const nozzle = mbNozzleMat();
+  const throat = mbThroatMat();
+  const y0 = -dim.firstH * 0.99;
+  let y = y0;
+  // Atlas booster section and tank, stainless steel, about 21 m to the Centaur adapter
+  const atlH = 20.6 * U;
+  const atl = mbCyl(R, R, atlH, steel, 32);
+  atl.position.y = y + atlH * 0.5;
+  g.add(atl);
+  const sust = mbBell(0.3 * U, 0.55 * U, 1.5 * U, nozzle, throat);
+  sust.position.y = y + 0.2 * U;
+  g.add(sust);
+  y += atlH;
+  // Interstage adapter
+  const adH = 1.4 * U;
+  const ad = mbCyl(R, R * 1.01, adH, dark, 32);
+  ad.position.y = y + adH * 0.5;
+  g.add(ad);
+  y += adH;
+  // Centaur, 3.05 m, stainless, with insulation panels look
+  const cenH = 8.6 * U;
+  const cen = mbCyl(R, R, cenH, steel, 32);
+  cen.position.y = y + cenH * 0.5;
+  g.add(cen);
+  y += cenH;
+  // Nose fairing
+  const fH = 2.2 * U;
+  const fb = mbCyl(R, R, fH, white, 32);
+  fb.position.y = y + fH * 0.5;
+  g.add(fb);
+  const coneH = 3.2 * U;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(R, coneH, 32), white);
+  cone.position.y = y + fH + coneH * 0.5;
+  g.add(cone);
+  mbFinish(g);
+  const plume = makePlume(R * 0.8, H * 0.8, 0xfff1c4, 0xff7a1a, false, throat);
+  plume.group.position.y = y0 - 1.4 * U;
+  g.add(plume.group);
+  const rcs = makeRcsSystem(R, H, true);
+  g.add(rcs.group);
+  const reentry = makeReentryPlasma(R, H, false);
+  g.add(reentry.group);
+  return { group: g, plume, nozzleMat: throat, rcs, reentry, height: H, isMethalox: false };
+}
+
+// ---------------------------------------------------------------- JAXA H3
+// Planned times from the JAXA launch preparation briefings (flight plan tables):
+// F2 (H3-22S): SRB-3 separation 116 s, fairing 210 s, stage separation 302 s.
+// F7 (H3-24W): SRB-3 first pair 116 s, second pair 118 s, fairing 175 s, stage separation 299 s.
+// F6 (H3-30S): no SRB-3, fairing 192 s, stage separation 223 s.
+const MB_H3_PLAN = {
+  h3f2: { srbs: 2, wide: false, srbSep: [116], fairing: 210 },
+  h3f5: { srbs: 2, wide: false, srbSep: [117], fairing: 225 },
+  h3f8: { srbs: 2, wide: false, srbSep: [117], fairing: 225 },
+  h3f9: { srbs: 2, wide: false, srbSep: [116], fairing: 224 },
+  h3f10: { srbs: 4, wide: false, long: true, srbSep: [116, 118], fairing: 197 },
+  h3f6: { srbs: 0, wide: false, srbSep: [], fairing: 192 },
+  h3f7: { srbs: 4, wide: true, srbSep: [116, 118], fairing: 175 },
+};
+function mbH3Plan(flightName, F) {
+  const n = String((F && F.meta && F.meta.name) || flightName || '').toLowerCase();
+  if (MB_H3_PLAN[n]) return MB_H3_PLAN[n];
+  const v = String((F && F.meta && F.meta.vehicle) || '');
+  if (/H3-24L/.test(v)) return MB_H3_PLAN.h3f10;
+  if (/H3-24/.test(v)) return MB_H3_PLAN.h3f7;
+  if (/H3-30/.test(v)) return MB_H3_PLAN.h3f6;
+  return MB_H3_PLAN.h3f2;
+}
+
+function mbBuildH3First(dim, flightName) {
+  const g = new THREE.Group();
+  const R = dim.radius, H = dim.firstH, U = MB_U;
+  const plan = mbH3Plan(flightName, null);
+  const tan = mbMat(0xc98a4b, 0.05, 0.62);
+  const white = mbMat(0xe9edf1, 0.08, 0.46);
+  const dark = mbMat(0x2b2f35, 0.3, 0.5);
+  const nozzle = mbNozzleMat();
+  const throat = mbThroatMat();
+  const engH = 3.2 * U;
+  const eng = mbCyl(R, R * 0.98, engH, white, 32);
+  eng.position.y = engH * 0.5;
+  g.add(eng);
+  const tank = mbCyl(R, R, H - engH, tan, 36);
+  tank.position.y = engH + (H - engH) * 0.5;
+  g.add(tank);
+  const top = mbCyl(R * 1.004, R * 1.004, 0.8 * U, tan, 36);
+  top.position.y = H - 0.4 * U;
+  g.add(top);
+  // LE-9 engines: 2 on 22 and 24 configurations, 3 on the 30 configuration
+  const nEng = plan.srbs === 0 ? 3 : 2;
+  const bellLen = 2.4 * U;
+  for (let i = 0; i < nEng; i++) {
+    const b = mbBell(0.45 * U, 0.95 * U, bellLen, nozzle, throat);
+    if (nEng === 2) b.position.set((i === 0 ? -1 : 1) * R * 0.42, 0.1 * U, 0);
+    else { const a = (i / 3) * Math.PI * 2; b.position.set(Math.cos(a) * R * 0.45, 0.1 * U, Math.sin(a) * R * 0.45); }
+    g.add(b);
+  }
+
+  // SRB-3 boosters, 2.5 m diameter, about 14.6 m long
+  const srbR = 1.25 * U;
+  const srbLen = 14.6 * U;
+  const srbs = [];
+  const mkSrb = (ang, pair) => {
+    const piv = new THREE.Group();
+    piv.rotation.y = -ang;
+    const s = new THREE.Group();
+    const bodyH = srbLen - 3.2 * U;
+    const body = mbCyl(srbR, srbR, bodyH, white, 22);
+    body.position.y = 1.2 * U + bodyH * 0.5;
+    s.add(body);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(srbR, 3.2 * U, 22), white);
+    nose.position.y = 1.2 * U + bodyH + 1.6 * U;
+    s.add(nose);
+    const noz = mbBell(0.35 * U, 0.8 * U, 1.3 * U, nozzle, throat);
+    noz.position.y = 1.2 * U;
+    s.add(noz);
+    const pl = makePlume(srbR * 1.1, srbLen * 1.3, 0xfff0c0, 0xffa040, false, null);
+    pl.group.position.y = 0;
+    s.add(pl.group);
+    s.position.x = R + srbR * 0.96;
+    piv.add(s);
+    g.add(piv);
+    srbs.push({ piv, group: s, plume: pl, ang, pair });
+  };
+  if (plan.srbs === 2) {
+    mkSrb(0, 0);
+    mkSrb(Math.PI, 0);
+  } else if (plan.srbs === 4) {
+    mkSrb(Math.PI * 0.25, 0);
+    mkSrb(Math.PI * 1.25, 0);
+    mkSrb(Math.PI * 0.75, 1);
+    mkSrb(Math.PI * 1.75, 1);
+  }
+
+  mbFinish(g);
+  const plume = makePlume(R * 0.95, H * 1.3, 0xe8f7ff, 0x7fb8ff, true, throat, nEng);
+  plume.group.position.y = -bellLen * 0.9;
+  g.add(plume.group);
+  const rcs = makeRcsSystem(R, H, false);
+  g.add(rcs.group);
+  const reentry = makeReentryPlasma(R, H, false);
+  g.add(reentry.group);
+
+  const updateSubStages = (t, F, altKm, wall, thrust) => {
+    const p = mbH3Plan(flightName, F);
+    for (const s of srbs) {
+      const sepT = p.srbSep.length ? p.srbSep[Math.min(s.pair, p.srbSep.length - 1)] : Infinity;
+      const dt = t - sepT;
+      const dir = new THREE.Vector3(Math.cos(s.ang), 0, -Math.sin(s.ang));
+      if (dt < 0) {
+        s.group.visible = true;
+        s.group.position.set(R + srbR * 0.96, 0, 0);
+        s.group.rotation.set(0, 0, 0);
+        s.plume.update(t >= 0 ? 0.95 : 0, altKm || 0, wall);
+      } else if (dt < 24) {
+        s.group.visible = true;
+        const out = R * (0.25 * dt + 0.03 * dt * dt);
+        const drop = H * (0.01 * dt + 0.004 * dt * dt);
+        s.group.position.set(R + srbR * 0.96 + Math.min(out, R * 14), -Math.min(drop, H * 4), 0);
+        s.group.rotation.z = Math.min(0.6, 0.03 * dt);
+        s.plume.update(0, altKm || 0, wall);
+      } else {
+        s.group.visible = false;
+        s.plume.update(0, altKm || 0, wall);
+      }
+      void dir;
+    }
+  };
+  updateSubStages(-5, null, 0, 0, 0);
+  return { group: g, plume, nozzleMat: throat, rcs, reentry, height: H, isMethalox: true, updateSubStages };
+}
+
+function mbBuildH3Upper(dim, flightName) {
+  const g = new THREE.Group();
+  const R = dim.radius, H = dim.upperH, U = MB_U;
+  const plan = mbH3Plan(flightName, null);
+  const tan = mbMat(0xc98a4b, 0.05, 0.62);
+  const white = mbMat(0xe9edf1, 0.08, 0.46);
+  const dark = mbMat(0x2b2f35, 0.3, 0.5);
+  const nozzle = mbNozzleMat();
+  const throat = mbThroatMat();
+  // Interstage
+  const isH = 4.0 * U;
+  const inter = mbCyl(R, R, isH, white, 32);
+  inter.position.y = isH * 0.5;
+  g.add(inter);
+  let y = isH;
+  const s2H = 9.4 * U;
+  const s2 = mbCyl(R, R, s2H, tan, 32);
+  s2.position.y = y + s2H * 0.5;
+  g.add(s2);
+  const le5 = mbBell(0.3 * U, 0.8 * U, 2.2 * U, nozzle, throat);
+  le5.position.y = 0.6 * U;
+  g.add(le5);
+  y += s2H;
+  // Fairing: short 5.2 m, wide 5.4 m diameter. Two halves for jettison.
+  const fR = plan.wide ? 2.7 * U : R;
+  const fairingH = H - y;
+  const halves = [];
+  for (let k = 0; k < 2; k++) {
+    const half = new THREE.Group();
+    const barrelH = fairingH * (plan.wide ? 0.62 : (plan.long ? 0.66 : 0.5));
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(fR, fR, barrelH, 32, 1, false, k * Math.PI, Math.PI), white);
+    barrel.position.y = barrelH * 0.5;
+    half.add(barrel);
+    const noseH = fairingH - barrelH;
+    const nose = new THREE.Mesh(new THREE.CylinderGeometry(fR * 0.08, fR, noseH, 32, 1, false, k * Math.PI, Math.PI), white);
+    nose.position.y = barrelH + noseH * 0.5;
+    half.add(nose);
+    if (fR > R) {
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(fR, R, 1.6 * U, 32, 1, true, k * Math.PI, Math.PI), white);
+      cone.position.y = 0.8 * U;
+      half.add(cone);
+    }
+    half.position.y = y;
+    g.add(half);
+    halves.push({ group: half, side: k === 0 ? 1 : -1 });
+  }
+  const seam = mbCyl(fR * 1.003, fR * 1.003, 0.25 * U, dark, 32);
+  seam.position.y = y + 0.12 * U;
+  g.add(seam);
+  mbFinish(g);
+  const plume = makePlume(R * 0.8, H * 1.2, 0xe8f7ff, 0x62b4ff, true, throat);
+  plume.group.position.y = -1.6 * U;
+  g.add(plume.group);
+  const rcs = makeRcsSystem(R, H, true);
+  g.add(rcs.group);
+  const reentry = makeReentryPlasma(R, H, false);
+  g.add(reentry.group);
+
+  const updateSubStages = (t, F) => {
+    const p = mbH3Plan(flightName, F);
+    const dt = t - p.fairing;
+    for (const h of halves) {
+      if (dt < 0) {
+        h.group.visible = true;
+        h.group.position.x = 0;
+        h.group.rotation.z = 0;
+      } else if (dt < 14) {
+        h.group.visible = true;
+        h.group.position.x = h.side * R * (0.25 * dt + 0.03 * dt * dt);
+        h.group.rotation.z = -h.side * Math.min(0.7, 0.05 * dt);
+      } else {
+        h.group.visible = false;
+      }
+    }
+    seam.visible = dt < 0;
+  };
+  return { group: g, plume, nozzleMat: throat, rcs, reentry, height: H, isMethalox: true, updateSubStages };
+}
+
+function mbBuildFamily(family, dim, flightName) {
+  if (family === 'gemini') return { first: mbBuildGeminiFirst(dim), upper: mbBuildGeminiUpper(dim) };
+  if (family === 'saturn1' || family === 'saturnib') return { first: mbBuildSaturnClusterFirst(dim, family === 'saturnib'), upper: mbBuildSaturnUpper(dim, family, flightName) };
+  if (family === 'atlascentaur') return { first: mbBuildAtlasBooster(dim), upper: mbBuildAtlasCentaurUpper(dim) };
+  if (family === 'h3') return { first: mbBuildH3First(dim, flightName), upper: mbBuildH3Upper(dim, flightName) };
+  return null;
+}
+// MODELS BUILD END
+
 export class SimVehicleRig {
   constructor(family, flightName) {
     const f = String(family || 'falcon').toLowerCase();
-    this.family = (f === 'starship' || f === 'electron' || f === 'newglenn' || f === 'sls' || f === 'saturnv') ? f : 'falcon';
+    this.family = (f === 'starship' || f === 'electron' || f === 'newglenn' || f === 'sls' || f === 'saturnv' || f === 'shuttle') ? f : 'falcon';
     this.dim = SIM_SCALE[this.family] || SIM_SCALE.falcon;
+    // MODELS BUILD SELECT BEGIN
+    if (MB_FAMILIES.indexOf(f) >= 0) {
+      this.family = f;
+      const mbDim = mbScaleFor(f, flightName);
+      if (mbDim) this.dim = mbDim;
+    }
+    // MODELS BUILD SELECT END
     this.root = new THREE.Group();
     this.root.visible = false;
 
@@ -3087,12 +4300,20 @@ export class SimVehicleRig {
     } else if (this.family === 'saturnv') {
       this.first = buildSaturnVFirst(this.dim);
       this.upper = buildSaturnVUpper(this.dim);
+    } else if (this.family === 'shuttle') {
+      this.first = buildShuttleSrbs(this.dim);
+      this.upper = buildShuttleOrbiterEt(this.dim);
     } else if (this.family === 'electron') {
       this.first = buildElectronFirst(this.dim);
       this.upper = buildElectronUpper(this.dim);
     } else if (this.family === 'newglenn') {
       this.first = buildNewGlennFirst(this.dim);
       this.upper = buildNewGlennUpper(this.dim);
+    } else if (MB_FAMILIES.indexOf(this.family) >= 0 && mbBuildFamily(this.family, this.dim, flightName)) {
+      // MODELS BUILD BRANCH
+      const mbBuilt = mbBuildFamily(this.family, this.dim, flightName);
+      this.first = mbBuilt.first;
+      this.upper = mbBuilt.upper;
     } else {
       this.first = buildFalconFirst(this.dim);
       this.upper = buildFalconUpper(this.dim);

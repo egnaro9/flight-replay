@@ -119,7 +119,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 117,stage1,4471,41,3.13,2.67,0,speed:read;alt:read,1030
 118,stage1,4557,41.9,3.163,2.43,0,speed:read;alt:read,1031
 119,stage1,4644,42.8,3.196,2.22,0,speed:read;alt:read,1032
-120,stage1,4735,43.7,3.229,2.04,0,speed:read;alt:read,1033
+120,stage1,4735,43.7,,2.04,0,speed:read;alt:read,1033
 121,stage1,,,,,1,speed:missing;alt:missing,1034
 122,stage1,,,,,1,speed:missing;alt:missing,1035
 123,stage1,,,,,1,speed:missing;alt:missing,1036
@@ -131,7 +131,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 129,stage1,,,,,1,speed:missing;alt:missing,1042
 130,stage1,,,,,1,speed:missing;alt:missing,1043
 131,stage1,,,,,1,speed:missing;alt:missing,1044
-132,stage1,5940,55.1,3.188,0.76,0,speed:read;alt:read,1045
+132,stage1,5940,55.1,,0.76,0,speed:read;alt:read,1045
 133,stage1,6033,56.1,2.489,0.7,0,speed:read;alt:read,1046
 134,stage1,6094,57.1,1.79,0.63,0,speed:read;alt:read,1047
 135,stage1,6111,58.2,1.091,0.56,0,speed:read;alt:read,1048
@@ -373,7 +373,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 371,stage1,3230,38.8,-4.963,1.92,0,speed:read;alt:read,1284
 372,stage1,3083,37.8,-4.908,2.03,0,speed:read;alt:read,1285
 373,stage1,2934,36.9,-4.852,2.1,0,speed:read;alt:read,1286
-374,stage1,2824,36.1,-4.794,2.2,0,speed:read;alt:read,1287
+374,stage1,2824,36.1,,2.2,0,speed:read;alt:read,1287
 375,stage1,2766,35.2,,,1,speed:frozen;alt:read,1288
 376,stage1,2756,34.5,,,1,speed:frozen;alt:read,1289
 377,stage1,2769,33.7,,,1,speed:frozen;alt:read,1290
@@ -415,7 +415,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 413,stage1,1513,9.5,,,1,speed:recovering;alt:read,1326
 414,stage1,1454,9.1,,,1,speed:recovering;alt:read,1327
 415,stage1,1401,8.7,,,1,speed:recovering;alt:read,1328
-416,stage1,1352,8.3,-2.207,35.8,0,speed:read;alt:read,1329
+416,stage1,1352,8.3,,35.8,0,speed:read;alt:read,1329
 417,stage1,1309,8,-2.116,34.76,0,speed:read;alt:read,1330
 418,stage1,1270,7.6,-2.024,34.27,0,speed:read;alt:read,1331
 419,stage1,1236,7.3,-1.932,33.6,0,speed:read;alt:read,1332

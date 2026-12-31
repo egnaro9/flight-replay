@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare Flights Side by Side - Flight Replay</title>
-<meta name="description" content="Overlay any two Flight Replay launches on shared mission time: altitude, speed, proper G, and dynamic pressure, with a side-by-side mission events table. Telemetry read from public webcast overlays; not SpaceX data.">
+<meta name="description" content="Overlay any two Flight Replay launches on shared mission time: altitude, speed, proper G, and dynamic pressure, with a side-by-side mission events table. Telemetry read from public webcast overlays; not official launch provider data.">
 <link rel="canonical" href="https://flightreplay.org/compare/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flight Replay">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script type="importmap">
-{"imports": {"three": "/vendor/three.module.js?v=20261224a", "three/addons/": "/vendor/addons/"}}
+{"imports": {"three": "/vendor/three.module.js?v=20261230v", "three/addons/": "/vendor/addons/"}}
 </script>
 <style>
 :root {
@@ -407,7 +407,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
 
   <h2>How to read these charts</h2>
   <div class="panel">
-    <p><strong>Read:</strong> speed and altitude come from OCR of the public webcast overlay. <strong>Derived:</strong> proper G and dynamic pressure q = 0.5 * rho(h) * v^2 (U.S. Standard Atmosphere 1976, no wind) are computed from the read values. <strong>Modelled:</strong> some Starship upper stage altitude samples are a model fill across an overlay gap; they are hidden unless you tick "Include tainted or modelled samples".</p>
+    <p><strong>Read:</strong> speed and altitude come from OCR of the public webcast overlay or published NASA flight reports (Shuttle replays use NASA pre-launch press kit plans). <strong>Derived:</strong> proper G and dynamic pressure q = 0.5 * rho(h) * v^2 (U.S. Standard Atmosphere 1976, no wind) are computed from the read values. <strong>Modelled:</strong> some Starship upper stage altitude samples are a model fill across an overlay gap; they are hidden unless you tick "Include tainted or modelled samples".</p>
     <p>By default only clean samples are drawn (speed and altitude both genuine overlay reads and derived values present), so lines break where data is missing, filled, frozen, or modelled. Lower stages (booster, stage 1) are solid lines; upper stages (ship, stage 2) are dashed lines. Falcon stage 2 tracks start at liftoff time in the data but only carry stage 2 overlay readings after the overlay switches.</p>
     <p>Each flight page explains the calculations and event badges in its "How this is calculated" section, and has a BibTeX citation.</p>
   </div>
@@ -423,8 +423,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
 <script>
 (function () {
   'use strict';
-  var LOWER = { booster: 1, stage1: 1 };
-  var STAGE_ORDER = ['booster', 'stage1', 'ship', 'stage2'];
+  var LOWER = { booster: 1, stage1: 1, rocket: 1 };
+  var STAGE_ORDER = ['booster', 'stage1', 'rocket', 'ship', 'stage2'];
   var FLIGHT_COLORS = {
     a: { lower: '#4cc9f0', upper: '#80ed99' },
     b: { lower: '#ffb703', upper: '#f28482' },
@@ -465,7 +465,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     return sign + fmtNum(Math.abs(v), digits) + (unit ? ' ' + unit : '');
   }
   function shortTitle(t) { return String(t).replace(/\s*\(.*\)\s*$/, ''); }
-  function stageLabel(s) { return { booster: 'booster', ship: 'ship', stage1: 'stage 1', stage2: 'stage 2' }[s] || s; }
+  function stageLabel(s) { return { booster: 'booster', ship: 'ship', stage1: 'stage 1', stage2: 'stage 2', rocket: 'rocket' }[s] || s; }
 
   function getJSON(url) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) {
@@ -481,7 +481,17 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       getJSON('/data/' + encodeURIComponent(name) + '.insights.json').catch(function () { return {}; })
     ]).then(function (res) {
       var entry = state.index.filter(function (e) { return e.name === name; })[0] || {};
-      var f = { name: name, title: (res[0].meta && res[0].meta.title) || entry.title || name, tel: res[0], ins: res[1] };
+      // bh141: legacy insights fallback
+      var insights = res[1] || {};
+      if (!Array.isArray(insights.events)) {
+        insights.events = (Array.isArray(res[0].events) ? res[0].events : []).map(function (e) {
+          var copy = Object.assign({}, e);
+          copy.tag = e.bound === 'lower' ? 'lower bound' : (e.bound != null ? 'withheld' : 'exact');
+          if (e.time_uncertainty_s != null) copy.uncertainty_s = e.time_uncertainty_s;
+          return copy;
+        });
+      }
+      var f = { name: name, title: (res[0].meta && res[0].meta.title) || entry.title || name, tel: res[0], ins: insights };
       state.flights[name] = f;
       return f;
     });
@@ -653,6 +663,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       var cx = X(state.cursorT);
       svg.appendChild(svgEl('line', { x1: cx, x2: cx, y1: top, y2: bottom, stroke: '#e6eefb', 'stroke-opacity': 0.7 }));
       lines.push('<b>' + fmtClock(state.cursorT) + '</b>');
+      var sidePt = { a: null, b: null };
       groups.forEach(function (g) {
         var p = null;
         for (var i = 0; i < g.s.pts.length; i++) { if (g.s.pts[i].t === state.cursorT) { p = g.s.pts[i]; break; } }
@@ -661,11 +672,17 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
         if (!p || p.v === null) txt = 'no data';
         else if (!usable(p)) txt = fmtNum(p.v, m.digits) + ' ' + m.unit + ' (tainted: speed ' + p.ss + ', alt ' + p.as + '; hidden)';
         else {
-          txt = fmtNum(p.v, m.digits) + ' ' + m.unit + (p.clean ? '' : ' (tainted: speed ' + p.ss + ', alt ' + p.as + ')');
+          if (!sidePt[g.side]) sidePt[g.side] = p;
+          txt = fmtNum(p.v, m.digits) + ' ' + m.unit + (p.clean ? '' : (p.as === 'model' ? ' (modelled)' : ' (tainted: speed ' + p.ss + ', alt ' + p.as + ')'));
           svg.appendChild(svgEl('circle', { cx: cx, cy: Y(p.v), r: 4, fill: color, stroke: '#04060b', 'stroke-width': 1.5 }));
         }
         lines.push('<span style="color:' + color + '">' + g.side.toUpperCase() + ' ' + esc(stageLabel(g.s.stage)) + '</span>: ' + esc(txt));
       });
+      if (sidePt.a && sidePt.b) {
+        var dv = sidePt.b.v - sidePt.a.v;
+        var dTag = (!sidePt.a.clean || !sidePt.b.clean) ? ((sidePt.a.as === 'model' || sidePt.b.as === 'model') ? ' (modelled)' : ' (tainted)') : '';
+        lines.push('<span style="color:#9fb4d6">DELTA (B - A)</span>: ' + (dv >= 0 ? '+' : '') + fmtNum(dv, m.digits) + ' ' + m.unit + dTag);
+      }
     } else {
       lines.push('Hover or tap the chart to read values at a shared T+.');
     }
@@ -722,7 +739,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     var tg = tagOf(ev);
     if (tg === 'exact') {
       if (row && (row.key === 'max_q' || row.key === 'peak_g')) return '<span class="badge tag-withheld">DERIVED</span>';
-      var uSec = (ev && ev.uncertainty_s != null) ? ev.uncertainty_s : ((ev && ev._fid === 'ss16' && ev.t >= 455) ? 3 : 2);
+      var uSec = (ev && ev.time_uncertainty_s != null) ? ev.time_uncertainty_s : ((ev && ev.uncertainty_s != null) ? ev.uncertainty_s : ((ev && ev._fid === 'ss16' && ev.t >= 455) ? 3 : 2));
       return '<span class="badge tag-exact">DETECTED (+/-' + uSec + ' s)</span>';
     }
     if (tg === 'bound') return '<span class="badge tag-bound">&gt;= LOWER BOUND</span>';
@@ -845,7 +862,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script type="module" src="/compare/compare3d.js?v=20261224a"></script>
+<script type="module" src="/compare/compare3d.js?v=20261230v"></script>
 
 <script>
 (function(){

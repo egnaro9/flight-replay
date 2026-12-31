@@ -1,0 +1,78 @@
+/* HOME COMPARE (apply_home_compare.py): pitch, start-here picks and in-viewer compare mode. */
+#hc-home { pointer-events: auto; margin-top: 6px; max-width: 520px; color: #e6eefb; text-shadow: 0 1px 10px rgba(0,0,0,0.85); }
+#hc-home[hidden] { display: none !important; }
+.hc-pitch { position: relative; padding: 7px 30px 7px 10px; border-left: 3px solid #54c7ff; border-radius: 6px;
+  background: linear-gradient(90deg, rgba(4,10,22,0.78), rgba(4,10,22,0.42)); }
+.hc-hero { font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: 0.01em; color: #ffffff; }
+.hc-sub { font-size: 12px; line-height: 1.35; color: #d6e3f7; margin-top: 2px; }
+.hc-x { position: absolute; top: 3px; right: 4px; width: 22px; height: 22px; border: 0; border-radius: 4px; background: transparent;
+  color: #cfe0f8; font-size: 16px; line-height: 20px; cursor: pointer; padding: 0; }
+.hc-x:hover { background: rgba(150,185,255,0.18); }
+.hc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.hc-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 6px; border: 1px solid rgba(150,185,255,0.32);
+  background: rgba(8,14,28,0.82); color: #e6eefb; font: 600 11px/1 "Inter", system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer; text-decoration: none; }
+.hc-btn:hover { border-color: rgba(150,185,255,0.6); background: rgba(15,23,40,0.92); text-decoration: none; }
+.hc-btn.on { border-color: #54c7ff; color: #54c7ff; }
+#hc-home.hc-compact .hc-pitch, #hc-home.hc-compact .hc-picks { display: none; }
+#hc-home.hc-compact .hc-actions { margin-top: 0; }
+.hc-picks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.hc-picks[hidden] { display: none !important; }
+.hc-pick { display: block; padding: 5px 9px; border-radius: 6px; background: rgba(6,11,22,0.74); border: 1px solid rgba(150,185,255,0.16);
+  color: #e6eefb; text-decoration: none; }
+.hc-pick:hover { border-color: rgba(84,199,255,0.6); text-decoration: none; }
+.hc-pick b { display: block; font-size: 12px; font-weight: 600; color: #ffffff; }
+.hc-pick span { display: block; font-size: 11.5px; line-height: 1.3; color: #c9d7ee; }
+.hc-pick .hc-tag { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 3px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em;
+  background: rgba(255,166,61,0.18); color: #ffd49c; border: 1px solid rgba(255,166,61,0.4); vertical-align: 1px; }
+.hc-pick .hc-tag.cmp { background: rgba(84,199,255,0.16); color: #9fe0ff; border-color: rgba(84,199,255,0.45); }
+
+/* Compare panel */
+#hc-cmp { position: fixed; z-index: 40; right: 12px; bottom: 118px; width: 420px; max-width: calc(100vw - 24px); max-height: calc(100vh - 230px);
+  overflow: auto; padding: 10px 12px 10px; border-radius: 10px; background: rgba(6,11,22,0.92); border: 1px solid rgba(150,185,255,0.28);
+  color: #e6eefb; font: 12px/1.4 "Inter", system-ui, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,0.5); }
+#hc-cmp[hidden] { display: none !important; }
+.hc-cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hc-cmp-title { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9fe0ff; }
+.hc-cmp-head .hc-x { position: static; }
+.hc-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.hc-row label { flex: none; font-size: 11px; color: #c9d7ee; }
+.hc-row select { flex: 1 1 auto; min-width: 0; padding: 5px 6px; border-radius: 6px; border: 1px solid rgba(150,185,255,0.3); background: #0f1728; color: #e6eefb; font-size: 12px; }
+.hc-legend { display: grid; gap: 3px; margin-top: 7px; }
+.hc-leg { display: flex; align-items: baseline; gap: 7px; font-size: 12px; }
+.hc-leg i { flex: none; width: 22px; height: 0; border-top: 4px solid currentColor; border-radius: 2px; align-self: center; }
+.hc-leg b { font-weight: 600; color: #ffffff; }
+.hc-leg .hc-tag { padding: 1px 5px; border-radius: 3px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em;
+  background: rgba(255,166,61,0.18); color: #ffd49c; border: 1px solid rgba(255,166,61,0.4); }
+.hc-note { margin-top: 5px; font-size: 10.5px; color: #9fb0cc; }
+.hc-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.hc-chart { background: rgba(10,16,29,0.9); border: 1px solid rgba(150,185,255,0.14); border-radius: 7px; padding: 4px 4px 2px; min-width: 0; }
+.hc-chart h4 { margin: 1px 4px 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #c9d7ee; }
+.hc-chart svg { display: block; width: 100%; height: auto; }
+.hc-cmp-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#hc-cmp.hc-min .hc-charts, #hc-cmp.hc-min .hc-note, #hc-cmp.hc-min .hc-row { display: none; }
+
+/* Desktop: the pitch and picks sit in a card on the right, clear of the navball and live data panels on the left. */
+@media (min-width: 769px) {
+  #hc-home { position: fixed; right: 14px; top: calc(var(--topbar-bottom, 120px) + 10px); width: 350px; max-width: 350px; margin: 0; z-index: 17; }
+  .hc-picks { max-height: min(calc(100vh - 570px), 236px); overflow: auto; }
+}
+
+@media (max-width: 768px) {
+  #hc-home { margin-top: 4px; max-width: 100%; }
+  .hc-pitch { padding: 5px 28px 5px 8px; }
+  .hc-hero { font-size: 15px; }
+  .hc-sub { font-size: 11px; line-height: 1.3; }
+  .hc-actions { margin-top: 4px; }
+  .hc-btn { padding: 5px 8px; font-size: 10.5px; }
+  .hc-picks { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .hc-picks[hidden] { display: none !important; }
+  .hc-picks > li { flex: 0 0 82%; }
+  .hc-picks > li .hc-pick { height: 100%; box-sizing: border-box; }
+  #hc-cmp { left: 8px; right: 8px; width: auto; bottom: 104px; max-height: 40vh; padding: 8px 10px; }
+  #hc-cmp.hc-min { max-height: none; }
+  .hc-charts { gap: 6px; }
+}
+
+/* Keep the compare panel out of the way while the end card is shown. */
+#hc-cmp.hc-endhidden { display: none !important; }

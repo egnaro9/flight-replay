@@ -356,7 +356,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 354,stage1,7901,72.9,0.004,0.13,0,speed:read;alt:read,1210
 355,stage1,7914,72,0.006,0.15,0,speed:read;alt:read,1211
 356,stage1,7928,71.2,0.007,0.17,0,speed:read;alt:read,1212
-357,stage1,7942,70.3,0.009,0.19,0,speed:read;alt:read,1213
+357,stage1,7942,70.3,,0.19,0,speed:read;alt:read,1213
 358,stage1,,69.4,,,1,speed:missing;alt:read,1214
 359,stage1,,68.5,,,1,speed:missing;alt:read,1215
 360,stage1,,67.6,,,1,speed:missing;alt:read,1216
@@ -387,7 +387,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 385,stage1,,46.3,,,1,speed:missing;alt:read,1241
 386,stage1,,45.6,,,1,speed:missing;alt:read,1242
 387,stage1,,45,,,1,speed:missing;alt:read,1243
-388,stage1,5235,44.3,-0.166,2.29,0,speed:read;alt:read,1244
+388,stage1,5235,44.3,,2.29,0,speed:read;alt:read,1244
 389,stage1,5245,43.6,-0.185,2.54,0,speed:read;alt:read,1245
 390,stage1,5255,42.9,-0.204,2.81,0,speed:read;alt:read,1246
 391,stage1,5265,42.2,-0.223,3.11,0,speed:read;alt:read,1247
@@ -455,7 +455,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 453,stage1,1124,7.7,-1.094,26.54,0,speed:read;alt:read,1309
 454,stage1,1109,7.5,-1.039,26.44,0,speed:read;alt:read,1310
 455,stage1,1097,7.3,-0.984,26.47,0,speed:read;alt:read,1311
-456,stage1,1085,7.1,-0.929,26.49,0,speed:read;alt:read,1312
+456,stage1,1085,7.1,,26.49,0,speed:read;alt:read,1312
 457,stage1,1074,6.9,,,1,speed:frozen;alt:read,1313
 458,stage1,1064,6.7,,,1,speed:frozen;alt:read,1314
 459,stage1,1054,6.5,,,1,speed:frozen;alt:read,1315
@@ -660,7 +660,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 149,stage2,8010,60.4,1.451,0.73,0,speed:read;alt:read,1005
 150,stage2,8017,61.3,0.59,0.65,0,speed:read;alt:read,1006
 151,stage2,8006,62.3,-0.27,0.57,0,speed:read;alt:read,1007
-152,stage2,7989,63.2,-1.129,0.51,0,speed:read;alt:read,1008
+152,stage2,7989,63.2,,0.51,0,speed:read;alt:read,1008
 153,stage2,,,,,1,speed:missing;alt:missing,1009
 154,stage2,,,,,1,speed:missing;alt:missing,1010
 155,stage2,,,,,1,speed:missing;alt:missing,1011
@@ -672,7 +672,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 161,stage2,,,,,1,speed:missing;alt:missing,1017
 162,stage2,,,,,1,speed:missing;alt:missing,1018
 163,stage2,,,,,1,speed:missing;alt:missing,1019
-164,stage2,7987,74.4,0.77,0.11,0,speed:read;alt:read,1020
+164,stage2,7987,74.4,,0.11,0,speed:read;alt:read,1020
 165,stage2,8001,75.2,0.773,0.1,0,speed:read;alt:read,1021
 166,stage2,8016,76.1,0.777,0.08,0,speed:read;alt:read,1022
 167,stage2,8031,76.9,0.781,0.07,0,speed:read;alt:read,1023
@@ -1016,10 +1016,10 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 505,stage2,26282,139,3.717,0,0,speed:read;alt:read,1361
 506,stage2,26414,138,3.776,0,0,speed:read;alt:read,1362
 507,stage2,26547,138,3.844,0,0,speed:read;alt:read,1363
-508,stage2,26686,138,3.908,0,0,speed:read;alt:read,1364
-509,stage2,26826.6,138,3.959,0,1,speed:filled;alt:filled,1365
-510,stage2,26968.2,138,3.989,0,1,speed:filled;alt:filled,1366
-511,stage2,27110,138,3.994,0,0,speed:read;alt:read,1367
+508,stage2,26686,138,,0,0,speed:read;alt:read,1364
+509,stage2,26826.6,138,,0,1,speed:filled;alt:filled,1365
+510,stage2,26968.2,138,,0,1,speed:filled;alt:filled,1366
+511,stage2,27110,138,,0,0,speed:read;alt:read,1367
 512,stage2,27252,138,3.996,0,0,speed:read;alt:read,1368
 513,stage2,27392,138,4.015,0,0,speed:read;alt:read,1369
 514,stage2,27533,138,4.036,0,0,speed:read;alt:read,1370
@@ -1029,7 +1029,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 518,stage2,28109,138,3.846,0,0,speed:read;alt:read,1374
 519,stage2,28245,138,3.659,0,0,speed:read;alt:read,1375
 520,stage2,28375,138,3.472,0,0,speed:read;alt:read,1376
-521,stage2,28484,138,3.285,0,0,speed:read;alt:read,1377
+521,stage2,28484,138,,0,0,speed:read;alt:read,1377
 522,stage2,28536,138,,,1,speed:frozen;alt:read,1378
 523,stage2,28557,137,,,1,speed:frozen;alt:read,1379
 524,stage2,28564,137,,,1,speed:frozen;alt:read,1380

@@ -276,7 +276,7 @@ dl.cols dd { margin: 0; }
       <div class="lbl">Upper Stage SECO</div><div class="val">--</div><div class="note">Not reported in webcast span</div>
     </div>
     <div class="stat">
-      <div class="lbl">Last Altitude Read</div><div class="val">&gt;= 155 km</div><div class="note">Lower bound at T+00:06:16; webcast telemetry ends during climb</div>
+      <div class="lbl">Observed Apogee</div><div class="val">155 km</div><div class="note">Observed peak altitude at T+00:06:16</div>
     </div>
   </section>
 
@@ -296,8 +296,9 @@ dl.cols dd { margin: 0; }
         <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
         <tr><td>Max Q</td><td>T+00:01:11 (plateau +/-1 s; +1.5..5.5 s bias)</td><td>36 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (35.9 kPa in CSV); +/-1 s is the largest distance from the reported midpoint to an edge of this flight's own window where q stays within 1 percent of its peak (T+70 s to T+72 s); Falcon 9 derived Max Q runs 1.5 to 5.5 s later than callouts on exact window midpoints</td></tr>
         <tr><td>Booster MECO</td><td>T+00:02:28 (+/-2 s)</td><td>7,799 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Booster main engine cutoff from proper-G transition</td></tr>
-        <tr><td>Last Altitude Read</td><td>&gt;= T+00:06:16 (+/-1 s)</td><td>&gt;= 155 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher; time from the 1 Hz overlay samples (+/-1 s)</td></tr>
-      </tbody>
+        <tr><td>Observed Apogee</td><td>T+00:06:16 (+/-1 s)</td><td>155 km</td><td><span class="badge tag-exact" title="Peak altitude observed before telemetry descends">Observed</span></td><td>Peak altitude observed before telemetry descends; time from the 1 Hz overlay samples (+/-1 s)</td></tr>
+            <tr><td>Flight Outcome (Achieved Orbit)</td><td>Post-insertion</td><td>265 x 278 km, 53.16&deg;</td><td><span class="badge tag-exact">Catalog Data</span></td><td>Object: Starlink Group 10-15-01. Source: GCAT 2025-216A (catalog data, not webcast telemetry).</td></tr>
+    </tbody>
     </table>
   </div>
 
@@ -347,7 +348,7 @@ dl.cols dd { margin: 0; }
   year = {2025},
   url = {https://flightreplay.org/flights/f9-20250925-starlink-10-15/},
   version = {1.2},
-  urldate = {2026-12-23},
+  urldate = {2026-12-30},
   note = {Telemetry data CC-BY-4.0, code MIT. Independently extracted from public launch webcasts and NASA flight reports; not affiliated with any launch provider.}
 }</pre>
     <button type="button" class="btn" data-copy="cite-bib">Copy BibTeX</button>
@@ -359,7 +360,7 @@ dl.cols dd { margin: 0; }
 
   <h2>Provenance &amp; Verification</h2>
   <p class="sub">
-    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=178</strong> (selected flight excluded; anomaly flags require N&gt;=5).
+    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=303</strong> (selected flight excluded; anomaly flags require N&gt;=5).
     Inputs: YouTube video ID <code>UGUeE68DOVs</code> (channel: SPACE AFFAIRS (re-stream of SpaceX webcast)), <a href="/data/f9-20250925-starlink-10-15.json">data/f9-20250925-starlink-10-15.json</a>, <a href="/flights/f9-20250925-starlink-10-15/telemetry.csv">telemetry.csv</a>.
     Inspired by <a href="https://github.com/shahar603" rel="noopener">shahar603</a>'s SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.
   </p>

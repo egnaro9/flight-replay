@@ -1,8 +1,8 @@
 // Flight Replay /sim/ - 3D Scene, Ghost Overlay, Navball, and Controls
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/OrbitControls.js?v=20261224a";
-import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261224a";
-import { SimVehicleRig } from "../sim_vehicles.js?v=20261224a";
+import { OrbitControls } from "three/addons/OrbitControls.js?v=20261230v";
+import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261230v";
+import { SimVehicleRig } from "../sim_vehicles.js?v=20261230v";
 
 const DEG = Math.PI / 180;
 const EARTH_R = R_E / 1000.0; // 6371 scene units (1 unit = 1 km)

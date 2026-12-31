@@ -480,7 +480,10 @@ export class AscentSimulator {
       if (vUp <= 0 || tToAp <= 0.55 * tBurn + 2.0) {
         this.status = "circularize";
         this.pitch_deg = 0.0;
-        this.throttle = 1.0;
+        const maxThr = (stage.maxG && stage.maxG > 0)
+          ? Math.min(1.0, (stage.maxG * G0 * curMass) / Math.max(1.0, stage.thrustVac))
+          : 1.0;
+        this.throttle = Math.max(0.05, maxThr);
         this.events.push({ t: this.t, label: "Stage 2 Circularization Ignition" });
       }
       return;

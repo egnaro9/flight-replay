@@ -6,6 +6,13 @@ outputs c6f1603d85a3e6f5d50ddf156a89c666fb616aa443ca2936a14d340a0b9aa68b
 f3b8afa25c16467f46ae9e03d961eb73e4cf772734f9b21be6944d8ccf943ccd The webcast overlay shows speed, altitude and (on newer stre
 72c227145760225767a10fe4d4bde567f17156bcb0835a10ca827f6414eecb9a ![Starship Flight 15 replayed from its webcast overlay](docs
 625898d6b384b6ad9672d79e9a5d9bdfcbdc70ba66e461fb5175f595359191d5 *Starship Flight 15, replayed from numbers read off the webc
+25272d333bec5bbcac2dcecaedd58afdf32159214a1b554a34f9c56fab9d3e28 ## Current flight library (Dec 30, 2026)
+9cf70a439f1a3bda709bb0ed845f06ab0d1352d64ebde469ccad913c8800ed6a The live site, [Flight Replay](https://flightreplay.org/), h
+0ea58d4e27e7fcd59d086618347809a185a4f933f6e9e591f52617debab8e64c - 368 flights read from public launch webcasts, including 7 
+310b4a1b0d7a8600305f46dac13df2d24e117ae6dd32c4df3e2dc65b4579b376 Where part of a recording could not be read, the replay is m
+2b0e55e8170a42e1735315017ca851bc20106d57fbaa20ca2ea06b90abd14b24 - **Endings:** when the flight data ends, the viewer draws t
+10b820d5572f0d4aea5ddbd436cefa971ece4d68c8d621dc97084a39af98c53d The complete deployed site is in `site/`. The scripts used t
+6bf2ed72534a32a5ab65d89ef8baa1083fd9d227191884e38f7683197db3ddb6 Flight Replay is an independent project. It is not affiliate
 1dbfd465e45c1c156ba83c9e51a4fcf610087ff708bb21258112fc9c0882fb84 ## Web app and study materials
 caaaca14da2dacdbed31ea5507177e5474abc5c29eb19279403d50e85ebf8b40 Live web app (reads public webcast overlays; not SpaceX data
 7a9521d01e3e9665d703915cf38d03ecbe89da16fffe0db02eb1ada59ff1e7b2 - [Live 3D Replay and Flight Simulator](https://flightreplay

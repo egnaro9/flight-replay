@@ -5,7 +5,7 @@ copies that tree into an output directory, so a clean checkout builds every publ
 checks the result:
 
   * every file in site/ is copied byte for byte (sha256 compared);
-  * the 187 flight report pages, the catalog, compare, sandbox and sim pages, the viewer and
+  * the 368 flight report pages, the catalog, compare, sandbox and sim pages, the viewer and
     the IndexNow key file are present;
   * every telemetry CSV ends with the video_t_s column;
   * every same-origin script and stylesheet reference carries one uniform ?v= cache tag.
@@ -56,11 +56,11 @@ def check(root):
         if rel not in files:
             problems.append(f"{rel}: required public file missing")
     pages = [f for f in files if f.startswith("flights/") and f.endswith("/index.html") and f.count("/") == 2]
-    if len(pages) != 187:
-        problems.append(f"expected 187 flight report pages, found {len(pages)}")
+    if len(pages) != 368:
+        problems.append(f"expected 368 flight report pages, found {len(pages)}")
     csvs = [f for f in files if f.startswith("flights/") and f.endswith("/telemetry.csv")]
-    if len(csvs) != 187:
-        problems.append(f"expected 187 telemetry CSVs, found {len(csvs)}")
+    if len(csvs) != 368:
+        problems.append(f"expected 368 telemetry CSVs, found {len(csvs)}")
     for rel in csvs:
         with open(os.path.join(root, rel), "rb") as fh:
             hdr = fh.readline().decode("utf-8").strip()

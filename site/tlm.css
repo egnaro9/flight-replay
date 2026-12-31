@@ -1,7 +1,8 @@
+.nb-x { display: none; }
 /* BH-105: compact telemetry panel, engine ring, and Sim vs Real panel. Clean-room, matches the existing glass HUD language. */
 .tlm-panel {
   position: fixed; left: var(--pad, 16px); top: var(--tlm-top, 220px);
-  width: 214px; padding: 8px 10px 7px; border-radius: 10px; z-index: 17;
+  width: 214px; padding: 8px 10px 7px; border-radius: 10px; z-index: 6;
   pointer-events: none; display: flex; flex-direction: column; gap: 6px;
 }
 .tlm-panel[hidden] { display: none; }
@@ -90,3 +91,162 @@ body:has(#app.clean) .tlm-panel, body:has(#app.hide-cards) .tlm-panel { opacity:
 .ch-simbtn.on { background: rgba(255, 90, 216, 0.28); }
 @media (max-width: 768px) { .ch-simbtn { height: 30px; padding: 0 10px; } }
 .ch-top .ch-sub { margin-left: 8px; margin-right: auto; }
+
+/* BH-120: live data panel beside the NAVBALL on desktop windows where it does not fit underneath */
+.tlm-panel.tlm-side { left: var(--tlm-left, 244px); }
+
+/* BH-120: phone overlay. On phones the scene has no free band (the clock sits right under the toolbar), so when the
+   stacked panel does not fit, Live Data opens as a compact overlay in the header band above the flight selector,
+   over the title text and clear of the rocket, clock, gauges and buttons. Closed with its x or from LAYERS. */
+@media (max-width: 720px) {
+  .tlm-panel.tlm-phone-ov {
+    top: 40px; left: 8px; right: 8px; width: auto; z-index: 26;
+    padding: 2px 8px 3px; gap: 2px; background: rgba(8, 13, 23, 0.94);
+  }
+  .tlm-phone-ov .tlm-grid { grid-template-columns: repeat(3, 1fr); gap: 1px 8px; padding-top: 3px; }
+  .tlm-phone-ov .tlm-cell { grid-template-areas: "l l" "v u"; }
+  .tlm-phone-ov .tlm-s { display: none; }
+  .tlm-phone-ov .tlm-v { font-size: 12px; line-height: 1.1; }
+  .tlm-phone-ov .tlm-head { min-height: 0; }
+  .tlm-phone-ov .tlm-x { height: 20px; width: 24px; }
+  .tlm-phone-ov .tlm-cell { row-gap: 0; }
+  .tlm-phone-ov .tlm-l { line-height: 1.15; }
+  .tlm-phone-ov .tlm-rings { flex-wrap: nowrap; align-items: center; gap: 2px 8px; padding-top: 3px; }
+  .tlm-phone-ov .tlm-ring { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; flex: 1 1 0; column-gap: 4px; }
+  .tlm-phone-ov .tlm-ring-svg { width: 30px; height: 30px; }
+  .tlm-phone-ov .tlm-ring-note, .tlm-phone-ov .tlm-foot { display: none; }
+  .tlm-phone-ov .tlm-x { width: 24px; height: 20px; }
+
+  /* NAVBALL on phones: hidden by default (as before), opened from LAYERS as a compact overlay in the same header band */
+  #v10-navball.nb-phone-ov {
+    display: block; top: 40px; left: 8px; right: 8px; width: auto; z-index: 26;
+    padding: 4px 8px 5px; background: rgba(8, 13, 23, 0.94); pointer-events: auto;
+  }
+  #v10-navball.nb-phone-ov .v10-nb-body { display: flex; align-items: center; gap: 10px; }
+  #v10-navball.nb-phone-ov .v10-nb-svg { width: 64px; height: 64px; flex-basis: 64px; }
+  #v10-navball.nb-phone-ov .v10-nb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; }
+  #v10-navball.nb-phone-ov .v10-nb-head { margin-bottom: 2px; }
+  #v10-navball.nb-phone-ov .nb-x { display: inline-flex; }
+  /* both open: side by side in the header band */
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov { left: 8px; right: auto; width: calc(42% - 10px); }
+  body:has(#v10-navball.nb-phone-ov) .tlm-panel.tlm-phone-ov { left: 42%; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-grid { grid-template-columns: repeat(2, 1fr); }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-veh { display: none; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid { grid-template-columns: repeat(2, 1fr); }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-body { flex-direction: row; gap: 5px; align-items: center; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-svg { width: 40px; height: 40px; flex-basis: 40px; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov { padding: 2px 5px 3px; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid > div { line-height: 1.25; }
+  .nb-x { pointer-events: auto; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; margin-left: auto; border: 1px solid rgba(150, 185, 255, 0.25); border-radius: 5px; background: rgba(150, 185, 255, 0.08); color: var(--ink); font: 14px/1 var(--mono); cursor: pointer; }
+}
+
+/* BH-120: both phone overlays open side by side, kept above the rocket nose */
+@media (max-width: 720px) {
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-grid { grid-template-columns: repeat(3, 1fr); gap: 1px 4px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-l { font-size: 7px; letter-spacing: 0.04em; white-space: nowrap; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-v { font-size: 11px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-u { font-size: 7px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-rings { flex-direction: column; gap: 1px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring { flex-wrap: nowrap; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring-svg { width: 24px; height: 24px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring-s { font-size: 6.5px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring-n { font-size: 11px; }
+  #v10-navball.nb-phone-ov .v10-nb-grid > div { white-space: nowrap; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid { grid-template-columns: 1fr; gap: 1px; font-size: 9px; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid > div { display: flex; justify-content: space-between; gap: 4px; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov { width: calc(38% - 10px); }
+  body:has(#v10-navball.nb-phone-ov) .tlm-panel.tlm-phone-ov { left: 38%; }
+}
+
+/* BH-120: NAVBALL beside Live Data on a narrow phone: ball above a two column value grid */
+@media (max-width: 720px) {
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-body { flex-direction: column; gap: 1px; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-svg { width: 30px; height: 30px; flex-basis: 30px; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid { grid-template-columns: 1fr 1fr; width: 100%; gap: 0 4px; font-size: 8px; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid > div { flex-direction: column; gap: 0; line-height: 1.15; }
+}
+
+/* BH-120: phone NAVBALL values: label above value so nothing runs together */
+@media (max-width: 720px) {
+  #v10-navball.nb-phone-ov .v10-nb-grid > div { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; }
+  #v10-navball.nb-phone-ov .v10-nb-grid { gap: 2px 10px; }
+}
+@media (max-width: 720px) {
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid > div { flex-direction: column; align-items: flex-start; }
+}
+
+/* BH-120: both phone overlays: NAVBALL gets a bit more width, Live Data labels may wrap instead of overlapping */
+@media (max-width: 720px) {
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov { width: calc(44% - 10px); }
+  body:has(#v10-navball.nb-phone-ov) .tlm-panel.tlm-phone-ov { left: 44%; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-l { white-space: normal; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid span { font-size: 7.5px; letter-spacing: 0; }
+  body:has(.tlm-panel.tlm-phone-ov:not([hidden])) #v10-navball.nb-phone-ov .v10-nb-grid b { font-size: 9px; }
+}
+
+/* BH-120b: both phone overlays at narrow widths: Live Data uses 2 columns so each unit stays next to its own value
+   (3 columns let km/h, km, kPa and g run into the neighbouring value). Rings sit side by side to keep the panel
+   above the flight selector. */
+@media (max-width: 720px) {
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 6px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-cell { grid-template-columns: auto auto 1fr; column-gap: 3px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-l { font-size: 7.5px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-u { align-self: baseline; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-rings { flex-direction: row; gap: 2px 6px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring { flex: 1 1 0; flex-wrap: wrap; column-gap: 3px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring-svg { width: 20px; height: 20px; }
+}
+/* BH-120b: ring text beside the ring: label on top, count under it, so BOOSTER and 33/33 do not collide */
+@media (max-width: 720px) {
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring { display: grid; grid-template-columns: auto auto auto; grid-template-areas: "svg l s" "svg n s"; justify-content: center; align-items: center; column-gap: 4px; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring-svg { grid-area: svg; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring-l { grid-area: l; margin-top: 0; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring-n { grid-area: n; }
+  body:has(#v10-navball.nb-phone-ov) .tlm-phone-ov .tlm-ring-s { grid-area: s; align-self: end; }
+}
+
+/* BH-120c: phone panels start below the NOT FULLY ASSESSED badge row so the badge stays visible and tappable */
+@media (max-width: 720px) {
+  .tlm-panel.tlm-phone-ov, #v10-navball.nb-phone-ov { top: var(--ph-top, 86px); }
+  .tlm-panel.tlm-phone-ov { padding: 1px 8px 2px; gap: 1px; }
+  .tlm-phone-ov .tlm-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 5px; padding-top: 2px; }
+  .tlm-phone-ov .tlm-l { font-size: 7.5px; letter-spacing: 0.04em; white-space: nowrap; }
+  .tlm-phone-ov .tlm-v { font-size: 12px; }
+  .tlm-phone-ov .tlm-u { font-size: 7.5px; }
+  .tlm-phone-ov .tlm-rings { padding-top: 2px; }
+  .tlm-phone-ov .tlm-ring-svg { width: 26px; height: 26px; }
+  .tlm-phone-ov .tlm-head { min-height: 0; }
+  .tlm-phone-ov .tlm-x { height: 18px; }
+  #v10-navball.nb-phone-ov { padding: 2px 8px 3px; }
+  #v10-navball.nb-phone-ov .v10-nb-svg { width: 52px; height: 52px; flex-basis: 52px; }
+}
+
+/* BH-120c: Live Data on phones below the badge: 3 columns, label and value on one line each, so the panel ends above the flight selector */
+@media (max-width: 720px) {
+  .tlm-phone-ov .tlm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px 8px; }
+  .tlm-phone-ov .tlm-cell { grid-template-columns: auto auto auto; grid-template-areas: "l v u"; justify-content: start; align-items: baseline; column-gap: 3px; }
+  .tlm-phone-ov .tlm-l { font-size: 7.5px; align-self: baseline; }
+  .tlm-phone-ov .tlm-v { font-size: 12px; line-height: 1.15; }
+  .tlm-phone-ov .tlm-u { font-size: 7.5px; }
+  .tlm-phone-ov .tlm-ring-svg { width: 24px; height: 24px; }
+}
+
+/* BH-120c: keep a gap between an inline label and its value (MISSION T and T+0:20) */
+@media (max-width: 720px) {
+  .tlm-phone-ov .tlm-cell { column-gap: 4px; }
+  .tlm-phone-ov .tlm-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+}
+
+/* BH-120c: short side panel for desktop windows where Live Data beside the NAVBALL is taller than the space above the deck */
+.tlm-panel.tlm-side.tlm-short { width: 300px; }
+.tlm-panel.tlm-short .tlm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 8px; }
+.tlm-panel.tlm-short .tlm-rings { padding-top: 4px; }
+.tlm-panel.tlm-short .tlm-ring { flex-direction: row; flex-wrap: wrap; width: auto; flex: 1 1 0; justify-content: center; align-items: center; column-gap: 5px; }
+.tlm-panel.tlm-short .tlm-ring-svg { width: 38px; height: 38px; }
+.tlm-panel.tlm-short .tlm-ring-l { margin-top: 0; }
+
+/* BH-119: on short phone pages the header is compacted, so the flight picker sits higher. Start the LAYERS phone
+   panels at the top edge (over the site nav and title text) so they stay above the flight picker. */
+@media (max-width: 720px) and (max-height: 700px) {
+  body:not(:has(#app.split-proof)):not(:has(#app.analysis-mode)) .tlm-panel.tlm-phone-ov, body:not(:has(#app.split-proof)):not(:has(#app.analysis-mode)) #v10-navball.nb-phone-ov { top: 6px; }
+}

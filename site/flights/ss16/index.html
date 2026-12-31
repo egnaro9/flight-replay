@@ -228,6 +228,10 @@ dl.cols dd { margin: 0; }
   tbody td:nth-child(3)::before { content: "Value: "; color: #8fa0bc; font-weight: 600; }
   tbody td:nth-child(4)::before { content: "Tag: "; color: #8fa0bc; font-weight: 600; }
   tbody td:nth-child(5)::before { content: "Notes: "; color: #8fa0bc; font-weight: 600; }
+  table.catch-table tbody td:nth-child(2)::before { content: "Mission time: "; }
+  table.catch-table tbody td:nth-child(3)::before { content: "Speed: "; }
+  table.catch-table tbody td:nth-child(4)::before { content: "Altitude: "; }
+  table.catch-table tbody td:nth-child(5)::before { content: "Notes: "; }
 }
 .badge[data-def] { cursor: pointer; }
 .def-pop { margin-top: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(84,199,255,0.4); background: rgba(10,16,29,0.92); color: #d8e6fb; font-size: 12px; line-height: 1.45; }
@@ -301,9 +305,39 @@ dl.cols dd { margin: 0; }
         <tr><td>Booster MECO</td><td>&gt;= T+00:02:18</td><td>&gt;= 5,764 km/h</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Overlay hold at hot staging can only delay the displayed cutoff</td></tr>
         <tr><td>Upper Stage SECO</td><td>T+00:08:07 (+/-3 s)</td><td>26,506 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Follows a +3 s webcast clock step inside the unreadable clock gap between mission T+395 s and T+455 s; transitions to coast to apogee (two-body rounding grid: perigee -175 to 26 km, apogee 187 to 386 km); includes +/-3 s clock-step uncertainty across the T+06:35..07:35 SpaceX HUD reset (independent recording sZ1Q-9AcoAs / SPACE AFFAIRS confirms the same 62.2 s video span for 60 s of on-screen clock, a +2.2 s shift in the SpaceX broadcast clock itself)</td></tr>
         <tr><td>Last Altitude Read</td><td>&gt;= T+00:10:06 (+/-3 s)</td><td>&gt;= 184 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher; time from the 1 Hz overlay samples (+/-1 s); includes +/-3 s clock-step uncertainty across the T+06:35..07:35 SpaceX HUD reset (independent recording sZ1Q-9AcoAs / SPACE AFFAIRS confirms the same 62.2 s video span for 60 s of on-screen clock, a +2.2 s shift in the SpaceX broadcast clock itself)</td></tr>
+            <tr><td>Flight Outcome (Achieved Orbit)</td><td>Post-insertion</td><td>316 x 316 km, 30.50&deg;</td><td><span class="badge tag-exact">Catalog Data</span></td><td>Object: STARLINK-40106. Source: CelesTrak 2026-292A (catalog data, not webcast telemetry).</td></tr>
+    </tbody>
+    </table>
+  </div>
+
+  <h2 id="ship-catch-leg">Ship 43 reentry, landing burn and tower catch</h2>
+  <p class="sub">
+    Ship 43 was caught by the tower at the launch pad. SpaceX posted "Mechazilla catches Starship!" at 2:46:57 PM ET on Dec 22, 2026, and called it the first time an orbital launch vehicle was fully recovered back on the launch pad.
+    This leg is a separate segment from the ascent above. It covers mission time T+22:00:20 to T+22:31:29, read at 1 Hz from the SpaceX Starship Flight 16 broadcast replay on X.
+    <strong>Gap:</strong> the ascent webcast telemetry ends at T+00:10:06, and this leg starts at T+22:00:20. The 21 h 50 min coast gap (T+00:10:06 to T+22:00:20) has no webcast telemetry and is not interpolated. Because the two-body perigee estimate above (-175 to 26 km) is computed solely from the T+00:08:07 SECO state with no post-SECO telemetry, either an unrecorded orbital burn occurred after webcast telemetry ended at T+00:10:06, or that SECO-only ballistic estimate does not describe the final coast orbit.
+  </p>
+  <div class="table-wrap">
+    <table class="catch-table">
+      <thead><tr><th>Point</th><th>Mission time</th><th>Speed</th><th>Altitude</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Leg start</td><td>T+22:00:20</td><td>26,832 km/h</td><td>121 km</td><td>Both gauges read</td></tr>
+        <tr><td>Highest read speed in this leg</td><td>T+22:04:53</td><td>26,916 km/h</td><td>99.2 km</td><td>Largest speed marked read; a sample marked frozen reads 26,918 km/h at T+22:05:14</td></tr>
+        <tr><td>Entry</td><td>T+22:10:05</td><td>26,690 km/h</td><td>82.7 km</td><td>Both gauges read</td></tr>
+        <tr><td>Descent</td><td>T+22:29:21</td><td>646 km/h</td><td>14.7 km</td><td>Speed marked frozen by the stillness rule</td></tr>
+        <tr><td>Last speed read</td><td>T+22:30:36</td><td>421 km/h</td><td>4.1 km</td><td>Speed marked frozen by the stillness rule</td></tr>
+        <tr><td>Speed gauge gone</td><td>T+22:30:37</td><td>withheld</td><td>4.0 km</td><td>The speed gauge is replaced by an icon; speed withheld to the end of the leg</td></tr>
+        <tr><td>Catch</td><td>T+22:31:21 (+/-2 s)</td><td>withheld</td><td>0.1 km</td><td>Catch arms closed on HUD at 0.1 km, engines out by T+22:31:23; no touchdown speed or G is inferred</td></tr>
+        <tr><td>Leg end</td><td>T+22:31:29</td><td>withheld</td><td>0.1 km</td><td>Last frame with the altitude gauge</td></tr>
       </tbody>
     </table>
   </div>
+  <p class="sub">
+    Source Proof for this leg: 15 cropped strips from the broadcast replay were compared with the CSV, digit for digit. 42 of 42 displayed fields matched (15 mission clocks, 12 speed readings and 15 altitude readings), with no mismatch. On the last 3 crops the speed gauge is absent, and the CSV speed is blank there.
+    Seconds where the replay clock skips a mission second have no strip and are left empty, never filled. Samples marked frozen keep their read value but are flagged by the pipeline stillness rule; rows with frozen or missing/withheld fields carry tainted 1 in the CSV.
+    No ground track is published for this leg. No YouTube sync offset has been checked against frames for this leg, so the catch leg has no synced webcast embed in Proof Mode.
+    <a href="/?flight=ss16&amp;leg=catch">Open the catch leg in the 3D viewer</a>. Catch leg JSON: <a href="/data/ss16_catch.json">/data/ss16_catch.json</a>.
+    The CSV download above now ends with this leg: its rows follow the ascent rows, start at t_s 79220, and leave video_t_s blank.
+  </p>
 
   <h2>Download telemetry (CSV)</h2>
   <p class="sub">
@@ -351,7 +385,7 @@ dl.cols dd { margin: 0; }
   year = {2026},
   url = {https://flightreplay.org/flights/ss16/},
   version = {1.2},
-  urldate = {2026-12-23},
+  urldate = {2026-12-30},
   note = {Telemetry data CC-BY-4.0, code MIT. Independently extracted from public launch webcasts and NASA flight reports; not affiliated with any launch provider.}
 }</pre>
     <button type="button" class="btn" data-copy="cite-bib">Copy BibTeX</button>
