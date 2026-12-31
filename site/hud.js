@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261231b';
+import { createFeedback } from './feedback.js?v=20261231d';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -1029,6 +1029,51 @@ export class Hud {
       }
       const atRest = shown && tRead <= 0 && (sp == null || sp <= 1) && spSt !== 'filled';
 // SHUTTLE ORBIT END coast-tags
+      // BH166 TAG: interpolated and rejected samples must not look like source readings.
+      const climbTag = (shown && typeof v.status === 'function') ? v.status('climb_tag', tRead) : null;
+      const checkpoint = !!(F.meta && F.meta.checkpoint_replay);
+      function bh166Tag(st) {
+        if (climbTag === 'rejected') return 'REJECTED';
+        if (st === 'interpolated') return checkpoint ? 'BETWEEN REPORT POINTS' : 'INTERPOLATED';
+        if (st === 'rejected') return 'REJECTED';
+        return null;
+      }
+      const spTagNew = bh166Tag(spSt);
+      const alTagNew = bh166Tag(alSt);
+      if (p.sp.tagEl && spTagNew && !(coastNow && p.sp.tagEl.textContent === 'PLANNED, COMPUTED COAST' && climbTag !== 'rejected')) {
+        p.sp.tagEl.textContent = spTagNew;
+        p.sp.tagEl.style.opacity = '1';
+        p.sp.el.classList.add('filled');
+      }
+      if (p.al.tagEl && alTagNew && !(coastNow && p.al.tagEl.textContent === 'PLANNED, COMPUTED COAST' && climbTag !== 'rejected')) {
+        p.al.tagEl.textContent = alTagNew;
+        p.al.tagEl.style.opacity = '1';
+        p.al.el.classList.add('filled');
+      }
+      const ours = ['BETWEEN REPORT POINTS', 'INTERPOLATED', 'REJECTED'];
+      if (p.sp.tagEl && !spTagNew && ours.indexOf(p.sp.tagEl.textContent) >= 0) {
+        p.sp.tagEl.textContent = p.sp.filled ? 'FILLED' : '';
+        p.sp.tagEl.style.opacity = '';
+        p.sp.el.classList.toggle('filled', !!p.sp.filled);
+      }
+      if (p.al.tagEl && !alTagNew && ours.indexOf(p.al.tagEl.textContent) >= 0) {
+        p.al.tagEl.textContent = p.al.model ? 'MODEL' : (p.al.filled ? 'FILLED' : '');
+        p.al.tagEl.style.opacity = '';
+        p.al.el.classList.toggle('filled', !!p.al.filled);
+        p.al.el.classList.toggle('model', !!p.al.model);
+      }
+      // BH167 TAG FIT: constrain each between-report-points label to its own gauge.
+      for (const panel of [p.sp, p.al]) {
+        if (!panel.tagEl) continue;
+        const fit = panel.tagEl.textContent === 'BETWEEN REPORT POINTS';
+        if (panel.tagEl.classList.contains('g-tag-between') !== fit) {
+          panel.tagEl.classList.toggle('g-tag-between', fit);
+          if (fit) panel.tagEl.title = 'BETWEEN REPORT POINTS: interpolated between printed NASA report points';
+          else panel.tagEl.removeAttribute('title');
+        }
+        const row = panel.el.closest('.veh-row');
+        if (row) row.classList.toggle('has-between-tags', !!row.querySelector('.g-tag-between'));
+      }
       const spIsRead = spSt == null || spSt === 'read';
       const rawG = atRest ? 1.0 : (shown && spIsRead ? v.sample('proper_g', tRead) : null);
       const g = rawG == null ? null : rawG;
@@ -1047,7 +1092,12 @@ export class Hud {
 
     // dynamic pressure
     const av = snap.active;
-    const q = av ? av.sample('q_kpa', t) : null;
+    let q = av ? av.sample('q_kpa', t) : null;
+    if (q != null && F.meta && F.meta.checkpoint_replay && av && typeof av.status === 'function') {
+      const sst = av.status('speed_status', t);
+      const ast = av.status('alt_status', t);
+      if (sst === 'interpolated' || ast === 'interpolated') q = null;
+    }
     this._text('q', $('q-num'), q == null ? '--' : q.toFixed(1));
     const qMax = F.qPeak > 0 ? F.qPeak : 1;
     const qf = q == null ? '0.000' : clamp(q / qMax, 0, 1).toFixed(3);

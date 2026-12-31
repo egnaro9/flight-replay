@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261231b';
-import { padLiftFor } from './pad_lift.js?v=20261231b';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261231b';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261231b';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261231d';
+import { padLiftFor } from './pad_lift.js?v=20261231d';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261231d';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261231d';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261231b';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261231b';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261231b';
-import { SimVRController } from './sim_vr.js?v=20261231b';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261231b';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261231b';
+} from './sim_shaders.js?v=20261231d';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261231d';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261231d';
+import { SimVRController } from './sim_vr.js?v=20261231d';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261231d';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261231d';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261231b';
+const PAD_ASSET_VER = '?v=20261231d';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {

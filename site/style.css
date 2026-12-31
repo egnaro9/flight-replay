@@ -2080,3 +2080,28 @@ body:has(#info.show) .v10-panel {
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
 }
 .v10-nodata-badge[hidden] { display: none !important; }
+
+/* BH167 TAG FIT: keep each long label directly under its own gauge. */
+.gauge .g-tag.g-tag-between {
+  box-sizing: border-box;
+  width: 62%;
+  max-width: 100%;
+  min-height: calc(3 * 1.05em + 6px);
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-align: center;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  font-size: clamp(8px, calc(var(--g) * 0.105), 10px);
+  line-height: 1.05;
+  letter-spacing: 0;
+  padding: 2px 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.veh-row.has-between-tags { margin-bottom: 38px; }
+@media (max-width: 600px) {
+  .gauge .g-tag.g-tag-between { width: 100%; font-size: 8px; }
+}

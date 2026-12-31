@@ -58,7 +58,9 @@ def test_api_flights_uniform_schema():
         p.parent.name for p in (SITE_DIR / "flights").glob("*/index.html")
         if not is_redirect_stub(p.read_text(encoding="utf-8", errors="ignore"))
     }
-    assert set(ids) == report_ids
+    catalog_names = {f["name"] for f in json.loads((SITE_DIR / "data" / "index.json").read_text())}
+    assert set(ids) <= report_ids
+    assert report_ids == catalog_names
     catalog = {f["name"]: f for f in json.loads((SITE_DIR / "data" / "index.json").read_text())}
     endings = json.loads((SITE_DIR / "data" / "endings.json").read_text())
     for fl in flights:
@@ -153,7 +155,7 @@ def test_telemetry_csv_schema_and_lf():
         "f9-20251102-bandwagon-4", "rl-20260619-victus-haze-puma",
     }
     csvs = sorted((SITE_DIR / "flights").glob("*/telemetry.csv"))
-    assert len(csvs) == 424
+    assert len(csvs) == 483
     seen_alternative = set()
     lf, cr = bytes([10]), bytes([13])
     crlf = cr + lf
@@ -177,7 +179,7 @@ def test_telemetry_csv_schema_and_lf():
 
 def test_catalog_and_reports_html_and_badges():
     cat = (SITE_DIR / "flights" / "index.html").read_text()
-    assert len(re.findall(r"<article\b", cat)) == len(re.findall(r"</article>", cat)) == 424
+    assert len(re.findall(r"<article\b", cat)) == len(re.findall(r"</article>", cat)) == 483
     assert 'data-filter="verified"' not in cat
     ss16 = (SITE_DIR / "flights" / "ss16" / "index.html").read_text()
     assert len(re.findall(r"<script\b", ss16)) == len(re.findall(r"</script>", ss16))
@@ -283,7 +285,7 @@ def test_f32_clean_checkout_builds_every_public_page(tmp_path):
     assert "0 problem(s)" in r.stdout
     pages = sorted((out / "flights").glob("*/index.html"))
     pages = [p for p in pages if 'http-equiv="refresh"' not in p.read_text(encoding="utf-8", errors="ignore")]
-    assert len(pages) == 424
+    assert len(pages) == 483
     for rel in ("index.html", "flights/index.html", "compare/index.html", "sandbox/index.html", "sim/index.html",
                 "404.html", "0b161ec8a737edbe715b715d3d2864c5.txt"):
         assert (out / rel).is_file(), rel

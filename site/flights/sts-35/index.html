@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STS-35 Space Shuttle Columbia (Dec 2 1990) - NASA PLANNED TRAJECTORY - Flight Replay</title>
+<meta name="description" content="STS-35 Space Shuttle Columbia (Dec 2 1990). NASA PLANNED TRAJECTORY. Planned trajectory: values are NASA&#x27;s pre-launch planned ascent from the press kit, not measured flight data. Values between published events are interpolated. Official NASA pre-launch planned ascent values from NASA STS-35 Press K">
+<link rel="canonical" href="https://flightreplay.org/flights/sts-35/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>:root {
+  --bg: #04060b;
+  --panel: #0a101d;
+  --panel2: #0f1728;
+  --ink: #e6eefb;
+  --dim: #8fa0bc;
+  --faint: #63738e;
+  --line: rgba(150, 185, 255, 0.16);
+  --accent: #54c7ff;
+  --warm: #ffa63d;
+  --ok: #5be0a5;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+header.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 700; letter-spacing: 0.16em; font-size: 13px; color: var(--ink);
+}
+.brand span {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 10px var(--accent);
+}
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 13px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--ink); font: 600 12px/1 var(--sans); letter-spacing: 0.08em;
+  text-transform: uppercase; text-decoration: none;
+}
+.btn:hover { background: var(--panel2); border-color: rgba(150, 185, 255, 0.42); text-decoration: none; }
+.btn.primary { background: rgba(84, 199, 255, 0.14); border-color: var(--accent); color: var(--accent); }
+.btn.primary:hover { background: rgba(84, 199, 255, 0.24); }
+.btn.warm { background: rgba(255, 166, 61, 0.14); border-color: var(--warm); color: #ffd49c; }
+.btn.warm:hover { background: rgba(255, 166, 61, 0.24); }
+
+.hero { margin: 26px 0 24px; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 4px;
+  font: 700 10px/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase;
+  background: var(--accent); color: #03131d;
+}
+.badge.starship { background: #e4f4ff; color: #03131d; }
+.badge.tag-exact { background: rgba(91, 224, 165, 0.16); color: var(--ok); border: 1px solid rgba(91, 224, 165, 0.35); }
+.badge.tag-bound { background: rgba(255, 166, 61, 0.16); color: #ffd49c; border: 1px solid rgba(255, 166, 61, 0.38); }
+.badge.tag-withheld { background: rgba(150, 185, 255, 0.12); color: var(--dim); border: 1px solid var(--line); }
+
+h1 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 34px); line-height: 1.18; font-weight: 700; }
+h2 { margin: 28px 0 12px; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.sub { color: var(--dim); margin: 0 0 16px; max-width: 74ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.stat-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin: 20px 0 24px;
+}
+.stat {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+  padding: 12px 14px;
+}
+.stat .lbl { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.stat .val { margin-top: 5px; font: 600 18px/1.2 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat .note { margin-top: 4px; font-size: 11px; color: var(--faint); }
+
+.cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px; margin-top: 18px;
+}
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.card h3 { margin: 0; font-size: 17px; line-height: 1.25; }
+.card h3 a { color: var(--ink); }
+.card h3 a:hover { color: var(--accent); }
+.card .meta { font-size: 12px; color: var(--dim); }
+.card .kv {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  border-top: 1px solid var(--line); padding-top: 10px;
+  font: 500 12px/1.4 var(--mono);
+}
+.card .kv span { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: 0.12em; color: var(--faint); text-transform: uppercase; }
+.card .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.card .btn { padding: 7px 10px; font-size: 11px; }
+
+.table-wrap {
+  width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+}
+table { width: 100%; border-collapse: collapse; min-width: 540px; }
+th, td {
+  padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(150, 185, 255, 0.1);
+  vertical-align: top; font-size: 13px;
+}
+th {
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--dim); background: rgba(150, 185, 255, 0.05);
+}
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reason { display: block; margin-top: 3px; font-size: 11px; color: var(--dim); max-width: 44ch; }
+
+.box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; margin-top: 16px; color: var(--dim); font-size: 13px;
+}
+.box strong { color: var(--ink); }
+footer.foot {
+  margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--faint); display: flex; flex-wrap: wrap;
+  justify-content: space-between; gap: 10px;
+}
+@media (max-width: 600px) {
+  .wrap { padding: 16px 12px 48px; }
+  .cards { grid-template-columns: 1fr; }
+  .btn { padding: 8px 10px; font-size: 11px; }
+}
+.btn.dl { background: rgba(91, 224, 165, 0.14); border-color: var(--ok); color: var(--ok); }
+.btn.dl:hover { background: rgba(91, 224, 165, 0.24); }
+.btn, button.btn { cursor: pointer; }
+.research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; color: var(--dim); font-size: 13px; min-width: 0;
+}
+.panel strong { color: var(--ink); }
+.panel p { margin: 0 0 8px; }
+.panel p:last-child { margin-bottom: 0; }
+.cite-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cite-head .lbl { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+pre.cite {
+  margin: 0; padding: 10px 12px; border-radius: 8px; background: #050a14;
+  border: 1px solid var(--line); color: var(--ink);
+  font: 500 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+}
+.copy-status { font-size: 11px; color: var(--ok); min-height: 1em; }
+details.calc {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0; margin-top: 12px; color: var(--dim); font-size: 13px;
+}
+details.calc > summary {
+  cursor: pointer; padding: 14px 16px; color: var(--ink); font-weight: 600;
+  list-style-position: inside;
+}
+details.calc > summary:hover { color: var(--accent); }
+details.calc .calc-body { padding: 0 16px 16px; }
+details.calc h3 { margin: 14px 0 6px; font-size: 14px; color: var(--ink); }
+details.calc ul { margin: 4px 0 8px; padding-left: 20px; }
+details.calc li { margin: 3px 0; }
+code, .formula {
+  overflow-wrap: anywhere; word-break: break-word;
+  font-family: var(--mono); font-size: 12.5px; color: var(--ink);
+  background: rgba(150, 185, 255, 0.07); padding: 1px 5px; border-radius: 4px;
+}
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0 10px; }
+.legend-row span.item { display: inline-flex; align-items: center; gap: 6px; }
+dl.cols { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0 10px; }
+dl.cols dt { font-family: var(--mono); color: var(--ink); font-size: 12.5px; }
+dl.cols dd { margin: 0; }
+@media (max-width: 600px) {
+  dl.cols { grid-template-columns: 1fr; gap: 2px 0; }
+  dl.cols dd { margin-bottom: 6px; }
+}
+.scroll-hint { display: none; font-size: 11px; color: var(--dim); margin: 0 0 6px; letter-spacing: 0.04em; }
+@media (max-width: 640px) {
+  .scroll-hint { display: block; }
+  .table-wrap { position: relative; background: linear-gradient(to left, rgba(84,199,255,0.10), transparent 22px); }
+  .brand, .nav-links .btn, .cta-row .btn, .card .btn, .sp-btn { min-height: 38px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; }
+}
+
+@media (max-width: 640px) {
+  .table-wrap { overflow-x: visible; }
+  table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; } td { overflow-wrap: anywhere; word-break: break-word; }
+  thead { display: none; }
+  tbody tr { border: 1px solid rgba(150,185,255,0.18); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; background: rgba(15,23,42,0.55); }
+  tbody td { border: 0; padding: 3px 0; font-size: 12px; white-space: normal; word-break: break-word; }
+  tbody td:nth-child(1) { font-weight: 700; color: #e6eefb; font-size: 13px; }
+  tbody td:nth-child(2)::before { content: "Time: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(3)::before { content: "Value: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(4)::before { content: "Tag: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(5)::before { content: "Notes: "; color: #8fa0bc; font-weight: 600; }
+  table.catch-table tbody td:nth-child(2)::before { content: "Mission time: "; }
+  table.catch-table tbody td:nth-child(3)::before { content: "Speed: "; }
+  table.catch-table tbody td:nth-child(4)::before { content: "Altitude: "; }
+  table.catch-table tbody td:nth-child(5)::before { content: "Notes: "; }
+}
+.badge[data-def] { cursor: pointer; }
+.def-pop { margin-top: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(84,199,255,0.4); background: rgba(10,16,29,0.92); color: #d8e6fb; font-size: 12px; line-height: 1.45; }
+</style>
+<style>table{width:100%;border-collapse:collapse;margin:12px 0 20px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:13px}th{color:var(--dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="/"><span></span>FLIGHT REPLAY</a><nav class="nav-links" aria-label="Site navigation"><a class="btn" href="/">Replay</a><a class="btn primary" aria-current="page" href="/flights/">Catalog</a><a class="btn" href="/compare/">Compare</a><a class="btn" href="/sandbox/">Sandbox</a><a class="btn" href="/sim/">Sim</a></nav></header>
+<section class="hero"><div class="kicker"><span class="badge">SHUTTLE</span><span class="badge tag-bound">NASA PLANNED TRAJECTORY</span></div>
+<h1>STS-35 Space Shuttle Columbia (Dec 2 1990)</h1>
+<p class="sub">LC-39B, Kennedy Space Center, FL | Launch time: 1990-12-02T06:49:00Z</p>
+<p class="sub"><strong>NASA PLANNED TRAJECTORY.</strong> This replay follows NASA&#x27;s pre-launch planned ascent. It is not measured flight telemetry.</p>
+<p class="sub">Planned trajectory: values are NASA&#x27;s pre-launch planned ascent from the press kit, not measured flight data. Values between published events are interpolated. Official NASA pre-launch planned ascent values from NASA STS-35 Press Kit, table &quot;STS-35 Trajectory Sequence of Events&quot;, page 11. Not affiliated with or endorsed by NASA.</p>
+<p class="sub">Planned trajectory: values are NASA&#x27;s pre-launch planned ascent from the press kit, not measured flight data. Values between published events are interpolated.</p>
+<p class="sub">Between some published NASA rows of the press kit, the altitude change requires a climb rate above the speeds shown. The press kit labels its speed column as relative velocity. Published values are shown as printed.</p>
+<div class="cta-row"><a class="btn primary" href="/?flight=sts-35&amp;cam=chase&amp;speed=1">Open 3D Replay</a><a class="btn" href="/?flight=sts-35&amp;speed=1">3D Globe</a><a class="btn dl" href="/flights/sts-35/telemetry.csv" download="sts-35-telemetry.csv">Download CSV</a><a class="btn" href="/data/sts-35.json">JSON</a></div></section>
+<h2>Mission Events</h2>
+<table><thead><tr><th>Event</th><th>Time</th><th>Value</th><th>Vehicle</th><th>Source</th></tr></thead><tbody>
+<tr><td>Liftoff</td><td>T+00:00:00</td><td></td><td>stage1</td><td>NASA STS-35 Press Kit, table &quot;STS-35 Trajectory Sequence of Events&quot;, page 11, liftoff</td></tr>
+<tr><td>Max Q</td><td>T+00:00:54</td><td></td><td>stage1</td><td>NASA STS-35 press kit trajectory table, Max. Dyn. Pressure (Max Q)</td></tr>
+<tr><td>SRB separation</td><td>T+00:02:05</td><td>4,611.9 km/h</td><td>stage1</td><td>NASA STS-35 Press Kit, table &quot;STS-35 Trajectory Sequence of Events&quot;, page 11, SRB separation at MET 02:05. Orbiter and external tank continue.</td></tr>
+<tr><td>Main engine cutoff (MECO)</td><td>T+00:08:31</td><td>26,816.4 km/h</td><td>stage2</td><td>NASA STS-35 Press Kit, table &quot;STS-35 Trajectory Sequence of Events&quot;, page 11, MECO at MET 08:31</td></tr>
+<tr><td>ET SEP</td><td>T+00:08:49</td><td></td><td>stage2</td><td>ET SEP: External tank separation at MET 08:49 (529 s): printed in NASA STS-35 Press Kit, table &quot;STS-35 Trajectory Sequence of Events&quot;, page 11 as ET Separation 00/00:08:49. Existing telemetry samples are unchanged. The replay then continues on the planned post-MECO segment to 2450.0 s. The separation and its motion are a visual illustration only, not telemetry.</td></tr>
+<tr><td>OMS-2</td><td>T+00:40:22</td><td></td><td>stage2</td><td>ORBIT INSERTION: Extended through orbit insertion using planned data from NASA STS-35 Press Kit, table &quot;STS-35 TRAJECTORY SEQUENCE OF EVENTS&quot;, page 11: OMS 2 Burn 00/00:40:22; post-OMS 2: 190 x 190. Printed MECO orbit 185 x 33 n. mi. OMS-2 burn time MET 40:22 (2422.0 s); duration, cutoff and delta-v are not printed. The orbit change is interpolated over an 8 s visual interval after the printed burn time, and that interval is not a published burn duration. Orbit after the burn 190 x 190 n. mi. The coast starts at the last published position and follows the printed MECO orbit, because the last sample&#x27;s derived flight-path angle does not reproduce that printed orbit. Between published events the coast is a two-body Kepler arc. Burns with printed ignition and cutoff are interpolated between those states. Speeds shown after the last published sample are planned Earth-relative speeds computed from the planned orbit. The replay ends at MET 40:50 (2450.0 s), 20 s after the final OMS cutoff, with an ORBIT event at the end of the replay. GCAT 1990-106A catalog orbit on 1990 Dec  4: 358 x 346 km (193.3 x 186.8 n. mi.), inclination 28.47 deg. Planned insertion orbit 190 x 190 n. mi. Catalog minus planned: apogee +3.3 n. mi., perigee -3.2 n. mi. The catalog orbit is the orbit on the catalog date, which can be after later burns, so it is not always the insertion orbit.</td></tr>
+<tr><td>ORBIT</td><td>T+00:40:50</td><td></td><td>stage2</td><td>ORBIT INSERTION: Extended through orbit insertion using planned data from NASA STS-35 Press Kit, table &quot;STS-35 TRAJECTORY SEQUENCE OF EVENTS&quot;, page 11: OMS 2 Burn 00/00:40:22; post-OMS 2: 190 x 190. Printed MECO orbit 185 x 33 n. mi. OMS-2 burn time MET 40:22 (2422.0 s); duration, cutoff and delta-v are not printed. The orbit change is interpolated over an 8 s visual interval after the printed burn time, and that interval is not a published burn duration. Orbit after the burn 190 x 190 n. mi. The coast starts at the last published position and follows the printed MECO orbit, because the last sample&#x27;s derived flight-path angle does not reproduce that printed orbit. Between published events the coast is a two-body Kepler arc. Burns with printed ignition and cutoff are interpolated between those states. Speeds shown after the last published sample are planned Earth-relative speeds computed from the planned orbit. The replay ends at MET 40:50 (2450.0 s), 20 s after the final OMS cutoff, with an ORBIT event at the end of the replay. GCAT 1990-106A catalog orbit on 1990 Dec  4: 358 x 346 km (193.3 x 186.8 n. mi.), inclination 28.47 deg. Planned insertion orbit 190 x 190 n. mi. Catalog minus planned: apogee +3.3 n. mi., perigee -3.2 n. mi. The catalog orbit is the orbit on the catalog date, which can be after later burns, so it is not always the insertion orbit.</td></tr>
+</tbody></table>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://www.nasa.gov/wp-content/uploads/2023/05/sts-035-press-kit.pdf" rel="noopener">NASA STS-35 Press Kit, table &quot;STS-35 Trajectory Sequence of Events&quot;, page 11</a></li>
+<li><a href="https://planet4589.org/space/gcat/tsv/cat/satcat.tsv" rel="noopener">GCAT satellite catalog (1990-106A), achieved orbit inclination</a></li>
+<li><a href="https://www.nasa.gov/wp-content/uploads/2023/05/sts-035-press-kit.pdf" rel="noopener">Planned OMS burns and insertion orbit: NASA STS-35 Press Kit, table &quot;STS-35 TRAJECTORY SEQUENCE OF EVENTS&quot;, page 11</a></li>
+</ul>
+<p class="sub">Independent open-telemetry project, not affiliated with or endorsed by NASA.</p>
+</div>
+</body>
+</html>
