@@ -6,9 +6,9 @@
 <title>Flight Replay /sim/ - 3-DOF Orbital Ascent Simulator (Fly vs. Real Flight)</title>
 <meta name="description" content="Opt-in 3-DOF orbital ascent physics simulator. Fly Starship, Falcon 9, Electron, or New Glenn against real launch trajectory ghosts.">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="./sim.css?v=20261222h">
+<link rel="stylesheet" href="./sim.css?v=20261230x">
 <script type="importmap">
-{"imports": {"three": "../vendor/three.module.js?v=20261222h", "three/addons/": "../vendor/addons/"}}
+{"imports": {"three": "../vendor/three.module.js?v=20261230x", "three/addons/": "../vendor/addons/"}}
 </script>
 </head>
 <body>
@@ -69,7 +69,8 @@
       <label class="field">
         <span>Real Flight Ghost Overlay</span>
         <select id="sel-ghost">
-          <option value="ss15">Starship Flight 15 (Nov 13 2026 UTC)</option>
+          <option value="ss16">Starship Flight 16 (Dec 21 2026 UTC)</option>
+          <option value="ss15" selected>Starship Flight 15 (Nov 13 2026 UTC)</option>
           <option value="f9b">Falcon 9 Starlink 15-18 (Oct 31 2026 UTC)</option>
           <option value="ng25">Falcon 9 NG-25 (Nov 29 2026 UTC)</option>
           <option value="f9a">Falcon 9 USSF-627 (Nov 12 2026 UTC)</option>
@@ -89,14 +90,17 @@
         <div class="slider-row">
           <span>Kick Alt <strong id="val-kick-alt">500 m</strong></span>
           <input id="rng-kick-alt" type="range" min="200" max="2000" step="50" value="500">
+          <div class="tiny-note">Altitude where gravity turn starts after vertical tower clear.</div>
         </div>
         <div class="slider-row">
           <span>Pitch Kick <strong id="val-kick-deg">13.5 deg</strong></span>
           <input id="rng-kick-deg" type="range" min="4" max="24" step="0.5" value="13.5">
+          <div class="tiny-note">Initial tilt downrange; larger kicks fly flatter with lower gravity loss and higher Max Q.</div>
         </div>
         <div class="slider-row">
           <span>Target Apogee <strong id="val-target-ap">195 km</strong></span>
           <input id="rng-target-ap" type="range" min="150" max="400" step="5" value="195">
+          <div class="tiny-note">Stage 2 cuts off and circularizes at this target orbit height.</div>
         </div>
       </div>
     </section>
@@ -104,9 +108,9 @@
     <section class="card">
       <div class="card-title">FLIGHT CONTROLS</div>
       <div class="action-row">
-        <button id="btn-launch" class="btn-primary" type="button">LAUNCH [Space]</button>
-        <button id="btn-pause" class="btn-sec" type="button">PAUSE [P]</button>
-        <button id="btn-reset" class="btn-sec" type="button">RESET [R]</button>
+        <button id="btn-launch" class="btn-primary" type="button">LAUNCH<span class="kbd-hint"> [Space]</span></button>
+        <button id="btn-pause" class="btn-sec" type="button">PAUSE<span class="kbd-hint"> [P]</span></button>
+        <button id="btn-reset" class="btn-sec" type="button">RESET<span class="kbd-hint"> [R]</span></button>
       </div>
 
       <div class="slider-row throttle-row">
@@ -129,6 +133,7 @@
     <section class="card">
       <div class="card-title-row">
         <span class="card-title">SIMULATED TELEMETRY</span>
+        <button id="btn-speed-unit" class="mode-toggle" type="button" title="Toggle speed units between m/s and km/h">m/s</button>
         <span id="met-clock" class="met-clock">T+00:00.0</span>
       </div>
       <div class="stage-bar">
@@ -144,7 +149,7 @@
         <div class="kv"><span>VEL (ECI)</span><strong id="t-veci">0 m/s</strong></div>
         <div class="kv"><span>MACH</span><strong id="t-mach">0.00</strong></div>
         <div class="kv"><span>DYN PRESS q</span><strong id="t-q">0.0 kPa</strong></div>
-        <div class="kv"><span>AXIAL G</span><strong id="t-g">0.00 g</strong></div>
+        <div class="kv"><span>FELT G</span><strong id="t-g">1.00 g</strong></div>
         <div class="kv"><span>DELTA-V</span><strong id="t-dv">0 m/s</strong></div>
         <div class="kv"><span>APOGEE</span><strong id="t-ap">0.0 km</strong></div>
         <div class="kv"><span>PERIGEE</span><strong id="t-pe">--</strong></div>
@@ -154,7 +159,7 @@
     <section class="card" id="ghost-card">
       <div class="card-title-row">
         <span class="card-title">VS. REAL FLIGHT GHOST</span>
-        <span class="ghost-swatch">WEBCAST READ</span>
+        <span class="ghost-swatch" id="ghost-swatch">WEBCAST READ</span>
       </div>
       <div id="ghost-title" class="tiny-note">Loading webcast-read ghost...</div>
       <div class="telem-grid delta-grid">
@@ -162,9 +167,11 @@
         <div class="kv"><span>dVEL (Sim-Real)</span><strong id="g-dvel">--</strong></div>
         <div class="kv"><span>MAX-Q (Sim / Real)</span><strong id="g-maxq">--</strong></div>
         <div class="kv"><span>MECO (Sim / Real)</span><strong id="g-meco">--</strong></div>
+        <div class="kv"><span>PEAK G (Sim / Real)</span><strong id="g-peakg">--</strong></div>
         <div class="kv"><span>Apogee Miss</span><strong id="g-ap-miss">--</strong></div>
         <div class="kv wide"><span>PEAK ALT / APOGEE (Sim / Real)</span><strong id="g-ap">--</strong></div>
       </div>
+      <div class="tiny-note" style="margin-top:6px">Sim Max Q can sit 13-28% below real flights because this 3-DOF model uses a fixed reference throttle schedule (87% stage-1 throttle on Starship) and constant Cd without wind or mission-specific throttle buckets.</div>
     </section>
       <section class="card">
       <div class="card-title">EXPORT &amp; COMPARE</div>
@@ -173,7 +180,9 @@
     </section>
   </aside>
 
+  <div id="mob-flight-bar" class="mob-flight-bar" aria-live="polite"><span id="mf-t">T+00:00</span><span>ALT <b id="mf-alt">0.0 km</b></span><span>SPD <b id="mf-spd">0 km/h</b></span></div>
   <div id="mob-dock" class="mob-dock">
+    <button id="btn-mob-launch" class="pill btn-primary" type="button">LAUNCH</button>
     <button id="btn-mob-left" class="pill" type="button">CONTROLS</button>
     <button id="btn-mob-right" class="pill" type="button">TELEMETRY</button>
   </div>
@@ -191,6 +200,6 @@
   </div>
 </div>
 
-<script type="module" src="./sim.js?v=20261222h"></script>
+<script type="module" src="./sim.js?v=20261230x"></script>
 </body>
 </html>

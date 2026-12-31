@@ -1,0 +1,123 @@
+#!/workspace/flight-replay/venv/bin/python3
+"""Verify an assembled next stage tree against its base. Read only."""
+import argparse, csv, filecmp, glob, json, os, re
+ap = argparse.ArgumentParser()
+ap.add_argument("--base", required=True)
+ap.add_argument("--out", required=True)
+a = ap.parse_args()
+B = a.base.rstrip("/") + "/"
+S = a.out.rstrip("/") + "/"
+fails = []
+def check(cond, msg):
+    print(("PASS " if cond else "FAIL ") + msg)
+    if not cond:
+        fails.append(msg)
+
+base_idx = json.load(open(B + "data/index.json"))
+idx = json.load(open(S + "data/index.json"))
+added_p = S.rstrip("/") + ".added.json"
+added = json.load(open(added_p)) if os.path.exists(added_p) else []
+check(len(idx) == len(base_idx) + len(added), f"index {len(idx)} = base {len(base_idx)} + added {len(added)}")
+names = [e["name"] for e in idx]
+check(len(names) == len(set(names)), "no duplicate flight ids")
+check(all(n in names for n in (e["name"] for e in base_idx)), "every base flight still present")
+check(os.path.exists(S + "0b161ec8a737edbe715b715d3d2864c5.txt") and filecmp.cmp(S + "0b161ec8a737edbe715b715d3d2864c5.txt", B + "0b161ec8a737edbe715b715d3d2864c5.txt", shallow=False), "IndexNow file preserved")
+alltext = ""
+for fn in ("sim_vehicles.js", "globe.js", "app.js", "index.html", "proof.js"):
+    if os.path.exists(S + fn):
+        alltext += open(S + fn, encoding="utf-8", errors="ignore").read()
+for tok in ("createHotStageMaterial", "analysis-exit", "proof-webcast-audio", "wallops"):
+    check(tok in alltext, f"{tok} present")
+check(filecmp.cmp(S + "data/ss16.json", B + "data/ss16.json", shallow=False), "ss16.json identical to base (bh140 ss16.json)")
+api = json.load(open(S + "api/flights.json"))
+base_api = json.load(open(B + "api/flights.json"))
+check(len(api["flights"]) == len(base_api["flights"]) + len(added), f"api {len(api['flights'])} = base {len(base_api['flights'])} + added {len(added)}")
+sm = open(S + "sitemap.xml").read()
+check(sm.count("<loc>") == open(B + "sitemap.xml").read().count("<loc>") + len(added), "sitemap locs grew by added count")
+cards = re.findall(r'<article class="card" data-id="([^"]+)"', open(S + "flights/index.html").read())
+check(len(cards) == len(api["flights"]), f"catalog cards {len(cards)} = api {len(api['flights'])}")
+srcs = json.load(open(S + "data/sources.json"))["flights"]
+ap = {f["id"]: f for f in api["flights"]}
+for s in added:
+    d = json.load(open(S + "data/" + s + ".json")); m = d["meta"]
+    check(os.path.exists(S + "flights/" + s + "/index.html"), f"{s} report page exists")
+    rows = list(csv.DictReader(open(S + "flights/" + s + "/telemetry.csv")))
+    check(bool(rows) and list(rows[0])[-1] == "video_t_s", f"{s} CSV video_t_s last column")
+    check(all(r["video_t_s"] != "" for r in rows), f"{s} CSV no blank video_t_s")
+    check(all(r.get("provenance") for r in rows) and not any("unknown" in r["provenance"] for r in rows), f"{s} CSV provenance filled")
+    g = m.get("gcat_tag")
+    check(g is None or re.fullmatch(r"\d{4}-[A-Z]?\d{3}", str(g)) is not None, f"{s} GCAT tag {g}")
+    if g is None:
+        check("GCAT had not listed" in (m.get("launch_utc_source") or ""), f"{s} documented GCAT fallback")
+    src = srcs.get(s, {})
+    h = open(S + "flights/" + s + "/index.html", encoding="utf-8").read()
+    check(src.get("video_id") and src["video_id"] in h and src.get("channel") in h, f"{s} source credit on page ({src.get('channel')} {src.get('video_id')})")
+    check(s in ap and ((src.get("platform") == "x" and ap[s].get("x_broadcast_id") == src.get("video_id") and ap[s].get("youtube_video_id") is None) or (src.get("platform") != "x" and ap[s].get("youtube_video_id") == src.get("video_id"))), f"{s} API source matches")
+    check(f"https://flightreplay.org/flights/{s}/" in sm, f"{s} in sitemap")
+    txt = re.sub(r"<script.*?</script>|<style.*?</style>", "", h, flags=re.S)
+    check("\u2014" not in txt and "\u2013" not in txt, f"{s} no em or en dashes on page")
+    # same rule as bh140 test_round5 V-13: the label is false only when no apogee event is a lower bound
+    _false_climb = "ends during climb" in h and not any(ev.get("bound") == "lower" for ev in d.get("events", []) if ev.get("key") == "apogee")
+    check(not _false_climb, f"{s} no false 'ends during climb'")
+# Base flight data files must equal the base byte for byte, except for the family baseline block.
+# Adding flights of a family recomputes that family's baseline (family_baseline_stage.py), as every earlier
+# addition did (bh141: Falcon 9 baseline 278 -> 280). That may only touch these anomalies keys:
+BASELINE_KEYS = {"family_baseline_n", "incomplete", "uninformative", "n_event_compared", "baseline", "in_baseline"}
+def _baseline_only(pa, pb):
+    try:
+        a = json.load(open(pa)); b = json.load(open(pb))
+    except Exception:
+        return False
+    if not (isinstance(a, dict) and isinstance(b, dict)):
+        return False
+    a2 = {k: v for k, v in a.items() if k != "anomalies"}
+    b2 = {k: v for k, v in b.items() if k != "anomalies"}
+    if a2 != b2:
+        return False
+    aa = a.get("anomalies") or {}; bb = b.get("anomalies") or {}
+    if not (isinstance(aa, dict) and isinstance(bb, dict)):
+        return False
+    keys = set(aa) | set(bb)
+    return all(aa.get(k) == bb.get(k) for k in keys - BASELINE_KEYS)
+
+changed, baseline_only, unexpected = [], [], []
+for e in base_idx:
+    p = "data/" + e["file"]
+    if not os.path.exists(S + p) or not filecmp.cmp(S + p, B + p, shallow=False):
+        changed.append(e["name"])
+        (baseline_only if os.path.exists(S + p) and _baseline_only(B + p, S + p) else unexpected).append(e["name"])
+if baseline_only and not added:
+    unexpected += baseline_only
+    baseline_only = []
+check(not unexpected, f"base flight data files unchanged except family baseline recompute (unexpected changes: {len(unexpected)} {unexpected[:8]})")
+ins_changed = [e["name"] for e in base_idx if os.path.exists(B + "data/" + e["name"] + ".insights.json") and not (os.path.exists(S + "data/" + e["name"] + ".insights.json") and filecmp.cmp(S + "data/" + e["name"] + ".insights.json", B + "data/" + e["name"] + ".insights.json", shallow=False))]
+check(not ins_changed, f"base insights files unchanged ({len(ins_changed)} changed)")
+page_bad = []
+for e in base_idx:
+    p = "flights/" + e["name"] + "/index.html"
+    if not os.path.exists(B + p):
+        continue
+    if not os.path.exists(S + p):
+        page_bad.append(e["name"]); continue
+    if filecmp.cmp(S + p, B + p, shallow=False):
+        continue
+    la = open(B + p, encoding="utf-8").read().splitlines()
+    lb = open(S + p, encoding="utf-8").read().replace("Max Q not shown", "Max Q Withheld").splitlines()
+    def norm(l):
+        l = re.sub(r"v=2026\d{4}[a-z]", "v=TAG", l)
+        return re.sub(r"Family baseline size: <strong>N=\d+</strong>", "Family baseline size: <strong>N=N</strong>", l)
+    if [norm(l) for l in la] != [norm(l) for l in lb]:
+        page_bad.append(e["name"])
+check(not page_bad, f"base report pages differ only by baseline size, build tag or Max Q wording ({len(page_bad)} other: {page_bad[:8]})")
+viewer_bad = []
+for p in ("globe.js", "app.js", "hud.js", "sim_vehicles.js", "charts.js", "proof.js", "tlm_panel.js", "sim_hud.js", "sim_overlay.js", "sim_csv_drop.js", "compare/compare3d.js", "sim/sim.js"):
+    if not os.path.exists(B + p):
+        continue
+    ta = re.sub(r"v=2026\d{4}[a-z]", "v=TAG", open(B + p, encoding="utf-8").read())
+    tb = re.sub(r"v=2026\d{4}[a-z]", "v=TAG", open(S + p, encoding="utf-8").read()) if os.path.exists(S + p) else None
+    if ta != tb:
+        viewer_bad.append(p)
+check(not viewer_bad, f"viewer code identical to base except build tag (differs: {viewer_bad})")
+print(f"base flight data files changed: {len(changed)} (family baseline recompute only: {len(baseline_only)}, unexpected: {len(unexpected)}) {changed[:8]}")
+print("VERIFY " + ("OK" if not fails else f"FAILED ({len(fails)})"))
+raise SystemExit(1 if fails else 0)

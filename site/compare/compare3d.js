@@ -1,16 +1,16 @@
 // Dual-vehicle 3D comparison globe for Flight Replay (/compare/).
 // Uses read-only shared shaders/textures from the root bundle without modifying globe.js.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261222h';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261230y';
 import {
   createEarthMaterial,
   createCloudMaterial,
   createAtmosphereMaterial,
   createStarfieldMaterial,
-} from '../sim_shaders.js?v=20261222h';
-import { createDefaultEarthMaskTexture } from '../sim_textures.js?v=20261222h';
-import { computeSunForFlight, resolveSite } from '../sim_sun.js?v=20261222h';
-import { computeSkyForFlight } from '../sim_sky_ephemeris.js?v=20261222h';
+} from '../sim_shaders.js?v=20261230y';
+import { createDefaultEarthMaskTexture } from '../sim_textures.js?v=20261230y';
+import { computeSunForFlight, resolveSite } from '../sim_sun.js?v=20261230y';
+import { computeSkyForFlight } from '../sim_sky_ephemeris.js?v=20261230y';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -101,7 +101,7 @@ function shortTitle(t) {
 }
 
 function stageLabel(s) {
-  return { booster: 'Booster', ship: 'Ship', stage1: 'Stage 1', stage2: 'Stage 2' }[s] || s || '--';
+  return { booster: 'Booster', ship: 'Ship', stage1: 'Stage 1', stage2: 'Stage 2', rocket: 'Rocket' }[s] || s || '--';
 }
 
 function glowTexture(hexColor) {
@@ -127,7 +127,7 @@ function buildTrack(flight) {
   const meta = raw.meta || {};
   const site = meta.site || { lat: 25.9972, lon: -97.156, name: 'Launch Site' };
   const family = (meta.family || 'falcon').toLowerCase();
-  const lowerKey = raw.vehicles.booster ? 'booster' : (raw.vehicles.stage1 ? 'stage1' : null);
+  const lowerKey = raw.vehicles.booster ? 'booster' : (raw.vehicles.stage1 ? 'stage1' : (raw.vehicles.rocket ? 'rocket' : null));
   const upperKey = raw.vehicles.ship ? 'ship' : (raw.vehicles.stage2 ? 'stage2' : null);
 
   function extractStage(key) {
@@ -146,17 +146,19 @@ function buildTrack(flight) {
       const altSt = v.alt_status ? v.alt_status[i] : null;
       const spdSt = v.speed_status ? v.speed_status[i] : null;
       const tnt = v.tainted ? !!v.tainted[i] : false;
-      const altClean = !tnt && altSt !== 'model' && isNum(alts[i]);
-      const spdClean = !tnt && spdSt !== 'model' && isNum(spds[i]);
-      const alt = isNum(alts[i]) ? Math.max(0, alts[i]) : (pts.length ? pts[pts.length - 1].alt : 0);
-      const spd = isNum(spds[i]) ? Math.max(0, spds[i]) : (pts.length ? pts[pts.length - 1].spd : 0);
-      pts.push({ t, lat: lats[i], lon: lons[i], alt, spd, stage: key, altClean, spdClean });
+      const rawAlt = isNum(alts[i]) ? Math.max(0, alts[i]) : null;
+      const rawSpd = isNum(spds[i]) ? Math.max(0, spds[i]) : null;
+      const altClean = !tnt && rawAlt !== null && (!altSt || altSt === 'read');
+      const spdClean = !tnt && rawSpd !== null && (!spdSt || spdSt === 'read');
+      const alt = rawAlt !== null ? rawAlt : (pts.length ? pts[pts.length - 1].alt : 0);
+      const spd = rawSpd !== null ? rawSpd : (pts.length ? pts[pts.length - 1].spd : 0);
+      pts.push({ t, lat: lats[i], lon: lons[i], alt, spd, rawAlt, rawSpd, altStatus: altSt, spdStatus: spdSt, stage: key, altClean, spdClean });
     }
     return pts;
   }
 
-  const lowerPts = extractStage(lowerKey);
-  const upperPts = extractStage(upperKey);
+  let lowerPts = extractStage(lowerKey);
+  let upperPts = extractStage(upperKey);
 
   // Determine staging handoff time: prefer first upper-stage point where altitude > 20 km or speed > 4000 km/h,
   // or first staging/meco event time.
@@ -167,8 +169,29 @@ function buildTrack(flight) {
       sepT = Math.min(sepT, ev.t);
     }
   }
+// R6FIX BEGIN w01-compare-staging ICBpZiAoIWlzRmluaXRlKHNlcFQpICYmIHVwcGVyUHRzLmxlbmd0aCA+IDAgJiYgbG93ZXJQdHMubGVuZ3RoID4gMCkgewogICAgc2VwVCA9IGxvd2VyUHRzW2xvd2VyUHRzLmxlbmd0aCAtIDFdLnQ7CiAgfQo=
   if (!isFinite(sepT) && upperPts.length > 0 && lowerPts.length > 0) {
-    sepT = lowerPts[lowerPts.length - 1].t;
+    const lMap = new Map();
+    for (const p of lowerPts) { if (isNum(p.spd)) lMap.set(Math.round(p.t), p.spd); }
+    for (const p of upperPts) {
+      const ti = Math.round(p.t);
+      if (ti >= 60 && isNum(p.spd) && lMap.has(ti) && Math.abs(p.spd - lMap.get(ti)) > 150) {
+        sepT = p.t; break;
+      }
+    }
+    if (!isFinite(sepT)) sepT = lowerPts[lowerPts.length - 1].t;
+  }
+// R6FIX END w01-compare-staging
+
+  // V-06: For one-track rocket flights (e.g. Electron), split at sepT into Stage 1 and Stage 2 labels
+  if (lowerKey === 'rocket' && !upperPts.length && lowerPts.length && isFinite(sepT)) {
+    const s1 = [], s2 = [];
+    for (const p of lowerPts) {
+      if (p.t <= sepT) { p.stage = 'stage1'; s1.push(p); }
+      else { p.stage = 'stage2'; s2.push(p); }
+    }
+    lowerPts = s1;
+    upperPts = s2;
   }
 
   // Build primary combined track: lower up to sepT, upper after sepT (or whichever is available)
@@ -244,6 +267,12 @@ function sampleTrack(track, t) {
       dir,
       alt: pts[0].alt,
       spd: pts[0].spd,
+      rawAlt: pts[0].rawAlt,
+      rawSpd: pts[0].rawSpd,
+      altClean: pts[0].altClean,
+      spdClean: pts[0].spdClean,
+      altStatus: pts[0].altStatus,
+      spdStatus: pts[0].spdStatus,
       stage: pts[0].stage,
       ended: false,
     };
@@ -256,6 +285,12 @@ function sampleTrack(track, t) {
       dir,
       alt: pts[n - 1].alt,
       spd: pts[n - 1].spd,
+      rawAlt: pts[n - 1].rawAlt,
+      rawSpd: pts[n - 1].rawSpd,
+      altClean: pts[n - 1].altClean,
+      spdClean: pts[n - 1].spdClean,
+      altStatus: pts[n - 1].altStatus,
+      spdStatus: pts[n - 1].spdStatus,
       stage: pts[n - 1].stage,
       ended: true,
     };
@@ -272,12 +307,27 @@ function sampleTrack(track, t) {
   const i0 = Math.max(0, lo - 1);
   const i1 = Math.min(n - 1, hi + 1);
   const dir = pos[i1].clone().sub(pos[i0]).normalize();
+  const near = f < 0.5 ? pts[lo] : pts[hi];
+  const altClean = f < 1e-6 ? pts[lo].altClean : (f > 1 - 1e-6 ? pts[hi].altClean : (pts[lo].altClean && pts[hi].altClean));
+  const spdClean = f < 1e-6 ? pts[lo].spdClean : (f > 1 - 1e-6 ? pts[hi].spdClean : (pts[lo].spdClean && pts[hi].spdClean));
+  const rawAlt = (pts[lo].rawAlt !== null && pts[hi].rawAlt !== null)
+    ? (pts[lo].rawAlt + (pts[hi].rawAlt - pts[lo].rawAlt) * f)
+    : (f < 1e-6 ? pts[lo].rawAlt : (f > 1 - 1e-6 ? pts[hi].rawAlt : null));
+  const rawSpd = (pts[lo].rawSpd !== null && pts[hi].rawSpd !== null)
+    ? (pts[lo].rawSpd + (pts[hi].rawSpd - pts[lo].rawSpd) * f)
+    : (f < 1e-6 ? pts[lo].rawSpd : (f > 1 - 1e-6 ? pts[hi].rawSpd : null));
   return {
     idx: hi,
     pos: p,
     dir,
     alt: pts[lo].alt + (pts[hi].alt - pts[lo].alt) * f,
     spd: pts[lo].spd + (pts[hi].spd - pts[lo].spd) * f,
+    rawAlt,
+    rawSpd,
+    altClean,
+    spdClean,
+    altStatus: near.altStatus,
+    spdStatus: near.spdStatus,
     stage: pts[lo].stage,
     ended: false,
   };
@@ -956,25 +1006,37 @@ class DualCompareGlobe {
     this._updateMarker(this.markerB, this.activeMeshB, sB);
 
     if (this.elClock) this.elClock.textContent = fmtClock(this.t);
-    // F-36: Respect includeTainted for modelled samples and compute deltas from displayed rounded values
+    // T-01 & F-36: Never display a held, missing, or modelled value as a clean read.
+    // With includeTainted clear, show '--' and no delta wherever a reading is not clean.
+    // With includeTainted ticked, show the value tagged with its status (modelled/tainted) or '-- (missing)'.
     const r0 = (v) => Math.round(v + (v >= 0 ? 1e-9 : -1e-9));
     const r1 = (v) => Math.round((v + (v >= 0 ? 1e-9 : -1e-9)) * 10) / 10;
-    const showAltA = sA && (this.includeTainted || sA.altClean !== false);
-    const showAltB = sB && (this.includeTainted || sB.altClean !== false);
-    const showSpdA = sA && (this.includeTainted || sA.spdClean !== false);
-    const showSpdB = sB && (this.includeTainted || sB.spdClean !== false);
+    const tagOf = (st) => st === 'model' ? 'modelled' : (st && st !== 'read' ? st : 'tainted');
 
-    const dispSpdA = showSpdA ? r0(sA.spd) : null;
-    const dispSpdB = showSpdB ? r0(sB.spd) : null;
-    const dispAltA = showAltA ? r1(sA.alt) : null;
-    const dispAltB = showAltB ? r1(sB.alt) : null;
+    const showAltA = !!(sA && sA.rawAlt !== null && (this.includeTainted || sA.altClean));
+    const showAltB = !!(sB && sB.rawAlt !== null && (this.includeTainted || sB.altClean));
+    const showSpdA = !!(sA && sA.rawSpd !== null && (this.includeTainted || sA.spdClean));
+    const showSpdB = !!(sB && sB.rawSpd !== null && (this.includeTainted || sB.spdClean));
 
-    if (this.elSpdA) this.elSpdA.textContent = dispSpdA !== null ? fmtNum(dispSpdA, 0) + ' km/h' + (sA.spdClean === false ? ' (modelled)' : '') : (sA ? 'modelled (hidden)' : '--');
-    if (this.elAltA) this.elAltA.textContent = dispAltA !== null ? fmtNum(dispAltA, 1) + ' km' + (sA.altClean === false ? ' (modelled)' : '') : (sA ? 'modelled (hidden)' : '--');
+    const dispSpdA = showSpdA ? r0(sA.rawSpd) : null;
+    const dispSpdB = showSpdB ? r0(sB.rawSpd) : null;
+    const dispAltA = showAltA ? r1(sA.rawAlt) : null;
+    const dispAltB = showAltB ? r1(sB.rawAlt) : null;
+
+    const fmtCardVal = (s, disp, rawVal, clean, st, digits, unit) => {
+      if (disp !== null) {
+        return fmtNum(disp, digits) + ' ' + unit + (clean ? '' : ' (' + tagOf(st) + ')');
+      }
+      if (s && this.includeTainted && rawVal === null) return '-- (missing)';
+      return '--';
+    };
+
+    if (this.elSpdA) this.elSpdA.textContent = fmtCardVal(sA, dispSpdA, sA ? sA.rawSpd : null, sA ? sA.spdClean : false, sA ? sA.spdStatus : null, 0, 'km/h');
+    if (this.elAltA) this.elAltA.textContent = fmtCardVal(sA, dispAltA, sA ? sA.rawAlt : null, sA ? sA.altClean : false, sA ? sA.altStatus : null, 1, 'km');
     if (this.elStgA) this.elStgA.textContent = sA ? stageLabel(sA.stage) : '--';
 
-    if (this.elSpdB) this.elSpdB.textContent = dispSpdB !== null ? fmtNum(dispSpdB, 0) + ' km/h' + (sB.spdClean === false ? ' (modelled)' : '') : (sB ? 'modelled (hidden)' : '--');
-    if (this.elAltB) this.elAltB.textContent = dispAltB !== null ? fmtNum(dispAltB, 1) + ' km' + (sB.altClean === false ? ' (modelled)' : '') : (sB ? 'modelled (hidden)' : '--');
+    if (this.elSpdB) this.elSpdB.textContent = fmtCardVal(sB, dispSpdB, sB ? sB.rawSpd : null, sB ? sB.spdClean : false, sB ? sB.spdStatus : null, 0, 'km/h');
+    if (this.elAltB) this.elAltB.textContent = fmtCardVal(sB, dispAltB, sB ? sB.rawAlt : null, sB ? sB.altClean : false, sB ? sB.altStatus : null, 1, 'km');
     if (this.elStgB) this.elStgB.textContent = sB ? stageLabel(sB.stage) : '--';
 
     const dSpd = (dispSpdA !== null && dispSpdB !== null) ? (dispSpdB - dispSpdA) : null;

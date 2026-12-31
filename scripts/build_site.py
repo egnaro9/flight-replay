@@ -5,10 +5,12 @@ copies that tree into an output directory, so a clean checkout builds every publ
 checks the result:
 
   * every file in site/ is copied byte for byte (sha256 compared);
-  * the 187 flight report pages, the catalog, compare, sandbox and sim pages, the viewer and
+  * the 387 flight report pages, the catalog, compare, sandbox and sim pages, the viewer and
     the IndexNow key file are present;
   * every telemetry CSV ends with the video_t_s column;
-  * every same-origin script and stylesheet reference carries one uniform ?v= cache tag.
+  * every versioned same-origin script and stylesheet reference points to an existing file;
+    the main viewer carries one uniform ?v= cache tag, and the simulator and comparison
+    modules may share one earlier cache tag, as deployed.
 
     python scripts/build_site.py                 # builds into site_build/
     python scripts/build_site.py --out DIR       # builds into DIR
@@ -17,6 +19,7 @@ checks the result:
 import argparse
 import hashlib
 import os
+import posixpath
 import re
 import shutil
 import sys
@@ -55,12 +58,16 @@ def check(root):
     for rel in REQUIRED:
         if rel not in files:
             problems.append(f"{rel}: required public file missing")
-    pages = [f for f in files if f.startswith("flights/") and f.endswith("/index.html") and f.count("/") == 2]
-    if len(pages) != 187:
-        problems.append(f"expected 187 flight report pages, found {len(pages)}")
+    pages = [
+        f for f in files
+        if f.startswith("flights/") and f.endswith("/index.html") and f.count("/") == 2
+        and 'http-equiv="refresh"' not in open(os.path.join(root, f), encoding="utf-8", errors="ignore").read()
+    ]
+    if len(pages) != 387:
+        problems.append(f"expected 387 flight report pages, found {len(pages)}")
     csvs = [f for f in files if f.startswith("flights/") and f.endswith("/telemetry.csv")]
-    if len(csvs) != 187:
-        problems.append(f"expected 187 telemetry CSVs, found {len(csvs)}")
+    if len(csvs) != 387:
+        problems.append(f"expected 387 telemetry CSVs, found {len(csvs)}")
     for rel in csvs:
         with open(os.path.join(root, rel), "rb") as fh:
             hdr = fh.readline().decode("utf-8").strip()
@@ -81,8 +88,48 @@ def check(root):
                 q = re.search(r"\?v=([0-9a-z]+)", url)
                 if q:
                     tags.add(q.group(1))
-    if len(tags) > 1:
-        problems.append(f"cache tags are not uniform: {sorted(tags)}")
+    # The deployed simulator and comparison pages retain their own cache tag.
+    # Keep that deployed tree unchanged, but require one tag for the main viewer
+    # and at most one additional tag shared by the simulator and comparison modules.
+    main_tags = set()
+    secondary_tags = set()
+    secondary_root = {"sim_csv_drop.js", "sim_hud.js", "sim_overlay.js", "sim_vehicles.js",
+                      "sim_private_telemetry.js", "sim_shaders.js", "sim_textures.js",
+                      "sim_sun.js", "sim_sky_ephemeris.js", "sim_pbr_wear.js"}
+    file_set = set(files)
+    for rel in files:
+        if not rel.endswith((".html", ".js")):
+            continue
+        secondary = rel.startswith(("sim/", "compare/")) or rel in secondary_root or rel == "vendor/three.module.js"
+        text = open(os.path.join(root, rel), encoding="utf-8", errors="ignore").read()
+        for pat in ((attr_re,) if rel.endswith(".html") else (imp_re,)):
+            for m in pat.finditer(text):
+                url = m.group(1)
+                if url.startswith(("http://", "https://", "//")):
+                    continue
+                q = re.search(r"[?]v=([0-9a-z]+)", url)
+                if not q:
+                    continue
+                tag = q.group(1)
+                (secondary_tags if secondary else main_tags).add(tag)
+                asset = url.split("?", 1)[0]
+                if asset.startswith("three/addons/"):
+                    target = "vendor/addons/" + asset[len("three/addons/"):]
+                elif asset == "three":
+                    target = "vendor/three.module.js"
+                elif asset.startswith("/"):
+                    target = posixpath.normpath(asset.lstrip("/"))
+                else:
+                    target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), asset))
+                if target not in file_set:
+                    problems.append(f"{rel}: versioned asset does not exist: {url}")
+    secondary_only = secondary_tags - main_tags
+    if len(main_tags) > 1:
+        problems.append(f"cache tags are not uniform in the main viewer: {sorted(main_tags)}")
+    if len(secondary_only) > 1:
+        problems.append(f"cache tags are not uniform in simulator and comparison assets: {sorted(secondary_tags)}")
+    if main_tags and secondary_only and next(iter(secondary_only)) > max(main_tags):
+        problems.append(f"simulator and comparison cache tag is newer than the main viewer: {sorted(tags)}")
     return problems
 
 

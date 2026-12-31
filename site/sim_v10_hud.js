@@ -28,7 +28,7 @@ function computeSmoothedFpaDeg(veh, t) {
   if (!veh || typeof veh.sample !== 'function') return null;
   const sp = veh.sample('speed_kmh', t);
   const al = veh.sample('alt_km', t);
-  if (!isNum(sp) || sp < 180 || !isNum(al) || al < 3.0) return null;
+  if (!isNum(sp) || sp < 180 || !isNum(al) || al < 1.0) return null;
   // Linear regression of alt_km over a 13 s centered window (smooths 1 km quantization over >= 3 steps)
   const halfW = 6;
   let sumT = 0, sumA = 0, sumTT = 0, sumTA = 0, n = 0;
@@ -41,7 +41,7 @@ function computeSmoothedFpaDeg(veh, t) {
       if (a > maxA) maxA = a;
     }
   }
-  if (n < 5 || (maxA - minA) < 3.0) {
+  if (n < 5 || (maxA - minA) < 1.0) {
     // Fallback to gamma_deg only if already well above 20 km
     if (al >= 20.0) {
       const g = veh.sample('gamma_deg', t);
@@ -72,6 +72,7 @@ export class V10Hud {
     this.elG = document.getElementById('v10-nb-g');
     this.elCallTitle = document.getElementById('v10-co-title');
     this.elCallSub = document.getElementById('v10-co-sub');
+    this.illusEl = document.getElementById('v10-illus-badge');
 
     this.navEnabled = true;
     this.calloutsEnabled = true;
@@ -121,17 +122,35 @@ export class V10Hud {
         let limit = Infinity;
         for (const g of document.querySelectorAll('.gauge')) {
           if (!g.offsetParent) continue;
+          const vehEl = g.closest('.veh');
+          if (vehEl && vehEl.classList.contains('off')) continue;
+          const cs = getComputedStyle(g);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+          if (vehEl) {
+            const vcs = getComputedStyle(vehEl);
+            if (vcs.display === 'none' || vcs.visibility === 'hidden' || parseFloat(vcs.opacity) < 0.05) continue;
+          }
           const r = g.getBoundingClientRect();
-          if (r.width === 0) continue;
+          if (r.width <= 0 || r.height <= 0) continue;
           const horiz = !(r.right < zr.left - 6 || r.left > zr.right + 6);
           if (horiz) limit = Math.min(limit, r.top);
         }
+        const cur = parseFloat(getComputedStyle(zoom).bottom) || 0;
+        const minTop = bottom > 0 ? (bottom + 8) : 0;
         let want = '';
         if (isFinite(limit) && zr.bottom > limit - 10) {
-          const cur = parseFloat(getComputedStyle(zoom).bottom) || 0;
-          want = Math.round(cur + (zr.bottom - (limit - 10))) + 'px';
+          const desiredRaise = zr.bottom - (limit - 10);
+          const maxRaise = minTop > 0 ? Math.max(0, zr.top - minTop) : desiredRaise;
+          const raise = Math.min(desiredRaise, maxRaise);
+          if (raise > 0.5) {
+            want = Math.round(cur + raise) + 'px';
+          }
         }
-        if (want !== zoom.style.bottom) zoom.style.bottom = want;   // write only on a real change, never a clear and rewrite flicker
+        if (!want && minTop > 0 && zr.top < minTop) {
+          const drop = minTop - zr.top;
+          want = Math.max(8, Math.round(cur - drop)) + 'px';
+        }
+        if (want !== zoom.style.bottom) zoom.style.bottom = want;
       }
     };
     this._placeHud = place;
@@ -185,33 +204,59 @@ export class V10Hud {
     if (!F || !veh) return;
     if (this._flightName !== F.name) this.reset(F.name);
 
-    const altKm = veh.sample('alt_km', t);
-    const speedKmh = veh.sample('speed_kmh', t);
-    const qKpa = veh.sample('q_kpa', t);
-    const properG = veh.sample('proper_g', t);
-    const gammaDeg = veh.sample('gamma_deg', t);
+    // T-03: Show on-screen illustration banner when vehicle moves after its telemetry ends; blank NAVBALL when no data.
+    const isIllustration = !!(simInfo && simInfo.isIllustration);
+    const isCatchLeg = !!(F && F.catchLeg);
+    if (this.illusEl) {
+      if (isIllustration && !isCatchLeg && simInfo.illustrationNote) {
+        this.illusEl.textContent = simInfo.illustrationNote;
+        this.illusEl.hidden = false;
+      } else {
+        this.illusEl.hidden = true;
+      }
+    }
+    const vehInRange = (t <= 0) || (t >= veh.t0 && t <= veh.t1);
+    const hasData = (isCatchLeg || !isIllustration) && vehInRange && (!simInfo || simInfo.hasData !== false);
 
-    // R-04: Smoothed flight-path angle from >= 3 altitude steps; blank ("--") until resolved, no running-minimum clamp.
-    const smoothedFpa = (simInfo && isNum(simInfo.pitchDeg))
-      ? simInfo.pitchDeg
-      : computeSmoothedFpaDeg(veh, t);
+    const altKm = hasData ? veh.sample('alt_km', t) : null;
+    const speedKmh = hasData ? veh.sample('speed_kmh', t) : null;
+    const qKpa = hasData ? veh.sample('q_kpa', t) : null;
+    const atPadRest = hasData && t <= 0 && (!isNum(speedKmh) || speedKmh <= 1);
+    const properGRaw = atPadRest ? 1.0 : (hasData ? veh.sample('proper_g', t) : null);
+    const properG = isNum(properGRaw) ? (Math.abs(properGRaw) < 0.005 ? 0 : properGRaw) : null;
+    const altModelled = !!(hasData && typeof veh.status === 'function' && veh.status('alt_status', t) === 'model');
+
+    // F-35 & R-04: Blank FPA until altitude rate resolves above 1 km and the 3D pose agrees with the 13 s line fit within 5 deg.
+    // Once resolved, use the exact same smoothed 3D pose angle (simInfo.pitchDeg) so panel and 3D pose agree.
+    const resolvedFpa = hasData ? computeSmoothedFpaDeg(veh, t) : null;
+    let smoothedFpa = null;
+    if (isNum(resolvedFpa)) {
+      if (simInfo && isNum(simInfo.pitchDeg)) {
+        if (Math.abs(simInfo.pitchDeg - resolvedFpa) <= 5.0) {
+          smoothedFpa = simInfo.pitchDeg;
+        }
+      } else {
+        smoothedFpa = resolvedFpa;
+      }
+    }
     const pitchDeg = isNum(smoothedFpa) ? clamp(smoothedFpa, -90, 90) : null;
-    const hdgDeg = isNum(F.azimuth) ? ((F.azimuth % 360) + 360) % 360 : 90;
-    const sos = speedOfSoundKmh(altKm);
-    const mach = (isNum(speedKmh) && isNum(sos) && sos > 0) ? (speedKmh / sos) : null;
+    const hdgDeg = (hasData && isNum(F.azimuth)) ? ((F.azimuth % 360) + 360) % 360 : null;
+    const sos = hasData ? speedOfSoundKmh(altKm) : null;
+    const mach = (hasData && isNum(speedKmh) && isNum(sos) && sos > 0) ? (speedKmh / sos) : null;
 
     // 1. Update Telemetry Navball (zero fabricated roll)
     if (this.navEl && this.navEnabled) {
-      // Shift horizon vertically: pitch 90 deg -> all sky (+36px), pitch 0 deg -> centered (0px), -90 -> all ground (-36px)
       if (this.elHorizon) {
         const yOff = isNum(pitchDeg) ? clamp((pitchDeg / 90) * 34, -34, 34) : 34;
         this.elHorizon.setAttribute('transform', 'translate(0 ' + yOff.toFixed(1) + ')');
       }
       if (this.elPitch) this.elPitch.textContent = isNum(pitchDeg) ? pitchDeg.toFixed(1) + ' deg' : '--';
-      if (this.elHdg) this.elHdg.textContent = Math.round(hdgDeg).toString().padStart(3, '0') + ' deg';
+      if (this.elHdg) this.elHdg.textContent = isNum(hdgDeg) ? Math.round(hdgDeg).toString().padStart(3, '0') + ' deg' : '--';
       if (this.elMach) this.elMach.textContent = isNum(mach) ? 'M ' + mach.toFixed(2) : '--';
       if (this.elQ) this.elQ.textContent = isNum(qKpa) ? qKpa.toFixed(1) + ' kPa' : '--';
       if (this.elG) this.elG.textContent = isNum(properG) ? properG.toFixed(2) + ' g' : '--';
+      const nbTag = this.navEl.querySelector('.v10-nb-tag');
+      if (nbTag) nbTag.textContent = altModelled ? 'MODELLED' : 'DERIVED';
     }
 
     // 2. Update Event Callout Beats
@@ -247,7 +292,7 @@ export class V10Hud {
             : ev.key === 'seco' ? 'SECO'
             : ev.title;
           const parts = [];
-          if (ev.valueText) parts.push(ev.key === 'max_q' ? (ev.valueText + ' (DERIVED)') : ev.valueText);
+          if (ev.valueText) parts.push(ev.key === 'max_q' ? (ev.valueText + ' peak (DERIVED)') : ev.valueText);
           if (isNum(altKm)) parts.push('ALT ' + altKm.toFixed(1) + ' km');
           this._triggerCallout(keyId, label, parts.join('  |  '), wall);
           break;

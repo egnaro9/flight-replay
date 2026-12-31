@@ -1,0 +1,42 @@
+ss16 status incomplete flags 0 family N 5
+f9-20260716-sda-tranche-1-transport-layer-e status incomplete flags 0 family N 280
+326 flights, 287 file(s) rewritten
+Page ok (New Glenn): bo_newglenn_ng1
+counts 324 326 281 35
+cards 324
+api 324
+sitemap 330
+done
+postprocess_round5 complete (2026-12-30T03:05:00Z): {"json_changed": 3, "csv_changed": 3, "html_changed": 281, "v02_cleared": 0, "v04_nonread_g": 74, "v04_over6_g": 0, "v13_apogee_fixed": 3, "v13_html_fixed": 2} catalog_changed: False
+Patching viewer files in /workspace/bh141-work/stage_site ...
+  [skip-already] app.js: V-13 stats.peakAlt.lowerBound
+  [skip-already] app.js: V-07 shareMoment leg=catch
+  [skip-already] app.js: V-07 unknown flight id banner
+  [skip-already] globe.js: V-01/V-03 flags and first-stage guard
+  [skip-already] globe.js: V-01 catch leg & V-03 oneTrackUpper ship rendering
+  [skip-already] globe.js: V-01/V-03 useUpper and activeTv
+  [skip-already] globe.js: V-01 catch leg illustrationNote
+  [skip-already] globe.js: V-01 padGroup visible during catch leg
+  [skip-already] sim_vehicles.js: V-03 Electron stage 2 burn phase
+  [skip-already] hud.js: V-02 gaugeRefs tagEl & filled
+  [skip-already] hud.js: V-03 suppress STAGE 2 TELEMETRY UNAVAILABLE for one-track rocket
+  [skip-already] hud.js: V-02 enable g-tag on SPEED gauge too
+  [skip-already] hud.js: V-02/V-04 filled tags on speed & alt gauges and no g on non-read speed
+  [skip-already] hud.js: V-13 >= on end card PEAK ALTITUDE lower bound
+  [skip-already] style.css: V-02 .gauge.filled .g-tag visible
+  [skip-already] compare3d.js: V-06 stageLabel rocket
+  [skip-already] compare3d.js: V-06 lowerKey rocket fallback
+  [skip-already] compare3d.js: V-06 mutable lowerPts/upperPts
+  [skip-already] compare3d.js: V-06 split one-track rocket at sepT
+  [skip-already] compare/index.html: V-06 LOWER & STAGE_ORDER rocket
+  [skip-already] compare/index.html: V-06 stageLabel rocket
+Viewer patches complete.
+Building batch v=20261229l with 3 flights
+Staged bo_newglenn_ng1 (newglenn, LC-36, Cape Canaveral SFS, FL)
+Staged f9-20250331-starlink-6-80 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250407-starlink-11-11 (falcon, SLC-4E, Vandenberg)
+Total index.json: 326
+Family baseline complete and original ss16.json restored
+Page ok (F9, has_mq=True): f9-20250331-starlink-6-80
+Page ok (F9, has_mq=False): f9-20250407-starlink-11-11
+Bumped v=20261229k -> v=20261229l in 16 files

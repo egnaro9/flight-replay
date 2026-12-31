@@ -1,0 +1,162 @@
+{
+ "rl-20250208-iot-4-you-and-me": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20251218-don-t-be-such-a-square": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.57,
+   "alt_read_pct": 94.57
+  },
+  "meco_t": 158,
+  "m": {
+   "stage1": {
+    "n": 159,
+    "win": 159,
+    "vf": 1.0,
+    "mxa": 67.7,
+    "mxs": 7017.0,
+    "jumps": 0,
+    "worst": 121
+   },
+   "stage2": {
+    "n": 412,
+    "win": 412,
+    "vf": 1.0,
+    "mxa": 301.1,
+    "mxs": 26862.0,
+    "jumps": 0,
+    "worst": 150
+   }
+  },
+  "worst_speed_increase_per_s": 156,
+  "end_t": 570,
+  "seco_t": 555,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20251221-the-wisdom-god-guides": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.43,
+   "alt_read_pct": 94.43
+  },
+  "meco_t": 147,
+  "m": {
+   "stage1": {
+    "n": 148,
+    "win": 148,
+    "vf": 1.0,
+    "mxa": 69.2,
+    "mxs": 7495.0,
+    "jumps": 0,
+    "worst": 109
+   },
+   "stage2": {
+    "n": 409,
+    "win": 409,
+    "vf": 1.0,
+    "mxa": 266.9,
+    "mxs": 26910.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "worst_speed_increase_per_s": 138,
+  "end_t": 556,
+  "seco_t": 541,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260522-viva-la-strix": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260619-victus-haze-puma": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260626-ten-owl-of-ten": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260806-the-grain-goddess-provides": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260820-the-lightning-god-defends": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260902-owl-around-the-world": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260919-owl-by-the-dozen": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260926-owlright-owlright-owlright": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20261023-we-re-not-hawking-around": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20261102-the-sea-god-surveys": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ }
+}

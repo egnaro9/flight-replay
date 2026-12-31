@@ -110,7 +110,7 @@ export const VEHICLE_PRESETS = {
         ispVac: 372,
         area: 63.62,
         cdBase: 0.26,
-        maxG: 4.5,
+        maxG: 3.9,
       },
     ],
   },
@@ -480,7 +480,10 @@ export class AscentSimulator {
       if (vUp <= 0 || tToAp <= 0.55 * tBurn + 2.0) {
         this.status = "circularize";
         this.pitch_deg = 0.0;
-        this.throttle = 1.0;
+        const maxThr = (stage.maxG && stage.maxG > 0)
+          ? Math.min(1.0, (stage.maxG * G0 * curMass) / Math.max(1.0, stage.thrustVac))
+          : 1.0;
+        this.throttle = Math.max(0.05, maxThr);
         this.events.push({ t: this.t, label: "Stage 2 Circularization Ignition" });
       }
       return;
@@ -519,7 +522,10 @@ export class AscentSimulator {
       const aT = stage.thrustVac / Math.max(1.0, curMass);
       const sinP = clamp(-vUp / (15.0 * aT), -0.18, 0.18);
       this.pitch_deg = Math.asin(sinP) * RAD;
-      this.throttle = peRem < 20 ? clamp(peRem / 20, 0.08, 1.0) : 1.0;
+      let thrCirc = peRem < 20 ? clamp(peRem / 20, 0.08, 1.0) : 1.0;
+      const fullGCirc = stage.thrustVac / (Math.max(1.0, curMass) * G0);
+      if (fullGCirc > stage.maxG) thrCirc = Math.min(thrCirc, stage.maxG / fullGCirc);
+      this.throttle = clamp(thrCirc, 0.08, 1.0);
       return;
     }
 

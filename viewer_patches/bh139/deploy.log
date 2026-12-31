@@ -1,0 +1,14 @@
+
+ ⛅️ wrangler 4.176.0
+────────────────────
+✨ Compiled Worker successfully
+Uploading... (1186/1503)
+Uploading... (1292/1503)
+Uploading... (1398/1503)
+Uploading... (1503/1503)
+✨ Success! Uploaded 317 files (1186 already uploaded) (2.90 sec)
+
+✨ Uploading _headers
+✨ Uploading Functions bundle
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://f46dde57.flight-replay.pages.dev

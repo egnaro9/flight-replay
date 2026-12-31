@@ -1,0 +1,8 @@
+ALL STATIC INVARIANTS PASSED! index=323, api=321, sitemap=327, v=20261229j
+PROVENANCE CHECKS PASSED for 103 flights
+BROWSER f9-20250115-blue-ghost-1-and-hakuto-r-m2: start={'clock': 'T+00:00:00', 'cls': 'btn icon playing'} -> after={'clock': 'T+00:00:15', 'cls': 'btn icon playing'} errors=[]
+BROWSER f9-20250208-starlink-12-9: start={'clock': 'T+00:00:05', 'cls': 'btn icon playing'} -> after={'clock': 'T+00:00:18', 'cls': 'btn icon playing'} errors=[]
+BROWSER f9-20250315-starlink-12-16: start={'clock': 'T+00:00:00', 'cls': 'btn icon playing'} -> after={'clock': 'T+00:00:10', 'cls': 'btn icon playing'} errors=[]
+BROWSER f9-20250510-starlink-6-91: start={'clock': 'T+00:00:00', 'cls': 'btn icon playing'} -> after={'clock': 'T+00:00:10', 'cls': 'btn icon playing'} errors=[]
+BROWSER f9-20251029-starlink-10-37: start={'clock': 'T+00:00:00', 'cls': 'btn icon playing'} -> after={'clock': 'T+00:00:20', 'cls': 'btn icon playing'} errors=[]
+ALL PLAYWRIGHT CHECKS PASSED!

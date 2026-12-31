@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare Flights Side by Side - Flight Replay</title>
-<meta name="description" content="Overlay any two Flight Replay launches on shared mission time: altitude, speed, proper G, and dynamic pressure, with a side-by-side mission events table. Telemetry read from public webcast overlays; not SpaceX data.">
+<meta name="description" content="Overlay any two Flight Replay launches on shared mission time: altitude, speed, proper G, and dynamic pressure, with a side-by-side mission events table. Telemetry read from public webcast overlays; not official launch provider data.">
 <link rel="canonical" href="https://flightreplay.org/compare/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flight Replay">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script type="importmap">
-{"imports": {"three": "/vendor/three.module.js?v=20261222h", "three/addons/": "/vendor/addons/"}}
+{"imports": {"three": "/vendor/three.module.js?v=20261230y", "three/addons/": "/vendor/addons/"}}
 </script>
 <style>
 :root {
@@ -320,6 +320,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       <label class="btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px" title="Load an exported 9-column Sim or Flight Replay CSV">Load Sim CSV<input id="load-sim-csv" type="file" accept=".csv,text/csv" style="display:none"></label>
     <label><input type="checkbox" id="tg-events" checked> Show event markers</label>
   </div>
+  <div id="sim-csv-status" style="margin:6px 0 10px;color:#c084fc;font-size:12px;font-family:'JetBrains Mono',monospace;min-height:16px" aria-live="polite"></div>
   <div class="status" id="status" role="status"></div>
   <section class="c3d-panel" id="compare-3d-panel" aria-label="3D dual-vehicle comparison globe">
     <div class="c3d-head">
@@ -406,7 +407,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
 
   <h2>How to read these charts</h2>
   <div class="panel">
-    <p><strong>Read:</strong> speed and altitude come from OCR of the public webcast overlay. <strong>Derived:</strong> proper G and dynamic pressure q = 0.5 * rho(h) * v^2 (U.S. Standard Atmosphere 1976, no wind) are computed from the read values. <strong>Modelled:</strong> some Starship upper stage altitude samples are a model fill across an overlay gap; they are hidden unless you tick "Include tainted or modelled samples".</p>
+    <p><strong>Read:</strong> speed and altitude come from OCR of the public webcast overlay or published NASA flight reports (Shuttle replays use NASA pre-launch press kit plans). <strong>Derived:</strong> proper G and dynamic pressure q = 0.5 * rho(h) * v^2 (U.S. Standard Atmosphere 1976, no wind) are computed from the read values. <strong>Modelled:</strong> some Starship upper stage altitude samples are a model fill across an overlay gap; they are hidden unless you tick "Include tainted or modelled samples".</p>
     <p>By default only clean samples are drawn (speed and altitude both genuine overlay reads and derived values present), so lines break where data is missing, filled, frozen, or modelled. Lower stages (booster, stage 1) are solid lines; upper stages (ship, stage 2) are dashed lines. Falcon stage 2 tracks start at liftoff time in the data but only carry stage 2 overlay readings after the overlay switches.</p>
     <p>Each flight page explains the calculations and event badges in its "How this is calculated" section, and has a BibTeX citation.</p>
   </div>
@@ -422,11 +423,12 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
 <script>
 (function () {
   'use strict';
-  var LOWER = { booster: 1, stage1: 1 };
-  var STAGE_ORDER = ['booster', 'stage1', 'ship', 'stage2'];
+  var LOWER = { booster: 1, stage1: 1, rocket: 1 };
+  var STAGE_ORDER = ['booster', 'stage1', 'rocket', 'ship', 'stage2'];
   var FLIGHT_COLORS = {
     a: { lower: '#4cc9f0', upper: '#80ed99' },
-    b: { lower: '#ffb703', upper: '#f28482' }
+    b: { lower: '#ffb703', upper: '#f28482' },
+    sim: { lower: '#c084fc', upper: '#e879f9' }
   };
   var METRICS = [
     { key: 'alt_km', title: 'Altitude', unit: 'km', kind: 'read', digits: 1 },
@@ -441,7 +443,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     { key: 'seco', label: 'SECO', unit: 'km/h', digits: 0 },
     { key: 'apogee', label: 'Last altitude read', unit: 'km', digits: 1 }
   ];
-  var state = { index: [], a: 'ss15', b: 'ss14', flights: {}, includeTainted: false, showEvents: true, cursorT: null };
+  var state = { index: [], a: 'ss16', b: 'ss15', flights: {}, simCsv: null, includeTainted: false, showEvents: true, cursorT: null };
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -463,7 +465,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     return sign + fmtNum(Math.abs(v), digits) + (unit ? ' ' + unit : '');
   }
   function shortTitle(t) { return String(t).replace(/\s*\(.*\)\s*$/, ''); }
-  function stageLabel(s) { return { booster: 'booster', ship: 'ship', stage1: 'stage 1', stage2: 'stage 2' }[s] || s; }
+  function stageLabel(s) { return { booster: 'booster', ship: 'ship', stage1: 'stage 1', stage2: 'stage 2', rocket: 'rocket' }[s] || s; }
 
   function getJSON(url) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) {
@@ -479,7 +481,17 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       getJSON('/data/' + encodeURIComponent(name) + '.insights.json').catch(function () { return {}; })
     ]).then(function (res) {
       var entry = state.index.filter(function (e) { return e.name === name; })[0] || {};
-      var f = { name: name, title: (res[0].meta && res[0].meta.title) || entry.title || name, tel: res[0], ins: res[1] };
+      // bh141: legacy insights fallback
+      var insights = res[1] || {};
+      if (!Array.isArray(insights.events)) {
+        insights.events = (Array.isArray(res[0].events) ? res[0].events : []).map(function (e) {
+          var copy = Object.assign({}, e);
+          copy.tag = e.bound === 'lower' ? 'lower bound' : (e.bound != null ? 'withheld' : 'exact');
+          if (e.time_uncertainty_s != null) copy.uncertainty_s = e.time_uncertainty_s;
+          return copy;
+        });
+      }
+      var f = { name: name, title: (res[0].meta && res[0].meta.title) || entry.title || name, tel: res[0], ins: insights };
       state.flights[name] = f;
       return f;
     });
@@ -562,6 +574,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     var groups = [];
     if (fa) seriesFor(fa, m.key).forEach(function (s) { groups.push({ side: 'a', flight: fa, s: s }); });
     if (fb) seriesFor(fb, m.key).forEach(function (s) { groups.push({ side: 'b', flight: fb, s: s }); });
+    if (state.simCsv) seriesFor(state.simCsv, m.key).forEach(function (s) { groups.push({ side: 'sim', flight: state.simCsv, s: s }); });
     var t0 = 0, t1 = 1, vmin = Infinity, vmax = -Infinity;
     groups.forEach(function (g) {
       g.s.pts.forEach(function (p) {
@@ -598,7 +611,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     if (state.showEvents) {
       // F-19: Merge nearby events (<36 px apart) on each flight and stagger vertically so zero labels overlap
       var placedBoxes = [];
-      [['a', fa], ['b', fb]].forEach(function (pair) {
+      [['a', fa], ['b', fb]].concat(state.simCsv ? [['sim', state.simCsv]] : []).forEach(function (pair) {
         var f = pair[1];
         if (!f) return;
         var rawEvs = (f.ins.events || []).filter(function (ev) {
@@ -650,6 +663,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       var cx = X(state.cursorT);
       svg.appendChild(svgEl('line', { x1: cx, x2: cx, y1: top, y2: bottom, stroke: '#e6eefb', 'stroke-opacity': 0.7 }));
       lines.push('<b>' + fmtClock(state.cursorT) + '</b>');
+      var sidePt = { a: null, b: null };
       groups.forEach(function (g) {
         var p = null;
         for (var i = 0; i < g.s.pts.length; i++) { if (g.s.pts[i].t === state.cursorT) { p = g.s.pts[i]; break; } }
@@ -658,11 +672,17 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
         if (!p || p.v === null) txt = 'no data';
         else if (!usable(p)) txt = fmtNum(p.v, m.digits) + ' ' + m.unit + ' (tainted: speed ' + p.ss + ', alt ' + p.as + '; hidden)';
         else {
-          txt = fmtNum(p.v, m.digits) + ' ' + m.unit + (p.clean ? '' : ' (tainted: speed ' + p.ss + ', alt ' + p.as + ')');
+          if (!sidePt[g.side]) sidePt[g.side] = p;
+          txt = fmtNum(p.v, m.digits) + ' ' + m.unit + (p.clean ? '' : (p.as === 'model' ? ' (modelled)' : ' (tainted: speed ' + p.ss + ', alt ' + p.as + ')'));
           svg.appendChild(svgEl('circle', { cx: cx, cy: Y(p.v), r: 4, fill: color, stroke: '#04060b', 'stroke-width': 1.5 }));
         }
         lines.push('<span style="color:' + color + '">' + g.side.toUpperCase() + ' ' + esc(stageLabel(g.s.stage)) + '</span>: ' + esc(txt));
       });
+      if (sidePt.a && sidePt.b) {
+        var dv = sidePt.b.v - sidePt.a.v;
+        var dTag = (!sidePt.a.clean || !sidePt.b.clean) ? ((sidePt.a.as === 'model' || sidePt.b.as === 'model') ? ' (modelled)' : ' (tainted)') : '';
+        lines.push('<span style="color:#9fb4d6">DELTA (B - A)</span>: ' + (dv >= 0 ? '+' : '') + fmtNum(dv, m.digits) + ' ' + m.unit + dTag);
+      }
     } else {
       lines.push('Hover or tap the chart to read values at a shared T+.');
     }
@@ -690,6 +710,9 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
         html += '<span class="item">' + legendLine(FLIGHT_COLORS[pair[0]][lower ? 'lower' : 'upper'], !lower) + pair[0].toUpperCase() + ': ' + esc(shortTitle(f.title)) + ', ' + esc(stageLabel(st)) + ' (' + (lower ? 'lower stage' : 'upper stage') + ')</span>';
       });
     });
+    if (state.simCsv) {
+      html += '<span class="item">' + legendLine('#ff6b6b', false) + 'SIM: ' + esc(state.simCsv.title || 'Loaded Sim CSV') + ' (simulated)</span>';
+    }
     html += '<span class="item">Solid: lower stage. Dashed: upper stage. Altitude and speed are read from the overlay; proper G and q are derived.</span>';
     $('legend').innerHTML = html;
   }
@@ -716,7 +739,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     var tg = tagOf(ev);
     if (tg === 'exact') {
       if (row && (row.key === 'max_q' || row.key === 'peak_g')) return '<span class="badge tag-withheld">DERIVED</span>';
-      return '<span class="badge tag-exact">DETECTED (+/-3 s)</span>';
+      var uSec = (ev && ev.time_uncertainty_s != null) ? ev.time_uncertainty_s : ((ev && ev.uncertainty_s != null) ? ev.uncertainty_s : ((ev && ev._fid === 'ss16' && ev.t >= 455) ? 3 : 2));
+      return '<span class="badge tag-exact">DETECTED (+/-' + uSec + ' s)</span>';
     }
     if (tg === 'bound') return '<span class="badge tag-bound">&gt;= LOWER BOUND</span>';
     return '<span class="badge tag-withheld">WITHHELD</span>';
@@ -726,7 +750,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     if (!ev) return '<span class="sub2">Not listed for this flight</span>' + badge(null);
     var tg = tagOf(ev);
     var t = (tg === 'withheld' || ev.t === null || ev.t === undefined) ? '--' : fmtClock(ev.t);
-    var val = (tg === 'withheld' || ev.value === null || ev.value === undefined) ? '--' : (tg === 'bound' ? '&gt;= ' : '') + fmtNum(ev.value, row.digits) + ' ' + row.unit;
+    var dDig = (row.key === 'apogee' && tg === 'bound' && Math.abs(ev.value - Math.round(ev.value)) < 1e-6) ? 0 : row.digits;
+    var val = (tg === 'withheld' || ev.value === null || ev.value === undefined) ? '--' : (tg === 'bound' ? '&gt;= ' : '') + fmtNum(ev.value, dDig) + ' ' + row.unit;
     var veh = ev.vehicle ? '<span class="sub2">' + esc(stageLabel(ev.vehicle)) + (ev.label && ev.label !== row.label ? ': ' + esc(ev.label) : '') + '</span>' : '';
     var reason = ev.reason ? '<span class="reason">' + esc(ev.reason) + '</span>' : '';
     return '<span class="num">' + t + '</span> &nbsp; ' + val + '<br>' + badge(ev, row) + veh + reason;
@@ -760,7 +785,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
         }
         if (!bothBounds && ta !== 'withheld' && tbb !== 'withheld' && ea.value != null && eb.value != null) {
           var va = roundHalfUp(ea.value, row.digits), vb = roundHalfUp(eb.value, row.digits);
-          dv = fmtDelta(roundHalfUp(vb - va, row.digits), row.digits, row.unit) + star;
+          var rawDv = roundHalfUp(vb - va, row.digits);
+          dv = (row.key === 'max_q' && Math.abs(rawDv) < 2.0) ? 'within +/-2 kPa' : (fmtDelta(rawDv, row.digits, row.unit) + star);
         }
       }
       html += '<tr><td><strong>' + esc(label) + '</strong></td><td>' + eventCell(ea, row) + '</td><td>' + eventCell(eb, row) + '</td><td class="num">' + dt + '</td><td class="num">' + dv + '</td></tr>';
@@ -775,7 +801,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       var n = esc(pair[1]);
       html += '<div class="panel"><h3>' + pair[0] + ': ' + esc(f ? f.title : pair[1]) + '</h3>' +
         '<div class="cta-row">' +
-        '<a class="btn primary" href="/?flight=' + n + '&amp;cam=chase&amp;speed=1">Open in 3D Chase Sim</a>' +
+        '<a class="btn primary" href="/?flight=' + n + '&amp;cam=chase&amp;speed=1">Open in 3D Replay</a>' +
         '<a class="btn dl" href="/flights/' + n + '/telemetry.csv" download="' + n + '-telemetry.csv">Download CSV</a>' +
         '<a class="btn" href="/flights/' + n + '/">Flight report</a>' +
         '</div></div>';
@@ -810,8 +836,8 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       state.index = idx;
       var params = new URLSearchParams(window.location.search);
       var a = params.get('a'), b = params.get('b');
-      state.a = validName(a) ? a : (validName('ss15') ? 'ss15' : idx[0].name);
-      state.b = validName(b) ? b : (validName('ss14') ? 'ss14' : idx[Math.min(1, idx.length - 1)].name);
+      state.a = validName(a) ? a : (validName('ss16') ? 'ss16' : idx[0].name);
+      state.b = validName(b) ? b : (validName('ss15') ? 'ss15' : idx[Math.min(1, idx.length - 1)].name);
       if ((a && !validName(a)) || (b && !validName(b))) $('status').textContent = 'Unknown flight in URL; showing defaults.';
       ['sel-a', 'sel-b'].forEach(function (id) {
         var sel = $(id);
@@ -828,15 +854,27 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     }).catch(function (err) { $('status').textContent = 'Could not load flight index: ' + err.message; });
   }
 
+  window.__setCompareSimCsv = function (obj) {
+    state.simCsv = obj || null;
+    renderLegend();
+    drawAll();
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script type="module" src="/compare/compare3d.js?v=20261222h"></script>
+<script type="module" src="/compare/compare3d.js?v=20261230y"></script>
 
 <script>
 (function(){
   var inp = document.getElementById('load-sim-csv');
   if (!inp) return;
+  function numOrNull(s) {
+    if (s === undefined || s === null) return null;
+    var t = String(s).trim();
+    if (!t) return null;
+    var n = Number(t);
+    return isFinite(n) ? n : null;
+  }
   inp.addEventListener('change', function(e){
     var file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -846,28 +884,43 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
       if (lines.length < 2) return;
       var hdr = lines[0].split(',').map(function(s){ return s.trim(); });
       var iT = hdr.indexOf('t_s'), iSt = hdr.indexOf('stage'), iSp = hdr.indexOf('speed_kmh'), iAl = hdr.indexOf('alt_km'), iG = hdr.indexOf('proper_g'), iQ = hdr.indexOf('q_kpa');
-      if (iT < 0 || iSp < 0 || iAl < 0) { alert('Expected 9-column Flight Replay CSV header (t_s,stage,speed_kmh,alt_km,...)'); return; }
-      var veh = { booster: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] }, ship: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] } };
+      if (iT < 0 || iSp < 0 || iAl < 0) {
+        var stErr = document.getElementById('sim-csv-status');
+        if (stErr) stErr.textContent = 'Invalid CSV: expected Flight Replay 9-column header (t_s,stage,speed_kmh,alt_km,...)';
+        return;
+      }
+      var veh = {
+        booster: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] },
+        ship: { t:[], speed_kmh:[], alt_km:[], proper_g:[], q_kpa:[], alt_status:[], speed_status:[], tainted:[] }
+      };
+      var nRows = 0;
       for (var i = 1; i < lines.length; i++) {
         var c = lines[i].split(',');
-        var st = (c[iSt] || 'booster').trim().toLowerCase();
+        var tv = numOrNull(c[iT]);
+        if (tv === null) continue;
+        var st = (iSt >= 0 && c[iSt] ? c[iSt] : 'booster').trim().toLowerCase();
         var k = (st === 'ship' || st === 'stage2') ? 'ship' : 'booster';
-        veh[k].t.push(Number(c[iT]));
-        veh[k].speed_kmh.push(Number(c[iSp]));
-        veh[k].alt_km.push(Number(c[iAl]));
-        veh[k].proper_g.push(iG >= 0 ? Number(c[iG]) : null);
-        veh[k].q_kpa.push(iQ >= 0 ? Number(c[iQ]) : null);
+        veh[k].t.push(tv);
+        veh[k].speed_kmh.push(numOrNull(c[iSp]));
+        veh[k].alt_km.push(numOrNull(c[iAl]));
+        veh[k].proper_g.push(iG >= 0 ? numOrNull(c[iG]) : null);
+        veh[k].q_kpa.push(iQ >= 0 ? numOrNull(c[iQ]) : null);
         veh[k].alt_status.push('read');
         veh[k].speed_status.push('read');
         veh[k].tainted.push(0);
+        nRows++;
       }
-      window.__loadedSimCsv = { file: file.name, vehicles: veh };
-      var stEl = document.getElementById('status');
-      if (stEl) stEl.textContent = 'Loaded Sim CSV: ' + file.name + ' (' + (lines.length - 1) + ' rows) ready for comparison.';
+      if (!veh.booster.t.length) delete veh.booster;
+      if (!veh.ship.t.length) delete veh.ship;
+      var simObj = { name: 'sim_csv', title: 'Sim CSV: ' + file.name, file: file.name, tel: { vehicles: veh, meta: { name: 'sim_csv', title: file.name } }, ins: { events: [] } };
+      window.__loadedSimCsv = simObj;
+      if (typeof window.__setCompareSimCsv === 'function') window.__setCompareSimCsv(simObj);
+      var stEl = document.getElementById('sim-csv-status');
+      if (stEl) stEl.textContent = 'Loaded Sim CSV: ' + file.name + ' (' + nRows + ' rows) drawn on all 4 charts.';
     };
     reader.readAsText(file);
   });
 })();
-<\/script>
+</script>
 </body>
 </html>

@@ -1,0 +1,114 @@
+== f9-20250831-starlink-10-14
+   stage1 0 json spd 0.0 read alt 0.0 read | raw L1 0 L2 0.0 R1 1.0 R2 
+   stage1 10 json spd 102.0 read alt 0.0 read | raw L1 102 L2 0.0 R1 1.4 R2 
+   stage1 30 json spd 471.0 read alt 1.3 read | raw L1 471 L2 1.3 R1 1.6 R2 
+   stage1 60 json spd 1227.0 read alt 7.7 read | raw L1 1227 L2 7.7 R1 1.7 R2 
+   stage1 71 json spd 1610.0 read alt 11.3 read | raw L1 1610 L2 11.3 R1 1.9 R2 
+   stage1 100 json spd 3152.0 read alt 24.1 read | raw L1 3152 L2 24.1 R1 2.6 R2 
+   stage1 137 json spd 6526.0 read alt 49.0 read | raw L1 6526 L2 49.0 R1 3.9 R2 
+   stage1 149 json spd 7839.0 read alt 59.9 read | raw L1 7839 L2 59.9 R1 0.1 R2 
+   stage1 153 json spd 7799.0 read alt 63.6 read | raw L1 7799 L2 63.6 R1 7813 R2 
+   stage1 200 json spd 7250.0 read alt 98.1 read | raw L1 7250 L2 98.1 R1 8407 R2 101
+   stage1 250 json spd 7000.0 read alt 114.0 read | raw L1 7000 L2 114 R1 9668 R2 128
+   stage1 300 json spd 7125.0 read alt 107.0 read | raw L1 7125 L2 107 R1 11335 R2 144
+   stage1 400 json spd 5029.0 read alt 35.5 read | raw L1 5029 L2 35.5 R1 16142 R2 152
+   stage1 500 json spd None missing alt 0.0 read | raw L1  L2 0.0 R1 24502 R2 144
+   stage2 0 json spd 0.0 read alt 0.0 read | raw L1 0 L2 0.0 R1 1.0 R2 
+   stage2 10 json spd 102.0 read alt 0.0 read | raw L1 102 L2 0.0 R1 1.4 R2 
+   stage2 30 json spd 471.0 read alt 1.3 read | raw L1 471 L2 1.3 R1 1.6 R2 
+   stage2 60 json spd 1227.0 read alt 7.7 read | raw L1 1227 L2 7.7 R1 1.7 R2 
+   stage2 71 json spd 1610.0 read alt 11.3 read | raw L1 1610 L2 11.3 R1 1.9 R2 
+   stage2 100 json spd 3152.0 read alt 24.1 read | raw L1 3152 L2 24.1 R1 2.6 R2 
+   stage2 137 json spd 6526.0 read alt 49.0 read | raw L1 6526 L2 49.0 R1 3.9 R2 
+   stage2 149 json spd 7839.0 read alt 59.9 read | raw L1 7839 L2 59.9 R1 0.1 R2 
+   stage2 153 json spd None missing alt None missing | raw L1 7799 L2 63.6 R1 7813 R2 
+   stage2 200 json spd 8407.0 read alt 101.0 read | raw L1 7250 L2 98.1 R1 8407 R2 101
+   stage2 250 json spd 9668.0 read alt 128.0 read | raw L1 7000 L2 114 R1 9668 R2 128
+   stage2 300 json spd 11335.0 read alt 144.0 read | raw L1 7125 L2 107 R1 11335 R2 144
+   stage2 400 json spd 16142.0 read alt 152.0 read | raw L1 5029 L2 35.5 R1 16142 R2 152
+   stage2 500 json spd 24502.0 read alt 144.0 read | raw L1  L2 0.0 R1 24502 R2 144
+== f9-20250421-dragon-crs-2-spx-32
+   stage1 0 json spd 0.0 read alt 0.0 read | raw L1 0 L2 0.0 R1  R2 
+   stage1 10 json spd 110.0 read alt 0.1 read | raw L1 110 L2 0.1 R1  R2 
+   stage1 30 json spd 501.0 read alt 1.7 read | raw L1 501 L2 1.7 R1  R2 
+   stage1 60 json spd 1216.0 read alt 8.9 read | raw L1 1216 L2 8.9 R1  R2 
+   stage1 71 json spd 1628.0 read alt 12.8 read | raw L1 1628 L2 12.8 R1  R2 
+   stage1 100 json spd 3190.0 read alt 28.2 read | raw L1 3190 L2 28.2 R1  R2 
+   stage1 137 json spd 6507.0 read alt 60.7 read | raw L1 6507 L2 60.7 R1  R2 
+   stage1 149 json spd 6277.5 filled alt 73.26 filled | raw L1  L2  R1  R2 
+   stage1 153 json spd 6208.0 read alt 77.1 read | raw L1 6208 L2 77.1 R1  R2 
+   stage1 200 json spd 1973.0 read alt 111.0 read | raw L1 1973 L2 111 R1 7038 R2 118
+   stage1 250 json spd 1924.0 read alt 124.0 read | raw L1 1924 L2 124 R1 8234 R2 152
+   stage1 300 json spd 2525.0 read alt 113.0 read | raw L1 2525 L2 113 R1 9917 R2 175
+   stage1 400 json spd 4433.0 frozen alt 24.2 read | raw L1 4433 L2 24.2 R1 15134 R2 197
+   stage2 0 json spd 0.0 read alt 0.0 read | raw L1 0 L2 0.0 R1  R2 
+   stage2 10 json spd 110.0 read alt 0.1 read | raw L1 110 L2 0.1 R1  R2 
+   stage2 30 json spd 501.0 read alt 1.7 read | raw L1 501 L2 1.7 R1  R2 
+   stage2 60 json spd 1216.0 read alt 8.9 read | raw L1 1216 L2 8.9 R1  R2 
+   stage2 71 json spd 1628.0 read alt 12.8 read | raw L1 1628 L2 12.8 R1  R2 
+   stage2 100 json spd 3190.0 read alt 28.2 read | raw L1 3190 L2 28.2 R1  R2 
+   stage2 137 json spd 6507.0 read alt 60.7 read | raw L1 6507 L2 60.7 R1  R2 
+   stage2 149 json spd None missing alt None missing | raw L1  L2  R1  R2 
+   stage2 153 json spd None missing alt None missing | raw L1 6208 L2 77.1 R1  R2 
+   stage2 200 json spd 7038.0 read alt 118.0 read | raw L1 1973 L2 111 R1 7038 R2 118
+   stage2 250 json spd 8234.0 read alt 152.0 read | raw L1 1924 L2 124 R1 8234 R2 152
+   stage2 300 json spd 9917.0 read alt 175.0 read | raw L1 2525 L2 113 R1 9917 R2 175
+   stage2 400 json spd 15134.0 read alt 197.0 read | raw L1 4433 L2 24.2 R1 15134 R2 197
+   stage2 500 json spd 24906.0 read alt 197.0 read | raw L1  L2  R1 24906 R2 197
+== f9-20250227-nova-c-im-2-others
+   stage1 0 json spd 0.0 read alt None missing | raw L1 0 L2  R1  R2 
+   stage1 10 json spd 108.0 read alt 0.1 read | raw L1 108 L2 0.1 R1  R2 
+   stage1 30 json spd 484.0 read alt 1.7 read | raw L1 484 L2 1.7 R1  R2 
+   stage1 60 json spd 1090.0 read alt 8.1 read | raw L1 1090 L2 8.1 R1  R2 
+   stage1 71 json spd 1411.0 read alt 11.4 read | raw L1 1411 L2 11.4 R1  R2 
+   stage1 100 json spd 2972.0 read alt 23.6 read | raw L1 2972 L2 23.6 R1  R2 
+   stage1 137 json spd 6405.0 read alt 47.8 read | raw L1 6405 L2 47.8 R1  R2 
+   stage1 149 json spd 7838.0 read alt 58.7 read | raw L1 7838 L2 58.7 R1  R2 
+   stage1 153 json spd 8307.0 read alt 62.6 read | raw L1 8307 L2 62.6 R1  R2 
+   stage1 200 json spd 7768.0 read alt 99.4 read | raw L1 7768 L2 99.4 R1 8898 R2 102
+   stage1 250 json spd 7471.0 read alt 117.0 read | raw L1 7471 L2 117 R1 10338 R2 132
+   stage1 300 json spd 7517.0 read alt 115.0 read | raw L1 7517 L2 115 R1 12289 R2 152
+   stage1 400 json spd 5464.0 read alt 48.2 read | raw L1 5464 L2 48.2 R1 18226 R2 166
+   stage1 500 json spd 206.0 read alt 0.1 read | raw L1 206 L2 0.1 R1 26689 R2 164
+   stage2 0 json spd 0.0 read alt None missing | raw L1 0 L2  R1  R2 
+   stage2 10 json spd 108.0 read alt 0.1 read | raw L1 108 L2 0.1 R1  R2 
+   stage2 30 json spd 484.0 read alt 1.7 read | raw L1 484 L2 1.7 R1  R2 
+   stage2 60 json spd 1090.0 read alt 8.1 read | raw L1 1090 L2 8.1 R1  R2 
+   stage2 71 json spd 1411.0 read alt 11.4 read | raw L1 1411 L2 11.4 R1  R2 
+   stage2 100 json spd 2972.0 read alt 23.6 read | raw L1 2972 L2 23.6 R1  R2 
+   stage2 137 json spd 6405.0 read alt 47.8 read | raw L1 6405 L2 47.8 R1  R2 
+   stage2 149 json spd 7838.0 read alt 58.7 read | raw L1 7838 L2 58.7 R1  R2 
+   stage2 153 json spd 8307.0 read alt 62.6 read | raw L1 8307 L2 62.6 R1  R2 
+   stage2 200 json spd 8898.0 read alt 102.0 read | raw L1 7768 L2 99.4 R1 8898 R2 102
+   stage2 250 json spd 10338.0 read alt 132.0 read | raw L1 7471 L2 117 R1 10338 R2 132
+   stage2 300 json spd 12289.0 read alt 152.0 read | raw L1 7517 L2 115 R1 12289 R2 152
+   stage2 400 json spd 18226.0 read alt 166.0 read | raw L1 5464 L2 48.2 R1 18226 R2 166
+   stage2 500 json spd 26689.0 frozen alt 164.0 frozen | raw L1 206 L2 0.1 R1 26689 R2 164
+== f9-20250723-tracers
+   stage1 0 json spd 0.0 read alt 0.1 read | raw L1 0 L2 0.1 R1  R2 1.1
+   stage1 10 json spd 109.0 read alt 0.2 read | raw L1 109 L2 0.2 R1  R2 1.5
+   stage1 30 json spd 491.0 read alt 1.6 read | raw L1 491 L2 1.6 R1  R2 1.6
+   stage1 60 json spd 1113.0 read alt 7.9 read | raw L1 1113 L2 7.9 R1  R2 1.9
+   stage1 71 json spd 1508.0 read alt 11.4 read | raw L1 1508 L2 11.4 R1  R2 2.0
+   stage1 100 json spd 3029.0 read alt 25.6 read | raw L1 3029 L2 25.6 R1  R2 2.7
+   stage1 137 json spd 6274.0 read alt 57.4 read | raw L1 6274 L2 57.4 R1  R2 0.0
+   stage1 149 json spd 6040.0 read alt 70.4 read | raw L1 6040 L2 70.4 R1 6101 R2 
+   stage1 153 json spd 5960.0 read alt 74.5 read | raw L1 5960 L2 74.5 R1 6137 R2 
+   stage1 200 json spd 1809.0 read alt 110.0 read | raw L1 1809 L2 110 R1 6912 R2 118
+   stage1 250 json spd 1706.0 read alt 122.0 read | raw L1 1706 L2 122 R1 8348 R2 155
+   stage1 300 json spd 2468.0 read alt 110.0 read | raw L1 2468 L2 110 R1 10513 R2 174
+   stage1 400 json spd None missing alt None missing | raw L1 3132 L2 27.1 R1 17369 R2 168
+   stage2 0 json spd 0.0 read alt 0.1 read | raw L1 0 L2 0.1 R1  R2 1.1
+   stage2 10 json spd 109.0 read alt 0.2 read | raw L1 109 L2 0.2 R1  R2 1.5
+   stage2 30 json spd 491.0 read alt 1.6 read | raw L1 491 L2 1.6 R1  R2 1.6
+   stage2 60 json spd 1113.0 read alt 7.9 read | raw L1 1113 L2 7.9 R1  R2 1.9
+   stage2 71 json spd 1508.0 read alt 11.4 read | raw L1 1508 L2 11.4 R1  R2 2.0
+   stage2 100 json spd 3029.0 read alt 25.6 read | raw L1 3029 L2 25.6 R1  R2 2.7
+   stage2 137 json spd 6274.0 read alt 57.4 read | raw L1 6274 L2 57.4 R1  R2 0.0
+   stage2 149 json spd None missing alt None missing | raw L1 6040 L2 70.4 R1 6101 R2 
+   stage2 153 json spd None missing alt None missing | raw L1 5960 L2 74.5 R1 6137 R2 
+   stage2 200 json spd 6912.0 read alt 118.0 read | raw L1 1809 L2 110 R1 6912 R2 118
+   stage2 250 json spd 8348.0 read alt 155.0 read | raw L1 1706 L2 122 R1 8348 R2 155
+   stage2 300 json spd 10513.0 read alt 174.0 read | raw L1 2468 L2 110 R1 10513 R2 174
+   stage2 400 json spd 17369.0 read alt 168.0 read | raw L1 3132 L2 27.1 R1 17369 R2 168
+   stage2 500 json spd 28771.0 frozen alt 161.0 read | raw L1 28771 L2  R1 161 R2 

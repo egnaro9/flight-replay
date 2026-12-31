@@ -13,7 +13,7 @@ const FIELDS = [
   { key: 'accel_g', label: 'Speed rate', unit: 'g', digits: 2 },
 ];
 const EVENT_UNITS = {
-  max_q: ['kPa', 1], meco: ['km/h', 0], seco: ['km/h', 0], peak_speed: ['km/h', 0], apogee: ['km', 1],
+  max_q: ['kPa', 1], meco: ['km/h', 0], seco: ['km/h', 0], peak_speed: ['km/h', 0], apogee: ['km', 1], tower_catch: ['km', 1],
 };
 
 function isNum(x) { return typeof x === 'number' && isFinite(x); }
@@ -85,9 +85,14 @@ export function readout(veh, t) {
 
 export function fmtT(t) {
   if (!isNum(t)) return 'T?';
+  const sign = t < 0 ? '-' : '+';
   const s = Math.abs(Math.round(t));
+  if (s >= 3600) {
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return 'T' + sign + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss;
+  }
   const m = Math.floor(s / 60), ss = s % 60;
-  return 'T' + (t < 0 ? '-' : '+') + m + ':' + (ss < 10 ? '0' : '') + ss;
+  return 'T' + sign + m + ':' + (ss < 10 ? '0' : '') + ss;
 }
 
 function valueText(key, value) {
@@ -117,7 +122,7 @@ export function eventInfo(ev, ins) {
   let tag;
   if (ins && typeof ins.tag === 'string') tag = ins.tag;
   else if (!isNum(ev.t)) tag = 'withheld';
-  else if (ev.bound == null) tag = (ev.key === 'max_q' || ev.key === 'peak_g') ? 'derived' : 'detected (+/-3 s)';
+  else if (ev.bound == null) tag = (ev.key === 'max_q' || ev.key === 'peak_g') ? 'derived' : 'detected';
   else if (ev.bound === 'lower') tag = 'lower bound';
   else tag = 'withheld';
   const reason = ins && ins.reason ? String(ins.reason) : '';
@@ -127,7 +132,10 @@ export function eventInfo(ev, ins) {
     lines.push('time withheld');
     lines.push('withheld: ' + (reason || 'no reason recorded'));
   } else {
-    lines.push(fmtT(t));
+    // T-12, F-45: show this flight's own event time uncertainty (stored per event in the flight JSON)
+    const hasU = Object.prototype.hasOwnProperty.call(ev, 'time_uncertainty_s');
+    const uTxt = hasU && isNum(ev.time_uncertainty_s) ? ' (+/-' + ev.time_uncertainty_s + ' s)' : '';
+    lines.push(fmtT(t) + uTxt);
     const vt = valueText(key, ev.value);
     if (tag === 'lower bound') {
       lines.push(vt ? ('lower bound: at least ' + vt) : ('lower bound at ' + fmtT(t) + ' (value not captured)'));
@@ -135,7 +143,7 @@ export function eventInfo(ev, ins) {
     } else if (tag === 'derived') {
       lines.push(vt ? 'derived (standard atmosphere, no wind): ' + vt : 'derived');
     } else if (tag && tag.indexOf('detected') === 0) {
-      lines.push(vt ? 'detected (+/-3 s): ' + vt : 'detected (+/-3 s)');
+      lines.push(vt ? 'detected: ' + vt : 'detected');
     } else {
       lines.push('tag: ' + tag);
     }

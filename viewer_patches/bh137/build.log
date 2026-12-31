@@ -1,0 +1,41 @@
+ss16 status incomplete flags 0 family N 5
+f9-20260716-sda-tranche-1-transport-layer-e status incomplete flags 0 family N 256
+301 flights, 258 file(s) rewritten
+counts 286 288 244 35
+cards 286
+api 286
+sitemap 292
+done
+Building batch v=20261229h with 0 flights
+Total index.json: 301
+Family baseline complete and original ss16.json restored
+Bumped v=20261229g -> v=20261229h in 0 files
+veral)
+Staged f9-20250321-nrol-57 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250324-nrol-69 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250326-starlink-11-7 (falcon, SLC-4E, Vandenberg)
+Fram2 azimuth set to 180 and ground track recomputed
+Staged f9-20250401-fram2 (falcon, LC-39A, Kennedy)
+Staged f9-20250404-starlink-11-13 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250406-starlink-6-72 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250412-nrol-192 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250413-starlink-12-17 (falcon, LC-39A, Kennedy)
+Staged f9-20250414-starlink-6-73 (falcon, SLC-40, Cape Canaveral)
+Staged f9-20250420-nrol-145 (falcon, SLC-4E, Vandenberg)
+Staged f9-20250425-starlink-6-74 (falcon, SLC-40, Cape Canaveral)
+Total index.json: 301
+Family baseline complete and original ss16.json restored
+Page ok (F9, has_mq=True): f9-20250315-transporter-13
+Page ok (F9, has_mq=True): f9-20250318-starlink-12-25
+Page ok (F9, has_mq=True): f9-20250321-nrol-57
+Page ok (F9, has_mq=True): f9-20250324-nrol-69
+Page ok (F9, has_mq=True): f9-20250326-starlink-11-7
+Page ok (F9, has_mq=True): f9-20250401-fram2
+Page ok (F9, has_mq=True): f9-20250404-starlink-11-13
+Page ok (F9, has_mq=True): f9-20250406-starlink-6-72
+Page ok (F9, has_mq=True): f9-20250412-nrol-192
+Page ok (F9, has_mq=True): f9-20250413-starlink-12-17
+Page ok (F9, has_mq=True): f9-20250414-starlink-6-73
+Page ok (F9, has_mq=True): f9-20250420-nrol-145
+Page ok (F9, has_mq=True): f9-20250425-starlink-6-74
+Bumped v=20261229g -> v=20261229h in 16 files

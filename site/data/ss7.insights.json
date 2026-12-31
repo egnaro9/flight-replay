@@ -1,0 +1,1933 @@
+{
+ "density": {
+  "density_source": "USSA76 fallback: no sounding file in data/soundings for this run",
+  "note": "wind is ignored: q uses the Earth-relative overlay speed, so it is relative to the ground-fixed atmosphere; telemetry q_kpa (USSA76) is unchanged",
+  "offset_caution": null,
+  "offset_class": null,
+  "profile": null,
+  "ratio_uncertainty": "not quantified: the ratios are point values; the only known size is an example measured during the build, about 4 percent at 12 km between two Vandenberg soundings 12 h apart (one of them is not in this repository), and no bound is given",
+  "ratios": [
+   {
+    "alt_km": 5.0,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
+    "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+    "status": "not assessed: no usable sounding"
+   },
+   {
+    "alt_km": 10.0,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
+    "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+    "status": "not assessed: no usable sounding"
+   },
+   {
+    "alt_km": 12.0,
+    "density_part": null,
+    "ratio": null,
+    "rho_sounding": null,
+    "rho_ussa76": null,
+    "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+    "status": "not assessed: no usable sounding"
+   }
+  ],
+  "sounding_offset_h": null,
+  "source": "data/soundings",
+  "status": "not assessed: USSA76 fallback: no sounding file in data/soundings for this run",
+  "vehicles": [
+   {
+    "comparison": {
+     "q_delta_kpa": null,
+     "q_ratio_sounding_over_telemetry": null,
+     "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding",
+     "t_delta_range_s": null,
+     "t_delta_s": null
+    },
+    "max_q_sounding": {
+     "alt_km": null,
+     "alt_status": null,
+     "density_part": null,
+     "evidence": null,
+     "q_kpa": null,
+     "samples_filled": 0,
+     "samples_used": 0,
+     "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings",
+     "speed_kmh": null,
+     "speed_status": null,
+     "status": "not assessed: no usable sounding",
+     "t": null,
+     "t_window": null
+    },
+    "max_q_telemetry": {
+     "q_kpa": null,
+     "source": "telemetry.json events_withheld",
+     "status": "withheld: readings of uncertain stage identity at T+54..74 (9 s) within 10 s of the Max-Q window",
+     "t": null
+    },
+    "ratio_at_max_q": {
+     "alt_km": null,
+     "density_part": null,
+     "ratio": null,
+     "rho_sounding": null,
+     "rho_ussa76": null,
+     "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding"
+    },
+    "source": "telemetry.json vehicles.booster with data/soundings",
+    "status": "not assessed: no usable sounding",
+    "vehicle": "booster"
+   },
+   {
+    "comparison": {
+     "q_delta_kpa": null,
+     "q_ratio_sounding_over_telemetry": null,
+     "source": "sounding Max Q minus telemetry Max Q event (both from this section)",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding",
+     "t_delta_range_s": null,
+     "t_delta_s": null
+    },
+    "max_q_sounding": {
+     "alt_km": null,
+     "alt_status": null,
+     "density_part": null,
+     "evidence": null,
+     "q_kpa": null,
+     "samples_filled": 0,
+     "samples_used": 0,
+     "source": "telemetry.json speed_kmh, alt_km (status read or filled, ascent to peak altitude) with data/soundings",
+     "speed_kmh": null,
+     "speed_status": null,
+     "status": "not assessed: no usable sounding",
+     "t": null,
+     "t_window": null
+    },
+    "max_q_telemetry": {
+     "q_kpa": null,
+     "source": "telemetry.json events (USSA76 density, value taken as kPa)",
+     "status": "not assessed: no Max Q event for this vehicle in telemetry.json",
+     "t": null
+    },
+    "ratio_at_max_q": {
+     "alt_km": null,
+     "density_part": null,
+     "ratio": null,
+     "rho_sounding": null,
+     "rho_ussa76": null,
+     "source": "data/soundings vs flightreplay.physics.rho_ussa76",
+     "status": "not assessed: sounding Max Q not assessed: no usable sounding"
+    },
+    "source": "telemetry.json vehicles.ship with data/soundings",
+    "status": "not assessed: no usable sounding",
+    "vehicle": "ship"
+   }
+  ]
+ },
+ "engine_inferred": {
+  "certainty": "inferred",
+  "engine_out_candidates": [
+   {
+    "assessed_spans": [],
+    "basis": "5 s median of proper_g under thrust: step drop within 3 s that persists 10 s with thrust still on, away from meco/seco/stage_sep events and the throttle bucket. Range is +- max(0.05, 2 * residual std).",
+    "candidates": [],
+    "certainty": "inferred",
+    "label": "possible engine-out or throttle change",
+    "source": "telemetry.json vehicles[booster].proper_g (speed_status read only)",
+    "status": "not assessed: no overlay G on this vehicle (g_status is never read)",
+    "vehicle": "booster",
+    "warnings": [
+     "withheld event with no time, cannot be guarded: meco",
+     "withheld event with no time, cannot be guarded: seco",
+     "withheld event with no time, cannot be guarded: stage_sep"
+    ]
+   },
+   {
+    "assessed_spans": [],
+    "basis": "5 s median of proper_g under thrust: step drop within 3 s that persists 10 s with thrust still on, away from meco/seco/stage_sep events and the throttle bucket. Range is +- max(0.05, 2 * residual std).",
+    "candidates": [],
+    "certainty": "inferred",
+    "label": "possible engine-out or throttle change",
+    "source": "telemetry.json vehicles[ship].proper_g (speed_status read only)",
+    "status": "not assessed: no overlay G on this vehicle (g_status is never read)",
+    "vehicle": "ship",
+    "warnings": [
+     "withheld event with no time, cannot be guarded: meco",
+     "withheld event with no time, cannot be guarded: seco",
+     "withheld event with no time, cannot be guarded: stage_sep"
+    ]
+   }
+  ],
+  "hot_staging": {
+   "basis": "first upward crossing of HOT_G by ship proper_g within HOT_WINDOW_S of the booster MECO event time; range +- 1 s",
+   "booster_meco_t": null,
+   "certainty": "inferred",
+   "difference_s": null,
+   "label": "hot staging ignition",
+   "range_s": null,
+   "ship_ignition_t": null,
+   "source": "telemetry.json vehicles[ship].proper_g (speed_status read only); telemetry.json events meco|booster",
+   "status": "not assessed: booster MECO withheld or missing",
+   "vehicle": "ship"
+  },
+  "source": "telemetry.json vehicles proper_g, events, events_withheld",
+  "status": "assessed",
+  "summary": "inferred from overlay speed; not engine telemetry",
+  "throttle_bucket": {
+   "basis": "5 s median of proper_g, T+30 to T+100: dip below the max of the prior 15 s that recovers within 25 s. Mass loss makes proper_g rise, so a dip is consistent with throttling down. Range is +- max(0.05, 2 * residual std).",
+   "certainty": "inferred",
+   "depth_g": null,
+   "detected": null,
+   "label": "throttle bucket",
+   "range_g": null,
+   "range_t_s": null,
+   "source": "telemetry.json vehicles[booster].proper_g (speed_status read only)",
+   "status": "not assessed: no overlay G on this vehicle (g_status is never read)",
+   "t_end": null,
+   "t_min": null,
+   "t_start": null,
+   "vehicle": "booster"
+  }
+ },
+ "events": [
+  {
+   "basis": "mission clock",
+   "key": "liftoff",
+   "label": "Liftoff",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[liftoff|booster]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": null,
+   "source": "telemetry.json events",
+   "t": 0.0,
+   "tag": "exact",
+   "value": null,
+   "vehicle": "booster"
+  },
+  {
+   "basis": "read from the overlay",
+   "key": "peak_speed",
+   "label": "Peak speed (booster), at least",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[peak_speed|booster]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "gap of 12 s without read speed (T+153..165) within 10 s of the event",
+   "source": "telemetry.json events",
+   "t": 153.0,
+   "tag": "lower bound",
+   "value": 4344.0,
+   "vehicle": "booster"
+  },
+  {
+   "basis": "read from the overlay",
+   "key": "apogee",
+   "label": "Apogee (booster), at least",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[apogee|booster]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "gap of 3 s without read altitude (T+248..251) within 10 s of the event",
+   "source": "telemetry.json events",
+   "t": 240.0,
+   "tag": "lower bound",
+   "value": 91.0,
+   "vehicle": "booster"
+  },
+  {
+   "basis": "read from the overlay",
+   "key": "apogee",
+   "label": "Apogee (ship), at least",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[apogee|ship]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "reported value at T+516 is not the largest read value (146 at T+500)",
+   "source": "telemetry.json events",
+   "t": 500.0,
+   "tag": "lower bound",
+   "value": 146.0,
+   "vehicle": "ship"
+  },
+  {
+   "basis": "read from the overlay",
+   "key": "peak_speed",
+   "label": "Peak speed (ship), at least",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[peak_speed|ship]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "reported value at T+511 is not the largest read value (21317 at T+513)",
+   "source": "telemetry.json events",
+   "t": 513.0,
+   "tag": "lower bound",
+   "value": 21317.0,
+   "vehicle": "ship"
+  },
+  {
+   "key": "max_q",
+   "label": "Max Q (window midpoint)",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[max_q|booster]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "readings of uncertain stage identity at T+54..74 (9 s) within 10 s of the Max-Q window",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "booster"
+  },
+  {
+   "key": "meco",
+   "label": "MECO",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[meco|booster]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "no thrust cutoff found up to T+175 s",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "booster"
+  },
+  {
+   "key": "stage_sep",
+   "label": "Hot staging",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[stage_sep|booster]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "needs MECO, which is not reported",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "booster"
+  },
+  {
+   "key": "seco",
+   "label": "SECO",
+   "past": {
+    "dropped": [],
+    "median_t": null,
+    "n": 0,
+    "names": [],
+    "note": "data/anomaly_thresholds.json unreadable (FileNotFoundError)",
+    "offset_s": null,
+    "source": "data/anomaly_thresholds.json families.starship.event_stats[seco|ship]",
+    "status": "no baseline",
+    "threshold": null,
+    "times": [],
+    "unchecked": []
+   },
+   "reason": "no SECO candidate found",
+   "source": "telemetry.json events_withheld",
+   "t": null,
+   "tag": "withheld",
+   "value": null,
+   "vehicle": "ship"
+  }
+ ],
+ "family": "starship",
+ "family_source": "meta.family",
+ "name": "ss7",
+ "orbit_truth": {
+  "apogee_range_km": null,
+  "derived": {
+   "apogee_km": null,
+   "perigee_km": null,
+   "source": "derived: overlay speed as Earth-relative, co-rotation removed, vis-viva, heights above 6378.137 km",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "difference": {
+   "apogee_km": null,
+   "perigee_km": null,
+   "source": "derived minus published (km)",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "flags": [],
+  "implied_speed": {
+   "delta_kmh": null,
+   "delta_range_kmh": null,
+   "overlay_kmh": null,
+   "overlay_range_kmh": null,
+   "published_kmh": null,
+   "source": "vis-viva with a = Re + (hp + ha) / 2 on the published orbit at the cutoff radius, converted to Earth-relative; delta is overlay minus implied; the ranges are the overlay speed range (plateau minimum and maximum +- half of the 1 km/h display step)",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "joint": {
+   "best_alt_km": null,
+   "best_apogee_km": null,
+   "best_gamma_deg": null,
+   "best_miss_km": null,
+   "best_perigee_km": null,
+   "best_speed_kmh": null,
+   "reachable": null,
+   "residual_speed_gap_kmh": null,
+   "source": "search over the display rounding box (gamma range x altitude +- half a step x speed range) for the state whose derived perigee and apogee are closest to the published pair; best_miss_km is the larger of the two differences minus 0.5 km (GCAT whole km rounding), 0 when reachable; the search is an upper bound of the true miss; residual_speed_gap_kmh is the distance from zero of the implied speed delta range, 0 if it contains zero",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "launch_tag": null,
+  "notes": [
+   "no pass or fail claim beyond the numbers; the verdict only says whether the published perigee and apogee (+-0.5 km each) can both be reached from one state inside the display rounding range, no tolerance is applied, and a miss is never read as a wrong published orbit",
+   "latitude comes from the approximate ground track and is not propagated into the range",
+   "the overlay speed is assumed to be Earth-relative with the co-rotation removed; that definition is an assumption, not something the overlay states"
+  ],
+  "published": {
+   "apogee_km": null,
+   "inc_deg": null,
+   "launch_date": null,
+   "mission": null,
+   "perigee_km": null,
+   "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "source": "data/orbit/gcat_launch_rows.tsv (GCAT launch catalog, planet4589.org/space/gcat); CelesTrak unreachable from the build machine, not used; Space-Track needs an account, not used; telemetry.json: exact SECO event and samples with status read only (speed: median of the read samples from 2 s to 6 s after the SECO event, the post cutoff plateau, speed_event_kmh is the sample at the event; altitude and gamma: line fit of read altitudes within 5 s of the event; lat: approximate ground track at the event)",
+  "state": {
+   "alt_km": null,
+   "gamma_deg": null,
+   "lat_deg": null,
+   "n_alt_samples": null,
+   "n_plateau_samples": null,
+   "plateau_spread_kmh": null,
+   "plateau_window_s": null,
+   "seco_t": null,
+   "source": "telemetry.json: exact SECO event and samples with status read only (speed: median of the read samples from 2 s to 6 s after the SECO event, the post cutoff plateau, speed_event_kmh is the sample at the event; altitude and gamma: line fit of read altitudes within 5 s of the event; lat: approximate ground track at the event)",
+   "speed_event_kmh": null,
+   "speed_kmh": null,
+   "speed_sample_t": null,
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "status": "not assessed: run not mapped to a launch tag in RUN_TAG",
+  "timing_check": {
+   "alt_km": null,
+   "best_miss_km": null,
+   "gamma_deg": null,
+   "reachable": null,
+   "source": "round 19 (R18 N6): altitude and flight path angle refitted on the read altitudes within GAMMA_WINDOW_S of the plateau middle (event + 4 s), the time of the speed; same display rounding box and joint search as joint",
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG",
+   "t_s": null
+  },
+  "uncertainty": {
+   "alt_km": null,
+   "apogee_diff_km": null,
+   "apogee_km": null,
+   "contributions": {
+    "apogee_km_alt_only": null,
+    "apogee_km_gamma_only": null,
+    "apogee_km_speed_only": null
+   },
+   "gamma_deg": null,
+   "perigee_km": null,
+   "source": "display quantization: altitude step 1 km at 100 km or more and 0.1 km below, speed step 1 km/h, half a step is the possible rounding error; worst case slope error of the altitude line fit gives the gamma range; the speed range is the plateau minimum and maximum +- half a step; ranges are the min and max of the derived orbit over a grid of 21 or more gamma values (range ends and fitted gamma included) times altitude minus, zero, plus half a step times speed range ends and median; apogee_diff_km is the apogee range minus the published apogee; contributions are apogee extremes when only one input is varied",
+   "speed_kmh": null,
+   "status": "not assessed: run not mapped to a launch tag in RUN_TAG"
+  },
+  "vehicle": null,
+  "verdict": null,
+  "verdict_basis": "the verdict asks whether one state inside the display rounding range (flight path angle from the worst case altitude slope, altitude and speed each +- half a display step, speed range widened by the spread of the post cutoff plateau) gives both the published perigee and the published apogee (+-0.5 km, GCAT lists whole km); no tolerance is applied; 'not contradicted' is weaker than agreement; when the pair cannot be reached the verdict is 'not determinable' with the miss in km and the residual speed gap, never a claim that the published orbit is wrong; apogee_range_km is the width of the apogee range and is reported only",
+  "verdict_reason": null
+ },
+ "overlay_checks": {
+  "source": "telemetry.json vehicles",
+  "status": "assessed",
+  "summary": {
+   "by_kind": {
+    "frozen_or_glitch_span": 9,
+    "implied_accel": 1,
+    "overlay_g_mismatch": 0,
+    "spike": 0,
+    "vertical_rate_exceeds_speed": 100
+   },
+   "n_flags": 110,
+   "note": "flags only; values are unchanged",
+   "source": "telemetry.json vehicles",
+   "status": "assessed"
+  },
+  "vehicles": {
+   "booster": {
+    "checks": {
+     "frozen_or_glitch_span": {
+      "n_evaluated": 864,
+      "n_flags": 4,
+      "source": "telemetry.json vehicles.booster: speed_status, alt_status",
+      "status": "assessed"
+     },
+     "implied_accel": {
+      "n_evaluated": 309,
+      "n_flags": 1,
+      "source": "telemetry.json vehicles.booster: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "overlay_g_mismatch": {
+      "n_evaluated": 0,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.booster: g_overlay, proper_g, g_status",
+      "status": "not assessed: no usable read samples"
+     },
+     "spike": {
+      "n_evaluated": 279,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.booster: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "vertical_rate_exceeds_speed": {
+      "n_evaluated": 306,
+      "n_flags": 71,
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed"
+     }
+    },
+    "flags": [
+     {
+      "detail": "altitude 7.0 to 8.0 km in 2.00 s is 0.500 km/s, limit 0.373 km/s from read speed 1109.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 60.0,
+      "t1": 62.0
+     },
+     {
+      "detail": "altitude 8.0 to 9.0 km in 2.00 s is 0.500 km/s, limit 0.397 km/s from read speed 1188.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 64.0,
+      "t1": 66.0
+     },
+     {
+      "detail": "altitude 9.0 to 10.0 km in 2.00 s is 0.500 km/s, limit 0.416 km/s from read speed 1254.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 67.0,
+      "t1": 69.0
+     },
+     {
+      "detail": "altitude 10.0 to 11.0 km in 2.00 s is 0.500 km/s, limit 0.436 km/s from read speed 1325.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 70.0,
+      "t1": 72.0
+     },
+     {
+      "detail": "altitude 11.0 to 12.0 km in 2.00 s is 0.500 km/s, limit 0.459 km/s from read speed 1402.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 73.0,
+      "t1": 75.0
+     },
+     {
+      "detail": "altitude 12.0 to 13.0 km in 2.00 s is 0.500 km/s, limit 0.475 km/s from read speed 1456.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 75.0,
+      "t1": 77.0
+     },
+     {
+      "detail": "altitude 13.0 to 14.0 km in 2.00 s is 0.500 km/s, limit 0.500 km/s from read speed 1542.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 78.0,
+      "t1": 80.0
+     },
+     {
+      "detail": "altitude 15.0 to 16.0 km in 1.00 s is 1.000 km/s, limit 0.587 km/s from read speed 1671.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 83.0,
+      "t1": 84.0
+     },
+     {
+      "detail": "altitude 16.0 to 17.0 km in 1.00 s is 1.000 km/s, limit 0.607 km/s from read speed 1738.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 85.0,
+      "t1": 86.0
+     },
+     {
+      "detail": "altitude 17.0 to 18.0 km in 1.00 s is 1.000 km/s, limit 0.626 km/s from read speed 1804.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 87.0,
+      "t1": 88.0
+     },
+     {
+      "detail": "altitude 18.0 to 19.0 km in 1.00 s is 1.000 km/s, limit 0.656 km/s from read speed 1907.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 90.0,
+      "t1": 91.0
+     },
+     {
+      "detail": "altitude 19.0 to 20.0 km in 1.00 s is 1.000 km/s, limit 0.676 km/s from read speed 1975.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 92.0,
+      "t1": 93.0
+     },
+     {
+      "detail": "altitude 20.0 to 21.0 km in 1.00 s is 1.000 km/s, limit 0.696 km/s from read speed 2045.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 94.0,
+      "t1": 95.0
+     },
+     {
+      "detail": "altitude 21.0 to 22.0 km in 1.00 s is 1.000 km/s, limit 0.716 km/s from read speed 2113.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 96.0,
+      "t1": 97.0
+     },
+     {
+      "detail": "altitude 22.0 to 23.0 km in 1.00 s is 1.000 km/s, limit 0.737 km/s from read speed 2184.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 98.0,
+      "t1": 99.0
+     },
+     {
+      "detail": "altitude 23.0 to 24.0 km in 1.00 s is 1.000 km/s, limit 0.747 km/s from read speed 2219.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 99.0,
+      "t1": 100.0
+     },
+     {
+      "detail": "altitude 24.0 to 25.0 km in 1.00 s is 1.000 km/s, limit 0.768 km/s from read speed 2290.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 101.0,
+      "t1": 102.0
+     },
+     {
+      "detail": "altitude 25.0 to 26.0 km in 1.00 s is 1.000 km/s, limit 0.789 km/s from read speed 2362.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 103.0,
+      "t1": 104.0
+     },
+     {
+      "detail": "altitude 26.0 to 27.0 km in 1.00 s is 1.000 km/s, limit 0.810 km/s from read speed 2435.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 105.0,
+      "t1": 106.0
+     },
+     {
+      "detail": "altitude 27.0 to 28.0 km in 1.00 s is 1.000 km/s, limit 0.832 km/s from read speed 2508.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 107.0,
+      "t1": 108.0
+     },
+     {
+      "detail": "altitude 28.0 to 29.0 km in 1.00 s is 1.000 km/s, limit 0.843 km/s from read speed 2546.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 108.0,
+      "t1": 109.0
+     },
+     {
+      "detail": "altitude 29.0 to 30.0 km in 1.00 s is 1.000 km/s, limit 0.864 km/s from read speed 2620.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 110.0,
+      "t1": 111.0
+     },
+     {
+      "detail": "altitude 30.0 to 31.0 km in 1.00 s is 1.000 km/s, limit 0.886 km/s from read speed 2694.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 112.0,
+      "t1": 113.0
+     },
+     {
+      "detail": "altitude 31.0 to 32.0 km in 1.00 s is 1.000 km/s, limit 0.897 km/s from read speed 2732.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 113.0,
+      "t1": 114.0
+     },
+     {
+      "detail": "altitude 32.0 to 33.0 km in 1.00 s is 1.000 km/s, limit 0.919 km/s from read speed 2809.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 115.0,
+      "t1": 116.0
+     },
+     {
+      "detail": "altitude 33.0 to 34.0 km in 1.00 s is 1.000 km/s, limit 0.942 km/s from read speed 2886.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 117.0,
+      "t1": 118.0
+     },
+     {
+      "detail": "altitude 34.0 to 35.0 km in 1.00 s is 1.000 km/s, limit 0.953 km/s from read speed 2925.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 118.0,
+      "t1": 119.0
+     },
+     {
+      "detail": "altitude 35.0 to 36.0 km in 1.00 s is 1.000 km/s, limit 0.975 km/s from read speed 3001.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 120.0,
+      "t1": 121.0
+     },
+     {
+      "detail": "altitude 36.0 to 37.0 km in 1.00 s is 1.000 km/s, limit 0.987 km/s from read speed 3042.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 121.0,
+      "t1": 122.0
+     },
+     {
+      "detail": "altitude 74.0 to 75.0 km in 1.00 s is 1.000 km/s, limit 0.930 km/s from read speed 2844.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 180.0,
+      "t1": 181.0
+     },
+     {
+      "detail": "altitude 75.0 to 76.0 km in 1.00 s is 1.000 km/s, limit 0.860 km/s from read speed 2606.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 182.0,
+      "t1": 183.0
+     },
+     {
+      "detail": "altitude 76.0 to 77.0 km in 1.00 s is 1.000 km/s, limit 0.795 km/s from read speed 2383.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 184.0,
+      "t1": 185.0
+     },
+     {
+      "detail": "altitude 77.0 to 78.0 km in 1.00 s is 1.000 km/s, limit 0.736 km/s from read speed 2182.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 186.0,
+      "t1": 187.0
+     },
+     {
+      "detail": "altitude 78.0 to 79.0 km in 1.00 s is 1.000 km/s, limit 0.684 km/s from read speed 2003.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 188.0,
+      "t1": 189.0
+     },
+     {
+      "detail": "altitude 79.0 to 80.0 km in 1.00 s is 1.000 km/s, limit 0.639 km/s from read speed 1848.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 190.0,
+      "t1": 191.0
+     },
+     {
+      "detail": "altitude 80.0 to 81.0 km in 1.00 s is 1.000 km/s, limit 0.597 km/s from read speed 1703.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 192.0,
+      "t1": 193.0
+     },
+     {
+      "detail": "altitude 82.0 to 83.0 km in 2.00 s is 0.500 km/s, limit 0.465 km/s from read speed 1422.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 197.0,
+      "t1": 199.0
+     },
+     {
+      "detail": "altitude 83.0 to 84.0 km in 2.00 s is 0.500 km/s, limit 0.445 km/s from read speed 1355.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 199.0,
+      "t1": 201.0
+     },
+     {
+      "detail": "altitude 84.0 to 85.0 km in 2.00 s is 0.500 km/s, limit 0.446 km/s from read speed 1357.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 202.0,
+      "t1": 204.0
+     },
+     {
+      "detail": "altitude 85.0 to 86.0 km in 2.00 s is 0.500 km/s, limit 0.483 km/s from read speed 1483.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 205.0,
+      "t1": 207.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.booster: speed_status",
+      "status": "assessed",
+      "t0": 208.0,
+      "t1": 209.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.booster: speed_status",
+      "status": "assessed",
+      "t0": 211.0,
+      "t1": 212.0
+     },
+     {
+      "detail": "speed_status: frozen x9 (9 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.booster: speed_status",
+      "status": "assessed",
+      "t0": 214.0,
+      "t1": 222.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.booster: speed_status",
+      "status": "assessed",
+      "t0": 224.0,
+      "t1": 225.0
+     },
+     {
+      "detail": "altitude 90.0 to 91.0 km in 2.00 s is 0.500 km/s, limit 0.489 km/s from read speed 1504.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 230.0,
+      "t1": 232.0
+     },
+     {
+      "detail": "altitude 89.0 to 88.0 km in 1.00 s is 1.000 km/s, limit 0.584 km/s from read speed 1658.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 261.0,
+      "t1": 262.0
+     },
+     {
+      "detail": "altitude 88.0 to 87.0 km in 1.00 s is 1.000 km/s, limit 0.608 km/s from read speed 1743.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 266.0,
+      "t1": 267.0
+     },
+     {
+      "detail": "altitude 87.0 to 86.0 km in 1.00 s is 1.000 km/s, limit 0.625 km/s from read speed 1799.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 269.0,
+      "t1": 270.0
+     },
+     {
+      "detail": "altitude 86.0 to 85.0 km in 1.00 s is 1.000 km/s, limit 0.649 km/s from read speed 1882.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 273.0,
+      "t1": 274.0
+     },
+     {
+      "detail": "altitude 85.0 to 84.0 km in 1.00 s is 1.000 km/s, limit 0.668 km/s from read speed 1947.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 276.0,
+      "t1": 277.0
+     },
+     {
+      "detail": "altitude 84.0 to 83.0 km in 1.00 s is 1.000 km/s, limit 0.688 km/s from read speed 2015.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 279.0,
+      "t1": 280.0
+     },
+     {
+      "detail": "altitude 73.0 to 72.0 km in 1.00 s is 1.000 km/s, limit 0.859 km/s from read speed 2603.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 302.0,
+      "t1": 303.0
+     },
+     {
+      "detail": "altitude 72.0 to 71.0 km in 1.00 s is 1.000 km/s, limit 0.876 km/s from read speed 2659.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 304.0,
+      "t1": 305.0
+     },
+     {
+      "detail": "altitude 71.0 to 70.0 km in 1.00 s is 1.000 km/s, limit 0.886 km/s from read speed 2696.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 305.0,
+      "t1": 306.0
+     },
+     {
+      "detail": "altitude 70.0 to 69.0 km in 1.00 s is 1.000 km/s, limit 0.895 km/s from read speed 2726.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 306.0,
+      "t1": 307.0
+     },
+     {
+      "detail": "altitude 69.0 to 68.0 km in 1.00 s is 1.000 km/s, limit 0.912 km/s from read speed 2785.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 308.0,
+      "t1": 309.0
+     },
+     {
+      "detail": "altitude 68.0 to 67.0 km in 1.00 s is 1.000 km/s, limit 0.929 km/s from read speed 2843.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 310.0,
+      "t1": 311.0
+     },
+     {
+      "detail": "altitude 67.0 to 66.0 km in 1.00 s is 1.000 km/s, limit 0.938 km/s from read speed 2872.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 311.0,
+      "t1": 312.0
+     },
+     {
+      "detail": "altitude 66.0 to 65.0 km in 1.00 s is 1.000 km/s, limit 0.955 km/s from read speed 2931.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 313.0,
+      "t1": 314.0
+     },
+     {
+      "detail": "altitude 65.0 to 64.0 km in 1.00 s is 1.000 km/s, limit 0.964 km/s from read speed 2961.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 314.0,
+      "t1": 315.0
+     },
+     {
+      "detail": "altitude 64.0 to 63.0 km in 1.00 s is 1.000 km/s, limit 0.972 km/s from read speed 2991.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 315.0,
+      "t1": 316.0
+     },
+     {
+      "detail": "altitude 63.0 to 62.0 km in 1.00 s is 1.000 km/s, limit 0.990 km/s from read speed 3050.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 317.0,
+      "t1": 318.0
+     },
+     {
+      "detail": "altitude 62.0 to 61.0 km in 1.00 s is 1.000 km/s, limit 0.999 km/s from read speed 3081.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 318.0,
+      "t1": 319.0
+     },
+     {
+      "detail": "altitude 27.0 to 25.0 km in 1.00 s is 2.000 km/s, limit 1.307 km/s from read speed 4137.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 357.0,
+      "t1": 358.0
+     },
+     {
+      "detail": "altitude 22.0 to 20.0 km in 1.00 s is 2.000 km/s, limit 1.295 km/s from read speed 4098.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 361.0,
+      "t1": 362.0
+     },
+     {
+      "detail": "altitude 11.0 to 10.0 km in 1.00 s is 1.000 km/s, limit 0.977 km/s from read speed 3008.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 372.0,
+      "t1": 373.0
+     },
+     {
+      "detail": "altitude 10.0 to 9.0 km in 1.00 s is 1.000 km/s, limit 0.933 km/s from read speed 2855.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 373.0,
+      "t1": 374.0
+     },
+     {
+      "detail": "altitude 9.0 to 8.0 km in 1.00 s is 1.000 km/s, limit 0.846 km/s from read speed 2559.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 375.0,
+      "t1": 376.0
+     },
+     {
+      "detail": "altitude 8.0 to 7.0 km in 1.00 s is 1.000 km/s, limit 0.806 km/s from read speed 2420.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 376.0,
+      "t1": 377.0
+     },
+     {
+      "detail": "altitude 7.0 to 6.0 km in 1.00 s is 1.000 km/s, limit 0.732 km/s from read speed 2168.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 378.0,
+      "t1": 379.0
+     },
+     {
+      "detail": "altitude 6.0 to 5.0 km in 1.00 s is 1.000 km/s, limit 0.671 km/s from read speed 1957.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 380.0,
+      "t1": 381.0
+     },
+     {
+      "detail": "altitude 5.0 to 4.0 km in 1.00 s is 1.000 km/s, limit 0.617 km/s from read speed 1773.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 382.0,
+      "t1": 383.0
+     },
+     {
+      "detail": "altitude 3.0 to 2.0 km in 2.00 s is 0.500 km/s, limit 0.463 km/s from read speed 1415.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 387.0,
+      "t1": 389.0
+     },
+     {
+      "detail": "altitude 2.0 to 1.0 km in 2.00 s is 0.500 km/s, limit 0.422 km/s from read speed 1275.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 390.0,
+      "t1": 392.0
+     },
+     {
+      "detail": "altitude 1.0 to 0.0 km in 2.00 s is 0.500 km/s, limit 0.371 km/s from read speed 1100.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 393.0,
+      "t1": 395.0
+     },
+     {
+      "detail": "read speed 723.0 to 509.0 km/h in 1.00 s implies 6.06 g, limit 6.0 g plus rounding",
+      "kind": "implied_accel",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.booster: speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 395.0,
+      "t1": 396.0
+     }
+    ],
+    "source": "telemetry.json vehicles.booster: t",
+    "status": "assessed"
+   },
+   "ship": {
+    "checks": {
+     "frozen_or_glitch_span": {
+      "n_evaluated": 1588,
+      "n_flags": 5,
+      "source": "telemetry.json vehicles.ship: speed_status, alt_status",
+      "status": "assessed"
+     },
+     "implied_accel": {
+      "n_evaluated": 403,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.ship: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "overlay_g_mismatch": {
+      "n_evaluated": 0,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.ship: g_overlay, proper_g, g_status",
+      "status": "not assessed: no usable read samples"
+     },
+     "spike": {
+      "n_evaluated": 373,
+      "n_flags": 0,
+      "source": "telemetry.json vehicles.ship: speed_kmh, speed_status",
+      "status": "assessed"
+     },
+     "vertical_rate_exceeds_speed": {
+      "n_evaluated": 377,
+      "n_flags": 29,
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed"
+     }
+    },
+    "flags": [
+     {
+      "detail": "altitude 7.0 to 8.0 km in 2.00 s is 0.500 km/s, limit 0.373 km/s from read speed 1109.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 60.0,
+      "t1": 62.0
+     },
+     {
+      "detail": "altitude 8.0 to 9.0 km in 2.00 s is 0.500 km/s, limit 0.397 km/s from read speed 1188.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 64.0,
+      "t1": 66.0
+     },
+     {
+      "detail": "altitude 9.0 to 10.0 km in 2.00 s is 0.500 km/s, limit 0.416 km/s from read speed 1254.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 67.0,
+      "t1": 69.0
+     },
+     {
+      "detail": "altitude 10.0 to 11.0 km in 2.00 s is 0.500 km/s, limit 0.436 km/s from read speed 1325.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 70.0,
+      "t1": 72.0
+     },
+     {
+      "detail": "altitude 11.0 to 12.0 km in 2.00 s is 0.500 km/s, limit 0.459 km/s from read speed 1402.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 73.0,
+      "t1": 75.0
+     },
+     {
+      "detail": "altitude 12.0 to 13.0 km in 2.00 s is 0.500 km/s, limit 0.475 km/s from read speed 1456.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 75.0,
+      "t1": 77.0
+     },
+     {
+      "detail": "altitude 13.0 to 14.0 km in 2.00 s is 0.500 km/s, limit 0.500 km/s from read speed 1542.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 78.0,
+      "t1": 80.0
+     },
+     {
+      "detail": "altitude 15.0 to 16.0 km in 1.00 s is 1.000 km/s, limit 0.587 km/s from read speed 1671.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 83.0,
+      "t1": 84.0
+     },
+     {
+      "detail": "altitude 16.0 to 17.0 km in 1.00 s is 1.000 km/s, limit 0.607 km/s from read speed 1738.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 85.0,
+      "t1": 86.0
+     },
+     {
+      "detail": "altitude 17.0 to 18.0 km in 1.00 s is 1.000 km/s, limit 0.626 km/s from read speed 1804.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 87.0,
+      "t1": 88.0
+     },
+     {
+      "detail": "altitude 18.0 to 19.0 km in 1.00 s is 1.000 km/s, limit 0.656 km/s from read speed 1907.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 90.0,
+      "t1": 91.0
+     },
+     {
+      "detail": "altitude 19.0 to 20.0 km in 1.00 s is 1.000 km/s, limit 0.676 km/s from read speed 1975.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 92.0,
+      "t1": 93.0
+     },
+     {
+      "detail": "altitude 20.0 to 21.0 km in 1.00 s is 1.000 km/s, limit 0.696 km/s from read speed 2045.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 94.0,
+      "t1": 95.0
+     },
+     {
+      "detail": "altitude 21.0 to 22.0 km in 1.00 s is 1.000 km/s, limit 0.716 km/s from read speed 2113.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 96.0,
+      "t1": 97.0
+     },
+     {
+      "detail": "altitude 22.0 to 23.0 km in 1.00 s is 1.000 km/s, limit 0.737 km/s from read speed 2184.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 98.0,
+      "t1": 99.0
+     },
+     {
+      "detail": "altitude 23.0 to 24.0 km in 1.00 s is 1.000 km/s, limit 0.747 km/s from read speed 2219.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 99.0,
+      "t1": 100.0
+     },
+     {
+      "detail": "altitude 24.0 to 25.0 km in 1.00 s is 1.000 km/s, limit 0.768 km/s from read speed 2290.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 101.0,
+      "t1": 102.0
+     },
+     {
+      "detail": "altitude 25.0 to 26.0 km in 1.00 s is 1.000 km/s, limit 0.789 km/s from read speed 2362.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 103.0,
+      "t1": 104.0
+     },
+     {
+      "detail": "altitude 26.0 to 27.0 km in 1.00 s is 1.000 km/s, limit 0.810 km/s from read speed 2435.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 105.0,
+      "t1": 106.0
+     },
+     {
+      "detail": "altitude 27.0 to 28.0 km in 1.00 s is 1.000 km/s, limit 0.832 km/s from read speed 2508.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 107.0,
+      "t1": 108.0
+     },
+     {
+      "detail": "altitude 28.0 to 29.0 km in 1.00 s is 1.000 km/s, limit 0.843 km/s from read speed 2546.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 108.0,
+      "t1": 109.0
+     },
+     {
+      "detail": "altitude 29.0 to 30.0 km in 1.00 s is 1.000 km/s, limit 0.864 km/s from read speed 2620.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 110.0,
+      "t1": 111.0
+     },
+     {
+      "detail": "altitude 30.0 to 31.0 km in 1.00 s is 1.000 km/s, limit 0.886 km/s from read speed 2694.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 112.0,
+      "t1": 113.0
+     },
+     {
+      "detail": "altitude 31.0 to 32.0 km in 1.00 s is 1.000 km/s, limit 0.897 km/s from read speed 2732.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 113.0,
+      "t1": 114.0
+     },
+     {
+      "detail": "altitude 32.0 to 33.0 km in 1.00 s is 1.000 km/s, limit 0.919 km/s from read speed 2809.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 115.0,
+      "t1": 116.0
+     },
+     {
+      "detail": "altitude 33.0 to 34.0 km in 1.00 s is 1.000 km/s, limit 0.942 km/s from read speed 2886.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 117.0,
+      "t1": 118.0
+     },
+     {
+      "detail": "altitude 34.0 to 35.0 km in 1.00 s is 1.000 km/s, limit 0.953 km/s from read speed 2925.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 118.0,
+      "t1": 119.0
+     },
+     {
+      "detail": "altitude 35.0 to 36.0 km in 1.00 s is 1.000 km/s, limit 0.975 km/s from read speed 3001.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 120.0,
+      "t1": 121.0
+     },
+     {
+      "detail": "altitude 36.0 to 37.0 km in 1.00 s is 1.000 km/s, limit 0.987 km/s from read speed 3042.0 km/h (rounding step 0.1 km)",
+      "kind": "vertical_rate_exceeds_speed",
+      "severity": "warn",
+      "source": "telemetry.json vehicles.ship: alt_km, alt_status, speed_kmh, speed_status",
+      "status": "assessed",
+      "t0": 121.0,
+      "t1": 122.0
+     },
+     {
+      "detail": "speed_status: frozen x6 (6 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.ship: speed_status",
+      "status": "assessed",
+      "t0": 154.0,
+      "t1": 159.0
+     },
+     {
+      "detail": "speed_status: frozen x4 (4 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.ship: speed_status",
+      "status": "assessed",
+      "t0": 161.0,
+      "t1": 164.0
+     },
+     {
+      "detail": "alt_status: frozen x7 (7 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.ship: alt_status",
+      "status": "assessed",
+      "t0": 465.0,
+      "t1": 471.0
+     },
+     {
+      "detail": "alt_status: frozen x8 (8 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.ship: alt_status",
+      "status": "assessed",
+      "t0": 482.0,
+      "t1": 489.0
+     },
+     {
+      "detail": "speed_status: frozen x2 (2 samples, marked by pipeline)",
+      "kind": "frozen_or_glitch_span",
+      "severity": "info",
+      "source": "telemetry.json vehicles.ship: speed_status",
+      "status": "assessed",
+      "t0": 504.0,
+      "t1": 505.0
+     }
+    ],
+    "source": "telemetry.json vehicles.ship: t",
+    "status": "assessed"
+   }
+  }
+ },
+ "plan_vs_actual": {
+  "note": "offset_s is actual minus planned, for exact events only; the published timeline is a plan, not a measurement",
+  "rows": [],
+  "source": "crosscheck/spacex/ss7.json (not found)",
+  "status": "not assessed: no published timeline"
+ },
+ "schema": "flightreplay-insights/1",
+ "telemetry_sha256": "b96026de456ffa8a57d2b06eb9f763a5d258e62f26cc1ae4fdcf07941612e9e9",
+ "trends": {
+  "family": "starship",
+  "flights": [],
+  "items": [
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "meco",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: no thrust cutoff found up to T+175 s"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: no thrust cutoff found up to T+175 s",
+     "t": null,
+     "tag": "withheld",
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: no thrust cutoff found up to T+175 s"
+    },
+    "vehicle": "booster"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "stage_sep",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: needs MECO, which is not reported"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: needs MECO, which is not reported",
+     "t": null,
+     "tag": "withheld",
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: needs MECO, which is not reported"
+    },
+    "vehicle": "booster"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "max_q",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: readings of uncertain stage identity at T+54..74 (9 s) within 10 s of the Max-Q window"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: readings of uncertain stage identity at T+54..74 (9 s) within 10 s of the Max-Q window",
+     "t": null,
+     "tag": "withheld",
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: readings of uncertain stage identity at T+54..74 (9 s) within 10 s of the Max-Q window"
+    },
+    "vehicle": "booster"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "seco",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: no SECO candidate found"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: no SECO candidate found",
+     "t": null,
+     "tag": "withheld",
+     "value": null
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: no SECO candidate found"
+    },
+    "vehicle": "ship"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "peak_speed",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 153.0,
+     "tag": "lower bound",
+     "value": 4344.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "booster"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "peak_speed",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 513.0,
+     "tag": "lower bound",
+     "value": 21317.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "ship"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "apogee",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 240.0,
+     "tag": "lower bound",
+     "value": 91.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "booster"
+   },
+   {
+    "bounds": [],
+    "excluded": [],
+    "flights": [],
+    "key": "apogee",
+    "source": "runs/*/telemetry.json events",
+    "status": "not assessed: fewer than 2 exact flights",
+    "t": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "this": {
+     "source": "telemetry.json events",
+     "status": "withheld: this flight's event is a lower bound, no delta or rank",
+     "t": 500.0,
+     "tag": "lower bound",
+     "value": 146.0
+    },
+    "value": {
+     "delta_to_median": null,
+     "max": null,
+     "median": null,
+     "min": null,
+     "n": 0,
+     "rank": null,
+     "rank_of": null,
+     "source": "runs/*/telemetry.json events",
+     "status": "not assessed: fewer than 2 exact flights",
+     "this_status": "withheld: this flight's event is a lower bound, no delta or rank"
+    },
+    "vehicle": "ship"
+   }
+  ],
+  "order": "name",
+  "order_note": "data/launches.json unreadable (FileNotFoundError)",
+  "source": "runs/*/telemetry.json events",
+  "status": "not assessed: no other flights of family starship under runs/",
+  "warnings": []
+ }
+}

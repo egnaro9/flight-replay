@@ -1,5 +1,5 @@
 // flightreplay viewer - Flight Simulator cockpit HUD (pitch ladder, Mach, G, Max Q, verification badge).
-import { isNum, clamp } from './hud.js?v=20261222h';
+import { isNum, clamp } from './hud.js?v=20261230y';
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,6 +36,7 @@ export class SimHud {
     this.elQRow = $('sh-q-row');
     this.elLadder = $('sh-ladder-g');
     this.elPitchRead = $('sh-pitch-read');
+    this.elBadge = $('sh-badge');
 
     this._buildLadder();
   }
@@ -73,7 +74,18 @@ export class SimHud {
 
   update(info) {
     if (!this.visible || !this.root || !info) return;
-    const { camMode, phase, pitchDeg, speedKmh, altKm, properG, qKpa, qPeak, thrust } = info;
+    const { camMode, phase, pitchDeg, speedKmh, altKm, properG, qKpa, qPeak, thrust, altModelled, isHistoric } = info;
+    if (this.elBadge) {
+      if (isHistoric) {
+        this.elBadge.textContent = altModelled
+          ? 'NASA REPORT: speed | MODELLED: alt, FPA, Q, ground track | DERIVED: G'
+          : 'NASA REPORT: speed, alt | DERIVED: G, Q, FPA | MODELLED: ground track';
+      } else if (altModelled) {
+        this.elBadge.textContent = 'READ: speed | MODELLED: alt, FPA, Q, ground track | DERIVED: G';
+      } else {
+        this.elBadge.textContent = 'READ: speed, alt | DERIVED: G, Q, FPA | MODELLED: ground track';
+      }
+    }
 
     if (this.elCamTag) {
       const labels = {
@@ -108,10 +120,11 @@ export class SimHud {
       }
     }
 
-    // Pitch / horizon ladder
-    const pDeg = isNum(pitchDeg) ? clamp(pitchDeg, -90, 90) : 90;
-    if (this.elPitch) this.elPitch.textContent = pDeg.toFixed(1) + ' deg';
-    if (this.elPitchRead) this.elPitchRead.textContent = 'PITCH ' + pDeg.toFixed(0) + ' DEG';
+    // Flight-path angle / horizon ladder (F-35 / T-07: blank when unresolved or no data)
+    const hasPitch = isNum(pitchDeg);
+    const pDeg = hasPitch ? clamp(pitchDeg, -90, 90) : 90;
+    if (this.elPitch) this.elPitch.textContent = hasPitch ? pDeg.toFixed(1) + ' deg' : '--';
+    if (this.elPitchRead) this.elPitchRead.textContent = hasPitch ? 'FPA ' + pDeg.toFixed(0) + ' DEG' : 'FPA --';
     if (this.elLadder) {
       // Shift ladder so current pitch sits at center reticle (y = 0)
       const dy = pDeg * 3.2;
@@ -120,7 +133,7 @@ export class SimHud {
 
     // G-force meter
     if (this.elG && this.elGBar) {
-      const gVal = isNum(properG) ? properG : null;
+      const gVal = isNum(properG) ? (Math.abs(properG) < 0.005 ? 0 : properG) : null;
       this.elG.textContent = gVal == null ? '--' : gVal.toFixed(2) + ' g';
       const frac = gVal == null ? 0 : clamp(gVal / 6, 0, 1);
       this.elGBar.style.transform = 'scaleX(' + frac.toFixed(3) + ')';

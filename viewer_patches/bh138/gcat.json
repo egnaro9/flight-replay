@@ -1,0 +1,121 @@
+{
+ "f9-20250104-thuraya-4-ngs": {
+  "tag": "2025-001",
+  "gdate": "2025 Jan  4 0127",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-01-04T01:27:00Z",
+  "precision": "minute"
+ },
+ "f9-20250106-starlink-6-71": {
+  "tag": "2025-003",
+  "gdate": "2025 Jan  6 2043:59",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-01-06T20:43:59Z",
+  "precision": "second"
+ },
+ "f9-20250114-transporter-12": {
+  "tag": "2025-009",
+  "gdate": "2025 Jan 14 1909:00",
+  "site": "SLC-4E, Vandenberg",
+  "launch_utc": "2025-01-14T19:09:00Z",
+  "precision": "second"
+ },
+ "f9-20250204-starlink-12-3": {
+  "tag": "2025-024",
+  "gdate": "2025 Feb  4 1015:00",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-02-04T10:15:00Z",
+  "precision": "second"
+ },
+ "f9-20250428-starlink-11-9": {
+  "tag": "2025-087",
+  "gdate": "2025 Apr 28 2042:20",
+  "site": "SLC-4E, Vandenberg",
+  "launch_utc": "2025-04-28T20:42:20Z",
+  "precision": "second"
+ },
+ "f9-20250429-starlink-12-10": {
+  "tag": "2025-089",
+  "gdate": "2025 Apr 29 0234:10",
+  "site": "LC-39A, Kennedy",
+  "launch_utc": "2025-04-29T02:34:10Z",
+  "precision": "second"
+ },
+ "f9-20250502-starlink-6-75": {
+  "tag": "2025-091",
+  "gdate": "2025 May  2 0151:10",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-05-02T01:51:10Z",
+  "precision": "second"
+ },
+ "f9-20250504-starlink-6-84": {
+  "tag": "2025-092",
+  "gdate": "2025 May  4 0854:40",
+  "site": "LC-39A, Kennedy",
+  "launch_utc": "2025-05-04T08:54:40Z",
+  "precision": "second"
+ },
+ "f9-20250507-starlink-6-93": {
+  "tag": "2025-093",
+  "gdate": "2025 May  7 0117:20",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-05-07T01:17:20Z",
+  "precision": "second"
+ },
+ "f9-20250510-starlink-15-3": {
+  "tag": "2025-094",
+  "gdate": "2025 May 10 0019:50",
+  "site": "SLC-4E, Vandenberg",
+  "launch_utc": "2025-05-10T00:19:50Z",
+  "precision": "second"
+ },
+ "f9-20250513-starlink-15-4": {
+  "tag": "2025-098",
+  "gdate": "2025 May 13 0115:10",
+  "site": "SLC-4E, Vandenberg",
+  "launch_utc": "2025-05-13T01:15:10Z",
+  "precision": "second"
+ },
+ "f9-20250513-starlink-6-83": {
+  "tag": "2025-099",
+  "gdate": "2025 May 13 0502:20",
+  "site": "LC-39A, Kennedy",
+  "launch_utc": "2025-05-13T05:02:20Z",
+  "precision": "second"
+ },
+ "f9-20250514-starlink-6-67": {
+  "tag": "2025-101",
+  "gdate": "2025 May 14 1638:50",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-05-14T16:38:50Z",
+  "precision": "second"
+ },
+ "f9-20250516-starlink-15-5": {
+  "tag": "2025-102",
+  "gdate": "2025 May 16 1343:50",
+  "site": "SLC-4E, Vandenberg",
+  "launch_utc": "2025-05-16T13:43:50Z",
+  "precision": "second"
+ },
+ "f9-20250521-starlink-12-15": {
+  "tag": "2025-107",
+  "gdate": "2025 May 21 0319:10",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-05-21T03:19:10Z",
+  "precision": "second"
+ },
+ "f9-20250523-starlink-11-16": {
+  "tag": "2025-110",
+  "gdate": "2025 May 23 2232:20",
+  "site": "SLC-4E, Vandenberg",
+  "launch_utc": "2025-05-23T22:32:20Z",
+  "precision": "second"
+ },
+ "f9-20250524-starlink-12-22": {
+  "tag": "2025-111",
+  "gdate": "2025 May 24 1719:00",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-05-24T17:19:00Z",
+  "precision": "second"
+ }
+}

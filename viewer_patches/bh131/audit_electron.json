@@ -1,0 +1,312 @@
+{
+ "rl-20250208-iot-4-you-and-me": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250218-fasten-your-space-belts": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250315-the-lightning-god-reigns": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250318-high-five": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250326-finding-hot-wildfires-near-you": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250517-the-sea-god-sees": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250602-full-stream-ahead": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250611-the-mountain-god-guards": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250805-the-harvest-goddess-thrives": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250823-live-laugh-launch": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20251014-owl-new-world": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20251105-the-nation-god-navigates": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20251120-follow-my-speed": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20251218-don-t-be-such-a-square": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20251221-the-wisdom-god-guides": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260305-insight-at-speed-is-a-friend-indeed": {
+  "fail": [],
+  "hold": [
+   "implausible speed jump [[31, 32, 4.0, 505.0, 501]]"
+  ],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.43,
+   "alt_read_pct": 94.43
+  },
+  "meco_t": 158,
+  "m": {
+   "stage1": {
+    "n": 159,
+    "win": 159,
+    "vf": 1.0,
+    "mxa": 70.4,
+    "mxs": 7304.0,
+    "jumps": 0,
+    "worst": 501
+   },
+   "stage2": {
+    "n": 398,
+    "win": 398,
+    "vf": 1.0,
+    "mxa": 193.1,
+    "mxs": 27085.0,
+    "jumps": 0,
+    "worst": 137
+   }
+  },
+  "worst_speed_increase_per_s": 501,
+  "end_t": 556,
+  "seco_t": 544,
+  "verdict": "hold",
+  "status": "clean"
+ },
+ "rl-20260320-eight-days-a-week": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.45,
+   "alt_read_pct": 94.45
+  },
+  "meco_t": 149,
+  "m": {
+   "stage1": {
+    "n": 150,
+    "win": 150,
+    "vf": 1.0,
+    "mxa": 65.9,
+    "mxs": 7429.0,
+    "jumps": 0,
+    "worst": 111
+   },
+   "stage2": {
+    "n": 409,
+    "win": 409,
+    "vf": 1.0,
+    "mxa": 202.3,
+    "mxs": 27354.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "worst_speed_increase_per_s": 138,
+  "end_t": 558,
+  "seco_t": 541,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260328-daughter-of-the-stars": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.38,
+   "alt_read_pct": 94.38
+  },
+  "meco_t": 149,
+  "m": {
+   "stage1": {
+    "n": 150,
+    "win": 150,
+    "vf": 1.0,
+    "mxa": 67.8,
+    "mxs": 7605.0,
+    "jumps": 0,
+    "worst": 110
+   },
+   "stage2": {
+    "n": 402,
+    "win": 402,
+    "vf": 1.0,
+    "mxa": 207.0,
+    "mxs": 28577.0,
+    "jumps": 0,
+    "worst": 194
+   }
+  },
+  "worst_speed_increase_per_s": 194,
+  "end_t": 551,
+  "seco_t": 539,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20260522-viva-la-strix": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260619-victus-haze-puma": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260626-ten-owl-of-ten": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260806-the-grain-goddess-provides": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260820-the-lightning-god-defends": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260902-owl-around-the-world": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260919-owl-by-the-dozen": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260926-owlright-owlright-owlright": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20261023-we-re-not-hawking-around": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20261102-the-sea-god-surveys": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ }
+}

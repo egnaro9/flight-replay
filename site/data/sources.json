@@ -1,0 +1,2750 @@
+{
+  "_note": "Source video of each published flight report page (F-50, R-15). video_id comes from the ingestion manifests (flight-replay-archive wave1/wave2, 175 flights), data/launches.json, or the page's own Source Proof record. channel is the YouTube channel that published that video, read from the public YouTube oEmbed endpoint (youtube.com/oembed) on 2026-12-23; for the 175 manifest flights it equals the manifest source_channel. official is true when the channel is the launch operator.",
+  "checked": "2026-12-23",
+  "flights": {
+    "bo_newglenn_ng2": {
+      "video_id": "ecfxcTEl-1I",
+      "channel": "Blue Origin",
+      "video_title": "Replay: New Glenn Mission NG-2 Webcast",
+      "official": true,
+      "video_id_record": "page Source Proof record"
+    },
+    "f9-20250618-starlink-10-18": {
+      "video_id": "ewZIxPP4eF8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 10-18 - SLC-40 - Cape Canaveral SFS - June 18, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250625-starlink-10-16": {
+      "video_id": "vNZlEP_hQO0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-16 - SLC-40 - Cape Canaveral SFS - June 25, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250628-starlink-10-34": {
+      "video_id": "6vvWnioWIXc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-34 - SLC-40 - Cape Canaveral SFS - June 28, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250701-mtg-s1": {
+      "video_id": "MUims7kDjGg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - MTG-S1/Sentinel-4A - LC-39A - Kennedy Space Center - July 1, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250702-starlink-10-25": {
+      "video_id": "Rz152SnpMHU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-25 - SLC-40 - Cape Canaveral SFS - July 2, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250713-dror-1": {
+      "video_id": "A_2-Ai_36Cs",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - DROR-1 - SLC-40 - Cape Canaveral SFS - July 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250727-starlink-17-2": {
+      "video_id": "lyXPnGK_zk8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-2 - SLC-4E - Vandenberg SFB, CA - July 26, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250731-starlink-13-4": {
+      "video_id": "Y1WAe3Dv5vE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  13-4 - SLC-4E - Vandenberg SFB - July 31, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250903-starlink-10-22": {
+      "video_id": "W2_TfIaDekg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-22 - SLC-40 - Cape Canaveral SFS - September 3, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250903-starlink-17-8": {
+      "video_id": "b6E4BsVTtCw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-8 - SLC-4E - Vandenberg SFB, CA - September 3, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250905-starlink-10-57": {
+      "video_id": "MG8F7bIeEBQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-57 - LC-39A - Kennedy Space Center - September 5, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250906-starlink-17-9": {
+      "video_id": "1mWeFHJlL2A",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-9 - SLC-4E - Vandenberg SFB, CA - September 6, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250910-sda-tranche-1-transport-layer-b": {
+      "video_id": "_i3mvsEWQE8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Tranche 1 Layer B - SLC-4E - Vandenberg SFB, CA - September 10, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250913-starlink-17-10": {
+      "video_id": "rUVTFjslnlc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-10 - SLC-4E - Vandenberg SFB, CA - September 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250918-starlink-10-61": {
+      "video_id": "9_Ln7S9V-SE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-61 - SLC-40 - Cape Canaveral SFS - September 18, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250919-starlink-17-12": {
+      "video_id": "V2_dHbePULM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-12 - SLC-4E - Vandenberg SFB, CA - September 19, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250921-starlink-10-27": {
+      "video_id": "26ZpXctU7oQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-27 - SLC-40 - Cape Canaveral SFS - September 21, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250922-nrol-48": {
+      "video_id": "RTeRi7EZsu0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-48 - SLC-4E - Vandenberg SFB, CA - September 22, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250925-starlink-10-15": {
+      "video_id": "UGUeE68DOVs",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-15 - SLC-40 - Cape Canaveral SFS - September 25, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250926-starlink-17-11": {
+      "video_id": "BGTNTKNl9ac",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-11 - SLC-4E - Vandenberg SFB, CA - September 25, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250929-starlink-11-20": {
+      "video_id": "UW0NSTZdokY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-20 - SLC-4E - Vandenberg SFB, CA - September 28, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251003-starlink-11-39": {
+      "video_id": "6pulR3j4JiA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-39 - SLC-4E - Vandenberg SFB, CA - October 3, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251007-starlink-10-59": {
+      "video_id": "uvZgu3BW7So",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-59 - SLC-40 - Cape Canaveral SFS - October 7, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251008-starlink-11-17": {
+      "video_id": "UPa84DmvCD4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-17 - SLC-4E - Vandenberg SFB, CA - October 7, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251014-amazon-leo": {
+      "video_id": "eMBGvwjWreA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - KF-03 (Project Kuiper) - SLC-40 - Cape Canaveral SFS - October 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251015-sda-tranche-1-transport-layer-c": {
+      "video_id": "IkEeUdH4pMM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Tranche 1 Transport Layer C - SLC-4E - Vandenberg SFB - October 15, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251016-starlink-10-52": {
+      "video_id": "3kKnuu-204k",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-52 - SLC-40 - Cape Canaveral SFS - October 16, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251019-starlink-10-17": {
+      "video_id": "f8C_5Gv57PQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-17 - SLC-40 - Cape Canaveral SFS - October 19, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251019-starlink-11-19": {
+      "video_id": "L1S56D-9srA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-19 - SLC-4E - Vandenberg SFB, CA - October 19, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251022-starlink-11-5": {
+      "video_id": "w82AewYE2LU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-5 - SLC-4E - Vandenberg SFB - October 22, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251025-starlink-11-12": {
+      "video_id": "9teOiWp47m8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-12 - SLC-4E - Vandenberg SFB - October 25, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251026-starlink-10-21": {
+      "video_id": "I2KYSQmPQdM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-21 - SLC-40 - Cape Canaveral SFS - October 26, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251028-starlink-11-21": {
+      "video_id": "OUMuvK2Uj1E",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-21 - SLC-4E - Vandenberg SFB - October 27, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251031-starlink-11-23": {
+      "video_id": "UYFn2J-eA70",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-23 - SLC-4E - Vandenberg SFB - October 31, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251106-starlink-11-14": {
+      "video_id": "YNzP5QUExt8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-14 - SLC-4E - Vandenberg SFB - November 6, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251106-starlink-6-81": {
+      "video_id": "0gcYwUtA1Ks",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-81 - SLC-40 - Cape Canaveral SFS - Space November 6, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251109-starlink-10-51": {
+      "video_id": "SHLOHdKHZZQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-51 - LC-39A - Kennedy Space Center - November 9, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251111-starlink-6-87": {
+      "video_id": "hnlfq3QrHbs",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-87 - SLC-40 - Cape Canaveral SFS - November 10, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251115-starlink-6-85": {
+      "video_id": "iWRxgMu98Zo",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-85 - SLC-40 - Cape Canaveral SFS - November 15, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251115-starlink-6-89": {
+      "video_id": "CmSXEHm4lok",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-89 - LC-39A - Kennedy Space Center - November 14, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251119-starlink-6-94": {
+      "video_id": "AqHZbkjXorQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-94 - SLC-40 - Cape Canaveral SFS - November 18, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251121-starlink-6-78": {
+      "video_id": "3jJvb8Ighv8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-78 - LC-39A - Kennedy Space Center - Novembver 20, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251122-starlink-6-79": {
+      "video_id": "maR-HKzNDUc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-79 - SLC-40 - Cape Canaveral SFS - November 22, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251123-starlink-11-30": {
+      "video_id": "0JSoNA5JU4Y",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-30 - SLC-4E - Vandenberg SFB - November 23, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251201-starlink-6-86": {
+      "video_id": "GU_QjtGn8b8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-86 - LC-39A - Kennedy Space Center - December 1, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251202-starlink-15-10": {
+      "video_id": "fyUNrzkq9nc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 15-10 - SLC-4E - Vandenberg SFB - December 1, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251202-starlink-6-95": {
+      "video_id": "7cLwR9F8pGY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-95 - SLC-40 - Cape Canaveral SFS - December 2, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251204-starlink-11-25": {
+      "video_id": "H5ABuDe5jag",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-25 - SLC-4E - Vandenberg SFB - December 4, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251207-starlink-11-15": {
+      "video_id": "heuGPaydIPQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-15 - SLC-4E - Vandenberg SFB - December 7, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251208-starlink-6-92": {
+      "video_id": "sOCnytxilOg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-92 - LC-39A - Kennedy Space Center - December 8, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251209-nrol-77": {
+      "video_id": "dj5_KkzJBvU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-77 - SLC-40 - Cape Canaveral Space Force Station - December 9, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251210-starlink-15-11": {
+      "video_id": "y7m3YS5qJUY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-11 - SLC-4E - Vandenberg SFB - December 10, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251211-starlink-6-90": {
+      "video_id": "IQlPxsDAoi0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-90 - SLC-40 - Cape Canaveral SFS - December 11, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251214-starlink-15-12": {
+      "video_id": "cLpU4IDPvO8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-12 - SLC-4E - Vandenberg SFB - December 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251215-starlink-6-82": {
+      "video_id": "56LU0zOelL0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-82 - SLC-40 - Cape Canaveral SFS - December 15, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251217-starlink-15-13": {
+      "video_id": "n4MU_0ATGOw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-13 - SLC-4E - Vandenberg SFB - December 17, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251217-starlink-6-99": {
+      "video_id": "6SGOvgqwzys",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-99 - LC-39A - Kennedy Space Center - December 17, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260103-csg-3": {
+      "video_id": "Jl2UBK2Q7hc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - CSG-3 - SLC-4E - Vandenberg SFB - January 2, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260104-starlink-6-88": {
+      "video_id": "S2KLYd-Ce3o",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-88 - SLC-40 - Cape Canaveral SFS - January 4, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260109-starlink-6-96": {
+      "video_id": "NMvlhFFZoZc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-96 - SLC-40 - Cape Canaveral SFS - January 9, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260112-starlink-6-97": {
+      "video_id": "ffP8zY1lAsk",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-97 - SLC-40 - Cape Canaveral SFS - January 12, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260114-starlink-6-98": {
+      "video_id": "IGbWElKVT-0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-98 - SLC-40 - Cape Canaveral SFS - January 14, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260117-nrol-105": {
+      "video_id": "n49NOGyJlNQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-105 - SLC-4E - Vandenberg SFB - Space Affairs Live",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260118-starlink-6-100": {
+      "video_id": "hx5Zw8HB7xE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-100 - SLC-40 - Cape Canaveral SFS - January 18, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260122-starlink-17-30": {
+      "video_id": "_-1AZpYZ9s8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-30 - SLC-4E - Vandenberg SFB - January 21, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260125-starlink-17-20": {
+      "video_id": "DQxbRFJ2ins",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-20 - SLC-4E - Vandenberg Space Force Base - January 25, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260128-gps-iii-sv09": {
+      "video_id": "AqoxVxXM1Io",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - GPS III SV09 - SLC-40 - Cape Canaveral SFS - January 27, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260129-starlink-17-19": {
+      "video_id": "hCsiEVy_v44",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-19 - SLC-4E - Vandenberg SFB - January 29, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260130-starlink-6-101": {
+      "video_id": "o-lY54XUxaw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-101 - SLC-40 - Cape Canaveral SFS - January 30, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260202-starlink-17-32": {
+      "video_id": "6DJfGUzVtLc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-32 - SLC-4E - Vandenberg SFB - February 2, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260207-starlink-17-33": {
+      "video_id": "dnfjONmyGV4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-33 - SLC-4E - Vandenberg SFB - February 7, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260211-starlink-17-34": {
+      "video_id": "u9ijY00aiUo",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-34 - SLC-4E - Vandenberg SFB - February 11, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260213-crew-12": {
+      "video_id": "_7k_5zOWL54",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - SpaceX Crew-12 - SLC-40 - Cape Canaveral SFS, February 13, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260216-starlink-6-103": {
+      "video_id": "Gq7VmS2S4o8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-103 - SLC-40 - Cape Canaveral SFS - February 16, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260221-starlink-17-25": {
+      "video_id": "ISsbI85skm4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-25 - SLC-4E - Vandenberg SFB - February 21, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260224-starlink-6-110": {
+      "video_id": "hgEByF7cDQ0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-110 - SLC-40 - Cape Canaveral SFS - February 25, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260225-starlink-17-26": {
+      "video_id": "J33msVC0hv0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-26 - SLC-4E - Vandenberg SFB - February 25, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260227-starlink-6-108": {
+      "video_id": "xv19X0mmQRg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-108 - SLC-40 - Cape Canaveral SFS - February 27, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260301-starlink-17-23": {
+      "video_id": "Kuiml6wF428",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-23 - SLC-4E - Vandenberg SFB - March 1, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260302-starlink-10-41": {
+      "video_id": "Y3N5NMaoq0w",
+      "channel": "Launch Heaven",
+      "video_title": "REPLAY! - SpaceX | Starlink Group 10-41 | SLC-40, Cape Canaveral SFS, FL",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260304-starlink-10-40": {
+      "video_id": "d1z0QBD3_7o",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-40 - SLC-40 - Cape Canaveral SFS - March 4, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260308-starlink-17-18": {
+      "video_id": "pkGOc2mHYy8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-18 - SLC-4E - Vandenberg SFB - March 8, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260310-echostar-25": {
+      "video_id": "8lKK_twe7vE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - EchoStar XXV - SLC-40 - Cape Canaveral SFS - March 10, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260313-starlink-17-31": {
+      "video_id": "pyO1ea_pIZc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-31 - SLC-4E - Vandenberg SFB - March 13, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260314-starlink-10-48": {
+      "video_id": "d_g_YYUhtLU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-48 - SLC-40 - Cape Canaveral SFS - March 14, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260317-starlink-10-46": {
+      "video_id": "cP0w5qFv2IU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-46 - SLC-40 - Cape Canaveral SFS - March 17, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260317-starlink-17-24": {
+      "video_id": "PyxUnuG0nXo",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-24 - SLC-4E - Vandenberg SFB - March 16, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260319-starlink-10-33": {
+      "video_id": "wGSb-7iAd9E",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-33 - SLC-40 - Cape Canaveral SFS - March 19, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260320-starlink-17-15": {
+      "video_id": "Teofs4m5-5I",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-15 - SLC-4E - Vandenberg SFB - March 20, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260322-starlink-10-62": {
+      "video_id": "7A-lzyXEqa4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-62 - SLC-40 - Cape Canaveral SFS - March 22, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260326-starlink-17-17": {
+      "video_id": "ynflw-treNE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-17 - SLC-4E - Vandenberg SFB - March 27, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260330-starlink-10-44": {
+      "video_id": "Fn6zLTaqwRE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-44 - SLC-40 - Cape Canaveral SFS - March 30, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260330-transporter-16": {
+      "video_id": "dreQumHRroA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Transporter 16 - SLC-4E - Vandenberg SFB, CA - March 30, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260402-starlink-10-58": {
+      "video_id": "0nyQognc8TA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-58 - SLC-40 - Cape Canaveral SFS - April 2, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260407-starlink-17-35": {
+      "video_id": "SrfTD9fmz_8",
+      "channel": "Launch Heaven",
+      "video_title": "REPLAY! - SpaceX Launches Starlink Group 17-35 Into Orbit | SLC-4E, Vandenberg SFB, CA",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260411-ng-24": {
+      "video_id": "Bhoar5wnMdo",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Cygnus CRS NG-24 - SLC-40 - Cape Canaveral SFS - April 11, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260411-starlink-17-21": {
+      "video_id": "IourIC98t0Y",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-21 - SLC-4E - Vandenberg SFB - April 10, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260414-starlink-10-24": {
+      "video_id": "9Bza_nk8-1Q",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-24 - SLC-40 - Cape Canaveral SFS - April 14, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260415-starlink-17-27": {
+      "video_id": "nlHLjrjGKRA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-27 - SLC-4E - Vandenberg SFB - April 14, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260419-starlink-17-22": {
+      "video_id": "FVpZ1n7sF9I",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-22 - SLC-4E - Vandenberg SFB - April 19, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260421-gps-iii-sv10": {
+      "video_id": "ZQA2q5dqly0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - GPS III SV10 - SLC-40 - Cape Canaveral SFS - April 21, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260426-starlink-17-16": {
+      "video_id": "YKS9ITKdyL8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-16 - SLC-4E - Vandenberg SFB - April 26 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260501-starlink-10-38": {
+      "video_id": "j9rwoPkCxpg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-38 - SLC-40 - Cape Canaveral SFS - May 1, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260503-cas500-2-others": {
+      "video_id": "ULdQKEF9MyU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - CAS500-2 & Others - SLC-4E - Vandenberg SFB - May 3rd, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260506-starlink-17-29": {
+      "video_id": "yt5DGn7No6U",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-29 - SLC-4E - Vandenberg SFB - May 6, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260512-nrol-172": {
+      "video_id": "5GZdQ7WLF_U",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-172 - SLC-4E - Vandenberg SFB - May 11, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260515-crs-2-spx-34": {
+      "video_id": "RdCYRAj6PMI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - CRS SpX-34 - SLC-40 - Cape Canaveral SFS - May 15, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260520-starlink-17-42": {
+      "video_id": "dIoYFV1AURk",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-42 - SLC-4E - Vandenberg SFB - May 20, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260521-starlink-10-31": {
+      "video_id": "NBmIM7SwBak",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-31 - SLC-40 - Cape Canaveral SFS - May 21, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260525-starlink-10-47": {
+      "video_id": "NIW2OWEnMoI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-47 - SLC-40 - Cape Canaveral SFS - May 25, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260526-starlink-17-37": {
+      "video_id": "tVbDgGznY5s",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-37 - SLC-4E - Vandenberg SFB - May 26, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260529-starlink-10-53": {
+      "video_id": "_Lo1BwU-Yec",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-53 - SLC-40 - Cape Canaveral SFS - May 29, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260530-starlink-17-41": {
+      "video_id": "PNTtpjYDYt8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-41 - SLC-4E - Vandenberg SFB - May 30, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260603-starlink-17-47": {
+      "video_id": "V_mdDclAkVM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-47 - SLC-4E - Vandenberg SFB - June 3, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260604-starlink-10-43": {
+      "video_id": "531qU6x_3TQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-43 - SLC-40 - Cape Canaveral SFS - June 4, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260607-starlink-17-43": {
+      "video_id": "aT0ZZo9aNyM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-43 - SLC-4E - Vandenberg SFB - June 5, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260608-starlink-10-35": {
+      "video_id": "pGDQkw3Bevg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-35 - SLC-40 - Cape Canaveral SFS - June 8, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260611-starlink-17-44": {
+      "video_id": "2Tb0CnxldCI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-44 - SLC-4E - Vandenberg SFB - June 11, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260612-starlink-10-54": {
+      "video_id": "fT2eKalCAc8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-54 - SLC-40 - Cape Canaveral SFS - June 12, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260617-bluebird-8-10": {
+      "video_id": "VfU7BI6EeQE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - BlueBird 8-10 - SLC-40 - Cape Canaveral SFS - June 17, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260619-nrol-179": {
+      "video_id": "QoA12hmA3co",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-179 - SLC-4E - Vandenberg SFB - June 19, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260621-starlink-17-28": {
+      "video_id": "mC_L0wUT_gs",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-28 - SLC-4E - Vandenberg SFB - June 21, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260623-starfall-demo": {
+      "video_id": "IrVeYmLouSU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starfall Demo Mission - SLC-40 - Cape Canaveral SFS - June 23, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260625-starlink-17-45": {
+      "video_id": "5Qw6nsZ6CXw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-45 - SLC-4E - Vandenberg SFB - June 24, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260628-starlink-17-40": {
+      "video_id": "6R1ZDNpbx1M",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-40 - SLC-4E - Vandenberg SFB - June 28, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260629-sirius-sxm-11": {
+      "video_id": "ZtYYSwPwMQ0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - SXM-11 - SLC-40 - Cape Canaveral SFS - June 28, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260702-starlink-17-46": {
+      "video_id": "O1eT8GNVhU8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-46 - SLC-4E - Vandenberg SFB - July 1, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260705-starlink-10-50": {
+      "video_id": "dgpVSxrAPKc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-50 - SLC-40 - Cape Canaveral SFS - July 5, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260707-transporter-17": {
+      "video_id": "kf6ZM4lFO5Q",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Transporter 17 - SLC-4E - Vandenberg SFB, CA - July 7, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260709-starlink-10-42": {
+      "video_id": "1nqwTfqAHAw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-42 - SLC-40 - Cape Canaveral SFS - July 9, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260711-starlink-17-48": {
+      "video_id": "-56tCCViN1A",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-48 - SLC-4E - Vandenberg SFB - July 10, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260714-starlink-10-45": {
+      "video_id": "Cs8MhzKv3gA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-45 - SLC-40 - Cape Canaveral SFS - July 14, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260714-starlink-15-14": {
+      "video_id": "A_2KK99wGRw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-14 - SLC-4E - Vandenberg SFB - July 13, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260716-sda-tranche-1-transport-layer-e": {
+      "video_id": "M0agOywbDIU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Tranche 1 Transport Layer E - SLC-4E - Vandenberg SFB - July 16, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260721-starlink-17-39": {
+      "video_id": "cT5v36PmSDQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-39 - SLC-4E - Vandenberg SFB - July 21, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260725-starlink-17-51": {
+      "video_id": "Hg9PlxfvN4k",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-51 - SLC-4E - Vandenberg SFB - July 25, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260730-nrol-95": {
+      "video_id": "1-ScMofSZKQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-95 - SLC-40 - Cape Canaveral SFS - July 30, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260801-starlink-17-52": {
+      "video_id": "OMxBhQDCXts",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 17-52 - SLC-4E - Vandenberg SFB - July 31, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260804-starlink-17-53": {
+      "video_id": "18lBZDObHp0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-53 - SLC-4E - Vandenberg SFB - August 4, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260805-bluebird-11-13": {
+      "video_id": "xlb3ukMQ-Ec",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - BlueBird 11 - 13 - SLC-40 - Cape Canaveral SFS -  August 5, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260808-starlink-17-38": {
+      "video_id": "IKpbroR9kuk",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-38 - SLC-4E - Vandenberg SFB - August 8, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260811-starlink-10-19": {
+      "video_id": "x6FNFhI98xw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 10-19 - SLC-40 - Cape Canaveral SFS - August 11, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260812-starlink-17-49": {
+      "video_id": "NoJMKlBOi5E",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-49 - SLC-4E - Vandenberg SFB - August 11, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260816-globalstar-2-r-mission-1": {
+      "video_id": "f760SB4MWjg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - GLOBALSTAR 2-R M #1 - SLC-40 - Cape Canaveral SFS - August 15, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260819-starlink-17-50": {
+      "video_id": "Nsw6vYpjtaw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-50 - SLC-4E - Vandenberg SFB - August 18, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260821-starlink-10-39": {
+      "video_id": "O7AiY8J7iy8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 10-39 - SLC-40 - Cape Canaveral SFS - Space Affairs Live",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260822-starlink-15-20": {
+      "video_id": "PE3fVHlNxko",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-20 - SLC-4E - Vandenberg SFB, CA - August 22, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260825-starlink-10-49": {
+      "video_id": "6uhVimd_l2s",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-49 - SLC-40 - Cape Canaveral SFS - August 25, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260826-starlink-15-22": {
+      "video_id": "w6mni2p1Jqc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-22 - SLC-4E - Vandenberg SFB, CA - August 26, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260902-starlink-15-23": {
+      "video_id": "C2M8CpEjHJk",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-23 - SLC-4E - Vandenberg SFB, CA - September 2, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260906-starlink-15-24": {
+      "video_id": "pykl4k7D0GQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-24 - SLC-4E - Vandenberg SFB, CA - September 6, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260910-ussf-153": {
+      "video_id": "UboPGsLWIBI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-153 - SLC-4E - Vandenberg SFB, CA - September 10, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260913-o3b-mpower-11-13": {
+      "video_id": "2n8k4DZUln8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - O3b mPOWER 11, 12 & 13 - SLC-40 - Cape Canaveral SFS - September 13, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260917-ussf-259": {
+      "video_id": "X0Rc1uf_6nw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-259 - SLC-4E - Vandenberg SFB, CA - September 16, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260920-starlink-15-27": {
+      "video_id": "7pawLth_KIk",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-27 - SLC-4E - Vandenberg SFB, CA - September 19, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20260926-ussf-385": {
+      "video_id": "uS9AQj8z_XU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-385 - SLC-4E - Vandenberg SFB, CA - September 26, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261001-transporter-18": {
+      "video_id": "9tmgAlQ33AM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Transporter-18 - SLC-4E - Vandenberg SFB, CA - October 1, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261010-sda-tranche-1-transport-layer-a": {
+      "video_id": "g2zSmp6e2Vs",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Tranche 1 Transport Layer A - SLC-4E - VSFB, CA - October 10, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261013-crs-2-spx-35": {
+      "video_id": "vU0vj5ZWQXs",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX/NASA - Falcon 9 - CRS SpX-35 - SLC-40 - Cape Canaveral SFS - October 13, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261013-starlink-15-25": {
+      "video_id": "tnX-_tmsNgU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-25 - SLC-4E - Vandenberg SFB, CA - October 12, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261016-ussf-481": {
+      "video_id": "CYXidmyZlG4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-481 - SLC-4E - Vandenberg SFB, CA - October 15, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261020-bandwagon-5": {
+      "video_id": "GxvZk5YHfR4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Bandwagon-5 - SLC-40 - Cape Canaveral SFS - October 20, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261023-starlink-15-15": {
+      "video_id": "zGZUw70ASg0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-15 - SLC-4E - Vandenberg SFB, CA - October 23, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261027-starlink-15-16": {
+      "video_id": "DnPEZ8GAvOU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-16 - SLC-4E - Vandenberg SFB, CA - October 26, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261121-ussf-317": {
+      "video_id": "Zi7vbfr5FPI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - USSF-317 - SLC-4E - Vandenberg SFB, CA - Space Affairs Live",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261124-ussf-266": {
+      "video_id": "oELkxR9uY8Q",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-266 - SLC-4E - Vandenberg SFB, CA - November 24, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261130-ussf-380": {
+      "video_id": "xpfmP-4EGIw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-380 - SLC-4E - Vandenberg SFB, CA - November 29, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261204-chorus": {
+      "video_id": "O6nvg7We-Kg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - MDA-CHORUS - SLC-40 - Cape Canaveral SFS - December 4, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261205-nrol-132": {
+      "video_id": "ojZZHkUU55g",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-132 - SLC-4E - Vandenberg Space Force Base, CA - December 5, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261207-oneweb-21": {
+      "video_id": "oREOOdFlpJ8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - OneWeb 21 - SLC-4E - Vandenberg SFB, CA - December 7, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261211-nrol-53": {
+      "video_id": "DJYyO35gLOk",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-53 - SLC-4E - Vandenberg Space Force Base, CA - December 11, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261214-ussf-321": {
+      "video_id": "UBjU6bTe1iw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-321 - SLC-4E - Vandenberg SFB, CA - December 13, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20261217-ussf-491": {
+      "video_id": "-ViTRYm3coQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-491 - SLC-4E - Vandenberg SFB, CA - December 16, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9a": {
+      "video_id": "1jhH0mR5ICA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-627 - SLC-4E - Vandenberg SFB, CA - November 11, 2026",
+      "official": false,
+      "video_id_record": "data/launches.json"
+    },
+    "f9b": {
+      "video_id": "OVOVtaf15eY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-18 - SLC-4E - Vandenberg SFB, CA - October 30, 2026",
+      "official": false,
+      "video_id_record": "data/launches.json"
+    },
+    "ng25": {
+      "video_id": "OARw-flyNQ4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Cygnus CRS NG-25 - SLC-40 - Cape Canaveral SFS - November 29, 2026",
+      "official": false,
+      "video_id_record": "data/launches.json"
+    },
+    "old23": {
+      "video_id": "iFY7mtzsNKo",
+      "channel": "SpaceX",
+      "video_title": "Starlink Mission",
+      "official": true,
+      "video_id_record": "data/launches.json"
+    },
+    "rl_electron_n101": {
+      "video_id": "p75NOkFoyXs",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab Launch - Night Owls Never Sleep",
+      "official": true,
+      "video_id_record": "page Source Proof record"
+    },
+    "ss11": {
+      "video_id": "HfUbb3L4f0g",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Starship - Suborbital Test Flight 11  - OLP-A - Starbase Texas - October 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "ss12": {
+      "video_id": "OT_ZXZUrUcU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Starship - Starship Test Flight 12 - Pad 2 - Starbase, Texas - May 22, 2026",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "ss13": {
+      "video_id": "crYwDja-FIE",
+      "channel": "The Launch Pad",
+      "video_title": "FULL MISSION! SpaceX Starship Flight 13",
+      "official": false,
+      "video_id_record": "data/launches.json"
+    },
+    "ss14": {
+      "video_id": "bEQPaCNdD68",
+      "channel": "Associated Press",
+      "video_title": "LIVE: SpaceX Starship Flight 14 launch",
+      "official": false,
+      "video_id_record": "data/launches.json"
+    },
+    "ss15": {
+      "video_id": "yJl5iujO76g",
+      "channel": "Associated Press",
+      "video_title": "LIVE: SpaceX Starship test flight 15 launch",
+      "official": false,
+      "video_id_record": "data/launches.json"
+    },
+    "ss16": {
+      "video_id": "p4PIplDxSOo",
+      "channel": "VideoFromSpace",
+      "video_title": "Blastoff! SpaceX Launches Starship Flight 16, Catches V3 Super Heavy Booster for first time",
+      "official": false,
+      "video_id_record": "page Source Proof record"
+    },
+    "u432": {
+      "video_id": "cANr44iNjd8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-432 - SLC-4E - Vandenberg SFB, CA - November 6, 2026",
+      "official": false,
+      "video_id_record": "data/launches.json"
+    },
+    "f9-20250831-starlink-10-14": {
+      "video_id": "jDPultLzFQc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-14 - SLC-40 - Cape Canaveral SFS - August 31, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250830-starlink-17-7": {
+      "video_id": "Yxl4Hq_NDE8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-7 - SLC-4E - Vandenberg SFB, CA - August 30, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250828-starlink-10-11": {
+      "video_id": "WsA_uLnCZCg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-11 - LC-39A - Kennedy Space Center - August 28, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250827-starlink-10-56": {
+      "video_id": "RB64HVA_hXA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-56 - SLC-40 - Cape Canaveral SFS - August 27, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250818-starlink-17-5": {
+      "video_id": "2MmiUUuGCy4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-5 - SLC-4E - Vandenberg SFB, CA - August 18, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250814-starlink-17-4": {
+      "video_id": "LLBNtIV6o-Q",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  17-4 - SLC-4E - Vandenberg SFB - August 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250814-starlink-10-20": {
+      "video_id": "bXJkTZV-HXM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-20 - SLC-40 - Cape Canaveral SFS - August 14, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250811-amazon-leo": {
+      "video_id": "gmLgVD_vLdI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - KF-02 (Project Kuiper) - SLC-40 - CCSFS - August 11, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250804-starlink-10-30": {
+      "video_id": "pppHX6D6iWU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 10-30 - SLC-40 - Cape Canaveral SFS - August 4, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250730-starlink-10-29": {
+      "video_id": "fP7YSYjxFr0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-29 - SLC-40 - Cape Canaveral SFS - July 29, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250726-starlink-10-26": {
+      "video_id": "nM240ysQXdE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-26 - SLC-40 - Cape Canaveral SFS - July 26, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250723-tracers": {
+      "video_id": "Ylk4uw7GQys",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - TRACERS & Others - SLC-4E - Vandenberg SFB - July 23, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250722-o3b-mpower-9-10": {
+      "video_id": "87YYusvzJz4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - O3b mPOWER 9 & 10 - SLC-40 - Cape Canaveral SFS - July 22, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250719-starlink-17-3": {
+      "video_id": "hKGdAhm5zL4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  17-3 - SLC-4E - Vandenberg SFB - July 18, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250716-starlink-15-2": {
+      "video_id": "g4C5Dqu9-no",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  15-2 - SLC-4E - Vandenberg SFB - Space Affairs Live",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250716-amazon-leo": {
+      "video_id": "MvUpLlJAOR0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Project Kuiper (KF-01) - SLC-40 - Cape Canaveral SFS - July 16, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250708-starlink-10-28": {
+      "video_id": "AeXwBR3TbBg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-28 - SLC-40 - Cape Canaveral SFS - July 8, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250628-starlink-15-7": {
+      "video_id": "OxxQZIyGk1c",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  15-7 - SLC-4E - Vandenberg SFB - June 28, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250623-starlink-10-23": {
+      "video_id": "fOFAMHKphHw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-23 - SLC-40 - Cape Canaveral SFS - June 23, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250617-starlink-15-9": {
+      "video_id": "Jzzz4o-UAcE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  15-9 - SLC-4E - Vandenberg SFB - June 16, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250613-starlink-15-6": {
+      "video_id": "e_ytYP3acHQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  15-6 - SLC-4E - Vandenberg SFB - June 12, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250613-starlink-12-26": {
+      "video_id": "HUC5KAaqyIE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-26 - SLC-40 - Cape Canaveral SFS - June 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250610-starlink-12-24": {
+      "video_id": "caMJFZ0e-Zw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-24 - SLC-40 - Cape Canaveral SFS - June 10, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250608-starlink-15-8": {
+      "video_id": "-TumSmP6ztQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  15-8 - SLC-4E - Vandenberg SFB - June 8, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250604-starlink-11-22": {
+      "video_id": "X46DzH5DG54",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink  11-22 - SLC-4E - Vandenberg SFB - June 5, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250603-starlink-12-19": {
+      "video_id": "HL34C2Ha4y0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 12-19 - SLC-40 - Cape Canaveral SFS - June 3, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250531-starlink-11-18": {
+      "video_id": "89OSFmqA9og",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-18 - SLC-4E - Vandenberg SFB - May 31, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250530-gps-iii-sv08": {
+      "video_id": "Zwu3nJsyUmQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - GPS III 7 SV08 - SLC-40 - Cape Canaveral SFS - May 30, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250528-starlink-10-32": {
+      "video_id": "utN8NIqt7tc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-32 - LC-39A - Kennedy Space Center - May 28, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250421-dragon-crs-2-spx-32": {
+      "video_id": "vej-BhQ1GDw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - CRS SpX-32-  LC-39A - Kennedy Space Center - April 21, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250227-nova-c-im-2-others": {
+      "video_id": "gLkWulEOl_Y",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - PRIME-1 (IM-2) - LC-39A - Kennedy Space Center - February 26, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250121-starlink-13-1": {
+      "video_id": "iqQAb3p3uec",
+      "channel": "Space Launch Italia",
+      "video_title": "LANCIO FALCON 9 MISSIONE STARLINK GROUP 13-1 DEL 21 GENNAIO 2025",
+      "official": false,
+      "video_id_record": "replacement source, run2215"
+    },
+    "rl-20250208-iot-4-you-and-me": {
+      "video_id": "7Al5hWmjoxQ",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'IoT 4 U and Me' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260626-ten-owl-of-ten": {
+      "video_id": "mD-rTeRXx8o",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - '10 Owl Of 10' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260806-the-grain-goddess-provides": {
+      "video_id": "TR4bkBCR6VI",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Grain Goddess Provides' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260820-the-lightning-god-defends": {
+      "video_id": "wLc1C15jbgY",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Lightning God Defends' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260902-owl-around-the-world": {
+      "video_id": "oLovbBQFxI8",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Owl Around The World' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260919-owl-by-the-dozen": {
+      "video_id": "AnN8Pj8WvSo",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Owl By The Dozen' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260926-owlright-owlright-owlright": {
+      "video_id": "hkLw0Kf_iSA",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Owlright, Owlright, Owlright' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20261102-the-sea-god-surveys": {
+      "video_id": "irbPTnpIl9g",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Sea God Surveys' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20251221-the-wisdom-god-guides": {
+      "video_id": "qqhWp-kgGkg",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Wisdom God Guides' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250218-fasten-your-space-belts": {
+      "video_id": "pv_Zw8UK3H0",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Fasten Your Space Belts' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250315-the-lightning-god-reigns": {
+      "video_id": "k-cuTDrVCmQ",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Lightning God Reigns' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250318-high-five": {
+      "video_id": "d-31hJeW1ec",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'High Five' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250326-finding-hot-wildfires-near-you": {
+      "video_id": "M-ozUCTeDFE",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Finding Hot Wildfires Near You' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250517-the-sea-god-sees": {
+      "video_id": "5ikgtJOeDW4",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Sea God Sees' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250602-full-stream-ahead": {
+      "video_id": "yD0qIdUOYnU",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Full Stream Ahead' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250611-the-mountain-god-guards": {
+      "video_id": "PplSn4YNbz0",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Mountain God Guards' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250805-the-harvest-goddess-thrives": {
+      "video_id": "_LAy4XiKNvQ",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Harvest Goddess Thrives' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250823-live-laugh-launch": {
+      "video_id": "OggyCnnCJec",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Live, Laugh, Launch'",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20251014-owl-new-world": {
+      "video_id": "gkvby1Prnjs",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Owl New World' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260328-daughter-of-the-stars": {
+      "video_id": "bR1en0oGPRs",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Daughter Of The Stars' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260320-eight-days-a-week": {
+      "video_id": "WKE08UfCMYU",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Eight Days A Week' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250626-get-the-hawk-outta-here": {
+      "video_id": "sincLVbpw4w",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Get The Hawk Outta Here' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20250628-symphony-in-the-stars": {
+      "video_id": "ewgd5BPw4tc",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Symphony In The Stars' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20251105-the-nation-god-navigates": {
+      "video_id": "BM8OCzwJtMg",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Nation God Navigates' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20251120-follow-my-speed": {
+      "video_id": "q-w-ZUYyEAo",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Follow My Speed' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20251214-raise-and-shine": {
+      "video_id": "cMP328yoUu4",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'RAISE and Shine' Launch for JAXA",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20251218-don-t-be-such-a-square": {
+      "video_id": "MCYZR_Btmys",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Don't Be Such A Square' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260122-the-cosmos-will-see-you-now": {
+      "video_id": "jNX7oNUpvE8",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'The Cosmos Will See You Now' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260130-bridging-the-swarm": {
+      "video_id": "Iie55rBgwZY",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Bridging The Swarm' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260305-insight-at-speed-is-a-friend-indeed": {
+      "video_id": "VQhLu0hOB14",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Insight At Speed Is A Friend Indeed' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260423-kakushin-rising": {
+      "video_id": "R933NMzP1T0",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Kakushin Rising' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20260522-viva-la-strix": {
+      "video_id": "oyrrCpLFU88",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'Viva La StriX' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20261023-we-re-not-hawking-around": {
+      "video_id": "LddRNoiKJ7U",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab - 'We're Not Hawking Around' Launch",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250801-crew-11": {
+      "video_id": "bA70fU17Eoo",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "NASA/SpaceX - Falcon 9  SpaceX Crew-11 - LC-39A - Kennedy Space Center - August 1, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250824-dragon-crs-2-spx-33": {
+      "video_id": "tSfzsHeX8aw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - CRS SpX-33 - SLC-40 - Cape Canaveral SFS - August 24, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251117-sentinel-6b": {
+      "video_id": "B47r7vbti-U",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Sentinel-6B - SLC-4E - Vandenberg SFB - November 16, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250108-starlink-12-11": {
+      "video_id": "JxE4HeUH_YA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-11 - LC-39A - Kennedy Space Center - January 8, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250110-nrol-153": {
+      "video_id": "UhDr6PsRfik",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-153 - SLC-4E - Vandenberg Space Force Base - January 9, 2024",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250312-spherex-punch": {
+      "video_id": "vgy4dvqYqms",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - SPHEREx & PUNCH - SLC-4E - Vandenberg SFB - March 11, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250822-starlink-17-6": {
+      "video_id": "8XEbdGURDDo",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 17-6 - SLC-4E - Vandenberg SFB, CA - August 22, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250912-nusantara-lima": {
+      "video_id": "CE_rdDkZCZg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Nusantara Lima - SLC-40 - Cape Canaveral SFS - September 11, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250914-cygnus-crs-2-ng-23": {
+      "video_id": "5uypdu6MhfM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - CRS Cygnus NG-23  - SLC-40 - Cape Canaveral SFS - September 14, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250110-starlink-12-12": {
+      "video_id": "IoAkoR-XgN8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-12 - SLC-40 - Cape Canaveral SFS - January 10, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250113-starlink-12-4": {
+      "video_id": "6YmFTnt8F_I",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-4 - SLC-40 - Cape Canaveral SFS - January 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250121-starlink-11-8": {
+      "video_id": "oW4dah3mABw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-8 - SLC-4E - Vandenberg SFB - January 21, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250124-starlink-11-6": {
+      "video_id": "oqrN6Cd9Oww",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-6 - SLC-4E - Vandenberg SFB - January 24, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250127-starlink-12-7": {
+      "video_id": "ONPo3yYdTx8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-7 - SLC-40 - Cape Canaveral SFS - Space Affairs Live",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250130-spainsat-ng-i": {
+      "video_id": "6LYugL0RCYY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - SPAINSAT New Generation 1 -  LC-39A - KSC - January 29, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250623-transporter-14": {
+      "video_id": "C6jjF7M9H0k",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Transporter 14 - SLC-4E - Vandenberg SFB - June 23, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250625-axiom-4": {
+      "video_id": "8xCx2HzmEjw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX/Axiom Space - Falcon 9 - Axiom 4 - LC-39A - Kennedy Space Center - June 25, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250826-naos": {
+      "video_id": "a6WLibFqhwM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NAOS (LUXEOSys) - SLC-4E - Vandenberg SFB, CA - August 27, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250924-imap-others": {
+      "video_id": "xz0GoLwp3z4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "STREAM #1,000!  - SpaceX - Falcon 9 - IMAP & Others - LC-39A - KSC - September 24, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251128-transporter-15": {
+      "video_id": "K0C__BpMU1o",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Transporter 15 - SLC-4E - Vandenberg SFB, CA - November 28, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "rl-20261114-the-mountain-god-rises": {
+      "video_id": "bqjoC0TDig0",
+      "channel": "VideoFromSpace",
+      "video_title": "Blastoff! Rocket Lab Celebrates 100th Launch with Japanese Satellite Mission",
+      "official": false,
+      "video_id_record": "replacement_search/run2215/electron_meta.txt"
+    },
+    "f9-20250201-starlink-11-4": {
+      "video_id": "QrJc4xGu5_E",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-4 - SLC-4E - Vandenberg SFB - February 1, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250211-starlink-11-10": {
+      "video_id": "aFq0rNVvIS8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-10 - SLC-4E - Vandenberg SFB - February 10, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250211-starlink-12-18": {
+      "video_id": "2l_Cu1yWTsQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-18 - SLC-40 - Cape Canaveral SFS - February 11, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250215-starlink-12-8": {
+      "video_id": "a1JFfCWnIgk",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-8 - SLC-40 - Cape Canaveral SFS - February 15, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250218-starlink-10-12": {
+      "video_id": "4LE4HC23Oi0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-12 - SLC-40 - Cape Canaveral SFS - February 18, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250221-starlink-12-14": {
+      "video_id": "oyY_Qmemo0Y",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-14 - SLC-40 - Cape Canaveral SFS - Space Affairs Live",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250314-crew-10": {
+      "video_id": "yf8uN4VGCCs",
+      "channel": "NASA",
+      "video_title": "NASA's SpaceX Crew-10 Launch (Official NASA Broadcast)",
+      "official": true,
+      "video_id_record": "falcon_fix_work/crew10/dl_nasa.sh"
+    },
+    "f9-20250607-sirius-sxm-10": {
+      "video_id": "2vylueJ951Y",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - SXM-10 - SLC-40 - Cape Canaveral SFS - June 7, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20251024-spainsat-ng-ii": {
+      "video_id": "_yc38EAnxco",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - SPAINSAT NG II - SLC-40 - Cape Canaveral SFS - October 23, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250223-starlink-15-1": {
+      "video_id": "qAuCnc1WrPI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-1 - SLC-4E - Vandenberg SFB - February 22, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250227-starlink-12-13": {
+      "video_id": "k61k5btIK-Q",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-13 - SLC-40 - Cape Canaveral SFS - February 26, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250303-starlink-12-20": {
+      "video_id": "O9j1MdlaRl0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-20 - SLC-40 - Cape Canaveral SFS - March 2, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250313-starlink-12-21": {
+      "video_id": "mktHQ1o2eww",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-21 - SLC-40 - Cape Canaveral SFS - March 12, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250315-transporter-13": {
+      "video_id": "UqyhBLJy1Cs",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Transporter 13 - SLC-4E - Vandenberg SFB - March 14, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250318-starlink-12-25": {
+      "video_id": "9mYrvNRKphM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-25 - SLC-40 - Cape Canaveral SFS - March 18, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250321-nrol-57": {
+      "video_id": "8vp8kZon5Nk",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-57 - SLC-4E - Vandenberg SFB - March 20, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250324-nrol-69": {
+      "video_id": "RcryPsLjTk8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-69 - SLC-40 - Cape Canaveral Space Force Station - March 24, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250326-starlink-11-7": {
+      "video_id": "s9DLucz-1k8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-7 - SLC-4E - Vandenberg SFB - March 26, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250401-fram2": {
+      "video_id": "L70gWmwbQos",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Fram2 - LC-39A - Kennedy Space Center - March 31, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250404-starlink-11-13": {
+      "video_id": "PsWR797oOsc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 -  Starlink 11-13 - SLC-4E - Vandenberg SFB - April 3, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250406-starlink-6-72": {
+      "video_id": "_U3PyK_CnnE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-72 - SLC-40 - Cape Canaveral SFS - April 5, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250412-nrol-192": {
+      "video_id": "ytpwrSjVUDA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-192 - SLC-4E - Vandenberg SFB - April 12, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250413-starlink-12-17": {
+      "video_id": "eYUntT7mX7I",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-17 - LC-39A - Kennedy Space Center - April 12, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250414-starlink-6-73": {
+      "video_id": "4jTCURM2ybc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-73 - SLC-40 - Cape Canaveral SFS - April 14, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250420-nrol-145": {
+      "video_id": "p3Ov9W_GYZA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-145 - SLC-4E - Vandenberg SFB - April 20, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250425-starlink-6-74": {
+      "video_id": "oq2DvxHvQiE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-74 - SLC-40 - Cape Canaveral SFS - April 24, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250104-thuraya-4-ngs": {
+      "video_id": "JWvFLGnw2zE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Thuraya 4-NGS -  SLC-40 - Cape Canaveral SFS - January 3, 2024",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250106-starlink-6-71": {
+      "video_id": "B-caeRktmlI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-71 - SLC-40 - Cape Canaveral SFS - January 6, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250114-transporter-12": {
+      "video_id": "BtK3SBbkXkU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Transporter 12 - SLC-4E - Vandenberg SFB, January 14, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250204-starlink-12-3": {
+      "video_id": "D2h7LiGamyM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-3 - SLC-40 - Cape Canaveral SFS - February 4, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250428-starlink-11-9": {
+      "video_id": "bgs5mq7juGY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-9 - SLC-4E - Vandenberg SFB - April 28, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250429-starlink-12-10": {
+      "video_id": "bI_9EzgA18A",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-10 - LC-39A - Kennedy Space Center - April 28, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250502-starlink-6-75": {
+      "video_id": "Wfo5zPZQkUY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 6-75 - SLC-40 - Cape Canaveral SFS - May 1, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250504-starlink-6-84": {
+      "video_id": "58SRnAXmN0g",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-84 - LC-39A - Kennedy Space Center - May 4, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250507-starlink-6-93": {
+      "video_id": "sgRMV_wu_TE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-93 - SLC-40 - Cape Canaveral SFS - May 6, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250510-starlink-15-3": {
+      "video_id": "7l4kQRXuufY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-3 - SLC-4E - Vandenberg SFB - May 9, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250513-starlink-15-4": {
+      "video_id": "yZAHE88UfCU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 15-4 - SLC-4E - Vandenberg SFB - May 12, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250513-starlink-6-83": {
+      "video_id": "bWdacZ2nDVM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-83 - LC-39A - Kennedy Space Center - May 13, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250514-starlink-6-67": {
+      "video_id": "d9NDnJee0MI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 6-67 - SLC-40 - Cape Canaveral SFS - May 14, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250516-starlink-15-5": {
+      "video_id": "L4oXnbqYqtc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "GO! - SpaceX - Falcon 9 - Starlink 15-5 - SLC-4E - Vandenberg SFB - May 16, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250521-starlink-12-15": {
+      "video_id": "xmT7Egm5tNM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "Falcon 9 - Starlink 12-15 - SLC-40 - Cape Canaveral SFS - May 20, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250523-starlink-11-16": {
+      "video_id": "4-bCWJOh-4Q",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-16 - SLC-4E - Vandenberg SFB - May 23, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250524-starlink-12-22": {
+      "video_id": "419oXoaPTJU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-22 - SLC-40 - Cape Canaveral SFS - May 24, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250115-blue-ghost-1-and-hakuto-r-m2": {
+      "video_id": "gOizIG3gSho",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Blue Ghost 1 & Hakuto-R M2 - LC-39A - KSC - January 15, 2025",
+      "official": false,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250208-starlink-12-9": {
+      "video_id": "etg6nq7iZp4",
+      "channel": "The Space Devs",
+      "video_title": "SpaceX Starlink Group 12-9",
+      "official": false,
+      "video_id_record": "recovery_89/wait_and_queue_after_1041090.py"
+    },
+    "f9-20250315-starlink-12-16": {
+      "video_id": "HfzYlujOTxk",
+      "channel": "The Space Devs",
+      "video_title": "SpaceX Starlink Group 12-16",
+      "official": false,
+      "video_id_record": "recovery_89/wait_and_queue_after_1184298.py"
+    },
+    "f9-20250510-starlink-6-91": {
+      "video_id": "CybTopBDvJk",
+      "channel": "The Space Devs",
+      "video_title": "SpaceX Starlink Group 6-91",
+      "official": false,
+      "video_id_record": "recovery_89/wait_and_queue_after_1184298.py"
+    },
+    "f9-20251029-starlink-10-37": {
+      "video_id": "qP2o47xcYPk",
+      "channel": "The Space Devs",
+      "video_title": "SpaceX Starlink Group 10-37",
+      "official": false,
+      "video_id_record": "recovery_89/wait_and_queue_after_1041090.py"
+    },
+    "bo_newglenn_ng1": {
+      "video_id": "KXysNxbGdCg",
+      "channel": "Blue Origin",
+      "video_title": "Replay: New Glenn Mission NG-1 Webcast",
+      "official": true,
+      "video_id_record": "ingestion manifest"
+    },
+    "f9-20250331-starlink-6-80": {
+      "video_id": "6Nn3URsMmrY",
+      "channel": "Space Replay",
+      "video_title": "SpaceX - Starlink 6-80 - Falcon 9 Launch (LIVE ISSUE)",
+      "official": false,
+      "video_id_record": "recovery_89/wait_and_queue_after_1184298.py"
+    },
+    "f9-20250407-starlink-11-11": {
+      "video_id": "s7G33nqIVSM",
+      "channel": "The Space Devs",
+      "video_title": "SpaceX Starlink Group 11-11",
+      "official": false,
+      "video_id_record": "recovery_89/bh141_tsd_status.json"
+    },
+    "f9-20261219-amazon-leo": {
+      "video_id": "2LPQLRpKyvnjvj",
+      "channel": "SpaceX",
+      "video_title": "LF-04 Mission",
+      "official": true,
+      "video_id_record": "new_launches pipeline (official SpaceX webcast broadcast on X, listed by Launch Library 2; broadcast id stored as video_id)",
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/2LPQLRpKyvnjvj"
+    },
+    "f9-20261226-starlink-15-21": {
+      "video_id": "2LPEklXbaRzaPX",
+      "channel": "SpaceX",
+      "video_title": "Starlink Mission",
+      "official": true,
+      "video_id_record": "new_launches pipeline (official SpaceX webcast broadcast on X, listed by Launch Library 2; broadcast id stored as video_id)",
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/2LPEklXbaRzaPX"
+    },
+    "rl-20261223-lox-d-and-loaded": {
+      "video_id": "XXhtGLsOodw",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab Launch - LOX'd and Loaded",
+      "official": true,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240114-starlink-7-10": {
+      "video_id": "UMvgnrw1P2o",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 7-10 - SLC-4E - Vandenberg SFB - January 14, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240316-starlink-6-44": {
+      "video_id": "IUhPlI9brUg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-44 - LC-39A - KSC - March 16, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240402-starlink-7-18": {
+      "video_id": "PNjFElHB0UE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 7-18 - SLC-4E - Vandenberg SFB - April 2, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240417-starlink-6-51": {
+      "video_id": "WvZf2rYHF5s",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "COMPLETE RE-STREAM - SpaceX - Falcon 9 - Starlink Group 6-51 - LC-39A - KSC - April 17, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240506-starlink-6-57": {
+      "video_id": "ZMiiodhovD8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-57 - SLC-40 - Cape Canaveral SFS - May 6, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240523-starlink-6-62": {
+      "video_id": "QkRsdmok1oI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-62 - SLC-40 - Cape Canaveral SFS - May 22, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240608-starlink-8-8": {
+      "video_id": "JTAwMpsriOU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 8-8 - SLC-4E - Vandenberg SFB, CA - June 8, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240804-starlink-11-1": {
+      "video_id": "JpLb0LNal-o",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-1 - SLC-4E - Vandenberg Space Force Base - August 4, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240820-starlink-10-5": {
+      "video_id": "ZqmaT4POtV4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 10-5 - SLC-40 - Cape Canaveral SFS - August 20, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240912-bluebird-block-1": {
+      "video_id": "CBL5U_wwYqw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - BlueBird Block 1 #1-5 - LC-40 - Cape Canaveral SFS - September 12, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20241015-starlink-10-10": {
+      "video_id": "YqzUHHt1iXQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 10-10 - SLC-40 - Cape Canaveral SFS - October 15, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20241030-starlink-9-9": {
+      "video_id": "NCuxk_Mmj-4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 9-9 - SLC-4E - Vandenberg Space Force Base - October 30, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20241114-starlink-9-11": {
+      "video_id": "GJb1QtpOhKw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 9-11 - SLC-4E - Vandenberg Space Force Base - November 13, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20241125-starlink-12-1": {
+      "video_id": "t1wTuXyhxzE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-1 - SLC-40 - Cape Canaveral SFS - November 25, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20241208-starlink-12-5": {
+      "video_id": "A6U-S04dnL0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 12-5 - SLC-40 - Cape Canaveral SFS - December 8, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20241229-starlink-11-3": {
+      "video_id": "5OM57Dnjmqo",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 11-3 - SLC-4E - Vandenberg Space Force Base - December 28, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20250422-bandwagon-3": {
+      "video_id": "o4DZrRbAUPA",
+      "channel": "The Space Devs",
+      "video_title": "SpaceX Falcon 9 Bandwagon-3 Launch",
+      "official": false,
+      "video_id_record": "recovery_89 verified mirror of official SpaceX webcast (cut at T+545 s before SECO-1)"
+    },
+    "f9-20251102-bandwagon-4": {
+      "video_id": "MSA__Vsotgo",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX Falcon 9 Bandwagon-4 Launch",
+      "official": false,
+      "video_id_record": "recovery_89 verified mirror of official SpaceX webcast (Stage 2 gauges vanish after MECO at T+142 s)"
+    },
+    "f9-20250527-starlink-17-1": {
+      "video_id": "1BdxYqMBNoExX",
+      "channel": "SpaceX",
+      "video_title": "Starlink 17-1 Mission (Official SpaceX X Broadcast)",
+      "official": true,
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/1BdxYqMBNoExX",
+      "video_id_record": "official SpaceX webcast broadcast on X (broadcast id stored as video_id; clock skips at T+166 s and T+240 s, ends T+296 s)"
+    },
+    "bo_newglenn_ng3": {
+      "video_id": "enQ_IXtfm9I",
+      "channel": "Blue Origin",
+      "video_title": "New Glenn NG-3 BlueBird 7 Mission Webcast",
+      "official": true,
+      "video_id_record": "official Blue Origin YouTube webcast (overlay dropped T+462..694 s)"
+    },
+    "rl-20260619-victus-haze-puma": {
+      "video_id": "jfFnNC0NG2Y",
+      "channel": "Rocket Lab",
+      "video_title": "Rocket Lab Electron VICTUS HAZE Launch",
+      "official": true,
+      "video_id_record": "official Rocket Lab YouTube webcast (overlay cut at T+389 s before SECO)"
+    },
+    "f9-20240103-starlink-7-9": {
+      "video_id": "Uqby0Qq10Gg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 7-9 - SLC-4E - Vandenberg SFB - January 3, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240210-starlink-7-13": {
+      "video_id": "jL8T9cNad00",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 7-13 - SLC-4E - Vandenberg SFB - February 10, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240325-starlink-6-46": {
+      "video_id": "jtPAa5ZwdnI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-46 - SLC-40 - Cape Canaveral SFS - March 26, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240407-starlink-8-1": {
+      "video_id": "-TEiQGiff_w",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 8-1 - SLC-4E - Vandenberg SFB - April 7, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240418-starlink-6-52": {
+      "video_id": "nUWehrNNBHM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-52 - SLC-40 - Cape Canaveral SFS - April 19, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "ss8": {
+      "video_id": "1lPKqMQbAWLKb",
+      "channel": "SpaceX",
+      "video_title": "Starship Flight 8 (Official SpaceX X Broadcast)",
+      "official": true,
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/1lPKqMQbAWLKb",
+      "video_id_record": "official SpaceX webcast broadcast on X (broadcast id stored as video_id); early Starship overlay layout, partial replay"
+    },
+    "ss7": {
+      "video_id": "1OwGWNYrzZVKQ",
+      "channel": "SpaceX",
+      "video_title": "Starship Flight 7 (Official SpaceX X Broadcast)",
+      "official": true,
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/1OwGWNYrzZVKQ",
+      "video_id_record": "official SpaceX webcast broadcast on X (broadcast id stored as video_id); early Starship overlay layout, partial replay"
+    },
+    "ss6": {
+      "video_id": "1RDGlydZAeOJL",
+      "channel": "SpaceX",
+      "video_title": "Starship Flight 6 (Official SpaceX X Broadcast)",
+      "official": true,
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/1RDGlydZAeOJL",
+      "video_id_record": "official SpaceX webcast broadcast on X (broadcast id stored as video_id); early Starship overlay layout, partial replay"
+    },
+    "ss5": {
+      "video_id": "1RDGlyognOgJL",
+      "channel": "SpaceX",
+      "video_title": "Starship Flight 5 (Official SpaceX X Broadcast)",
+      "official": true,
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/1RDGlyognOgJL",
+      "video_id_record": "official SpaceX webcast broadcast on X (broadcast id stored as video_id); early Starship overlay layout, partial replay"
+    },
+    "ss4": {
+      "video_id": "1OwxWYzDXjWGQ",
+      "channel": "SpaceX",
+      "video_title": "Starship Flight 4 (Official SpaceX X Broadcast)",
+      "official": true,
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/1OwxWYzDXjWGQ",
+      "video_id_record": "official SpaceX webcast broadcast on X (broadcast id stored as video_id); early Starship overlay layout, partial replay"
+    },
+    "ss3": {
+      "video_id": "1LyxBnOvzvOxN",
+      "channel": "SpaceX",
+      "video_title": "Starship Flight 3 (Official SpaceX X Broadcast)",
+      "official": true,
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/1LyxBnOvzvOxN",
+      "video_id_record": "official SpaceX webcast broadcast on X (broadcast id stored as video_id); early Starship overlay layout, partial replay"
+    },
+    "ss2": {
+      "video_id": "1dRKZEWQvrXxB",
+      "channel": "SpaceX",
+      "video_title": "Starship Flight 2 (Official SpaceX X Broadcast)",
+      "official": true,
+      "platform": "x",
+      "url": "https://x.com/i/broadcasts/1dRKZEWQvrXxB",
+      "video_id_record": "official SpaceX webcast broadcast on X (broadcast id stored as video_id); early Starship overlay layout, partial replay"
+    },
+    "ss1": {
+      "video_id": "-1wcilQ58hI",
+      "channel": "SpaceX",
+      "video_title": "Starship Flight Test",
+      "official": true,
+      "video_id_record": "official SpaceX YouTube webcast; only the 720p ascent clip /workspace/bh136r/seg/ss1_ascent/clip.mp4 was available, clip t 300 to 519 s"
+    },
+    "h3f7": {
+      "video_id": "lv349025662",
+      "channel": "JAXA (JAXA宇宙航空最前線, niconico)",
+      "video_title": "【JAXA】新型宇宙ステーション補給機1号機（HTV-X1）／H3ロケット7号機打上げライブ中継",
+      "official": true,
+      "platform": "niconico",
+      "url": "https://live.nicovideo.jp/watch/lv349025662",
+      "id_label": "niconico live ID",
+      "same_webcast_youtube": "EBEq84QrSEA (channel: JAXA)"
+    },
+    "h3f2": {
+      "video_id": "lv344171671",
+      "channel": "JAXA (JAXA宇宙航空最前線, niconico)",
+      "video_title": "【JAXA】H3ロケット試験機2号機打上げライブ中継",
+      "official": true,
+      "platform": "niconico",
+      "url": "https://live.nicovideo.jp/watch/lv344171671",
+      "id_label": "niconico live ID"
+    },
+    "h3f6": {
+      "video_id": "lv350568628",
+      "channel": "JAXA (JAXA宇宙航空最前線, niconico)",
+      "video_title": "【JAXA】H3ロケット6号機（30形態試験機）打上げライブ中継",
+      "official": true,
+      "platform": "niconico",
+      "url": "https://live.nicovideo.jp/watch/lv350568628",
+      "id_label": "niconico live ID"
+    },
+    "h3f5": {
+      "video_id": "lv346859801",
+      "channel": "JAXA (JAXA宇宙航空最前線, niconico)",
+      "video_title": "【JAXA】みちびき6号機（準天頂衛星）／H3ロケット5号機 打上げライブ中継",
+      "official": true,
+      "platform": "niconico",
+      "url": "https://live.nicovideo.jp/watch/lv346859801",
+      "id_label": "niconico live ID"
+    },
+    "h3f8": {
+      "video_id": "lv349441541",
+      "channel": "JAXA (JAXA宇宙航空最前線, niconico)",
+      "video_title": "【JAXA】準天頂衛星システム「みちびき5号機」／H3ロケット8号機打上げライブ中継",
+      "official": true,
+      "platform": "niconico",
+      "url": "https://live.nicovideo.jp/watch/lv349441541",
+      "id_label": "niconico live ID"
+    },
+    "h3f9": {
+      "video_id": "lv351121584",
+      "channel": "JAXA (JAXA宇宙航空最前線, niconico)",
+      "video_title": "【JAXA】準天頂衛星システム「みちびき7号機」／H3ロケット9号機打上げライブ中継",
+      "official": true,
+      "platform": "niconico",
+      "url": "https://live.nicovideo.jp/watch/lv351121584",
+      "id_label": "niconico live ID"
+    },
+    "h3f10": {
+      "video_id": "lv351248880",
+      "channel": "JAXA (JAXA宇宙航空最前線, niconico)",
+      "video_title": "【JAXA】火星衛星探査機（MMX）／H3ロケット10号機打上げライブ中継",
+      "official": true,
+      "platform": "niconico",
+      "url": "https://live.nicovideo.jp/watch/lv351248880",
+      "id_label": "niconico live ID"
+    },
+    "f9-20240215-starlink-7-14": {
+      "video_id": "SrFjOOLLK1I",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 7-14 - SLC-4E - Vandenberg SFB - February 15, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240311-starlink-7-17": {
+      "video_id": "AmK5bltEm6I",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 7-17 - SLC-4E - Vandenberg SFB - March 11, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240324-starlink-6-42": {
+      "video_id": "UrYI4i_9Uxw",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-42 - LC-39A - KSC - March 24, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240411-ussf-62": {
+      "video_id": "LMVBRa0diyg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - USSF-62/WSF-M1 - SLC-4E - Vandenberg Space Force Base, CA. - April 11, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240423-starlink-6-53": {
+      "video_id": "-gGzs9MSqq0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-53 - LC-39A - Kennedy Space Center - April 24, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240428-starlink-6-54": {
+      "video_id": "DOaEurnrB3I",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-54 - SLC-40 - Cape Canaveral SFS - April 29, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240503-starlink-6-55": {
+      "video_id": "6l6AncFU0pU",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-55 - SLC-40 - Cape Canaveral SFS - May 3, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240510-starlink-8-2": {
+      "video_id": "sOR7QFns_n0",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 8-2 - SLC-4E - Vandenberg Space Force Base - May 10, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240513-starlink-6-58": {
+      "video_id": "1dytbHKQlUI",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-58 - SLC-40 - Cape Canaveral SFS - May 12, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240514-starlink-8-7": {
+      "video_id": "jxIvZI0z_kA",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 8-7 - SLC-4E - Vandenberg SFB - May 14, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240518-starlink-6-59": {
+      "video_id": "jbAwHi67ZyM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-59 - SLC-40 - Cape Canaveral SFS - May 18, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240524-starlink-6-63": {
+      "video_id": "UjrgWPgCpNY",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-63 - LC-39A - Kennedy Space Center - May 23, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240528-starlink-6-60": {
+      "video_id": "MDHSTu9AE4U",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-60 - SLC-40 - Cape Canaveral SFS - May 28, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240601-starlink-6-64": {
+      "video_id": "EPUD7A0a4Dc",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 6-64 - SLC-40 - Cape Canaveral SFS - May 31, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240605-starlink-8-5": {
+      "video_id": "GYgdd1HpKqQ",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 8-5 - SLC-40 - Cape Canaveral SFS - June 4, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240608-starlink-10-1": {
+      "video_id": "sAlQvnnCGl4",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 10-1 - SLC-40 - Cape Canaveral SFS - June 7, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240619-starlink-9-1": {
+      "video_id": "cUtwTIckmtE",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink 9-1 - SLC-4E - Vandenberg Space Force Base, CA - June 18, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240620-astra-1p-ses-24": {
+      "video_id": "Q0GbUpBRyZg",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Astra 1P/SES-24 - SLC-40 - Cape Canaveral SFS - June 20, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20240623-starlink-10-2": {
+      "video_id": "mUcEVCyyTmM",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - Starlink Group 10-2 - SLC-40 - Cape Canaveral SFS - June 23, 2024",
+      "official": false,
+      "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+    },
+    "f9-20261122-nrol-136": {
+      "video_id": "CjN4lPx7mD8",
+      "channel": "SPACE AFFAIRS",
+      "video_title": "SpaceX - Falcon 9 - NROL-136 - SLC-4E - Vandenberg Space Force Base, CA - November 22, 2026",
+      "official": false,
+      "video_id_record": "data/launches.json"
+    }
+  }
+}

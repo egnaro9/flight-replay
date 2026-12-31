@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use Flight Replay or its exported telemetry datasets in academic or engineering work, please cite this software using the metadata below."
 type: software
 title: "Flight Replay: Fail-Closed Telemetry Recovery and Verification from Public Launch Webcast Overlays"
-version: 1.1.0
-date-released: 2026-12-18
+version: 2.0.0
+date-released: 2026-12-30
 license: MIT
 repository-code: "https://github.com/egnaro9/flight-replay"
 url: "https://flightreplay.org"
@@ -23,6 +23,9 @@ abstract: >-
   extraction ideas from shahar603 and cross-checks orbital launch
   records against Jonathan McDowell's General Catalog of Artificial Space
   Objects (GCAT, CC-BY-4.0).
+  The live web app has 427 replays: 368 read from public webcasts, 34
+  reconstructed from NASA flight reports, and 25 Space Shuttle trajectories
+  based on NASA's planned pre-launch data.
 keywords:
   - aerospace
   - launch-telemetry

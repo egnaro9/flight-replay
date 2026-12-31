@@ -1,0 +1,12 @@
+{
+ "method": "Source videos were deleted after extraction (tmp_deleted true for all snapshot entries), and bh79 did not require frame checks: none of the 57 live Wave 2 flights has a verify manifest. Spot check used the saved per second OCR readings (readings.csv) from each run, which are the values read off the webcast frames, and compared them with the staged site JSON.",
+ "youtube": "A metadata request for the Starlink 10-14 source video got HTTP 429 and a bot check, so frames were not re-grabbed.",
+ "flights": [
+  "f9-20250831-starlink-10-14 (Starlink, Cape)",
+  "f9-20250421-dragon-crs-2-spx-32 (Dragon cargo, booster boostback)",
+  "f9-20250227-nova-c-im-2-others (lunar rideshare, Max Q withheld)",
+  "f9-20250723-tracers (Vandenberg)"
+ ],
+ "result": "At the sampled mission times (T+0, 10, 30, 60, 71, 100, 137, 149, 153, 200, 250, 300, 400, 500) every staged speed and altitude marked read equals the raw reading for that stage: left gauges L1 speed and L2 altitude for stage 1 and the stack, right gauges R1 and R2 for stage 2 after separation. Filled or frozen samples are labeled as such in the status arrays. Event speeds match the readings, for example MECO 7839 km/h at T+149 for Starlink 10-14 and 8307 km/h at T+153 for Nova-C.",
+ "families": "All 31 added flights are Falcon 9, so different vehicle families were not available. Four different mission types were checked."
+}

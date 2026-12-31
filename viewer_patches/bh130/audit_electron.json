@@ -1,0 +1,542 @@
+{
+ "rl-20250208-iot-4-you-and-me": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20250218-fasten-your-space-belts": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.43,
+   "alt_read_pct": 94.43
+  },
+  "meco_t": 154,
+  "m": {
+   "stage1": {
+    "n": 155,
+    "win": 155,
+    "vf": 1.0,
+    "mxa": 68.0,
+    "mxs": 7416.0,
+    "jumps": 0,
+    "worst": 109
+   },
+   "stage2": {
+    "n": 402,
+    "win": 402,
+    "vf": 1.0,
+    "mxa": 208.3,
+    "mxs": 27443.0,
+    "jumps": 0,
+    "worst": 144
+   }
+  },
+  "worst_speed_increase_per_s": 144,
+  "end_t": 556,
+  "seco_t": 543,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250315-the-lightning-god-reigns": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.31,
+   "alt_read_pct": 94.31
+  },
+  "meco_t": 149,
+  "m": {
+   "stage1": {
+    "n": 150,
+    "win": 150,
+    "vf": 1.0,
+    "mxa": 70.1,
+    "mxs": 7389.0,
+    "jumps": 0,
+    "worst": 109
+   },
+   "stage2": {
+    "n": 395,
+    "win": 395,
+    "vf": 1.0,
+    "mxa": 250.1,
+    "mxs": 26988.0,
+    "jumps": 0,
+    "worst": 138
+   }
+  },
+  "worst_speed_increase_per_s": 138,
+  "end_t": 544,
+  "seco_t": 538,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250318-high-five": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.34,
+   "alt_read_pct": 94.34
+  },
+  "meco_t": 142,
+  "m": {
+   "stage1": {
+    "n": 143,
+    "win": 143,
+    "vf": 1.0,
+    "mxa": 64.1,
+    "mxs": 7832.0,
+    "jumps": 0,
+    "worst": 118
+   },
+   "stage2": {
+    "n": 405,
+    "win": 405,
+    "vf": 1.0,
+    "mxa": 207.0,
+    "mxs": 28742.0,
+    "jumps": 0,
+    "worst": 157
+   }
+  },
+  "worst_speed_increase_per_s": 157,
+  "end_t": 547,
+  "seco_t": 536,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250326-finding-hot-wildfires-near-you": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.39,
+   "alt_read_pct": 94.39
+  },
+  "meco_t": 142,
+  "m": {
+   "stage1": {
+    "n": 143,
+    "win": 143,
+    "vf": 1.0,
+    "mxa": 64.0,
+    "mxs": 7714.0,
+    "jumps": 0,
+    "worst": 112
+   },
+   "stage2": {
+    "n": 410,
+    "win": 410,
+    "vf": 1.0,
+    "mxa": 206.1,
+    "mxs": 28618.0,
+    "jumps": 0,
+    "worst": 191
+   }
+  },
+  "worst_speed_increase_per_s": 191,
+  "end_t": 552,
+  "seco_t": 537,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250517-the-sea-god-sees": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.38,
+   "alt_read_pct": 94.38
+  },
+  "meco_t": 143,
+  "m": {
+   "stage1": {
+    "n": 144,
+    "win": 144,
+    "vf": 1.0,
+    "mxa": 66.0,
+    "mxs": 7535.0,
+    "jumps": 0,
+    "worst": 110
+   },
+   "stage2": {
+    "n": 408,
+    "win": 408,
+    "vf": 1.0,
+    "mxa": 268.2,
+    "mxs": 26903.0,
+    "jumps": 0,
+    "worst": 141
+   }
+  },
+  "worst_speed_increase_per_s": 141,
+  "end_t": 551,
+  "seco_t": 536,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250602-full-stream-ahead": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.47,
+   "alt_read_pct": 94.47
+  },
+  "meco_t": 153,
+  "m": {
+   "stage1": {
+    "n": 154,
+    "win": 154,
+    "vf": 1.0,
+    "mxa": 67.0,
+    "mxs": 7364.0,
+    "jumps": 0,
+    "worst": 109
+   },
+   "stage2": {
+    "n": 407,
+    "win": 407,
+    "vf": 1.0,
+    "mxa": 206.8,
+    "mxs": 27468.0,
+    "jumps": 0,
+    "worst": 143
+   }
+  },
+  "worst_speed_increase_per_s": 143,
+  "end_t": 560,
+  "seco_t": 544,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250611-the-mountain-god-guards": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.35,
+   "alt_read_pct": 94.54
+  },
+  "meco_t": 143,
+  "m": {
+   "stage1": {
+    "n": 144,
+    "win": 144,
+    "vf": 1.0,
+    "mxa": 66.0,
+    "mxs": 7662.0,
+    "jumps": 0,
+    "worst": 113
+   },
+   "stage2": {
+    "n": 405,
+    "win": 405,
+    "vf": 1.0,
+    "mxa": 263.7,
+    "mxs": 26923.0,
+    "jumps": 0,
+    "worst": 136
+   }
+  },
+  "worst_speed_increase_per_s": 136,
+  "end_t": 548,
+  "seco_t": 535,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250805-the-harvest-goddess-thrives": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.42,
+   "alt_read_pct": 94.42
+  },
+  "meco_t": 145,
+  "m": {
+   "stage1": {
+    "n": 146,
+    "win": 146,
+    "vf": 1.0,
+    "mxa": 63.4,
+    "mxs": 7512.0,
+    "jumps": 0,
+    "worst": 117
+   },
+   "stage2": {
+    "n": 410,
+    "win": 410,
+    "vf": 1.0,
+    "mxa": 229.0,
+    "mxs": 27052.0,
+    "jumps": 0,
+    "worst": 140
+   }
+  },
+  "worst_speed_increase_per_s": 140,
+  "end_t": 555,
+  "seco_t": 535,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20250823-live-laugh-launch": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.58,
+   "alt_read_pct": 94.39
+  },
+  "meco_t": 142,
+  "m": {
+   "stage1": {
+    "n": 143,
+    "win": 143,
+    "vf": 1.0,
+    "mxa": 63.1,
+    "mxs": 7670.0,
+    "jumps": 0,
+    "worst": 113
+   },
+   "stage2": {
+    "n": 410,
+    "win": 410,
+    "vf": 1.0,
+    "mxa": 198.3,
+    "mxs": 28790.0,
+    "jumps": 0,
+    "worst": 174
+   }
+  },
+  "worst_speed_increase_per_s": 174,
+  "end_t": 552,
+  "seco_t": 538,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20251014-owl-new-world": {
+  "fail": [],
+  "hold": [],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.51,
+   "alt_read_pct": 94.51
+  },
+  "meco_t": 153,
+  "m": {
+   "stage1": {
+    "n": 154,
+    "win": 154,
+    "vf": 1.0,
+    "mxa": 72.6,
+    "mxs": 7324.0,
+    "jumps": 0,
+    "worst": 109
+   },
+   "stage2": {
+    "n": 411,
+    "win": 411,
+    "vf": 1.0,
+    "mxa": 213.0,
+    "mxs": 27093.0,
+    "jumps": 0,
+    "worst": 139
+   }
+  },
+  "worst_speed_increase_per_s": 139,
+  "end_t": 564,
+  "seco_t": 545,
+  "verdict": "pass",
+  "status": "clean"
+ },
+ "rl-20251105-the-nation-god-navigates": {
+  "fail": [],
+  "hold": [
+   "implausible speed jump [[31, 32, 49.0, 515.0, 466]]"
+  ],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.4,
+   "alt_read_pct": 94.4
+  },
+  "meco_t": 147,
+  "m": {
+   "stage1": {
+    "n": 148,
+    "win": 148,
+    "vf": 1.0,
+    "mxa": 69.8,
+    "mxs": 7501.0,
+    "jumps": 0,
+    "worst": 466
+   },
+   "stage2": {
+    "n": 406,
+    "win": 406,
+    "vf": 1.0,
+    "mxa": 266.7,
+    "mxs": 26910.0,
+    "jumps": 0,
+    "worst": 137
+   }
+  },
+  "worst_speed_increase_per_s": 466,
+  "end_t": 553,
+  "seco_t": 538,
+  "verdict": "hold",
+  "status": "clean"
+ },
+ "rl-20251120-follow-my-speed": {
+  "fail": [],
+  "hold": [
+   "implausible speed jump [[31, 32, 48.0, 502.0, 454]]"
+  ],
+  "note": [],
+  "physics_validation": {
+   "passed": true,
+   "spd_read_pct": 94.46,
+   "alt_read_pct": 94.46
+  },
+  "meco_t": 154,
+  "m": {
+   "stage1": {
+    "n": 155,
+    "win": 155,
+    "vf": 1.0,
+    "mxa": 68.7,
+    "mxs": 7469.0,
+    "jumps": 0,
+    "worst": 454
+   },
+   "stage2": {
+    "n": 405,
+    "win": 405,
+    "vf": 1.0,
+    "mxa": 191.7,
+    "mxs": 27087.0,
+    "jumps": 0,
+    "worst": 144
+   }
+  },
+  "worst_speed_increase_per_s": 454,
+  "end_t": 559,
+  "seco_t": 539,
+  "verdict": "hold",
+  "status": "clean"
+ },
+ "rl-20251218-don-t-be-such-a-square": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20251221-the-wisdom-god-guides": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260522-viva-la-strix": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260619-victus-haze-puma": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260626-ten-owl-of-ten": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260806-the-grain-goddess-provides": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260820-the-lightning-god-defends": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260902-owl-around-the-world": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260919-owl-by-the-dozen": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20260926-owlright-owlright-owlright": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20261023-we-re-not-hawking-around": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ },
+ "rl-20261102-the-sea-god-surveys": {
+  "fail": [
+   "load:FileNotFoundError(2, 'No such file or directory')"
+  ],
+  "hold": [],
+  "note": [],
+  "status": "clean"
+ }
+}

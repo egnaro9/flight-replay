@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261222h';
-import { padLiftFor } from './pad_lift.js?v=20261222h';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261222h';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261222h';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261230y';
+import { padLiftFor } from './pad_lift.js?v=20261230y';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261230y';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261230y';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261222h';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261222h';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261222h';
-import { SimVRController } from './sim_vr.js?v=20261222h';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261222h';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261222h';
+} from './sim_shaders.js?v=20261230y';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261230y';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261230y';
+import { SimVRController } from './sim_vr.js?v=20261230y';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261230y';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261230y';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261222h';
+const PAD_ASSET_VER = '?v=20261230y';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {
@@ -97,7 +97,7 @@ function resolvePadGroundKey(site) {
 const EOX_S2_TILE_URL = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg';
 
 const R_KM = 6371;
-const REAL_STACK_H_KM = { starship: 0.121, falcon: 0.070, newglenn: 0.098, electron: 0.018, sls: 0.098, saturnv: 0.1106 };
+const REAL_STACK_H_KM = { starship: 0.121, falcon: 0.070, newglenn: 0.098, electron: 0.018, sls: 0.098, saturnv: 0.1106, shuttle: 0.05614, saturn1: 0.055, saturnib: 0.0683, gemini: 0.0332, atlascentaur: 0.033, h3: 0.063, pslv: 0.044, atlasv: 0.0583 };
 const LIFTOFF_CLAMP_R = 1.00014;
 const MARINE_GAIN = 1.0;
 const DEG = Math.PI / 180;
@@ -1648,6 +1648,7 @@ void main() {
     const s = F && F.site;
     if (s && isNum(s.lat) && isNum(s.lon)) {
       if (s.lat < -30 && s.lon > 150) return 'mahia';
+      if (s.lat > 35 && s.lon > -85 && s.lon < -70) return 'wallops';
       if (s.lat > 31) return 'vandenberg';
       if (s.lon > -86) return 'canaveral';
       return 'starbase';
@@ -1977,7 +1978,7 @@ void main() {
     const key = resolvePadGroundKey(F && F.site);
     const setter = rig && rig.padMesh && rig.padMesh.userData ? rig.padMesh.userData.setGroundImagery : null;
     if (!key || !setter) return;
-    const stackKm = REAL_STACK_H_KM[F.family] || REAL_STACK_H_KM.falcon;
+    const stackKm = (F && F.meta && isNum(F.meta.stack_height_km)) ? F.meta.stack_height_km : (REAL_STACK_H_KM[F.family] || REAL_STACK_H_KM.falcon);
     const kmPerLocal = stackKm / rig.dim.totalH;
     const az = isNum(F.azimuth) ? F.azimuth * DEG : this.az;
     const apply = (tex) => { if (this.simRig === rig) setter(tex, az, kmPerLocal, PAD_GROUND_HALF_KM); };
@@ -2337,11 +2338,121 @@ void main() {
       if (o.geometry && !o.isSprite) o.geometry.dispose();
       if (o.material) o.material.dispose();
     }
+// ENDINGS BEGIN clear-orbit ICAgIGZvciAoY29uc3QgZW0gb2YgdGhpcy5lbXMpIGVtLmVsLnJlbW92ZSgpOwogICAgdGhpcy50dnMgPSBbXTsgdGhpcy5lbXMgPSBbXTsKICB9Cg==
     for (const em of this.ems) em.el.remove();
     this.tvs = []; this.ems = [];
+    if (this._endingOrbitGroup) {
+      this.scene.remove(this._endingOrbitGroup);
+      this._disposeGroup(this._endingOrbitGroup);
+      this._endingOrbitGroup = null;
+      this._endingOrbitMats = null;
+    }
+  }
+// ENDINGS END clear-orbit
+
+// ENDINGS BEGIN build-orbit-fn ICBzZXRGbGlnaHQoRikgewo=
+  _buildEndingOrbit(F) {
+    if (!F || F.family === 'shuttle' || !F.ending || F.ending.type !== 'orbit') return;
+    const end = F.ending;
+    const pe = Number(end.perigee_km), ap = Number(end.apogee_km);
+    if (!Number.isFinite(pe) || !Number.isFinite(ap) || pe < 80 || ap < 80) return;
+    const R_E = 6371.0;
+    const rp = (R_E + pe) / R_E;
+    const apVis = ap > 60000 ? 28000 : ap;
+    const ra = (R_E + apVis) / R_E;
+    const a = 0.5 * (rp + ra);
+    const e = (ra - rp) / (ra + rp);
+    const incDeg = Number.isFinite(Number(end.inclination_deg)) ? Number(end.inclination_deg) : 28.5;
+    let inc = clamp(incDeg, 0.2, 179.8) * DEG;
+
+    // Orient orbital plane using last telemetry position & heading where available
+    const primary = this.upperTv || this.tvs[this.tvs.length - 1] || null;
+    const pLast = new THREE.Vector3();
+    const pPrev = new THREE.Vector3();
+    let hasLast = false, hasHeading = false;
+    if (primary && primary.v) {
+      hasLast = this._posAt(primary, primary.v.t1, pLast);
+      if (hasLast) {
+        const dtBack = Math.min(12, Math.max(1, (primary.v.t1 - primary.v.t0) * 0.05));
+        hasHeading = this._posAt(primary, Math.max(primary.v.t0, primary.v.t1 - dtBack), pPrev);
+      }
+    }
+    const u0 = (hasLast && pLast.lengthSq() > 1e-6) ? pLast.clone().normalize() : this.siteDir.clone().normalize();
+    const latRad = Math.asin(clamp(u0.y, -0.9999, 0.9999));
+    // Ensure orbital plane of inclination inc can pass through u0
+    if (inc < Math.abs(latRad) + 0.008) inc = Math.abs(latRad) + 0.008;
+    if (inc > Math.PI - Math.abs(latRad) - 0.008) inc = Math.PI - Math.abs(latRad) - 0.008;
+
+    const ny = Math.cos(inc);
+    const sinInc = Math.sin(inc);
+    const rho = Math.hypot(u0.x, u0.z);
+    let nOrb = new THREE.Vector3(0, 1, 0);
+    if (rho > 1e-5) {
+      const erx = u0.x / rho, erz = u0.z / rho;
+      const etx = -u0.z / rho, etz = u0.x / rho;
+      const ar = (-ny * u0.y) / rho;
+      const at = Math.sqrt(Math.max(0, sinInc * sinInc - ar * ar));
+      const cand1 = new THREE.Vector3(ar * erx + at * etx, ny, ar * erz + at * etz).normalize();
+      const cand2 = new THREE.Vector3(ar * erx - at * etx, ny, ar * erz - at * etz).normalize();
+      // Match heading of last telemetry segment (or launch azimuth if unavailable)
+      const nRef = new THREE.Vector3();
+      if (hasHeading) {
+        const tang = pLast.clone().sub(pPrev);
+        nRef.crossVectors(u0, tang);
+      }
+      if (nRef.lengthSq() < 1e-8) {
+        const east = new THREE.Vector3(-u0.z, 0, u0.x).normalize();
+        const north = new THREE.Vector3().crossVectors(u0, east).normalize();
+        const tangAz = north.multiplyScalar(Math.cos(this.az)).addScaledVector(east, Math.sin(this.az));
+        nRef.crossVectors(u0, tangAz);
+      }
+      nOrb = (cand1.dot(nRef) >= cand2.dot(nRef)) ? cand1 : cand2;
+    }
+
+    const e1 = u0.clone().normalize();
+    const e2 = new THREE.Vector3().crossVectors(nOrb, e1).normalize();
+
+    const N = 256;
+    const pts = new Float32Array((N + 1) * 3);
+    const pt = new THREE.Vector3();
+    for (let k = 0; k <= N; k++) {
+      const nu = (k / N) * Math.PI * 2;
+      const r = (a * (1 - e * e)) / (1 + e * Math.cos(nu));
+      pt.copy(e1).multiplyScalar(r * Math.cos(nu)).addScaledVector(e2, r * Math.sin(nu));
+      pts[3 * k] = pt.x; pts[3 * k + 1] = pt.y; pts[3 * k + 2] = pt.z;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    const coreMat = new THREE.LineBasicMaterial({ color: 0x52f0ff, transparent: true, opacity: 0, depthWrite: false });
+    const coreLine = new THREE.Line(geo, coreMat);
+    const haloMat = new THREE.LineBasicMaterial({ color: 0x1ea4d8, transparent: true, opacity: 0, depthWrite: false });
+    const haloLine = new THREE.Line(geo.clone(), haloMat);
+    haloLine.scale.setScalar(1.003);
+
+    // Perigee & apogee dots
+    const dotGeo = new THREE.SphereGeometry(Math.min(0.022, Math.max(0.011, ra * 0.008)), 12, 8);
+    const peMat = new THREE.MeshBasicMaterial({ color: 0x8ef7ff, transparent: true, opacity: 0 });
+    const peDot = new THREE.Mesh(dotGeo, peMat);
+    peDot.position.copy(e1).multiplyScalar(rp);
+
+    const apMat = new THREE.MeshBasicMaterial({ color: 0xffd27d, transparent: true, opacity: 0 });
+    const apDot = new THREE.Mesh(dotGeo.clone(), apMat);
+    apDot.position.copy(e1).multiplyScalar(-ra);
+
+    const grp = new THREE.Group();
+    grp.add(haloLine, coreLine, peDot, apDot);
+    grp.visible = false;
+    this.scene.add(grp);
+    this._endingOrbitGroup = grp;
+    this._endingOrbitMats = { core: coreMat, halo: haloMat, pe: peMat, ap: apMat };
+    this._endingOrbitNormal = nOrb;
+    this._endingOrbitE1 = e1;
+    this._endingOrbitRa = ra;
+    this._endingOrbitDist = Math.min(24, Math.max(3.15, ra * 2.25 + 1.0));
   }
 
   setFlight(F) {
+// ENDINGS END build-orbit-fn
     this._clearFlight();
     this.F = F;
     llToVec(F.site.lat, F.site.lon, this.siteDir);
@@ -2382,7 +2493,10 @@ void main() {
     this.upperTv = this.tvs.find((tv) => tv.v === F.upper) || null;
     const seco = F.events.find((e) => e.key === 'seco');
     this.secoT = seco ? seco.t : Infinity;
+// ENDINGS BEGIN set-orbit ICAgIHRoaXMuc1B1bGwgPSAwOwo=
     this.sPull = 0;
+    this._buildEndingOrbit(F);
+// ENDINGS END set-orbit
 
     for (const ev of F.events) {
       if (ev.key === 'liftoff') continue;
@@ -2446,7 +2560,9 @@ void main() {
       if (rb[i] === rb[i]) continue;
       let j = i;
       while (j + 1 < n && rb[j + 1] !== rb[j + 1]) j++;
-      if (i > 0 && j + 1 < n) {
+      let isPartialGap = false;
+      for (let k = i; k <= j; k++) if (st[k] === 'gap') { isPartialGap = true; break; }
+      if (i > 0 && j + 1 < n && !isPartialGap) {
         const a0 = rb[i - 1], a1 = rb[j + 1], span = (j + 1) - (i - 1);
         for (let k = i; k <= j; k++) rb[k] = a0 + (a1 - a0) * ((k - (i - 1)) / span);
       }
@@ -2511,7 +2627,8 @@ void main() {
       if (withColor) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(segs * 6), 3));
       return g;
     };
-    const tv = { v, n, segs, dirs, alt, arc, model, P: new Float32Array(n * 3), pos: new THREE.Vector3(), valid: false, col: new THREE.Color(v.color) };
+    const gap = new Uint8Array(n); for (let i = 0; i < n; i++) gap[i] = (st[i] === 'gap') ? 1 : 0;
+    const tv = { v, n, segs, dirs, alt, arc, model, gap, P: new Float32Array(n * 3), pos: new THREE.Vector3(), valid: false, col: new THREE.Color(v.color) };
     const f0 = v.fidx(v.showFrom);
     tv.i0 = f0 > 0 ? Math.min(segs, Math.floor(f0)) : 0;
 
@@ -2550,19 +2667,49 @@ void main() {
     const spd = (v.d && Array.isArray(v.d.speed_kmh)) ? v.d.speed_kmh : [];
     const n = v.n;
     const out = new Float32Array(n);
-    // Pass 1: sanitize liftoff/ground outliers and fill dropouts
+    // Helper: 13-second linear regression FPA from altitude and speed (F-35 / R-04)
+    const regFpa = (idx, minSpan = 0.4) => {
+      const sp = isNum(spd[idx]) ? spd[idx] : null;
+      if (sp === null || sp < 100) return NaN;
+      const t0 = v.t[idx];
+      let sumT = 0, sumA = 0, sumTT = 0, sumTA = 0, cnt = 0;
+      let minA = Infinity, maxA = -Infinity;
+      for (let k = Math.max(0, idx - 8); k <= Math.min(n - 1, idx + 8); k++) {
+        const dt = v.t[k] - t0;
+        if (Math.abs(dt) > 6.5) continue;
+        const a = alt[k];
+        if (isNum(a)) {
+          sumT += dt; sumA += a; sumTT += dt * dt; sumTA += dt * a; cnt++;
+          if (a < minA) minA = a;
+          if (a > maxA) maxA = a;
+        }
+      }
+      if (cnt < 5 || (maxA - minA) < minSpan) return NaN;
+      const denom = cnt * sumTT - sumT * sumT;
+      if (Math.abs(denom) < 1e-9) return NaN;
+      const dAlt = (cnt * sumTA - sumT * sumA) / denom;
+      const vKms = sp / 3600.0;
+      if (vKms <= 1e-4) return NaN;
+      return Math.asin(clamp(dAlt / vKms, -1, 1)) * (180 / Math.PI);
+    };
+
+    // Pass 1: derive first-minute angle from flight data (F-35 / R-04).
+    // Below 1 km stay strictly vertical (90 deg); above 1 km follow the 13 s altitude-rate line fit.
     const clean = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const tt = v.t[i];
       let g = isNum(raw[i]) ? clamp(raw[i], -89, 90) : NaN;
       const al = isNum(alt[i]) ? alt[i] : null;
-      const sp = isNum(spd[i]) ? spd[i] : null;
-      if (tt <= 0 || (tt < 8 && (al === null || al < 0.08) && (sp === null || sp < 40))) {
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
         g = 90;
-      } else if (tt >= 0 && tt < 15 && (al === null || al < 2.0)) {
-        if (!isNum(g) || g < 60) g = 90 - tt * 0.4;
+      } else if (tt > 0 && tt < 95 && v.role === 'first') {
+        const rf = regFpa(i, 0.4);
+        if (isNum(rf)) {
+          g = clamp(rf, 10, 90);
+        } else if (isNum(g) && g < 10) {
+          g = NaN;
+        }
       } else if (tt >= 15 && tt < 75 && v.role === 'first' && isNum(g) && g < 10) {
-        // Early ascent OCR glitches (e.g. -49 deg at T+51s on New Glenn) are unphysical
         g = NaN;
       }
       clean[i] = g;
@@ -2588,22 +2735,65 @@ void main() {
         clean[i] = 90;
       }
     }
-    // Pass 2: 5-point median filter to kill isolated OCR spikes (e.g. Electron 78->45->90)
+    if (v.role === 'first') {
+      // Pass 2: Pool Adjacent Violators (isotonic non-increasing regression) over T+0..90 s
+      // so quantized altitude dips never bias the monotonic curve downward, keeping below 1 km anchored at 90 deg.
+      const eIdx = [];
+      for (let i = 0; i < n; i++) {
+        if (v.t[i] >= 0 && v.t[i] <= 90) eIdx.push(i);
+      }
+      if (eIdx.length > 1) {
+        const blocks = [];
+        for (let j = 0; j < eIdx.length; j++) {
+          const idx = eIdx[j], tt = v.t[idx], al = isNum(alt[idx]) ? alt[idx] : null;
+          const wt = (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) ? 1e6 : 1;
+          blocks.push({ sw: clean[idx] * wt, w: wt, cnt: 1 });
+          while (blocks.length >= 2 && (blocks[blocks.length - 2].sw / blocks[blocks.length - 2].w) < (blocks[blocks.length - 1].sw / blocks[blocks.length - 1].w)) {
+            const b2 = blocks.pop();
+            const b1 = blocks[blocks.length - 1];
+            b1.sw += b2.sw; b1.w += b2.w; b1.cnt += b2.cnt;
+          }
+        }
+        let pos = 0;
+        for (const b of blocks) {
+          const val = b.sw / b.w;
+          for (let k = 0; k < b.cnt; k++) clean[eIdx[pos++]] = val;
+        }
+      }
+    }
+    // Pass 3: 5-point median filter outside early ascent (early ascent already isotonic)
     const med = new Float32Array(n);
     const win = [];
     for (let i = 0; i < n; i++) {
+      if (v.role === 'first' && v.t[i] >= 0 && v.t[i] <= 90) {
+        med[i] = clean[i];
+        continue;
+      }
       win.length = 0;
       for (let k = Math.max(0, i - 2); k <= Math.min(n - 1, i + 2); k++) win.push(clean[k]);
       win.sort((a, b) => a - b);
       med[i] = win[win.length >> 1];
     }
-    // Pass 3: rate-limited exponential smoothing (max ~3.2 deg/s pitch rate) for zero discontinuities
+    // Pass 4: rate-limited smoothing (<= 1.8 deg/s before Max Q, monotonic non-increasing liftoff..Max Q, strictly 90 deg below 1 km)
     out[0] = med[0];
     for (let i = 1; i < n; i++) {
-      const dtS = Math.max(0.2, Math.min(5, v.t[i] - v.t[i - 1]));
-      const maxStep = 3.2 * dtS;
-      const diff = med[i] - out[i - 1];
+      const tt = v.t[i];
+      const al = isNum(alt[i]) ? alt[i] : null;
+      const dtS = Math.max(0.2, Math.min(5, tt - v.t[i - 1]));
+      const earlyAscent = (tt > 0 && tt <= 90 && v.role === 'first');
+      const maxStep = (earlyAscent ? 1.8 : 3.0) * dtS;
+      let target = med[i];
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
+        target = 90;
+      }
+      if (earlyAscent && target > out[i - 1]) {
+        target = out[i - 1];
+      }
+      const diff = target - out[i - 1];
       out[i] = out[i - 1] + clamp(diff, -maxStep, maxStep);
+      if (tt <= 0 || (tt < 45 && (al === null || al < 1.0))) {
+        out[i] = 90;
+      }
     }
     // Guarantee pad vertical at t<=0
     for (let i = 0; i < n && v.t[i] <= 0.5; i++) out[i] = 90;
@@ -2663,7 +2853,7 @@ void main() {
       const gp = tv.ground.geometry.attributes.position.array;
       for (let i = 0; i < n - 1; i++) {
         const a = 3 * i, b = a + 3, o = 6 * i;
-        const ok = P[a] === P[a] && P[b] === P[b];
+        const ok = P[a] === P[a] && P[b] === P[b] && !(tv.gap && (tv.gap[i] || tv.gap[i + 1]));
         const isModel = !!(model[i] || model[i + 1]);
         const dim = isModel ? MODEL_DIM : 1;
         fc[o] = fc[o + 3] = col.r * dim; fc[o + 1] = fc[o + 4] = col.g * dim; fc[o + 2] = fc[o + 5] = col.b * dim;
@@ -2708,7 +2898,9 @@ void main() {
         return true;
       }
       // At/after end of vehicle telemetry: keep the final/latest stage drawn at its last valid sample through T_end
-      if (t > v.t1 && this.F && v.t1 >= this.F.tEnd - 15) {
+// SHUTTLE ETSEP BEGIN hold-position ICAgICAgaWYgKHQgPiB2LnQxICYmIHRoaXMuRiAmJiB2LnQxID49IHRoaXMuRi50RW5kIC0gMTUpIHsK
+      if (t > v.t1 && this.F && (v.t1 >= this.F.tEnd - 15 || (this.F.shuttleEt && v === this.F.upper))) {
+// SHUTTLE ETSEP END hold-position
         f = n - 1;
       } else {
         return false;
@@ -3406,8 +3598,33 @@ void main() {
       cam.up.copy(_up);
       _look.copy(this.sTgt);
     }
+// ENDINGS BEGIN epilogue-cam ICAgIGNhbS5sb29rQXQoX2xvb2spOwogIH0K
+    if (this._endingOrbitGroup && this._endingOrbitMats) {
+      const epRaw = isNum(s.epilogue) ? s.epilogue : -1;
+      const showOrb = epRaw >= 0 && this._globeLike();
+      this._endingOrbitGroup.visible = showOrb;
+      if (showOrb) {
+        const fade = smooth(0, 0.5, epRaw);
+        this._endingOrbitMats.core.opacity = 0.92 * fade;
+        this._endingOrbitMats.halo.opacity = 0.36 * fade;
+        this._endingOrbitMats.pe.opacity = 0.95 * fade;
+        this._endingOrbitMats.ap.opacity = 0.9 * fade;
+        const camEase = smooth(0, 1, epRaw);
+        if (camEase > 0.001) {
+          const epDir = this._endingOrbitNormal.clone().multiplyScalar(0.68)
+            .addScaledVector(this._endingOrbitE1, 0.56)
+            .addScaledVector(Y_AXIS, 0.24)
+            .normalize();
+          const epPos = epDir.multiplyScalar(this._endingOrbitDist);
+          cam.position.lerp(epPos, camEase);
+          _look.lerp(new THREE.Vector3(0, 0, 0), camEase);
+          cam.up.lerp(Y_AXIS, camEase).normalize();
+        }
+      }
+    }
     cam.lookAt(_look);
   }
+// ENDINGS END epilogue-cam
 
 
   // v10.1 pad recession. The vehicle and pad are drawn ~126x larger than true scale while
@@ -3419,7 +3636,13 @@ void main() {
     const F = this.F;
     if (!F || !rig || !rig.padGroup || !this.siteDir) return;
     const PAD_R = 1.00009;
-    const stackKm = REAL_STACK_H_KM[F.family] || REAL_STACK_H_KM.falcon;
+    if (F.catchLeg) {
+      rig.padGroup.position.copy(this.siteDir).multiplyScalar(PAD_R);
+      rig.padLift = 0;
+      this._padHeights = 0;
+      return;
+    }
+    const stackKm = (F && F.meta && isNum(F.meta.stack_height_km)) ? F.meta.stack_height_km : (REAL_STACK_H_KM[F.family] || REAL_STACK_H_KM.falcon);
     const visualH = rig.dim.totalH;
     let recess = 0;
     let gapRatio = 1;   // BH-91: rendered gap over the true gap, see the structure scale below
@@ -3500,6 +3723,19 @@ void main() {
   _updateSim(s, active) {
     const F = this.F, t = s.t, dt = s.dt, wall = s.wall, rig = this.simRig;
     if (!F || !rig) return;
+    // MODELS BUILD H3 STAGING BEGIN (apply_models.py): h3 family only.
+    // H3 flights carry no stage_sep or meco event, so stagingT is infinite and the second stage was never
+    // drawn on its own. Use the start of the H3 second stage track, which is the planned stage split.
+    if (F && F.family === 'h3' && !isFinite(F.stagingT) && F.upper && isNum(F.upper.t0)) {
+      F.stagingT = F.upper.t0;
+    }
+    // MODELS BUILD H3 STAGING END
+    // MODELS BUILD H3 FAIRING BEGIN: keep the payload fairing state correct when the view starts after staging,
+    // where the generic path no longer calls the upper stage update.
+    if (F && F.family === 'h3' && rig && rig.upper && rig.upper.updateSubStages && isFinite(F.stagingT) && t >= F.stagingT) {
+      rig.upper.updateSubStages(t, F, 0, s.wall, 0);
+    }
+    // MODELS BUILD H3 FAIRING END
 
     const tvFirst = this.tvs.find((tv) => tv.v.role === 'first') || null;
     const tvUpper = this.tvs.find((tv) => tv.v.role === 'upper') || null;
@@ -3593,12 +3829,19 @@ void main() {
       return { len: 0.05 + 0.95 * Math.pow(k, 1.5), rad: 0.7 + 0.3 * smooth(0, 24, dt), op: 0.45 + 0.55 * k };
     };
 
-    // First stage
+    // V-01 (Ship 43 catch leg) & V-03 (one-track Electron second stage after staging)
+    const isShipCatchLeg = !!(F && F.catchLeg && tvUpper && tvUpper.valid);
+    const oneTrackUpper = !!(F && F.vehicles && F.vehicles.length === 1 && tvFirst && tvFirst.valid && tvFirst.v && tvFirst.v.id === 'rocket' && separated);
+
+// R7FIX BEGIN x01-stack-tv-first ICAgIC8vIEZpcnN0IHN0YWdlCiAgICBsZXQgYWx0RkhlbGQgPSAwOwogICAgaWYgKHR2Rmlyc3QgJiYgdHZGaXJzdC52YWxpZCAmJiAhb25lVHJhY2tVcHBlciAmJiAhaXNTaGlwQ2F0Y2hMZWcpIHsKICAgICAgbGlmdFBvcyh0dkZpcnN0LnBvcywgX3NpbVBvcyk7CiAgICAgIGNvbnN0IG54dCA9IHNhbXBsZU5leHQodHZGaXJzdCwgdCwgX3NpbU5leHQpOwogICAgICBjb25zdCBnRGVnID0gdGhpcy5fZ2FtbWFBdCh0dkZpcnN0LnYsIHQpOwo=
+    // First stage (X-01: fall back to tvUpper when unseparated full stack loses booster telemetry)
+    const stackTv = (!separated && (!tvFirst || !tvFirst.valid) && tvUpper && tvUpper.valid) ? tvUpper : tvFirst;
     let altFHeld = 0;
-    if (tvFirst && tvFirst.valid) {
-      liftPos(tvFirst.pos, _simPos);
-      const nxt = sampleNext(tvFirst, t, _simNext);
-      const gDeg = this._gammaAt(tvFirst.v, t);
+    if (stackTv && stackTv.valid && !oneTrackUpper && !isShipCatchLeg) {
+      liftPos(stackTv.pos, _simPos);
+      const nxt = sampleNext(stackTv, t, _simNext);
+      const gDeg = this._gammaAt(stackTv.v, t);
+// R7FIX END x01-stack-tv-first
       const stackRoll = !separated ? this._shipRollAt(F, t) : 0;
       computeAttitude(_simPos, nxt, this.az, gDeg, rig.firstAtt, stackRoll);
       rig.first.group.position.copy(_simPos);
@@ -3639,21 +3882,42 @@ void main() {
       }
       if (rig.first.group.position.length() < 1.00008) rig.first.group.position.setLength(1.00008);
 
-      // Flight 16 V3 Super Heavy (Booster 23) tower catch at Starbase Pad 2 Mechazilla chopsticks (T+345..392)
-      if (F && F.name === 'ss16' && separated && t >= 345) {
-        const uCatch = smooth(345, 392, t);
+      // T-03 / F-27: Data-driven tower-catch illustration window (never keyed to a flight name).
+      // Active only when a Starship booster has an engine cue mentioning a catch/landing after its telemetry ends.
+      let catchIllus = null;
+      if (F && F.family === 'starship' && tvFirst && tvFirst.v && isNum(tvFirst.v.t1)) {
+        const cues = (F.raw && Array.isArray(F.raw.engine_cues)) ? F.raw.engine_cues : (Array.isArray(F.engineCues) ? F.engineCues : []);
+        for (const c of cues) {
+          if (c && c.vehicle === 'booster' && typeof c.source === 'string' && /catch|mechazilla|tower/i.test(c.source) && Array.isArray(c.t) && c.t.length >= 2) {
+            const lastCueT = c.t[c.t.length - 1];
+            const endOnIdx = Array.isArray(c.engines) ? c.engines.reduce((acc, e, idx) => (e > 0 ? idx : acc), -1) : c.t.length - 1;
+            const tEnd = endOnIdx >= 0 ? c.t[endOnIdx] : lastCueT;
+            if (tEnd > tvFirst.v.t1 + 5) {
+              const startAlt = tvFirst.v.sample('alt_km', tvFirst.v.t1);
+              catchIllus = { tStart: tvFirst.v.t1, tEnd, startAltKm: isNum(startAlt) ? startAlt : 16.9, source: c.source };
+              break;
+            }
+          }
+        }
+      }
+      this._catchIllus = catchIllus;
+
+      if (catchIllus && separated && t >= catchIllus.tStart) {
+        const uCatch = smooth(catchIllus.tStart, catchIllus.tEnd, t);
         const padCatchPos = this.siteDir.clone().multiplyScalar(1.00009 + rig.dim.firstH * 0.14);
         rig.first.group.position.lerp(padCatchPos, uCatch);
         const uprightQ = new THREE.Quaternion().setFromUnitVectors(Y_AXIS, this.siteDir);
-        rig.first.group.quaternion.slerp(uprightQ, smooth(372, 386, t));
+        rig.first.group.quaternion.slerp(uprightQ, smooth(catchIllus.tEnd - 20, catchIllus.tEnd - 6, t));
       }
 
       // Save telemetry pose before separation window can blend it
       this._telFirstPos.copy(rig.first.group.position);
       this._telFirstQuat.copy(rig.first.group.quaternion);
 
-      firstThrust = computeThrustAndPhase(F, tvFirst.v, t);
-      const rawAltF = tvFirst.v.sample('alt_km', t);
+// R7FIX BEGIN x01-stack-tv-thrust ICAgICAgZmlyc3RUaHJ1c3QgPSBjb21wdXRlVGhydXN0QW5kUGhhc2UoRiwgdHZGaXJzdC52LCB0KTsKICAgICAgY29uc3QgcmF3QWx0RiA9IHR2Rmlyc3Qudi5zYW1wbGUoJ2FsdF9rbScsIHQpOwo=
+      firstThrust = computeThrustAndPhase(F, stackTv.v, t);
+      const rawAltF = stackTv.v.sample('alt_km', t);
+// R7FIX END x01-stack-tv-thrust
       if (isNum(rawAltF)) { this._lastValidAltF = rawAltF; this._lastValidAltFT = t; }
       const altF = isNum(rawAltF)
         ? rawAltF
@@ -3661,7 +3925,9 @@ void main() {
           ? this._lastValidAltF
           : (tvUpper && tvUpper.valid ? (tvUpper.v.sample('alt_km', t) || 65) : 0));
       altFHeld = altF;
-      const rawSpdF = tvFirst.v.sample('speed_kmh', t);
+// R7FIX BEGIN x01-stack-tv-spd ICAgICAgY29uc3QgcmF3U3BkRiA9IHR2Rmlyc3Qudi5zYW1wbGUoJ3NwZWVkX2ttaCcsIHQpOwo=
+      const rawSpdF = stackTv.v.sample('speed_kmh', t);
+// R7FIX END x01-stack-tv-spd
       if (isNum(rawSpdF)) { this._lastValidSpdF = rawSpdF; this._lastValidSpdFT = t; }
       const spdF = isNum(rawSpdF)
         ? rawSpdF
@@ -3698,14 +3964,29 @@ void main() {
         rig.first.reentry.update(reInt, wall);
       }
       rig.first.group.visible = true;
-    } else if (F && F.name === 'ss16' && separated && t >= 345) {
-      // Flight 16 V3 Super Heavy (Booster 23): visual descent from T+345 (16.9 km) into Starbase Pad 2 Mechazilla chopsticks at T+392
-      const u = smooth(345, 392, t);
-      const altVisKm = 16.9 * Math.pow(1 - u, 2.2);
+    } else if (separated && F && F.family === 'starship' && tvFirst && tvFirst.v && t > tvFirst.v.t1 && (() => {
+      const cues = (F.raw && Array.isArray(F.raw.engine_cues)) ? F.raw.engine_cues : (Array.isArray(F.engineCues) ? F.engineCues : []);
+      for (const c of cues) {
+        if (c && c.vehicle === 'booster' && typeof c.source === 'string' && /catch|mechazilla|tower/i.test(c.source) && Array.isArray(c.t) && c.t.length >= 2) {
+          const endOnIdx = Array.isArray(c.engines) ? c.engines.reduce((acc, e, idx) => (e > 0 ? idx : acc), -1) : c.t.length - 1;
+          const tEnd = endOnIdx >= 0 ? c.t[endOnIdx] : c.t[c.t.length - 1];
+          if (tEnd > tvFirst.v.t1 + 5) {
+            const startAlt = tvFirst.v.sample('alt_km', tvFirst.v.t1);
+            this._catchIllus = { tStart: tvFirst.v.t1, tEnd, startAltKm: isNum(startAlt) ? startAlt : 16.9, source: c.source };
+            return true;
+          }
+        }
+      }
+      this._catchIllus = null;
+      return false;
+    })()) {
+      // T-03: Data-driven tower-catch illustration after booster telemetry ends (tagged on screen as illustration, not telemetry)
+      const ci = this._catchIllus;
+      const u = smooth(ci.tStart, ci.tEnd, t);
+      const altVisKm = ci.startAltKm * Math.pow(1 - u, 2.2);
       const padBaseR = 1.00009 + rig.dim.firstH * 0.12;
-      const startR = padBaseR + (16.9 / 6371) * this.exag;
+      const startR = padBaseR + (ci.startAltKm / 6371) * this.exag;
       const curR = padBaseR + (startR - padBaseR) * Math.pow(1 - u, 2.2);
-      // Slight lateral approach from offshore back to Pad 2 chopsticks
       const _pe = new THREE.Vector3().crossVectors(Y_AXIS, this.siteDir).normalize();
       const _pn = new THREE.Vector3().crossVectors(this.siteDir, _pe).normalize();
       const _pfw = _pn.clone().multiplyScalar(Math.cos(this.az)).addScaledVector(_pe, Math.sin(this.az)).normalize();
@@ -3713,8 +3994,7 @@ void main() {
       const posC = this.siteDir.clone().multiplyScalar(curR).addScaledVector(_pfw, latOff);
       rig.first.group.position.copy(posC);
       const uprightQ = new THREE.Quaternion().setFromUnitVectors(Y_AXIS, this.siteDir);
-      // Subtle approach lean (10 deg) straightening to 0 deg before chopsticks catch
-      const leanRad = (1 - smooth(376, 390, t)) * 0.16 * smooth(345, 370, t);
+      const leanRad = (1 - smooth(ci.tEnd - 16, ci.tEnd - 2, t)) * 0.16 * smooth(ci.tStart, ci.tStart + 25, t);
       const leanAxis = new THREE.Vector3().crossVectors(_pfw, this.siteDir).normalize();
       const leanQ = new THREE.Quaternion().setFromAxisAngle(leanAxis, leanRad);
       rig.first.group.quaternion.copy(leanQ).multiply(uprightQ);
@@ -3740,8 +4020,71 @@ void main() {
     }
 
     // Upper stage
-    if (!separated) {
-      if (tvFirst && tvFirst.valid) {
+    if (isShipCatchLeg) {
+      const altRaw = tvUpper.v.sample('alt_km', t);
+      const altS = isNum(altRaw) ? Math.max(0, altRaw) : 0.1;
+      const spdS = tvUpper.v.sample('speed_kmh', t);
+      const _pe = new THREE.Vector3().crossVectors(Y_AXIS, this.siteDir).normalize();
+      const _pn = new THREE.Vector3().crossVectors(this.siteDir, _pe).normalize();
+      const _pfw = _pn.clone().multiplyScalar(Math.cos(this.az)).addScaledVector(_pe, Math.sin(this.az)).normalize();
+      const _pr = new THREE.Vector3().crossVectors(_pfw, this.siteDir).normalize();
+      // Exact chopstick catch height: catchY = totalH * 0.62, forward catch pins at 0.76 * upperH
+      const catchShipBaseR = 1.00009 + (rig.dim.totalH * 0.62 - rig.dim.upperH * 0.76);
+      const altAboveCatchKm = Math.max(0, altS - 0.1);
+      const curR = catchShipBaseR + (altAboveCatchKm / 6371) * this.exag;
+      const uprightQ = new THREE.Quaternion().setFromUnitVectors(Y_AXIS, this.siteDir);
+      const flipDone = smooth(81055, 81072, t);
+      const bellyTilt = (1 - flipDone) * (altS > 25 ? 1.05 : 1.32);
+      const tiltAxis = _pr.clone();
+      const tiltQ = new THREE.Quaternion().setFromAxisAngle(tiltAxis, bellyTilt);
+      // Sit centered inside the twin chopstick arms (X = -R * 0.45 in padGroup local basis)
+      const armShift = -rig.dim.radius * 0.45 * smooth(81068, 81080, t);
+      rig.upper.group.position.copy(this.siteDir).multiplyScalar(curR).addScaledVector(_pr, armShift);
+      rig.upper.group.quaternion.copy(tiltQ).multiply(uprightQ);
+      rig.upperAtt.up.copy(this.siteDir);
+      rig.upperAtt.nose.set(0, 1, 0).applyQuaternion(rig.upper.group.quaternion).normalize();
+      rig.upperAtt.fwdH.copy(_pfw);
+      rig.upperAtt.right.copy(_pr);
+      rig.upperAtt.back.copy(_pfw).negate();
+      rig.upperAtt.quat.copy(rig.upper.group.quaternion);
+      rig.upperAtt.pitchDeg = 90 - (bellyTilt * 180 / Math.PI);
+      const inLandBurn = t >= 81055 && t <= 81081.6 && altS < 3.5;
+      const thCatch = inLandBurn ? (0.85 * (1 - smooth(81080.5, 81081.6, t))) : 0;
+      const landShape = inLandBurn ? { len: 0.36, rad: 0.34, op: 0.72, land: 1 } : undefined;
+      rig.upper.plume.update(thCatch, altS, wall, inLandBurn ? 3 : 0, landShape);
+      if (rig.upper.rcs) rig.upper.rcs.update((t >= 81040 && t < 81076) ? 0.55 : 0, wall, t);
+      if (rig.upper.reentry) {
+        let reInt = 0;
+        if (altS > 14 && altS < 95 && isNum(spdS) && spdS > 2500) {
+          const rho = Math.exp(-Math.max(0, altS - 18) / 14.5);
+          const vNorm = clamp((spdS - 2500) / 8000, 0, 1.5);
+          reInt = clamp(vNorm * vNorm * (0.45 + 1.8 * rho) * smooth(95, 68, altS) * smooth(14, 24, altS), 0, 1.15);
+        }
+        rig.upper.reentry.update(reInt, wall);
+      }
+      rig.upper.group.visible = true;
+      upperThrust = {
+        thrust: thCatch,
+        phase: t >= 81081 ? 'TOWER CATCH' : (inLandBurn ? 'LANDING BURN' : (altS < 20 ? 'DESCENT' : 'REENTRY')),
+        engines: inLandBurn ? 3 : 0,
+      };
+    } else if (oneTrackUpper) {
+      liftPos(tvFirst.pos, _simPos);
+      const nxt = sampleNext(tvFirst, t, _simNext);
+      const gDeg = this._gammaAt(tvFirst.v, t);
+      computeAttitude(_simPos, nxt, this.az, gDeg, rig.upperAtt, 0);
+      rig.upper.group.position.copy(_simPos);
+      rig.upper.group.quaternion.copy(rig.upperAtt.quat);
+      const altU = tvFirst.v.sample('alt_km', t) || 80;
+      upperThrust = computeThrustAndPhase(F, tvFirst.v, t);
+      rig.upper.plume.update(upperThrust.thrust, altU, wall, upperThrust.engines);
+      if (rig.upper.rcs) rig.upper.rcs.update(0, wall, t);
+      if (rig.upper.reentry) rig.upper.reentry.update(0, wall);
+      rig.upper.group.visible = true;
+// R7FIX BEGIN x01-stack-tv-upper ICAgIH0gZWxzZSBpZiAoIXNlcGFyYXRlZCkgewogICAgICBpZiAodHZGaXJzdCAmJiB0dkZpcnN0LnZhbGlkKSB7Cg==
+    } else if (!separated) {
+      if (stackTv && stackTv.valid) {
+// R7FIX END x01-stack-tv-upper
         rig.upper.group.position.copy(rig.first.group.position).addScaledVector(rig.firstAtt.nose, rig.first.height * 0.99);
         rig.upper.group.quaternion.copy(rig.firstAtt.quat);
         rig.upperAtt.up.copy(rig.firstAtt.up);
@@ -3753,7 +4096,9 @@ void main() {
         rig.upperAtt.pitchDeg = rig.firstAtt.pitchDeg;
         // Starship hot-staging pre-ignition 1s before sep
         const hotPre = F.family === 'starship' && isFinite(F.stagingT) && t >= F.stagingT - 1.2;
-        const altF = tvFirst.v.sample('alt_km', t) || 0;
+// R7FIX BEGIN x01-stack-tv-upper-alt ICAgICAgICBjb25zdCBhbHRGID0gdHZGaXJzdC52LnNhbXBsZSgnYWx0X2ttJywgdCkgfHwgMDsK
+        const altF = stackTv.v.sample('alt_km', t) || 0;
+// R7FIX END x01-stack-tv-upper-alt
         rig.upper.plume.update(hotPre ? 0.55 : 0, altF, wall, 33, hotPre ? hotShape(0) : undefined);
         if (rig.upper.updateSubStages) rig.upper.updateSubStages(t, F, altF, wall, hotPre ? 0.55 : 0);
         if (rig.upper.nozzleMat) rig.upper.nozzleMat.emissive.setRGB(0, 0, 0);
@@ -3765,7 +4110,16 @@ void main() {
       }
     } else if (tvUpper && tvUpper.valid) {
       liftPos(tvUpper.pos, _simPos);
-      const nxt = sampleNext(tvUpper, t, _simNext);
+// SHUTTLE ETSEP BEGIN hold-attitude ICAgICAgY29uc3Qgbnh0ID0gc2FtcGxlTmV4dCh0dlVwcGVyLCB0LCBfc2ltTmV4dCk7Cg==
+      let nxt = sampleNext(tvUpper, t, _simNext);
+      if (F.shuttleEt && t > tvUpper.v.t1 - 1.2) {
+        const prevPos = new THREE.Vector3();
+        if (this._posAt(tvUpper, tvUpper.v.t1 - 1.2, prevPos)) {
+          _simNext.subVectors(tvUpper.pos, prevPos).add(tvUpper.pos);
+          nxt = _simNext;
+        }
+      }
+// SHUTTLE ETSEP END hold-attitude
       const gDeg = this._gammaAt(tvUpper.v, t);
       const shipRoll = this._shipRollAt(F, t);
       computeAttitude(_simPos, nxt, this.az, gDeg, rig.upperAtt, shipRoll);
@@ -3881,38 +4235,86 @@ void main() {
 
     rig.root.visible = isSimCam;
 
-    // Active vehicle telemetry summary for SimHud & SimAudio
-    const wantBoosterCatch = !!(F && F.name === 'ss16' && separated && rig.first && rig.first.group.visible && (s.follow === 'booster' || s.follow === 'first' || (F.first && s.follow === F.first.name)));
-    const useUpper = !wantBoosterCatch && separated && rig.upper.group.visible && ((active && active.v.role === 'upper') || !rig.first.group.visible);
-    const activeTv = useUpper ? tvUpper : (tvFirst && tvFirst.valid ? tvFirst : active);
+    // Active vehicle telemetry summary for SimHud & SimAudio (T-03: data-driven catch illustration & no-data blanking)
+    const ciNow = this._catchIllus || null;
+    const followFirst = (s.follow === 'booster' || s.follow === 'first' || (F.first && s.follow === F.first.name));
+    const wantBoosterCatch = !!(ciNow && separated && rig.first && rig.first.group.visible && followFirst && t >= ciNow.tStart);
+    const isCatchIllustration = !!(ciNow && wantBoosterCatch && tvFirst && tvFirst.v && t > tvFirst.v.t1);
+    const useUpper = isShipCatchLeg || oneTrackUpper || (!wantBoosterCatch && separated && rig.upper.group.visible && ((active && active.v.role === 'upper') || !rig.first.group.visible));
+    const activeTv = oneTrackUpper ? tvFirst : (useUpper ? tvUpper : (wantBoosterCatch ? tvFirst : (tvFirst && tvFirst.valid ? tvFirst : active)));
     const activeV = activeTv ? activeTv.v : (F.first || F.vehicles[0]);
     const activeAtt = useUpper ? rig.upperAtt : rig.firstAtt;
     const activeTp = useUpper ? upperThrust : firstThrust;
     const activeGroup = useUpper ? rig.upper.group : rig.first.group;
     const activeH = useUpper ? rig.upper.height : (separated ? rig.first.height : rig.dim.totalH);
 
+    const hasVehData = !!(activeV && !isCatchIllustration && (t <= 0 || (t >= activeV.t0 && t <= activeV.t1)));
     const tSample = activeV ? clamp(t, activeV.t0, activeV.t1) : t;
-    const altKm = wantBoosterCatch ? altFHeld : ((activeV && t >= activeV.t0) ? (activeV.sample('alt_km', tSample) || 0) : 0);
-    const speedKmh = (activeV && t >= activeV.t0) ? activeV.sample('speed_kmh', tSample) : (t <= 0 ? 0 : null);
-    const rawG = (activeV && t >= activeV.t0) ? activeV.sample('proper_g', tSample) : null;
+// SHUTTLE ETSEP BEGIN visual-lighting ICAgIGNvbnN0IGFsdEttID0gaGFzVmVoRGF0YSA/ICgoYWN0aXZlViAmJiB0ID49IGFjdGl2ZVYudDApID8gKGFjdGl2ZVYuc2FtcGxlKCdhbHRfa20nLCB0U2FtcGxlKSB8fCAwKSA6IDApIDogKHdhbnRCb29zdGVyQ2F0Y2ggPyBhbHRGSGVsZCA6IDApOwo=
+    const altKm = hasVehData ? ((activeV && t >= activeV.t0) ? (activeV.sample('alt_km', tSample) || 0) : 0) : (F && F.shuttleEt && F.upper && t > F.upper.t1 ? (F.upper.sample('alt_km', F.upper.t1) || 0) : (wantBoosterCatch ? altFHeld : 0));
+// SHUTTLE ETSEP END visual-lighting
+    const speedKmh = hasVehData ? ((activeV && t >= activeV.t0) ? activeV.sample('speed_kmh', tSample) : (t <= 0 ? 0 : null)) : null;
+    const atPadRest = hasVehData && t <= 0 && (!isNum(speedKmh) || speedKmh <= 1);
+    const rawG = atPadRest ? 1.0 : (hasVehData && activeV && t >= activeV.t0 ? activeV.sample('proper_g', tSample) : null);
     const properG = isNum(rawG) ? Math.max(0, rawG) : null;
-    const qKpa = (activeV && t >= activeV.t0) ? activeV.sample('q_kpa', tSample) : (t <= 0 ? 0 : null);
+    const qKpa = hasVehData ? ((activeV && t >= activeV.t0) ? activeV.sample('q_kpa', tSample) : (t <= 0 ? 0 : null)) : null;
+    const altModelled = !!(hasVehData && activeV && typeof activeV.status === 'function' && activeV.status('alt_status', tSample) === 'model');
+    const isHistoric = !!(F && (F.isHistoric || F.family === 'historic'));
 
+    const fmtMMSS = (sec) => {
+      const m = Math.floor(sec / 60), r = Math.round(sec % 60);
+      return 'T+' + m + ':' + (r < 10 ? '0' : '') + r;
+    };
     this.simInfo = {
       camMode: this.camMode,
-      phase: activeTp.phase,
-      pitchDeg: activeAtt.pitchDeg,
+      phase: hasVehData ? activeTp.phase : (isCatchIllustration ? 'ILLUSTRATION' : ''),
+      pitchDeg: hasVehData ? activeAtt.pitchDeg : null,
       speedKmh,
-      altKm,
+      altKm: hasVehData ? altKm : null,
       properG,
       qKpa,
       qPeak: F.qPeak,
       thrust: activeTp.thrust,
       playing: s.playing,
+      hasData: hasVehData,
+      altModelled,
+      isHistoric,
+      isIllustration: isCatchIllustration || isShipCatchLeg,
+      illustrationNote: isShipCatchLeg
+        ? 'ILLUSTRATION, NOT TELEMETRY (NO GROUND TRACK): Ship 43 held above Starbase pad at webcast altitude'
+        : (isCatchIllustration
+          ? 'ILLUSTRATION, NOT TELEMETRY: booster data ends at ' + fmtMMSS(ciNow.tStart) + ' (source: webcast SUPER HEAVY LANDING marker)'
+          : ''),
     };
 
+// SHUTTLE ETSEP BEGIN illustration ICAgIGlmICghaXNTaW1DYW0pIHsKICAgICAgaWYgKHRoaXMuc2ltU3VuTGlnaHQgJiYgdGhpcy5zaW1TdW5MaWdodC5jYXN0U2hhZG93KSB7Cg==
+    {
+      const shExt = !!(F && F.shuttleEt && F.upper && t > F.upper.t1 && t <= F.tEnd);
+      let badge = document.getElementById('shuttle-etsep-note');
+      if (shExt && !badge) {
+        badge = document.createElement('div');
+        badge.id = 'shuttle-etsep-note';
+        badge.style.cssText = 'position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:40;max-width:92vw;box-sizing:border-box;padding:5px 10px;border-radius:8px;background:rgba(8,14,26,.78);color:#dce8f5;font:600 11px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none;letter-spacing:.03em;';
+        document.body.appendChild(badge);
+      }
+      if (badge) {
+        badge.hidden = !shExt;
+        if (shExt) {
+          badge.style.top = window.innerWidth <= 600 ? '59%' : '20%';
+          const txt = t >= F.shuttleEt.t
+            ? 'ET SEP' + (F.shuttleEt.timing === 'nominal' ? ' (NOMINAL TIME)' : '') + ' | ILLUSTRATION, NOT TELEMETRY'
+            : 'END OF TELEMETRY | ILLUSTRATION: last state held';
+          if (badge.textContent !== txt) badge.textContent = txt;
+        }
+      }
+      if (shExt) {
+        this.simInfo.phase = t >= F.shuttleEt.t ? 'ET SEP (ILLUSTRATION)' : 'END OF TELEMETRY';
+        this.simInfo.shuttleHeldAltKm = F.upper.sample('alt_km', F.upper.t1);
+      }
+    }
     if (!isSimCam) {
       if (this.simSunLight && this.simSunLight.castShadow) {
+// SHUTTLE ETSEP END illustration
         this.simSunLight.castShadow = false;
         this.simSunLight.position.copy(this.uSun.value).multiplyScalar(12);
         this.simSunLight.target.position.set(0, 0, 0);
@@ -3962,9 +4364,281 @@ void main() {
 
     // Launchpad & liftoff steam visibility keyed to real altitude (km) so exaggerated pad never
     // lingers beneath high-altitude Max-Q ONBOARD or CHASE views.
-    rig.padGroup.visible = this.camMode === 'pad' || altKm < (this.camMode === 'onboard' ? 8.5 : 3.7);
+    rig.padGroup.visible = this.camMode === 'pad' || (isShipCatchLeg && altKm < 12.0) || altKm < (this.camMode === 'onboard' ? 8.5 : 3.7);
     this._applyPadRecession(rig, activeGroup);
+    // SHUTTLE MODEL HOOK BEGIN (apply_shuttle_model.py): shuttle family only.
+    if (F && F.family === 'shuttle' && rig.first && rig.first.shuttle && rig.upper && rig.upper.shuttle) {
+      const shSep = isFinite(F.stagingT) ? (t - F.stagingT) : -1;
+      const shFirst = rig.first.group, shUpper = rig.upper.group;
+      if (shSep < 0) {
+        // Full stack: orbiter and ET sit beside the SRBs on the same pose as the SRB group.
+        if (shFirst.visible) {
+          shUpper.position.copy(shFirst.position);
+          shUpper.quaternion.copy(shFirst.quaternion);
+          shUpper.visible = true;
+          rig.upperAtt.quat.copy(shUpper.quaternion);
+        }
+        rig.first.setSep(-1);
+        // SSMEs burn from liftoff together with the SRBs (the generic path leaves the upper plume off before staging).
+        const shAlt = tvFirst && tvFirst.v ? (tvFirst.v.sample('alt_km', Math.max(0, t)) || 0) : 0;
+        const shTh = t > 0 ? Math.max(firstThrust && firstThrust.thrust ? firstThrust.thrust : 0, 0.85) : 0;
+        rig.upper.plume.update(shTh, shAlt, wall, 3);
+      } else {
+        // After SRB separation the SRB track has ended, so the two SRBs are drawn on the orbiter and ET pose
+        // and fall away as a visual separation; they are hidden 30 s later.
+        if (shUpper.visible && shSep < 30) {
+          shFirst.position.copy(shUpper.position);
+          shFirst.quaternion.copy(shUpper.quaternion);
+          shFirst.visible = true;
+        } else {
+          shFirst.visible = false;
+        }
+        rig.first.setSep(shSep);
+        rig.first.plume.update(0, 0, wall);
+      }
+    }
+// SHUTTLE ORBIT BEGIN oms-plume ICAgIC8vIFNIVVRUTEUgTU9ERUwgSE9PSyBFTkQK
+    if (F && F.family === 'shuttle' && rig.upper && rig.upper.shuttle && F.meta && F.meta.orbit_insert && !F.meta.orbit_insert.held) {
+      const etOrb = rig.upper.orbiter || rig.upper.group.getObjectByName('shuttleOrbiter');
+      if (etOrb) {
+        let oms = rig.upper._omsPlume;
+        if (!oms) {
+          const U = 0.0020 / 70;
+          const group = new THREE.Group();
+          group.name = 'shuttleOmsPlumes';
+          const canvas = document.createElement('canvas');
+          canvas.width = 64; canvas.height = 128;
+          const cx = canvas.getContext('2d');
+          const grad = cx.createLinearGradient(0, 0, 0, 128);
+          grad.addColorStop(0, 'rgba(255,244,214,0.95)');
+          grad.addColorStop(0.4, 'rgba(255,186,90,0.8)');
+          grad.addColorStop(1, 'rgba(255,120,40,0)');
+          cx.fillStyle = grad;
+          cx.beginPath();
+          cx.moveTo(24, 0); cx.lineTo(40, 0); cx.lineTo(54, 128); cx.lineTo(10, 128); cx.closePath();
+          cx.fill();
+          const tex = new THREE.CanvasTexture(canvas);
+          let hullY = 0;
+          const hull = etOrb.getObjectByName('shuttleOrbiterHull');
+          if (hull) { hull.geometry.computeBoundingBox(); hullY = hull.geometry.boundingBox.min.y; }
+          const fH = 3.1 * U;
+          for (const side of [-1, 1]) {
+            const mat = new THREE.SpriteMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false });
+            const sp = new THREE.Sprite(mat);
+            sp.center.set(0.5, 1.0);
+            sp.position.set(side * 2.35 * U, hullY + 0.4 * U, -fH * 0.72);
+            sp.scale.set(2.2 * U, 9.0 * U, 1);
+            sp.renderOrder = 21;
+            group.add(sp);
+          }
+          group.visible = false;
+          etOrb.add(group);
+          oms = rig.upper._omsPlume = { group: group };
+        }
+        const burns = F.meta.orbit_insert.burns || [];
+        oms.group.visible = burns.some((b) => t >= b.ign && t <= b.cut);
+      }
+      const mecoT = F.shuttleEt ? F.shuttleEt.meco_t : null;
+      if (mecoT != null && t >= mecoT && rig.upper.plume) rig.upper.plume.update(0, 0, wall);
+    }
+    // SHUTTLE MODEL HOOK END
+// SHUTTLE ORBIT END oms-plume
+// SHUTTLE ETSEP BEGIN separate ICAgIC8vIEJILTg2L0JILTEwNjogcGxhY2UgdGhlIE1heCBRIHZhcG9yIGNvbmUgQUZURVIgdGhlIHBhZCByZWNlc3Npb24gbGlmdCwgdXNpbmcgdGhlIGxpdmUgaHVsbCBwb3NlLgo=
+    if (F && (F.family === 'shuttle') && rig.upper && rig.upper.shuttle) {
+      const etOrb = rig.upper.orbiter || rig.upper.group.getObjectByName('shuttleOrbiter');
+      if (etOrb && etOrb.parent) {
+        const etParent = etOrb.parent;
+        let st = rig.upper._etSep;
+        if (!st) {
+          const U = 0.0020 / 70;
+          const tank = new THREE.Group();
+          tank.name = 'shuttleExternalTank';
+          for (const child of [...etParent.children]) {
+            if (child !== etOrb) tank.add(child);
+          }
+          // Pivot the tank around its middle so a small rotation does not swing it through the orbiter.
+          const pivot = new THREE.Group();
+          pivot.name = 'shuttleExternalTankPivot';
+          const mid = 32.8 * U;
+          pivot.position.y = mid;
+          tank.position.y = -mid;
+          pivot.add(tank);
+          etParent.add(pivot);
+
+          const rcs = new THREE.Group();
+          rcs.name = 'shuttleEtRcs';
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 64;
+          const cx = canvas.getContext('2d');
+          const grad = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+          grad.addColorStop(0, 'rgba(255,255,255,1)');
+          grad.addColorStop(0.35, 'rgba(235,244,255,0.85)');
+          grad.addColorStop(0.7, 'rgba(150,175,205,0.35)');
+          grad.addColorStop(1, 'rgba(220,235,255,0)');
+          cx.fillStyle = grad;
+          cx.fillRect(0, 0, 64, 64);
+          const tex = new THREE.CanvasTexture(canvas);
+          const mat = new THREE.SpriteMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+          const orbLen = 37.2 * U;
+          let hullY = 0;
+          const hull = etOrb.getObjectByName('shuttleOrbiterHull');
+          if (hull) {
+            hull.geometry.computeBoundingBox();
+            hullY = hull.geometry.boundingBox.min.y;
+          }
+          for (const along of [6.0, 31.0]) {
+            for (const side of [-1, 1]) {
+              for (let k = 0; k < 3; k++) {
+                const sp = new THREE.Sprite(mat);
+                sp.userData.puff = { along, side, k };
+                sp.renderOrder = 20;
+                rcs.add(sp);
+              }
+            }
+          }
+          rcs.visible = false;
+          etOrb.add(rcs);
+          st = rig.upper._etSep = { pivot, rcs, mat, U, mid, hullY, orbLen };
+        }
+        const et = F.shuttleEt;
+        const dtEt = et ? t - et.t : -1;
+        if (dtEt >= 0) {
+          // SHUTTLE ETDRIFT BEGIN motion
+          const U = st.U;
+          {
+            // Visual illustration only. Every value below depends on the current replay time.
+            const s = dtEt;
+            const ease = (a, b, x) => {
+              const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+              return u * u * (3 - 2 * u);
+            };
+            const oi = F.meta && F.meta.orbit_insert;
+            let hide = 95;
+            if (oi && !oi.held) {
+              for (const b of (oi.burns || [])) {
+                if (b && Number.isFinite(b.ign) && b.ign >= et.t) hide = Math.min(hide, b.ign - et.t);
+              }
+              if (Number.isFinite(oi.end_t) && oi.end_t >= et.t) hide = Math.min(hide, oi.end_t - et.t);
+            }
+            const fadeLen = Math.min(22, Math.max(0.001, hide * 0.3));
+            const alpha = s >= hide ? 0 : 1 - ease(hide - fadeLen, hide, s);
+
+            // First 10 s: about 2.2 m/s away from the orbiter belly and aft.
+            // Later the tank falls behind, and drops toward the Earth.
+            // Freeze the hidden tank's visual offset once it has faded out.
+            const v = Math.min(s, hide);
+            const late = Math.max(0, v - 10);
+            const initial = Math.min(v, 10);
+            // Keep the initial clearance from the orbiter, then move aft and toward the Earth.
+            const aft = 0.8 * v + 0.024 * late * late;
+            const lower = Math.max(0, v - 10);
+            const drop = 0.025 * lower * lower * (0.65 + 0.35 * ease(45, 90, v));
+            const away = v <= 10 ? 2.0 * initial : 20.0;
+            const side = 0;
+
+            if (!st.driftDown) st.driftDown = new THREE.Vector3();
+            const down = st.driftDown.copy(rig.upper.group.position).multiplyScalar(-1);
+            if (down.lengthSq() > 1e-12) {
+              const chain = [];
+              let node = etParent;
+              while (node && node !== rig.upper.group) {
+                chain.push(node);
+                node = node.parent;
+              }
+              if (node === rig.upper.group) {
+                chain.push(rig.upper.group);
+                const q = st.driftQuat || (st.driftQuat = new THREE.Quaternion());
+                for (let i = chain.length - 1; i >= 0; i--) {
+                  const o = chain[i];
+                  down.applyQuaternion(q.copy(o.quaternion).invert());
+                  if (o.scale.x) down.x /= o.scale.x;
+                  if (o.scale.y) down.y /= o.scale.y;
+                  if (o.scale.z) down.z /= o.scale.z;
+                }
+                down.normalize();
+              } else {
+                down.set(0, 0, 1);
+              }
+            } else {
+              down.set(0, 0, 1);
+            }
+            st.pivot.position.set(
+              side * U + down.x * drop * U,
+              st.mid - aft * U + down.y * drop * U,
+              away * U + down.z * drop * U
+            );
+            st.pivot.rotation.set(0, 0, 0);
+            st.pivot.rotateX(-Math.min(0.45, 0.006 * late));
+            st.pivot.visible = alpha > 0;
+            st.driftAlpha = alpha;
+          }
+          // SHUTTLE ETDRIFT END motion
+        } else {
+          st.pivot.position.set(0, st.mid, 0);
+          st.pivot.rotation.set(0, 0, 0);
+        }
+        // SHUTTLE ETDRIFT BEGIN fade
+        {
+          const alpha = dtEt < 0 ? 1 : (st.driftAlpha == null ? 1 : st.driftAlpha);
+          if (dtEt < 0) {
+            st.pivot.position.set(0, st.mid, 0);
+            st.pivot.rotation.set(0, 0, 0);
+            st.pivot.visible = true;
+            st.driftAlpha = 1;
+          }
+          if (!st.fade && alpha < 1) {
+            st.fade = [];
+            const clones = new Map();
+            const faded = (m) => {
+              if (!clones.has(m)) {
+                const c = m.clone();
+                if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) c.onBeforeCompile = m.onBeforeCompile;
+                if (Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) c.customProgramCacheKey = m.customProgramCacheKey;
+                c.transparent = true;
+                c.depthWrite = false;
+                c.userData = { ...c.userData, etDriftOpacity: m.opacity };
+                clones.set(m, c);
+              }
+              return clones.get(m);
+            };
+            st.pivot.traverse((o) => {
+              if (!o.material) return;
+              const original = o.material;
+              const translucent = Array.isArray(original) ? original.map(faded) : faded(original);
+              st.fade.push({ o, original, translucent, castShadow: o.castShadow });
+            });
+          }
+          if (st.fade) {
+            for (const f of st.fade) {
+              f.o.material = alpha < 1 ? f.translucent : f.original;
+              f.o.castShadow = alpha < 1 ? false : f.castShadow;
+              const mats = Array.isArray(f.translucent) ? f.translucent : [f.translucent];
+              for (const m of mats) m.opacity = m.userData.etDriftOpacity * alpha;
+            }
+          }
+        }
+        // SHUTTLE ETDRIFT END fade
+        const puffOn = dtEt >= 0 && dtEt < 4.0;
+        st.rcs.visible = puffOn;
+        if (puffOn) {
+          const U = st.U;
+          const u = dtEt / 4.0;
+          st.mat.opacity = Math.min(1, 0.6 + dtEt * 2) * (u < 0.65 ? 1 : (1 - u) / 0.35);
+          for (const sp of st.rcs.children) {
+            const q = sp.userData.puff;
+            const reach = 0.6 + (0.8 + 0.85 * q.k) * (0.45 + u);
+            sp.position.set(q.side * (0.7 + reach * 0.75) * U, st.hullY + q.along * U, (2.7 + reach) * U);
+            const size = (2.0 + 0.7 * q.k + 3.5 * u) * U;
+            sp.scale.set(size, size, 1);
+          }
+        }
+        if (et && t >= et.meco_t && F.upper && t > F.upper.t1) {
+          rig.upper.plume.update(0, 0, wall);
+        }
+      }
+    }
     // BH-86/BH-106: place the Max Q vapor cone AFTER the pad recession lift, using the live hull pose.
+// SHUTTLE ETSEP END separate
     // Copying the vehicle group quaternion (not a stale attitude cache) keeps the collar on the skin
     // through pad lift, pitch-over, and camera cuts, with no leftover world-space beams.
     if (rig.vaporCone.mesh.visible && activeGroup.visible) {
@@ -3992,7 +4666,7 @@ void main() {
       this._marineWant = wantMarine ? { up: rig.first.group.position.clone().normalize(), t } : null;
     }
     if (rig.splashCloud) {
-      const isTowerCatch = (F && F.name === 'ss16');
+      const isTowerCatch = !!this._catchIllus;
       const isSplash = !!(separated && !isTowerCatch && tvFirst && tvFirst.valid && altFHeld <= 0.08 && isFinite(F.stagingT) && t > F.stagingT + 180);
       if (isSplash) {
         const bPos = rig.first.group.position;
@@ -4054,13 +4728,13 @@ void main() {
 
     // BH-81: world-anchored exhaust wake so the climb reads as speed in ONBOARD and CHASE
     if (this.simWake) {
-      const wakeOn = (this.camMode === 'onboard' || this.camMode === 'chase') && activeTv && activeTv.valid && s.t > 0.5;
+      const wakeOn = (this.camMode === 'onboard' || this.camMode === 'chase') && activeTv && activeTv.valid && s.t > 0.5 && !(F && F.catchLeg);
       if (!wakeOn) {
         this.simWake.hide();
         if (this.simSmoke) this.simSmoke.hide();
       } else {
         const wtv = activeTv;
-        const stackKm = REAL_STACK_H_KM[F.family] || REAL_STACK_H_KM.falcon;
+        const stackKm = (F && F.meta && isNum(F.meta.stack_height_km)) ? F.meta.stack_height_km : (REAL_STACK_H_KM[F.family] || REAL_STACK_H_KM.falcon);
         const visualH = rig.dim.totalH;
         if (!this._wakeFill || this._wakeFill.tv !== wtv) {
           const sp = new THREE.Vector3();
@@ -4133,7 +4807,50 @@ void main() {
     const camH = folBoost ? rig.first.height : activeH;
     const vehCenter = _v.copy(camGroup.position).addScaledVector(camAtt.nose, camH * 0.52);
 
-    if (this.camMode === 'chase') {
+    if (this.camMode === 'chase' && isShipCatchLeg) {
+      const _peC = new THREE.Vector3().crossVectors(Y_AXIS, this.siteDir).normalize();
+      const _pnC = new THREE.Vector3().crossVectors(this.siteDir, _peC).normalize();
+      const _pfwC = _pnC.clone().multiplyScalar(Math.cos(this.az)).addScaledVector(_peC, Math.sin(this.az)).normalize();
+      const _prC = new THREE.Vector3().crossVectors(_pfwC, this.siteDir).normalize();
+      const narrow = (this.camera.aspect || 1.6) < 0.85;
+      const Hc = rig.dim.totalH;
+      // Midpoint between tower mast (-4.55*R) and Ship 43 (-0.45*R) so both stand side-by-side
+      const nearTower = altKm < 1.5;
+      const midPt = vehCenter.clone().addScaledVector(_prC, nearTower ? -rig.dim.radius * 2.1 : 0);
+      const dC = Hc * (narrow ? 3.6 : 1.75);
+      _simCamTgt.copy(midPt)
+        .addScaledVector(_pfwC, dC * 0.94)
+        .addScaledVector(_prC, dC * 0.28)
+        .addScaledVector(this.siteDir, Hc * (narrow ? 0.12 : 0.10));
+      if (_simCamTgt.length() < 1.00024) _simCamTgt.setLength(1.00024);
+      // Slight vertical offset keeps ship + tower clear of top header and bottom clock
+      _simLookTgt.copy(midPt).addScaledVector(this.siteDir, Hc * (narrow ? 0.22 : -0.04));
+      _simUpTgt.copy(this.siteDir);
+      const catchFov = narrow ? 50 : 44;
+      this._shotFov = null;
+      if (this.camera.fov !== catchFov) { this.camera.fov = catchFov; this.camera.updateProjectionMatrix(); }
+    } else if (this.camMode === 'pad' && isShipCatchLeg) {
+      const _peP = new THREE.Vector3().crossVectors(Y_AXIS, this.siteDir).normalize();
+      const _pnP = new THREE.Vector3().crossVectors(this.siteDir, _peP).normalize();
+      const _pfwP = _pnP.clone().multiplyScalar(Math.cos(this.az)).addScaledVector(_peP, Math.sin(this.az)).normalize();
+      const _prP = new THREE.Vector3().crossVectors(_pfwP, this.siteDir).normalize();
+      const narrow = (this.camera.aspect || 1.6) < 0.85;
+      const Hp = rig.dim.totalH;
+      const padPos = this.siteDir.clone().multiplyScalar(1.00009);
+      _simCamTgt.copy(padPos)
+        .addScaledVector(_pfwP, Hp * (narrow ? 3.3 : 2.15))
+        .addScaledVector(_prP, Hp * 0.55)
+        .addScaledVector(this.siteDir, Hp * 0.38);
+      if (_simCamTgt.length() < 1.00014) _simCamTgt.setLength(1.00014);
+      const lookBase = altKm < 1.5
+        ? padPos.clone().addScaledVector(this.siteDir, Hp * 0.56).addScaledVector(_prP, -rig.dim.radius * 2.0)
+        : vehCenter.clone();
+      _simLookTgt.copy(lookBase).addScaledVector(this.siteDir, Hp * (narrow ? 0.2 : 0));
+      _simUpTgt.copy(this.siteDir);
+      const padFov = narrow ? 52 : 42;
+      this._shotFov = null;
+      if (Math.abs(this.camera.fov - padFov) > 0.05) { this.camera.fov = padFov; this.camera.updateProjectionMatrix(); }
+    } else if (this.camMode === 'chase') {
       const sepFrame = (separated && dtSep >= 0 && dtSep < 42 && rig.first.group.visible)
         ? smooth(0, 1.5, dtSep) * (1 - smooth(28, 42, dtSep))
         : 0;
@@ -4470,7 +5187,9 @@ void main() {
     // BH-91: in sim cameras (CHASE, ONBOARD, PAD) the Earth cloud shell and its surface shadows only exist once the
     // vehicle's real telemetry altitude is above the low cloud deck (3 to 6 km). Zooming out the chase camera at
     // 1 km used to lift the camera into the shell's fade band and smear a streaked white sheet over the ground.
-    const simCloudFade = (!isGlobe && this.simInfo) ? smooth(3.0, 6.0, this.simInfo.altKm || 0) : 1;
+// SHUTTLE ETSEP BEGIN hold-clouds ICAgIGNvbnN0IHNpbUNsb3VkRmFkZSA9ICghaXNHbG9iZSAmJiB0aGlzLnNpbUluZm8pID8gc21vb3RoKDMuMCwgNi4wLCB0aGlzLnNpbUluZm8uYWx0S20gfHwgMCkgOiAxOwo=
+    const simCloudFade = (!isGlobe && this.simInfo) ? smooth(3.0, 6.0, (this.simInfo.shuttleHeldAltKm ?? this.simInfo.altKm) || 0) : 1;
+// SHUTTLE ETSEP END hold-clouds
     if (this.cloudMat && this.cloudMat.uniforms) {
       this.cloudMat.uniforms.uTime.value = wall * 0.08;
       if (this.cloudMat.uniforms.uSimFade) this.cloudMat.uniforms.uSimFade.value = simCloudFade;
@@ -4479,8 +5198,10 @@ void main() {
     // BH-66: above ~35 km the CHASE and ONBOARD views have no near reference, so the real coastlines and the
     // 10 degree lat/lon graticule fade in (full by ~80 km). They are fixed to the Earth, so their drift under the
     // vehicle is the true ground motion, and they sit at Earth scale so they never jitter against the surface.
+// SHUTTLE ETSEP BEGIN hold-graticule ICAgIGNvbnN0IHNpbUFsdFJlZiA9ICghaXNHbG9iZSAmJiAodGhpcy5jYW1Nb2RlID09PSAnY2hhc2UnIHx8IHRoaXMuY2FtTW9kZSA9PT0gJ29uYm9hcmQnKSAmJiB0aGlzLnNpbUluZm8pCiAgICAgID8gc21vb3RoKDM1LCA4MCwgdGhpcy5zaW1JbmZvLmFsdEttIHx8IDApIDogMDsK
     const simAltRef = (!isGlobe && (this.camMode === 'chase' || this.camMode === 'onboard') && this.simInfo)
-      ? smooth(35, 80, this.simInfo.altKm || 0) : 0;
+      ? smooth(35, 80, (this.simInfo.shuttleHeldAltKm ?? this.simInfo.altKm) || 0) : 0;
+// SHUTTLE ETSEP END hold-graticule
     if (this.graticuleLines) {
       this.graticuleLines.visible = isGlobe || simAltRef > 0.01;
       this.graticuleLines.material.opacity = isGlobe ? 0.09 : 0.16 * simAltRef;

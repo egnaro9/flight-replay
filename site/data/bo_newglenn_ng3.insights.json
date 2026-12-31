@@ -1,0 +1,19 @@
+{
+ "schema": "flightreplay-insights/1",
+ "name": "bo_newglenn_ng3",
+ "flight": "bo_newglenn_ng3",
+ "telemetry_sha256": "6a861f1c478ce8983cb6d209c248476bcb6740b93d896da46a6e6208f5b63853",
+ "partial_replay": true,
+ "partial_reason": "Blue Origin's broadcast dropped the telemetry overlay from T+07:42 to T+11:34 (T+462 to T+694 s, plus 8 s of corrupted altitude re-acquisition through T+702 s). Stage 2 telemetry resumes cleanly from T+11:43 to T+14:26 (T+703 to T+866 s, capturing SECO at T+12:58). Stage 1 altitude also read 0.01 mi during T+03:32 to T+06:40 (T+212 to T+400 s) and ended at T+07:41 (461 s). All dropouts are marked as gaps with no interpolation.",
+ "final_orbit": {
+  "confirmed": true,
+  "object_id": "2026-085A",
+  "object_name": "SpaceMobile-007 (BlueBird SM007)",
+  "perigee_km": 154,
+  "apogee_km": 494,
+  "inclination_deg": 36.1,
+  "source": "GCAT 2026-085A (J. McDowell, planet4589.org/space/gcat)",
+  "secondary_source": "CelesTrak SATCAT 2026-085A (SPACEMOBILE-007: 265 x 485 km, 42.96 deg)",
+  "summary": "154 x 494 km, 36.10 deg inclination (GCAT 2026-085A)"
+ }
+}

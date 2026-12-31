@@ -1,0 +1,37 @@
+{
+ "f9-20250115-blue-ghost-1-and-hakuto-r-m2": {
+  "tag": "2025-010",
+  "gdate": "2025 Jan 15 0611",
+  "site": "LC-39A, Kennedy",
+  "launch_utc": "2025-01-15T06:11:00Z",
+  "precision": "minute"
+ },
+ "f9-20250208-starlink-12-9": {
+  "tag": "2025-027",
+  "gdate": "2025 Feb  8 1918:30",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-02-08T19:18:30Z",
+  "precision": "second"
+ },
+ "f9-20250510-starlink-6-91": {
+  "tag": "2025-095",
+  "gdate": "2025 May 10 0628:00",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-05-10T06:28:00Z",
+  "precision": "second"
+ },
+ "f9-20251029-starlink-10-37": {
+  "tag": "2025-245",
+  "gdate": "2025 Oct 29 1635:20",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-10-29T16:35:20Z",
+  "precision": "second"
+ },
+ "f9-20250315-starlink-12-16": {
+  "tag": "2025-053",
+  "gdate": "2025 Mar 15 1135:10",
+  "site": "SLC-40, Cape Canaveral",
+  "launch_utc": "2025-03-15T11:35:10Z",
+  "precision": "second"
+ }
+}

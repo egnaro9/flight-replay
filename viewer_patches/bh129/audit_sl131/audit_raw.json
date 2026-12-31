@@ -1,0 +1,25 @@
+{
+ "f9-20250121-starlink-13-1": {
+  "status": "clean",
+  "issues": [],
+  "warn": [
+   "28 null/nan in t/alt/speed"
+  ],
+  "nulls": 28,
+  "max_alt": 155.0,
+  "max_sp": 25890,
+  "dur": 510,
+  "family": "falcon",
+  "n_veh": {
+   "stage1": 508,
+   "stage2": 511
+  },
+  "tb": null,
+  "anom": null,
+  "n_warn": null,
+  "n_ev": null,
+  "attempts": null,
+  "title": "Falcon 9 Starlink 13-1 (Jan 21 2025)",
+  "sha": "2490d2db85ec8c771d0920bcd7c89d02407b400cb6d60ca1c43367bc977954ea"
+ }
+}

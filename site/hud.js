@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261222h';
+import { createFeedback } from './feedback.js?v=20261230y';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -49,17 +49,42 @@ const PLAIN_DISCLAIMER = 'Independent open-source project. Telemetry is OCR-extr
 // BH-57: plain-language explanations for badges, labels and signal-processing terms.
 const TIP_EXAG = 'Altitude is drawn exaggerated (x6 by default) relative to Earth radius so the trajectory arc is visible above the globe. Press X to change it. The HUD and charts always show the real, unscaled altitude in km.';
 export const GLOSSARY = [
-  ['NOT FULLY ASSESSED', 'Full baseline assessment could not be completed (fewer than 5 baseline flights or overlay gaps); any low-confidence deviations are listed in the flight data, for example because telemetry coverage or the number of comparable flights was too small. It is not a failure, and it is not a full pass.'],
-  ['ANOMALY', 'A data-quality or trajectory baseline deviation flag (not a mission failure): one or more checks found a deviation from comparable flights of the same family. Low confidence means the baseline has only a few flights.'],
-  ['ALTITUDE x6', 'Altitude is drawn 6 times larger than true scale relative to Earth radius so the arc is visible above the globe. HUD and chart values are the real altitude in km.'],
-  ['Max Q', 'Maximum dynamic pressure: the moment of peak aerodynamic load on the vehicle during ascent, usually about a minute after liftoff.'],
-  ['Q (dynamic pressure)', 'The aerodynamic pressure of the air rushing past the vehicle, q = 1/2 x air density x speed squared, shown in kPa. It rises as the rocket speeds up, then falls as the air thins.'],
+  ['T+', 'Mission elapsed time after liftoff (T+00:00:00 is liftoff; T- is countdown before liftoff).'],
+  ['READ', 'Value read directly from the public webcast telemetry overlay (or official NASA flight report).'],
+  ['DERIVED', 'Value computed from read speed and altitude using standard physics (proper G, dynamic pressure Q, Mach, flight-path angle).'],
+  ['MODEL', 'Modelled fill across an overlay gap or ground-track reconstruction; never a direct webcast read.'],
+  ['DETECTED', 'Mission milestone detected automatically from the telemetry curve (such as Max Q, MECO, staging, or SECO).'],
+  ['>= LOWER BOUND', 'Largest or earliest value observed in readable telemetry; the true peak or cutoff may lie in a telemetry gap or after data ends.'],
+  ['WITHHELD', 'Event or reading intentionally omitted because telemetry coverage or quality around that moment did not meet the reporting rule.'],
+  ['NAVBALL', 'Flight-director attitude indicator showing derived flight-path angle (FPA), launch azimuth heading, Mach, dynamic pressure Q, and felt G.'],
+  ['FPA', 'Flight-path angle: angle of the velocity vector above the local horizontal (90 deg is straight up, 0 deg is level flight). Blank until altitude rate resolves over at least 3 altitude steps.'],
+  ['PROOF', 'Split-screen Source Proof mode comparing cropped webcast HUD frames and synced video against extracted telemetry JSON.'],
+  ['Apogee', 'Highest altitude reached on a trajectory (shown as Last Altitude Read / >= lower bound when data ends while still climbing).'],
+  ['Perigee', 'Lowest point of an orbit around Earth; a perigee above ~100 km clears the dense atmosphere.'],
+  ['Max Q', 'Maximum dynamic pressure: the window of peak aerodynamic load during ascent, usually about a minute after liftoff.'],
+  ['Q (dynamic pressure)', 'Aerodynamic pressure of air rushing past the vehicle, q = 1/2 x air density x speed squared (kPa, U.S. Standard Atmosphere 1976, no wind).'],
   ['MECO', 'Main engine cutoff: the first stage or booster shuts down its main engines near the end of its burn.'],
   ['SECO', 'Second stage engine cutoff: the upper stage shuts down its engine at the end of its burn.'],
-  ['G-LOAD', 'Acceleration felt along the flight path, in units of Earth gravity (g). 1 g is the pull of gravity at the surface.'],
-  ['Savitzky-Golay', 'A smoothing filter that fits a small polynomial to neighbouring samples. Here it estimates acceleration from the speed curve over a 7 s window, which reduces OCR jitter while keeping the overall trend.'],
-  ['clockless_jump', 'A quality flag for a run of overlay readings whose on-screen clock could not be read and whose speed or altitude does not continue the trend of the clocked readings around it. Such runs are not used, because they can be a replay or a mismatched overlay.'],
+  ['G-LOAD', 'Felt acceleration (proper G) along the flight path, in units of Earth gravity (g). 1 g is the felt acceleration standing on the pad.'],
+// R7FIX BEGIN w11-partial-glossary ICBbJ05PVCBGVUxMWSBBU1NFU1NFRCcsICdGdWxsIGJhc2VsaW5lIGFzc2Vzc21lbnQgY291bGQgbm90IGJlIGNvbXBsZXRlZCAoZmV3ZXIgdGhhbiA1IGNvbXBhcmFibGUgYmFzZWxpbmUgZmxpZ2h0cyBvciBvdmVybGF5IGdhcHMpLiBJdCBpcyBub3QgYSBtaXNzaW9uIGZhaWx1cmUgYW5kIG5vdCBhIGZ1bGwgcGFzcy4nXSwK
+  ['PARTIAL REPLAY', 'Webcast telemetry ends early or contains an unfilled blackout gap. Gaps are marked on the timeline and are never interpolated.'],
+  ['NOT FULLY ASSESSED', 'Full baseline assessment could not be completed (fewer than 5 comparable baseline flights or overlay gaps). It is not a mission failure and not a full pass.'],
+// R7FIX END w11-partial-glossary
+  ['ANOMALY', 'A data-quality or trajectory baseline deviation flag (not a mission failure): one or more checks found a deviation from comparable flights of the same family.'],
+  ['ALTITUDE x6', 'Altitude is drawn 6 times larger than true scale relative to Earth radius so the arc is visible above the globe. HUD and chart values are real km.'],
+  ['Savitzky-Golay', 'A smoothing filter that fits a small polynomial to neighbouring samples over a 7 s window to estimate acceleration from speed while reducing OCR jitter.'],
+  ['Clockless jump', 'A quality flag for a run of overlay readings whose on-screen clock could not be read and whose speed or altitude breaks the trend of clocked readings around it.'],
 ];
+function humanTok(s) {
+  const m = {
+    bound_only: 'bound only', speed_kmh: 'speed', alt_km: 'altitude', proper_g: 'proper G',
+    q_kpa: 'dynamic pressure', stage_sep: 'stage separation', peak_speed: 'peak speed',
+    ses1: 'SES-1', stage1: 'stage 1', stage2: 'stage 2', clockless_jump: 'clockless jump',
+    not_comparable: 'not comparable', too_few_flights: 'too few baseline flights',
+  };
+  const k = String(s || '');
+  return m[k] || k.replace(/_/g, ' ');
+}
 const tipOf = (k) => (GLOSSARY.find((g) => g[0] === k) || ['', ''])[1];
 const TIP_Q = tipOf('Q (dynamic pressure)');
 const TIP_G = tipOf('G-LOAD');
@@ -162,7 +187,7 @@ function gaugeRefs(el) {
   return {
     el, num: el.querySelector('.g-num'), val: el.querySelector('.g-val'), glow: el.querySelector('.g-glow'),
     unit: el.querySelector('.g-unit'), unit0: (el.querySelector('.g-unit') || {}).textContent || '', gap: false,
-    txt: null, da: null, vis: null, model: false,
+    tagEl: el.querySelector('.g-tag'), txt: null, da: null, vis: null, model: false, filled: false,
   };
 }
 
@@ -245,8 +270,10 @@ export class Hud {
       if (this.cb.onFlight) this.cb.onFlight(v);
     });
     $('endcard').addEventListener('click', (e) => {
+// ENDINGS BEGIN close-end-cb ICAgICAgY29uc3QgeCA9IGUudGFyZ2V0ICYmIGUudGFyZ2V0LmNsb3Nlc3QgPyBlLnRhcmdldC5jbG9zZXN0KCdbZGF0YS1hY3Q9ImNsb3NlLWVuZCJdJykgOiBudWxsOwogICAgICBpZiAoeCkgeyB0aGlzLmhpZGVFbmQoKTsgcmV0dXJuOyB9Cg==
       const x = e.target && e.target.closest ? e.target.closest('[data-act="close-end"]') : null;
-      if (x) { this.hideEnd(); return; }
+      if (x) { this.hideEnd(); if (window.__fr && window.__fr._dismissEnd) window.__fr._dismissEnd(); return; }
+// ENDINGS END close-end-cb
       const rp = e.target && e.target.closest ? e.target.closest('[data-act="report-accuracy"]') : null;
       if (rp) { if (this.endFb) this.endFb.toggle(); return; }
       const b = e.target && e.target.closest ? e.target.closest('[data-act="replay"]') : null;
@@ -352,11 +379,19 @@ export class Hud {
     addGroup('Starship', items.filter((it) => it.family === 'starship').sort(byNewest));
     addGroup('NASA SLS', items.filter((it) => it.family === 'sls').sort(byNewest));
     addGroup('NASA Saturn V', items.filter((it) => it.family === 'saturnv').sort(byNewest));
+    addGroup('NASA Saturn I', items.filter((it) => it.family === 'saturn1').sort(byNewest));
+    addGroup('NASA Saturn IB', items.filter((it) => it.family === 'saturnib').sort(byNewest));
+    addGroup('NASA Gemini-Titan II', items.filter((it) => it.family === 'gemini').sort(byNewest));
+    addGroup('NASA Atlas-Centaur', items.filter((it) => it.family === 'atlascentaur').sort(byNewest));
+    addGroup('NASA Space Shuttle', items.filter((it) => it.family === 'shuttle').sort(byNewest));
     addGroup('Blue Origin New Glenn', items.filter((it) => it.family === 'newglenn').sort(byNewest));
     addGroup('Rocket Lab Electron', items.filter((it) => it.family === 'electron').sort(byNewest));
+    addGroup('JAXA H3', items.filter((it) => it.family === 'h3').sort(byNewest));
+    addGroup('ISRO PSLV', items.filter((it) => it.family === 'pslv').sort(byNewest));
+    addGroup('ULA Atlas V', items.filter((it) => it.family === 'atlasv').sort(byNewest));
 
     // 3. Falcon 9 grouped by year, newest year first
-    const falcons = items.filter((it) => it.family !== 'starship' && it.family !== 'sls' && it.family !== 'saturnv' && it.family !== 'newglenn' && it.family !== 'electron');
+    const falcons = items.filter((it) => it.family !== 'starship' && it.family !== 'sls' && it.family !== 'saturnv' && it.family !== 'saturn1' && it.family !== 'saturnib' && it.family !== 'gemini' && it.family !== 'atlascentaur' && it.family !== 'shuttle' && it.family !== 'newglenn' && it.family !== 'electron' && it.family !== 'h3' && it.family !== 'pslv' && it.family !== 'atlasv');
     const byYear = new Map();
     for (const it of falcons) {
       const y = it.year || 0;
@@ -439,6 +474,9 @@ export class Hud {
   // ------------------------------------------------------------ flight setup
 
   setFlight(F) {
+    const chSub = document.querySelector('.ch-sub');
+    if (chSub) chSub.textContent = (F && (F.isHistoric || F.family === 'historic' || F.family === 'saturnv' || F.family === 'sls' || F.family === 'saturn1' || F.family === 'saturnib' || F.family === 'gemini' || F.family === 'atlascentaur')) ? 'NASA flight report' : 'webcast overlay';
+    if (F && F.family === 'shuttle') { const chSubS = document.querySelector('.ch-sub'); if (chSubS) chSubS.textContent = 'NASA planned ascent (pre-launch)'; }
     this.F = F;
     this.cache = {};
     this._clearToasts();
@@ -454,7 +492,7 @@ export class Hud {
   const _utcStr = utcTime ? (_isMinPrec ? (utcTime[1].slice(0, 5) + ' UTC (minute precision)') : (utcTime[1] + ' UTC')) : '';
   $('subtitle').textContent = F.site.name + (date ? '  -  ' + date : '') + (_utcStr ? '  -  ' + _utcStr : '');
     const badge = $('badge');
-    const badgeMap = { starship: 'STARSHIP', electron: 'ELECTRON', newglenn: 'NEW GLENN', sls: 'NASA SLS', saturnv: 'NASA SATURN V', falcon: 'FALCON 9' };
+    const badgeMap = { starship: 'STARSHIP', electron: 'ELECTRON', newglenn: 'NEW GLENN', sls: 'NASA SLS', saturnv: 'NASA SATURN V', saturn1: 'NASA SATURN I', saturnib: 'NASA SATURN IB', gemini: 'NASA GEMINI-TITAN II', atlascentaur: 'NASA ATLAS-CENTAUR', shuttle: 'NASA SPACE SHUTTLE', falcon: 'FALCON 9', h3: 'JAXA H3', pslv: 'ISRO PSLV', atlasv: 'ULA ATLAS V' };
     badge.textContent = badgeMap[F.family] || 'FALCON 9';
     badge.classList.toggle('starship', F.family === 'starship');
     let ab = $('anomaly-badge');
@@ -471,13 +509,17 @@ export class Hud {
     const discEl = $('disclaimer-line');
     if (discEl) {
       if (F.meta && F.meta.data_source_type === 'nasa_flight_report') {
-        discEl.textContent = 'From public NASA flight report; not affiliated with NASA.';
+        discEl.textContent = (F.meta && F.meta.planned_note)
+          ? F.meta.planned_note
+          : (F.meta && F.meta.checkpoint_note)
+          ? F.meta.checkpoint_note
+          : 'From public NASA flight report; not affiliated with NASA.';
       } else if (F.family === 'electron') {
         discEl.textContent = 'Read from public webcast, not Rocket Lab data. Independent project.';
       } else if (F.family === 'newglenn') {
         discEl.textContent = 'Read from public webcast, not Blue Origin data. Independent project.';
       } else {
-        discEl.textContent = 'Read from public webcast, not SpaceX data. Independent project.';
+        discEl.textContent = 'Read from public launch webcasts and published reports. Independent project, not affiliated with any launch provider.';
       }
     }
     if (!ab) {
@@ -494,12 +536,31 @@ export class Hud {
       ab.className = 'badge anomaly local-csv';
       ab.textContent = 'LOCAL CSV REPLAY';
       ab.title = 'LOCAL CSV REPLAY: this flight was loaded from a CSV file in your browser, not from the published webcast extraction. Click for details.';
+    } else if (F.meta && (F.meta.partial_replay || F.meta.verification_status === 'partial_replay')) {
+      ab.hidden = false;
+      ab.className = 'badge anomaly partial';
+      ab.textContent = 'PARTIAL REPLAY';
+      const fo = F.meta.final_orbit;
+      const foTxt = (fo && fo.confirmed) ? (' Confirmed orbit: ' + fo.perigee_km + 'x' + fo.apogee_km + ' km, ' + fo.inclination_deg + ' deg (' + fo.source + ').') : '';
+      ab.title = 'PARTIAL REPLAY: ' + String(F.meta.partial_note || 'Webcast telemetry incomplete; gaps are marked and not interpolated.') + foTxt;
+    } else if (F.family === 'shuttle' || (F.meta && F.meta.planned_trajectory)) {
+      ab.hidden = false;
+      ab.className = 'badge anomaly planned';
+      ab.textContent = 'NASA PLANNED TRAJECTORY';
+      ab.title = String((F.meta && F.meta.planned_note) || 'NASA planned ascent (pre-launch), not measured flight data.');
     } else if (F.meta && F.meta.data_source_type === 'nasa_flight_report') {
       ab.hidden = false;
-      ab.className = 'badge anomaly verified';
+// R6FIX BEGIN w03-badge ICAgICAgYWIuY2xhc3NOYW1lID0gJ2JhZGdlIGFub21hbHkgdmVyaWZpZWQnOwogICAgICBhYi50ZXh0Q29udGVudCA9ICdOQVNBIEZMSUdIVCBSRVBPUlQnOwogICAgICBhYi50aXRsZSA9ICdPZmZpY2lhbCBwdWJsaWMtZG9tYWluIE5BU0EgZmxpZ2h0LXJlcG9ydCB0ZWxlbWV0cnkgKGRpc3RpbmN0IGZyb20gd2ViY2FzdCBvdmVybGF5IE9DUikuIENsaWNrIGZvciBleGFjdCBOQVNBIHNvdXJjZSBkb2N1bWVudHMuJzsKICAgIH0gZWxzZSBpZiAoIWFuQiB8fCBhbkIuc3RhdHVzID09PSAndW5hdmFpbGFibGUnKSB7Cg==
+      ab.className = 'badge anomaly nasa';
       ab.textContent = 'NASA FLIGHT REPORT';
-      ab.title = 'Official public-domain NASA flight-report telemetry (distinct from webcast overlay OCR). Click for exact NASA source documents.';
+      ab.title = 'Published NASA post-flight report tables (not webcast overlay OCR). Click for exact NASA source documents.';
+    } else if (F.meta && F.meta.partial_replay) {
+      ab.hidden = false;
+      ab.className = 'badge anomaly partial';
+      ab.textContent = 'PARTIAL REPLAY';
+      ab.title = 'PARTIAL REPLAY: webcast telemetry ends early or has an unfilled gap. Click for gap details.';
     } else if (!anB || anB.status === 'unavailable') {
+// R6FIX END w03-badge
       ab.hidden = false;
       ab.className = 'badge anomaly unavailable';
       ab.textContent = 'ANOMALY CHECK UNAVAILABLE';
@@ -512,20 +573,36 @@ export class Hud {
       ab.textContent = 'FLAGGED (' + nFlag + ')';
       ab.title = 'FLAGGED (data/trajectory difference against >=5-flight baseline, not a mission failure): ' + nFlag + ' deviation(s). Click for verification provenance.';
     } else if (nLow > 0 && nFlag === 0) {
-      // F-30: No chip appears on first screen when all flags rest on fewer than 5 baseline flights
-      ab.hidden = true;
-      ab.textContent = '';
+      // F-06: deviations that rest on fewer than 5 baseline flights are not flags; show the catalog status
+      ab.hidden = false;
+      ab.className = 'badge anomaly partial';
+      ab.textContent = 'NOT FULLY ASSESSED';
+      ab.title = 'NOT FULLY ASSESSED: profile differences rest on fewer than 5 baseline flights, so no flag is raised. Click for verification provenance.';
     } else if (bInc.length || isSingleFlightFamily) {
       ab.hidden = false;
       ab.className = 'badge anomaly partial';
       ab.textContent = 'NOT FULLY ASSESSED';
       ab.title = 'NOT FULLY ASSESSED: fewer than 5 baseline flights or overlay gaps prevented full baseline assessment. Click for verification provenance.';
+// R6FIX BEGIN w03-no-empty-verified ICAgIH0gZWxzZSB7CiAgICAgIGFiLmhpZGRlbiA9IGZhbHNlOwogICAgICBhYi5jbGFzc05hbWUgPSAnYmFkZ2UgYW5vbWFseSB2ZXJpZmllZCc7CiAgICAgIGFiLnRleHRDb250ZW50ID0gJ1ZFUklGSUVEJzsKICAgICAgYWIudGl0bGUgPSAnVkVSSUZJRUQ6IGV2ZXJ5IGJhc2VsaW5lIGNoZWNrIHJhbiB3aXRoID49NSBiYXNlbGluZSBmbGlnaHRzIGFuZCBub25lIGZvdW5kIGEgZGV2aWF0aW9uLiBDbGljayBmb3IgZGV0YWlscy4nOwogICAgfQo=
+    } else if (!anB.ok || (isNum(anB.n_event_compared) && anB.n_event_compared <= 0)) {
+      ab.hidden = false;
+      ab.className = 'badge anomaly partial';
+      ab.textContent = 'NOT FULLY ASSESSED';
+      ab.title = 'NOT FULLY ASSESSED: baseline comparison checks did not run for this flight. Click for details.';
     } else {
       ab.hidden = false;
       ab.className = 'badge anomaly verified';
       ab.textContent = 'VERIFIED';
       ab.title = 'VERIFIED: every baseline check ran with >=5 baseline flights and none found a deviation. Click for details.';
     }
+    // T-07: Never show 'webcast' tagline beside a NASA report or planned replay
+    const stg = $('site-tagline');
+    if (stg) {
+      if (F.meta && F.meta.planned_trajectory) stg.textContent = 'NASA pre-launch press kit planned ascent trajectory in interactive 3D.';
+      else if (F.meta && F.meta.data_source_type === 'nasa_flight_report') stg.textContent = 'Published NASA post-flight report trajectory in interactive 3D.';
+      else stg.textContent = 'Turn a public launch webcast into telemetry and an interactive 3D replay.';
+    }
+// R6FIX END w03-no-empty-verified
     const it = $('intro-title');
     if (it) it.textContent = title;
 
@@ -561,8 +638,29 @@ export class Hud {
       const s = document.createElement('span');
       s.textContent = ev.short;
       el.appendChild(s);
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (window.__fr && typeof window.__fr.seek === 'function') window.__fr.seek(ev.t);
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.__fr && typeof window.__fr.seek === 'function') window.__fr.seek(ev.t);
+      });
       flags.appendChild(el);
       this.flags.push({ ev, el, span: s, past: false, frac: clamp((ev.t - F.tStart) / span, 0, 1) });
+    }
+    if (F.meta && Array.isArray(F.meta.partial_gaps)) {
+      for (const g of F.meta.partial_gaps) {
+        const el = document.createElement('div');
+        el.className = 'tl-flag tl-gap';
+        el.setAttribute('data-tip', (g.label || 'Telemetry gap') + ' (' + fmtClock(g.t_start, false) + (g.t_end != null ? (' to ' + fmtClock(g.t_end, false)) : '+') + ')');
+        el.style.setProperty('--c', '#f59e0b');
+        el.style.left = (clamp((g.t_start - F.tStart) / span, 0, 1) * 100).toFixed(3) + '%';
+        const s = document.createElement('span');
+        s.textContent = g.t_end != null ? 'GAP' : 'CUTOFF';
+        el.appendChild(s);
+        flags.appendChild(el);
+      }
     }
     applyTermTips();
     this.layout();
@@ -586,6 +684,11 @@ export class Hud {
       h += '<p class="fr-disclaimer">' + esc(PLAIN_DISCLAIMER) + '</p>';
       h += '<details class="fr-prov-details" open><summary>DATA PROVENANCE AND CREDITS</summary><p>' + esc(PROVENANCE) + '</p></details>';
     }
+    // T-06: Open Help on the Glossary first; move pipeline assumptions and baseline checks into Method details
+    h += '<h3>GLOSSARY</h3><dl class="fr-gloss">';
+    for (const g of GLOSSARY) h += '<dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd>';
+    h += '</dl>';
+    h += '<details class="fr-prov-details"><summary>METHOD, ASSUMPTIONS &amp; BASELINE CHECKS</summary>';
     if (F.assumptions.length) {
       h += '<h3>ASSUMPTIONS</h3><ul>';
       for (const a of F.assumptions) h += '<li>' + esc(a) + '</li>';
@@ -601,7 +704,7 @@ export class Hud {
         esc(String(anom.reason || 'no anomaly result in this file')) + '</p>';
     } else {
       if (aflags.length) {
-        h += '<p>Compared with other flights of the same family in the frozen baseline. Thresholds were set from those flights only.</p><ul>';
+        h += '<p>Compared with the other catalog flights of the same vehicle family (this flight left out), the baseline the Sandbox and the catalog use.</p><ul>';
         for (const f of aflags) {
           let tail = '';
           if (f.confidence === 'low') {
@@ -609,7 +712,7 @@ export class Hud {
           }
           if (f.kind === 'event') {
             if (f.floor_bound) tail += ' [threshold at the 3 s floor]';
-            h += '<li>' + esc(String(f.key || '')) + ' (' + esc(String(f.vehicle || '')) + ') at T+' +
+            h += '<li>' + esc(humanTok(f.key)) + ' (' + esc(humanTok(f.vehicle)) + ') at T+' +
               esc(String(f.t)) + ' s is ' + (f.deviation > 0 ? '+' : '') + esc(isNum(f.deviation) ? Number(f.deviation).toFixed(1) : String(f.deviation)) +
               ' s from the baseline median ' + esc(String(f.baseline_median)) + ' s (threshold ' +
               esc(String(f.threshold)) + ' s; ' + esc((f.baseline_names || []).join(', ')) + ')' +
@@ -617,7 +720,7 @@ export class Hud {
           } else {
             const qUnit = f.quantity === 'alt_km' ? ' km' : f.quantity === 'speed_kmh' ? ' km/h' : f.quantity === 'proper_g' ? ' g' : f.quantity === 'q_kpa' ? ' kPa' : '';
             const devFmt = isNum(f.max_abs_deviation) ? Number(f.max_abs_deviation).toFixed(1) + qUnit : esc(String(f.max_abs_deviation));
-            h += '<li>' + esc(String(f.vehicle || '')) + ' ' + esc(String(f.quantity || '')) +
+            h += '<li>' + esc(humanTok(f.vehicle)) + ' ' + esc(humanTok(f.quantity)) +
               ' T+' + esc(String(f.t0)) + ' to T+' + esc(String(f.t1)) + ' s, max profile difference ' +
               esc(devFmt) + ' at T+' + esc(String(f.at_t)) + ' s' +
               tail + '</li>';
@@ -625,19 +728,27 @@ export class Hud {
         }
         h += '</ul>';
       } else {
-        h += '<p>No flags against the frozen baseline.</p>';
+        h += '<p>No flags against the family baseline.</p>';
       }
-      if (ainc.length) {
-        h += '<p>Not assessed (' + ainc.length + '):</p><ul>';
-        for (const it of ainc.slice(0, 20)) {
+        const aincIn = ainc.filter((it) => {
+          if (it && it.vehicle && F.byId && F.byId[it.vehicle] && isNum(it.t0) && isNum(it.t1)) {
+            const vv = F.byId[it.vehicle];
+            if (isNum(vv.t1) && it.t0 > vv.t1) return false;
+            if (isNum(vv.t0) && it.t1 < vv.t0) return false;
+          }
+          return true;
+        });
+        if (aincIn.length) {
+        h += '<p>Not assessed (' + aincIn.length + '):</p><ul>';
+        for (const it of aincIn.slice(0, 20)) {
           let when = '';
           if (it.t != null) {
             when = ' at T+' + esc(String(it.t)) + ' s';
           } else if (it.t0 != null && it.t1 != null) {
             when = ' T+' + esc(String(it.t0)) + ' to T+' + esc(String(it.t1)) + ' s';
           }
-          h += '<li>' + esc(String(it.status || '')) + ' ' + esc(String(it.kind || '')) + ' ' +
-            esc(String(it.key || it.quantity || '')) + ' ' + esc(String(it.vehicle || '')) +
+          h += '<li>' + esc(humanTok(it.status)) + ' ' + esc(humanTok(it.kind)) + ' ' +
+            esc(humanTok(it.key || it.quantity)) + ' ' + esc(humanTok(it.vehicle)) +
             when + '</li>';
         }
         if (ainc.length > 20) {
@@ -647,25 +758,32 @@ export class Hud {
       }
       if (auninf.length) {
         h += '<p>Uninformative checks: ' + auninf.map(u =>
-          esc(String(u.key || '')) + ' (' + esc(String(u.vehicle || '')) + ', n=' +
+          esc(humanTok(u.key)) + ' (' + esc(humanTok(u.vehicle)) + ', n=' +
           esc(String(u.n)) + '): check cannot flag a realistic deviation (threshold ' +
           esc(String(u.threshold)) + ' s)').join('; ') + '</p>';
       }
     }
     if (F.fills.length) {
-      h += '<h3>MODELLED ALTITUDE SPANS</h3><ul>';
-      for (const f of F.fills) {
-        if (!f) continue;
+      const visibleFills = F.fills.filter((f) => {
+        if (!f) return false;
         const v = F.byId[f.vehicle];
-        h += '<li>' + esc(v ? v.label : String(f.vehicle || '?')) + ': ' +
-          (isNum(f.t_a) ? fmtClock(f.t_a, false) : '?') + ' to ' + (isNum(f.t_b) ? fmtClock(f.t_b, false) : '?') +
-          (f.kind ? ' (' + esc(f.kind) + ')' : '') + '</li>';
+        if (!v) return true;
+        return !isNum(f.t_a) || f.t_a <= v.t1;
+      });
+      if (visibleFills.length) {
+        h += '<h3>MODELLED ALTITUDE SPANS</h3><ul>';
+        for (const f of visibleFills) {
+          const v = F.byId[f.vehicle];
+          const ta = isNum(f.t_a) ? (v ? Math.max(f.t_a, v.t0) : f.t_a) : null;
+          const tb = isNum(f.t_b) ? (v ? Math.min(f.t_b, v.t1) : f.t_b) : null;
+          h += '<li>' + esc(v ? v.label : String(f.vehicle || '?')) + ': ' +
+            (ta !== null ? fmtClock(ta, false) : '?') + ' to ' + (tb !== null ? fmtClock(tb, false) : '?') +
+            (f.kind ? ' (' + esc(f.kind) + ')' : '') + '</li>';
+        }
+        h += '</ul>';
       }
-      h += '</ul>';
     }
-    h += '<h3>GLOSSARY</h3><dl class="fr-gloss">';
-    for (const g of GLOSSARY) h += '<dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd>';
-    h += '</dl>';
+    h += '</details>';
     h += '<h3>KEYBOARD</h3><p>' +
       '<kbd>Space</kbd> play / pause &nbsp; ' +
       '<kbd>1</kbd>-<kbd>4</kbd> cameras (Globe, Chase, Onboard, Pad) &nbsp; ' +
@@ -674,7 +792,7 @@ export class Hud {
       '<kbd>M</kbd> audio mute / unmute &nbsp; ' +
       '<kbd>R</kbd> restart &nbsp; <kbd>C</kbd> cinematic camera &nbsp; <kbd>X</kbd> altitude exaggeration &nbsp; ' +
       '<kbd>Esc</kbd> close panels</p>';
-    const tool = F.meta && F.meta.tool ? String(F.meta.tool) : 'flightreplay';
+    const tool = F.meta && F.meta.tool ? String(F.meta.tool).replace(/1\.1\.0/g, '1.2') : 'flightreplay 1.2';
     h += '<div class="meta">' + esc(tool) + (F.schema ? ' | schema ' + esc(F.schema) : '') +
       ' | site ' + F.site.lat.toFixed(3) + ', ' + F.site.lon.toFixed(3) + ' | azimuth ' + F.azimuth.toFixed(1) + ' deg</div>';
     $('info-body').innerHTML = h;
@@ -684,7 +802,8 @@ export class Hud {
   _buildPanel(slot, v, role) {
     slot.innerHTML = '';
     if (!v) {
-      if (role === 'upper') {
+      const isOneTrackRocket = !!(this.F && this.F.vehicles && this.F.vehicles.length === 1 && this.F.vehicles[0].id === 'rocket');
+      if (role === 'upper' && !isOneTrackRocket) {
         slot.innerHTML = '<div class="veh-unavail" title="No separate upper stage telemetry overlay was published for this flight.">STAGE 2 TELEMETRY UNAVAILABLE</div>';
       }
       return;
@@ -692,7 +811,7 @@ export class Hud {
     const el = document.createElement('div');
     el.className = 'veh veh-' + role + ' off';
     el.style.setProperty('--vc', v.color);
-    const gauges = gaugeHTML('SPEED', 'km/h', false) + gaugeHTML('ALTITUDE', 'km', true);
+    const gauges = gaugeHTML('SPEED', 'km/h', true) + gaugeHTML('ALTITUDE', 'km', true);
     const row = role === 'first' ? gauges + gmeterHTML() : gmeterHTML() + gauges;
     el.innerHTML = '<div class="veh-row">' + row + '</div>' +
       '<button class="chip" type="button" title="Follow this vehicle"><i></i><span>' + esc(v.label) + '</span><em></em></button>';
@@ -714,8 +833,14 @@ export class Hud {
     const W = box.clientWidth;
     if (!W || !this.flags.length) return;
     const lastEnd = FLAG_LEVELS.map(() => -1e9);
-    for (const f of this.flags) {
+// SHUTTLE ETSEP BEGIN timeline-priority ICAgIGZvciAoY29uc3QgZiBvZiB0aGlzLmZsYWdzKSB7CiAgICAgIGYuZWwuY2xhc3NMaXN0LnJlbW92ZSgnZmxpcCcsICdub2xhYmVsJyk7Cg==
+    let shFlagOrder = this.flags;
+    if (this.F && this.F.shuttleEt) {
+      shFlagOrder = this.flags.filter((f) => f.ev.key === 'et_sep').concat(this.flags.filter((f) => f.ev.key !== 'et_sep'));
+    }
+    for (const f of shFlagOrder) {
       f.el.classList.remove('flip', 'nolabel');
+// SHUTTLE ETSEP END timeline-priority
       if (f.ev.quiet) {
         f.el.classList.add('nolabel');
         f.el.style.height = '7px';
@@ -738,7 +863,20 @@ export class Hud {
       f.el.style.height = FLAG_LEVELS[lvl] + 'px';
       if (flip) f.el.classList.add('flip');
     }
+// SHUTTLE ETSEP BEGIN timeline-spacing ICAgIGlmICh0aGlzLmVuZFNob3duKSB0aGlzLl9wbGFjZUVuZCgpOwo=
+    if (this.F && this.F.shuttleEt) {
+      const ef = this.flags.find((f) => f.ev.key === 'et_sep');
+      const mf = this.flags.find((f) => f.ev.key === 'meco');
+      if (ef) {
+        ef.el.classList.remove('nolabel');
+        ef.el.style.height = '15px';
+        if (mf && Math.abs(ef.frac - mf.frac) * W < 100) {
+          mf.el.style.height = '32px';
+        }
+      }
+    }
     if (this.endShown) this._placeEnd();
+// SHUTTLE ETSEP END timeline-spacing
   }
 
   // ------------------------------------------------------------ per frame
@@ -783,8 +921,33 @@ export class Hud {
         capNow === now.title && !/^(STANDBY|PRE-LAUNCH|IGNITION|LIFTOFF)$/.test(snap.phase)) {
       capNow = snap.phase;
     }
+// ENDINGS BEGIN end-caption ICAgIC8vIFQtMDM6IEJsYW5rIHRoZSBjYXB0aW9uIHdoZW4gdGhlIHNlbGVjdGVkIHZlaGljbGUgaGFzIG5vIHRlbGVtZXRyeSBhdCB0aW1lIHQuCiAgICBpZiAoc25hcC5hY3RpdmUgJiYgdCA+IDAgJiYgKHQgPCBzbmFwLmFjdGl2ZS50MCB8fCB0ID4gc25hcC5hY3RpdmUudDEpKSB7CiAgICAgIGNhcE5vdyA9ICcnOwogICAgfQo=
+// R7FIX BEGIN x03-shuttle-caption ICAgIC8vIFQtMDM6IEJsYW5rIHRoZSBjYXB0aW9uIHdoZW4gdGhlIHNlbGVjdGVkIHZlaGljbGUgaGFzIG5vIHRlbGVtZXRyeSBhdCB0aW1lIHQuCg==
+    // T-03: Blank the caption when the selected vehicle has no telemetry at time t.
+    const shOrb = F.meta && F.meta.orbit_insert && !F.meta.orbit_insert.held ? F.meta.orbit_insert : null;
+    if (shOrb && t > shOrb.base_end_t) {
+      const burns = shOrb.burns || [];
+      const burning = burns.find((b) => t >= b.ign && t <= b.cut);
+      const lastCut = burns.length ? burns[burns.length - 1].cut : 1e12;
+      capNow = burning ? (burning.name + ', PLANNED') : (t >= lastCut ? 'ORBIT, PLANNED' : 'PLANNED, COMPUTED COAST');
+    }
+// R7FIX END x03-shuttle-caption
+    if (snap.active && t > 0 && t < F.tEnd - 0.5 && (t < snap.active.t0 || t > snap.active.t1)) {
+      capNow = '';
+    }
+// ENDINGS END end-caption
+// SHUTTLE ETSEP BEGIN caption ICAgIHRoaXMuX3RleHQoJ2NhcE5vdycsICQoJ2NhcC1ub3cnKSwgY2FwTm93KTsK
+    if (F.shuttleEt && t > F.shuttleEt.dataEnd && (!snap.follow || (F.upper && snap.follow === F.upper.id))) {
+      capNow = 'END OF TELEMETRY';
+    }
     this._text('capNow', $('cap-now'), capNow);
-    this._text('capNext', $('cap-next'), next ? 'NEXT: ' + next.short + ' ' + fmtClock(next.t, false) : '');
+// SHUTTLE ETSEP END caption
+// SHUTTLE ETSEP BEGIN caption-next ICAgIHRoaXMuX3RleHQoJ2NhcE5leHQnLCAkKCdjYXAtbmV4dCcpLCBuZXh0ID8gJ05FWFQ6ICcgKyBuZXh0LnNob3J0ICsgJyAnICsgZm10Q2xvY2sobmV4dC50LCBmYWxzZSkgOiAnJyk7Cg==
+    const shCapNext = F.shuttleEt && t > F.shuttleEt.dataEnd
+      ? (t >= F.shuttleEt.t ? 'ET SEP | ORBITER ONLY, VISUAL SEPARATION' : 'NEXT: ET SEP ' + fmtClock(F.shuttleEt.t, false))
+      : (next ? 'NEXT: ' + next.short + ' ' + fmtClock(next.t, false) : '');
+    this._text('capNext', $('cap-next'), shCapNext);
+// SHUTTLE ETSEP END caption-next
 
     // vehicle panels
     for (const p of this.panels) {
@@ -796,9 +959,28 @@ export class Hud {
       const fol = snap.follow === v.id;
       const vEnded = shown && t > v.t1 + 1.5;
       const chipSub = fol ? 'FOLLOWING' : (vEnded ? 'ENDED ' + fmtClock(v.t1, false) : (v.t0 > 5 && t < v.t0 ? 'STARTS ' + fmtClock(v.t0, false) : ''));
-      if (p.follow !== chipSub) { p.chipEm.textContent = chipSub; p.follow = chipSub; }
+// SHUTTLE ETSEP BEGIN chip ICAgICAgaWYgKHAuZm9sbG93ICE9PSBjaGlwU3ViKSB7IHAuY2hpcEVtLnRleHRDb250ZW50ID0gY2hpcFN1YjsgcC5mb2xsb3cgPSBjaGlwU3ViOyB9Cg==
+      let shChipSub = chipSub;
+      if (F.shuttleEt && v === F.upper) {
+        const separatedEt = t >= F.shuttleEt.t;
+        const labelEl = p.el.querySelector('.chip span');
+        const label = separatedEt ? (F.shuttleEt.orbiter_label || 'Orbiter') : v.label;
+        if (labelEl && labelEl.textContent !== label) labelEl.textContent = label;
+        if (separatedEt) {
+          shChipSub = 'ET SEP' + (F.shuttleEt.timing === 'nominal' ? ' (NOMINAL)' : '');
+        } else if (t > F.shuttleEt.dataEnd) {
+          shChipSub = 'END OF TELEMETRY';
+        }
+      }
+      if (p.follow !== shChipSub) { p.chipEm.textContent = shChipSub; p.follow = shChipSub; }
+// SHUTTLE ETSEP END chip
 
+// ENDINGS BEGIN end-gauges ICAgICAgY29uc3QgaW5EYXRhID0gc2hvd24gJiYgdCA+PSB2LnQwICYmIHQgPD0gdi50MTsK
+      if (F.family !== 'shuttle' && t >= F.tEnd - 0.5 && shown && p.chipEm && p.chipEm.textContent !== 'END OF TELEMETRY') {
+        p.chipEm.textContent = 'END OF TELEMETRY'; p.follow = 'END OF TELEMETRY';
+      }
       const inData = shown && t >= v.t0 && t <= v.t1;
+// ENDINGS END end-gauges
       const tRead = (shown && t > v.t1 && v.t1 >= F.tEnd - 15) ? v.t1 : t;
       const sp = shown ? v.sample('speed_kmh', tRead) : null;
       const al = shown ? v.sample('alt_km', tRead) : null;
@@ -808,14 +990,51 @@ export class Hud {
       setGauge(p.al, al, F.altMax, al == null ? alEmpty : (al >= 1000 ? fmtInt(al) : al.toFixed(1)));
       setGaugeGap(p.sp, sp == null && spEmpty === 'NO DATA');
       setGaugeGap(p.al, al == null && alEmpty === 'NO DATA');
-      const model = al != null && v.status('alt_status', tRead) === 'model';
-      if (p.al.model !== model) { p.al.el.classList.toggle('model', model); p.al.model = model; }
+// SHUTTLE ORBIT BEGIN coast-flag ICAgICAgY29uc3Qgc3BTdCA9IHNwICE9IG51bGwgPyB2LnN0YXR1cygnc3BlZWRfc3RhdHVzJywgdFJlYWQpIDogbnVsbDsK
+      const shOrbit = F.meta && F.meta.orbit_insert && !F.meta.orbit_insert.held ? F.meta.orbit_insert : null;
+      const coastNow = !!(shOrbit && t > shOrbit.base_end_t);
+      const spSt = sp != null ? v.status('speed_status', tRead) : null;
+// SHUTTLE ORBIT END coast-flag
+      const alSt = al != null ? v.status('alt_status', tRead) : null;
+      const spFilled = sp != null && spSt === 'filled';
+      if (p.sp.filled !== spFilled) {
+        p.sp.el.classList.toggle('filled', spFilled);
+// SHUTTLE ORBIT BEGIN speed-tag ICAgICAgICBpZiAocC5zcC50YWdFbCkgcC5zcC50YWdFbC50ZXh0Q29udGVudCA9IHNwRmlsbGVkID8gJ0ZJTExFRCcgOiAnJzsK
+        if (p.sp.tagEl) p.sp.tagEl.textContent = spFilled ? 'FILLED' : '';
+        if (coastNow && p.sp.tagEl) { p.sp.tagEl.textContent = 'PLANNED, COMPUTED COAST'; p.sp.el.classList.add('filled'); p.sp.tagEl.style.opacity = '1'; }
+        else if (!coastNow && p.sp.tagEl && p.sp.tagEl.textContent === 'PLANNED, COMPUTED COAST') { p.sp.tagEl.textContent = ''; p.sp.el.classList.remove('filled'); }
+// SHUTTLE ORBIT END speed-tag
+        p.sp.filled = spFilled;
+      }
+      const model = al != null && alSt === 'model';
+      const alFilled = al != null && !model && alSt === 'filled';
+      if (p.al.model !== model || p.al.filled !== alFilled) {
+        p.al.el.classList.toggle('model', model);
+        p.al.el.classList.toggle('filled', alFilled);
+// SHUTTLE ORBIT BEGIN alt-tag ICAgICAgICBpZiAocC5hbC50YWdFbCkgcC5hbC50YWdFbC50ZXh0Q29udGVudCA9IG1vZGVsID8gJ01PREVMJyA6IChhbEZpbGxlZCA/ICdGSUxMRUQnIDogJycpOwo=
+        if (p.al.tagEl) p.al.tagEl.textContent = model ? 'MODEL' : (alFilled ? 'FILLED' : '');
+        if (coastNow && p.al.tagEl) { p.al.tagEl.textContent = 'PLANNED, COMPUTED COAST'; p.al.el.classList.add('filled'); p.al.tagEl.style.opacity = '1'; }
+// SHUTTLE ORBIT END alt-tag
+        p.al.model = model;
+        p.al.filled = alFilled;
+      }
 
-      const rawG = shown ? v.sample('proper_g', tRead) : null;
-      const g = rawG == null ? null : Math.max(0, rawG);
+// SHUTTLE ORBIT BEGIN coast-tags ICAgICAgY29uc3QgYXRSZXN0ID0gc2hvd24gJiYgdFJlYWQgPD0gMCAmJiAoc3AgPT0gbnVsbCB8fCBzcCA8PSAxKSAmJiBzcFN0ICE9PSAnZmlsbGVkJzsK
+      if (coastNow && v === F.upper) {
+        if (p.sp.tagEl) { p.sp.tagEl.textContent = 'PLANNED, COMPUTED COAST'; p.sp.el.classList.add('filled'); p.sp.tagEl.style.opacity = '1'; }
+        if (p.al.tagEl) { p.al.tagEl.textContent = 'PLANNED, COMPUTED COAST'; p.al.el.classList.add('filled'); p.al.tagEl.style.opacity = '1'; }
+      } else {
+        if (p.sp.tagEl && p.sp.tagEl.textContent === 'PLANNED, COMPUTED COAST') { p.sp.tagEl.textContent = p.sp.filled ? 'FILLED' : ''; p.sp.tagEl.style.opacity = ''; p.sp.el.classList.toggle('filled', !!p.sp.filled); }
+        if (p.al.tagEl && p.al.tagEl.textContent === 'PLANNED, COMPUTED COAST') { p.al.tagEl.textContent = p.al.model ? 'MODEL' : (p.al.filled ? 'FILLED' : ''); p.al.tagEl.style.opacity = ''; p.al.el.classList.toggle('filled', !!p.al.filled); }
+      }
+      const atRest = shown && tRead <= 0 && (sp == null || sp <= 1) && spSt !== 'filled';
+// SHUTTLE ORBIT END coast-tags
+      const spIsRead = spSt == null || spSt === 'read';
+      const rawG = atRest ? 1.0 : (shown && spIsRead ? v.sample('proper_g', tRead) : null);
+      const g = rawG == null ? null : rawG;
       const gTxt = g == null ? '--' : g.toFixed(1);
       if (p.gTxt !== gTxt) { p.gmNum.textContent = gTxt; p.gTxt = gTxt; }
-      const gFrac = g == null ? '0.000' : clamp(g / G_MAX, 0, 1).toFixed(3);
+      const gFrac = g == null ? '0.000' : clamp(Math.abs(g) / G_MAX, 0, 1).toFixed(3);
       if (p.gFrac !== gFrac) { p.gmFill.style.transform = 'scaleY(' + gFrac + ')'; p.gFrac = gFrac; }
       const go = shown ? v.sample('g_overlay', t) : null;
       const ovl = go == null ? '' : (clamp(go / G_MAX, 0, 1) * 100).toFixed(1);
@@ -951,14 +1170,67 @@ export class Hud {
     if (st.seco && isNum(st.seco.value)) g += cell('SECO', fmtInt(st.seco.value), 'km/h', fmtClock(st.seco.t, false));
     else if (st.peakSpeed && st.peakSpeed.value > 0) g += cell('PEAK SPEED', fmtInt(st.peakSpeed.value), 'km/h', esc(st.peakSpeed.veh.label));
     if (st.peakAlt && st.peakAlt.value > 0) {
-      g += cell('PEAK ALTITUDE', st.peakAlt.value.toFixed(1), 'km',
+      g += cell('PEAK ALTITUDE', (st.peakAlt.lowerBound ? '>= ' : '') + st.peakAlt.value.toFixed(1), 'km',
         esc(st.peakAlt.veh.label) + (st.peakAlt.model ? ' (modelled)' : '') + ' ' + fmtClock(st.peakAlt.t, false));
     }
     g += cell('DURATION', fmtClock(st.duration, false), '', 'end of telemetry');
+// ENDINGS BEGIN show-end ICAgIGNvbnN0IGVsID0gJCgnZW5kY2FyZCcpOwogICAgZWwuaW5uZXJIVE1MID0gJzxidXR0b24gY2xhc3M9ImVjLWNsb3NlIiB0eXBlPSJidXR0b24iIGRhdGEtYWN0PSJjbG9zZS1lbmQiIGFyaWEtbGFiZWw9IkNsb3NlIHN1bW1hcnkiIHRpdGxlPSJDbG9zZSI+JnRpbWVzOzwvYnV0dG9uPjxkaXYgY2xhc3M9ImVjLWtpY2tlciI+UkVQTEFZIENPTVBMRVRFPC9kaXY+PGgyPicgKyBlc2MoRi50aXRsZSkgKyAnPC9oMj4nICsKICAgICAgJzxkaXYgY2xhc3M9ImVjLWdyaWQiPicgKyBnICsgJzwvZGl2PicgKwogICAgICAnPGRpdiBjbGFzcz0iZWMtZm9vdCI+PHNwYW4+UmVhZCBmcm9tIHRoZSB3ZWJjYXN0IG92ZXJsYXkgYnkgZmxpZ2h0cmVwbGF5LiBObyB3ZWJjYXN0IGZvb3RhZ2UgaXMgaW5jbHVkZWQuPC9zcGFuPicgKwo=
     const el = $('endcard');
-    el.innerHTML = '<button class="ec-close" type="button" data-act="close-end" aria-label="Close summary" title="Close">&times;</button><div class="ec-kicker">REPLAY COMPLETE</div><h2>' + esc(F.title) + '</h2>' +
+    const end = (F.family !== 'shuttle' && F.ending) ? F.ending : null;
+    const fmtOrbKm = (v) => (v >= 10000 ? fmtInt(v) : (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1)));
+    let kicker = 'REPLAY COMPLETE';
+    let outcomeHtml = '';
+    if (end && end.type === 'caught') {
+      kicker = 'SHIP CAUGHT <span class="ec-badge">WEBCAST OVERLAY</span>';
+      outcomeHtml = '<div class="ec-outcome ec-orbit">' +
+        '<div class="ec-orb-nums"><strong>' + esc(end.headline || 'SHIP CAUGHT') + '</strong></div>' +
+        (end.detail ? '<div class="ec-orb-note">' + esc(end.detail) + '</div>' : '') +
+        '<div class="ec-orb-src">Source: ' + esc(end.source || 'Webcast overlay') + '</div>' +
+        '</div>';
+    } else if (end && end.type === 'orbit') {
+      const isRep = end.source_kind === 'report';
+      const okind = end.orbit_kind || 'insertion';
+      const headLbl = okind === 'payload_final' ? 'PAYLOAD FINAL ORBIT' : (okind === 'payload_deployed' ? 'PAYLOAD ORBIT REACHED' : (okind === 'transfer' ? 'TRANSFER ORBIT REACHED' : 'ORBIT REACHED'));
+      kicker = headLbl + ' <span class="ec-badge">' + (isRep ? 'FLIGHT REPORT' : 'CATALOG DATA') + '</span>';
+      const peStr = fmtOrbKm(end.perigee_km);
+      const apStr = fmtOrbKm(end.apogee_km);
+      const incStr = isNum(end.inclination_deg) ? (end.inclination_deg.toFixed(2) + '&deg;') : '';
+      const boosterChip = end.booster_ending ? '<span class="ec-bchip">' + esc(end.booster_ending.label) + ' ' + fmtClock(end.booster_ending.t, false) + '</span>' : '';
+      const objLine = end.payload ? '<div class="ec-orb-obj">Object: <strong>' + esc(end.payload) + '</strong>' + (end.gcat_id ? ' (' + esc(end.gcat_id) + ')' : '') + '</div>' : '';
+      outcomeHtml = '<div class="ec-outcome ec-orbit">' +
+        objLine +
+        '<div class="ec-orb-nums"><strong>' + peStr + ' &times; ' + apStr + ' km</strong>' +
+        (incStr ? '<span class="ec-orb-inc">' + incStr + ' incl.</span>' : '') + boosterChip + '</div>' +
+        '<div class="ec-orb-src">Source: ' + esc(end.source) + ' &middot; ' + (isRep ? 'Post-flight report insertion orbit, not webcast telemetry.' : 'Catalog data, not webcast telemetry.') + '</div>' +
+        (end.note ? '<div class="ec-orb-note">' + esc(end.note) + '</div>' : '') +
+        '</div>';
+    } else if (end && end.type === 'suborbital') {
+      kicker = 'SUBORBITAL FLIGHT <span class="ec-badge">CATALOG DATA</span>';
+      const boosterChip = end.booster_ending ? '<span class="ec-bchip">' + esc(end.booster_ending.label) + ' ' + fmtClock(end.booster_ending.t, false) + '</span>' : '';
+      outcomeHtml = '<div class="ec-outcome ec-suborbital">' +
+        '<div class="ec-orb-nums"><strong>' + esc(end.headline || 'Suborbital flight') + '</strong>' + boosterChip + '</div>' +
+        (end.detail ? '<div class="ec-orb-note">' + esc(end.detail) + '</div>' : '') +
+        '<div class="ec-orb-src">Source: ' + esc(end.source) + ' &middot; Catalog data, not webcast telemetry.</div>' +
+        '</div>';
+    } else if (end && end.type === 'lost') {
+      kicker = 'VEHICLE LOST <span class="ec-badge ec-badge-lost">CATALOG DATA</span>';
+      const boosterChip = end.booster_ending ? '<span class="ec-bchip">' + esc(end.booster_ending.label) + ' ' + fmtClock(end.booster_ending.t, false) + '</span>' : '';
+      outcomeHtml = '<div class="ec-outcome ec-lost">' +
+        '<div class="ec-orb-nums"><strong>' + esc(end.headline || 'Vehicle lost') + '</strong>' + boosterChip + '</div>' +
+        (end.detail ? '<div class="ec-orb-note">' + esc(end.detail) + '</div>' : '') +
+        '<div class="ec-orb-src">Source: ' + esc(end.source) + ' &middot; Catalog data, not webcast telemetry.</div>' +
+        '</div>';
+    }
+    const footCopy = F.meta && F.meta.planned_trajectory
+      ? 'Built from NASA pre-launch press kit planned trajectory tables (not measured flight data).'
+      : (F.meta && F.meta.data_source_type === 'nasa_flight_report'
+        ? 'Built from published NASA post-flight report tables.'
+        : 'Read from the webcast overlay by flightreplay. No webcast footage is included.');
+    el.innerHTML = '<button class="ec-close" type="button" data-act="close-end" aria-label="Close summary" title="Close">&times;</button><div class="ec-kicker">' + kicker + '</div><h2>' + esc(F.title) + '</h2>' +
+      outcomeHtml +
       '<div class="ec-grid">' + g + '</div>' +
-      '<div class="ec-foot"><span>Read from the webcast overlay by flightreplay. No webcast footage is included.</span>' +
+      '<div class="ec-foot"><span>' + footCopy + '</span>' +
+// ENDINGS END show-end
       '<span class="ec-actions"><button class="btn ctl ec-report" type="button" data-act="report-accuracy" aria-expanded="false" title="Tell us how close this replay looks to the webcast">Report accuracy</button>' +
       '<button class="btn ctl" type="button" data-act="replay">REPLAY</button></span></div>';
     if (this.endFb) this.endFb.close();

@@ -2,9 +2,9 @@
 // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
 // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
 // the browser (URL.createObjectURL, no upload).
-import { fmtClock, isNum } from './hud.js?v=20261222h';
-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261222h';
-import { createFeedback } from './feedback.js?v=20261222h';
+import { fmtClock, isNum } from './hud.js?v=20261230y';
+import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261230y';
+import { createFeedback } from './feedback.js?v=20261230y';
 
 const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
@@ -533,6 +533,10 @@ export function initProof(api) {
     const m = S.man;
     if (!m) {
       const F = api.getFlight();
+      if (F && F.catchLeg) {
+        paneHud.append(el('p', 'proof-note', 'Ship 43 reentry and tower catch leg. No YouTube sync offset has been checked against frames for this leg, so there is no synced webcast embed. The source is the SpaceX Starship Flight 16 broadcast replay on X. You can load a local video file in the SYNCED WEBCAST tab and mark where T+0 is.'));
+        return;
+      }
       paneHud.append(el('p', 'proof-note', 'Automated webcast HUD proof for ' + (F ? F.title : 'this flight') + ' is pending. A background batch is matching public webcasts and building HUD stills for the rest of the catalog. Source-proofed flights are marked with a check on the PROOF button.'));
       paneHud.append(el('p', 'proof-note', 'You can still check this replay against a webcast you have: open the SYNCED WEBCAST tab and load a local video file. It stays in your browser.'));
       return;
@@ -559,15 +563,11 @@ export function initProof(api) {
       const info = el('div', 'proof-info');
       const h = el('div', 'proof-row-h');
       h.append(el('b', null, fmtClock(ms.t_s, false)), el('span', 'proof-lbl', ms.label), el('span', 'proof-chip proof-chip-' + ms.status, (function(){
+        const fc = typeof ms.fields_compared === 'number' ? ms.fields_compared : 0;
+        const fm = typeof ms.fields_matched === 'number' ? ms.fields_matched : 0;
+        if (fc === 0) return 'NOT COMPARED';
         const base = STATUS_TEXT[ms.status] || String(ms.status || '').replace(/_/g, ' ').toUpperCase();
-        const flds = valueLines(ms);
-        let okN = 0, totN = 0;
-        for (const ln of flds) {
-          const txt = ln.textContent || '';
-          totN++;
-          if (txt.indexOf('[missing]') === -1 && txt.indexOf('[model]') === -1 && txt.indexOf('vs --') === -1) okN++;
-        }
-        return totN > 0 ? (base + ' (' + okN + ' of ' + totN + ' fields)') : base;
+        return base + ' (' + fm + ' of ' + fc + ' fields)';
       })()));
       info.append(h);
       for (const l of valueLines(ms)) info.append(l);
@@ -726,6 +726,7 @@ export function initProof(api) {
     else if (!V.mode) s = 'No video loaded.';
     else if (!V.ready) s = 'Loading player...';
     else if (!V.sync) s = 'Sync is off. The video plays on its own.';
+    else if (V.mode === 'yt' && V.player && V.player.getPlayerState && (V.player.getPlayerState() === -1 || V.player.getPlayerState() === 5)) s = 'Press play to load the frame.';
     else s = 'Synced: video time = T+0 offset + replay time + fine-tune. ' + (V.rateNote || '');
     vUI.status.textContent = s;
   }
@@ -975,7 +976,8 @@ export function initProof(api) {
   function liveStatus(target, cur) {
     if (!vUI.status || V.err) return;
     if (target == null) return;
-    const txt = 'Synced | replay ' + fmtClock(api.getT(), false) + ' | video ' + cur.toFixed(1) + ' s (target ' + target.toFixed(1) + ' s)' + (V.rateNote ? ' | ' + V.rateNote : '');
+    const ytState = (V.mode === 'yt' && V.player && V.player.getPlayerState) ? V.player.getPlayerState() : 1;
+      const txt = (ytState === -1 || ytState === 5) ? 'Press play to load the frame.' : ('Synced | replay ' + fmtClock(api.getT(), false) + ' | video ' + cur.toFixed(1) + ' s (target ' + target.toFixed(1) + ' s)' + (V.rateNote ? ' | ' + V.rateNote : ''));
     if (vUI.status.textContent !== txt) vUI.status.textContent = txt;
   }
 
@@ -1082,6 +1084,7 @@ export function initProof(api) {
     S.flightId = id;
     S.man = await getManifest(id);
     if (api.getFlight() !== F) return;
+    if (F && F.catchLeg) S.man = null;   // catch leg: no checked YouTube sync offset, so no synced embed
     loadCues();
     refreshButton();
     sub.textContent = F ? F.title : '';

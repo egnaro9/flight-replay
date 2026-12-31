@@ -21,7 +21,7 @@
   "description": "Starship Flight 16 (Dec 21 2026 UTC) webcast-read launch telemetry from public webcast overlays. Max Q 40 kPa. Replay in 3D globe or chase mode.",
   "url": "https://flightreplay.org/flights/ss16/",
   "isAccessibleForFree": true,
-  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "license": "https://github.com/egnaro9/flight-replay/blob/master/LICENSE",
   "creator": { "@type": "Person", "name": "Erik Hill", "url": "https://erikhill.dev/" },
   "distribution": [
     { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://flightreplay.org/data/ss16.json" },
@@ -217,6 +217,25 @@ dl.cols dd { margin: 0; }
   .table-wrap { position: relative; background: linear-gradient(to left, rgba(84,199,255,0.10), transparent 22px); }
   .brand, .nav-links .btn, .cta-row .btn, .card .btn, .sp-btn { min-height: 38px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; }
 }
+
+@media (max-width: 640px) {
+  .table-wrap { overflow-x: visible; }
+  table, thead, tbody, tr, td { display: block; width: 100%; min-width: 0; } td { overflow-wrap: anywhere; word-break: break-word; }
+  thead { display: none; }
+  tbody tr { border: 1px solid rgba(150,185,255,0.18); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; background: rgba(15,23,42,0.55); }
+  tbody td { border: 0; padding: 3px 0; font-size: 12px; white-space: normal; word-break: break-word; }
+  tbody td:nth-child(1) { font-weight: 700; color: #e6eefb; font-size: 13px; }
+  tbody td:nth-child(2)::before { content: "Time: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(3)::before { content: "Value: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(4)::before { content: "Tag: "; color: #8fa0bc; font-weight: 600; }
+  tbody td:nth-child(5)::before { content: "Notes: "; color: #8fa0bc; font-weight: 600; }
+  table.catch-table tbody td:nth-child(2)::before { content: "Mission time: "; }
+  table.catch-table tbody td:nth-child(3)::before { content: "Speed: "; }
+  table.catch-table tbody td:nth-child(4)::before { content: "Altitude: "; }
+  table.catch-table tbody td:nth-child(5)::before { content: "Notes: "; }
+}
+.badge[data-def] { cursor: pointer; }
+.def-pop { margin-top: 8px; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(84,199,255,0.4); background: rgba(10,16,29,0.92); color: #d8e6fb; font-size: 12px; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -236,14 +255,14 @@ dl.cols dd { margin: 0; }
     <div class="kicker">
       <span class="badge starship">STARSHIP</span>
       <span class="badge tag-withheld">Not Fully Assessed</span>
-      <span class="badge tag-exact">Source-Proofed (18/19)</span>
+      <span class="badge tag-exact">Source-Proofed (25/27)</span>
     </div>
     <h1>Starship Flight 16 (Dec 21 2026 UTC)</h1>
     <p class="sub">
       Starbase Pad, Texas | Launch time: 2026-12-21 21:13 UTC (minute precision) | Independent open-telemetry project, not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.
     </p>
     <div class="cta-row">
-      <a class="btn primary" href="/?flight=ss16&amp;cam=chase&amp;speed=1">Launch Chase Sim</a>
+      <a class="btn primary" href="/?flight=ss16&amp;cam=chase&amp;speed=1">Open 3D Replay</a>
       <a class="btn warm" href="/?flight=ss16&amp;proof=1&amp;split=1">Open Proof Mode</a>
       <a class="btn" href="/?flight=ss16&amp;speed=1">3D Globe</a>
       <a class="btn" href="/flights/ss16/telemetry.csv" download="ss16-telemetry.csv">Download CSV</a>
@@ -253,29 +272,19 @@ dl.cols dd { margin: 0; }
 
   <section class="stat-grid" aria-label="Key telemetry summary">
     <div class="stat">
-      <div class="lbl">Max Q (Derived)</div>
-      <div class="val">40 kPa</div>
-      <div class="note">Standard atmosphere, no wind | T+00:01:07 (+/-4 s)</div>
+      <div class="lbl">Max Q (Derived)</div><div class="val">40 kPa</div><div class="note">Standard atmosphere, no wind | T+00:01:07 (+/-2 s)</div>
     </div>
     <div class="stat">
-      <div class="lbl">Booster MECO</div>
-      <div class="val">&gt;= 5,764 km/h</div>
-      <div class="note">Lower bound (&gt;= T+00:02:18) due to hot-staging overlay hold</div>
+      <div class="lbl">Booster MECO</div><div class="val">&gt;= 5,764 km/h</div><div class="note">Lower bound (&gt;= T+00:02:18) due to hot-staging overlay hold</div>
     </div>
     <div class="stat">
-      <div class="lbl">Upper Stage SECO</div>
-      <div class="val">26,506 km/h</div>
-      <div class="note">Detected T+00:08:07 (+/-3 s)</div>
+      <div class="lbl">Upper Stage SECO</div><div class="val">26,506 km/h</div><div class="note">Detected T+00:08:07 (+/-3 s)</div>
     </div>
     <div class="stat">
-      <div class="lbl">Last Altitude Read</div>
-      <div class="val">&gt;= 184.0 km</div>
-      <div class="note">Lower bound at T+00:10:06; webcast telemetry ends during climb</div>
+      <div class="lbl">Last Altitude Read</div><div class="val">&gt;= 184 km</div><div class="note">Lower bound at T+00:10:06; webcast telemetry ends during climb</div>
     </div>
     <div class="stat">
-      <div class="lbl">Two-Body Coast Estimate (Rounding Grid)</div>
-      <div class="val">-175 to 26 km Pe | 187 to 386 km Ap</div>
-      <div class="note">21 flight-path angles (+/-1 deg) x 3 altitudes (+/-0.5 km) x 3 speeds (+/-0.5 km/h) at SECO (lat 26 deg N, az 97 deg, Earth rotation included); perigee below 100 km</div>
+      <div class="lbl">Two-Body Coast Estimate (Rounding Grid)</div><div class="val">-175 to 26 km Pe | 187 to 386 km Ap</div><div class="note">21 flight-path angles (+/-1 deg) x 3 altitudes (+/-0.5 km) x 3 speeds (+/-0.5 km/h) at SECO (lat 26 deg N, az 97 deg, Earth rotation included); perigee below 100 km</div>
     </div>
   </section>
 
@@ -292,14 +301,44 @@ dl.cols dd { margin: 0; }
         </tr>
       </thead>
       <tbody>
-        <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
-        <tr><td>Max Q</td><td>T+00:01:07 (+/-4 s)</td><td>40 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (40.2 kPa in CSV)</td></tr>
-        <tr><td>Booster MECO</td><td>&gt;= T+00:02:18 (+/-3 s)</td><td>&gt;= 5,764 km/h</td><td><span class="badge tag-bound">&gt;= LOWER BOUND</span></td><td>Overlay hold at hot staging can only delay the displayed cutoff</td></tr>
-        <tr><td>Upper Stage SECO</td><td>T+00:08:07 (+/-3 s)</td><td>26,506 km/h</td><td><span class="badge tag-exact">DETECTED</span></td><td>Follows a +3 s webcast clock step inside the unreadable clock gap between mission T+395 s and T+455 s; transitions to coast to apogee (two-body rounding grid: perigee -175 to 26 km, apogee 187 to 386 km)</td></tr>
-        <tr><td>Last Altitude Read</td><td>&gt;= T+00:10:06</td><td>&gt;= 184.0 km</td><td><span class="badge tag-bound">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher</td></tr>
+        <tr><td>Liftoff</td><td>T+00:00:00 (+/-1 s)</td><td>0 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Mission clock zero from webcast timebase fit</td></tr>
+        <tr><td>Max Q</td><td>T+00:01:07 (plateau +/-2 s; +4..10.5 s bias)</td><td>40 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (40.2 kPa in CSV); +/-2 s is the largest distance from the reported midpoint to an edge of this flight's own window where q stays within 1 percent of its peak (T+65 s to T+69 s); Starship derived Max Q typically runs 4 to 10.5 s later than nominal callouts</td></tr>
+        <tr><td>Booster MECO</td><td>&gt;= T+00:02:18</td><td>&gt;= 5,764 km/h</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Overlay hold at hot staging can only delay the displayed cutoff</td></tr>
+        <tr><td>Upper Stage SECO</td><td>T+00:08:07 (+/-3 s)</td><td>26,506 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Follows a +3 s webcast clock step inside the unreadable clock gap between mission T+395 s and T+455 s; transitions to coast to apogee (two-body rounding grid: perigee -175 to 26 km, apogee 187 to 386 km); includes +/-3 s clock-step uncertainty across the T+06:35..07:35 SpaceX HUD reset (independent recording sZ1Q-9AcoAs / SPACE AFFAIRS confirms the same 62.2 s video span for 60 s of on-screen clock, a +2.2 s shift in the SpaceX broadcast clock itself)</td></tr>
+        <tr><td>Last Altitude Read</td><td>&gt;= T+00:10:06 (+/-3 s)</td><td>&gt;= 184 km</td><td><span class="badge tag-bound" title="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends." data-def="Largest or earliest value observed in readable telemetry; true peak or cutoff may lie in a gap or after data ends.">&gt;= LOWER BOUND</span></td><td>Still climbing at end of webcast telemetry; true apogee is higher; time from the 1 Hz overlay samples (+/-1 s); includes +/-3 s clock-step uncertainty across the T+06:35..07:35 SpaceX HUD reset (independent recording sZ1Q-9AcoAs / SPACE AFFAIRS confirms the same 62.2 s video span for 60 s of on-screen clock, a +2.2 s shift in the SpaceX broadcast clock itself)</td></tr>
+            <tr><td>Flight Outcome (Payload orbit)</td><td>Post-insertion</td><td>316 x 316 km, 30.50&deg;</td><td><span class="badge tag-exact">Catalog Data</span></td><td>Object: STARLINK-40106. Source: CelesTrak 2026-292A (catalog data, not webcast telemetry).</td></tr>
+    </tbody>
+    </table>
+  </div>
+
+  <h2 id="ship-catch-leg">Ship 43 reentry, landing burn and tower catch</h2>
+  <p class="sub">
+    Ship 43 was caught by the tower at the launch pad. SpaceX posted "Mechazilla catches Starship!" at 2:46:57 PM ET on Dec 22, 2026, and called it the first time an orbital launch vehicle was fully recovered back on the launch pad.
+    This leg is a separate segment from the ascent above. It covers mission time T+22:00:20 to T+22:31:29, read at 1 Hz from the SpaceX Starship Flight 16 broadcast replay on X.
+    <strong>Gap:</strong> the ascent webcast telemetry ends at T+00:10:06, and this leg starts at T+22:00:20. The 21 h 50 min coast gap (T+00:10:06 to T+22:00:20) has no webcast telemetry and is not interpolated. Because the two-body perigee estimate above (-175 to 26 km) is computed solely from the T+00:08:07 SECO state with no post-SECO telemetry, either an unrecorded orbital burn occurred after webcast telemetry ended at T+00:10:06, or that SECO-only ballistic estimate does not describe the final coast orbit.
+  </p>
+  <div class="table-wrap">
+    <table class="catch-table">
+      <thead><tr><th>Point</th><th>Mission time</th><th>Speed</th><th>Altitude</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Leg start</td><td>T+22:00:20</td><td>26,832 km/h</td><td>121 km</td><td>Both gauges read</td></tr>
+        <tr><td>Highest read speed in this leg</td><td>T+22:04:53</td><td>26,916 km/h</td><td>99.2 km</td><td>Largest speed marked read; a sample marked frozen reads 26,918 km/h at T+22:05:14</td></tr>
+        <tr><td>Entry</td><td>T+22:10:05</td><td>26,690 km/h</td><td>82.7 km</td><td>Both gauges read</td></tr>
+        <tr><td>Descent</td><td>T+22:29:21</td><td>646 km/h</td><td>14.7 km</td><td>Speed marked frozen by the stillness rule</td></tr>
+        <tr><td>Last speed read</td><td>T+22:30:36</td><td>421 km/h</td><td>4.1 km</td><td>Speed marked frozen by the stillness rule</td></tr>
+        <tr><td>Speed gauge gone</td><td>T+22:30:37</td><td>withheld</td><td>4.0 km</td><td>The speed gauge is replaced by an icon; speed withheld to the end of the leg</td></tr>
+        <tr><td>Catch</td><td>T+22:31:21 (+/-2 s)</td><td>withheld</td><td>0.1 km</td><td>Catch arms closed on HUD at 0.1 km, engines out by T+22:31:23; no touchdown speed or G is inferred</td></tr>
+        <tr><td>Leg end</td><td>T+22:31:29</td><td>withheld</td><td>0.1 km</td><td>Last frame with the altitude gauge</td></tr>
       </tbody>
     </table>
   </div>
+  <p class="sub">
+    Source Proof for this leg: 15 cropped strips from the broadcast replay were compared with the CSV, digit for digit. 42 of 42 displayed fields matched (15 mission clocks, 12 speed readings and 15 altitude readings), with no mismatch. On the last 3 crops the speed gauge is absent, and the CSV speed is blank there.
+    Seconds where the replay clock skips a mission second have no strip and are left empty, never filled. Samples marked frozen keep their read value but are flagged by the pipeline stillness rule; rows with frozen or missing/withheld fields carry tainted 1 in the CSV.
+    No ground track is published for this leg. No YouTube sync offset has been checked against frames for this leg, so the catch leg has no synced webcast embed in Proof Mode.
+    <a href="/?flight=ss16&amp;leg=catch">Open the catch leg in the 3D viewer</a>. Catch leg JSON: <a href="/data/ss16_catch.json">/data/ss16_catch.json</a>.
+    The CSV download above now ends with this leg: its rows follow the ascent rows, start at t_s 79220, and leave video_t_s blank.
+  </p>
 
   <h2>Download telemetry (CSV)</h2>
   <p class="sub">
@@ -307,6 +346,20 @@ dl.cols dd { margin: 0; }
     <a href="/flights/ss16/telemetry.csv" download="ss16-telemetry.csv">Download ss16-telemetry.csv</a>. Full raw-column export: <a href="/flights/ss16/telemetry_raw.csv" download="ss16-telemetry-raw.csv">telemetry_raw.csv</a>.
     JSON: <a href="/data/ss16.json">/data/ss16.json</a>.
   </p>
+
+    <details class="sub" style="margin-top:6px"><summary style="cursor:pointer;color:#8cc8ff">9-column CSV schema key</summary>
+    <ul style="margin:6px 0 0 18px;line-height:1.5;font-size:12px">
+      <li><code>t_s</code>: mission elapsed time in seconds from liftoff (T+0).</li>
+      <li><code>stage</code>: vehicle stage identifier (booster, ship, stage1, stage2).</li>
+      <li><code>speed_kmh</code>: Earth-relative speed in km/h (read from webcast overlay or flight report).</li>
+      <li><code>alt_km</code>: altitude above Earth surface in km (read or modelled fill where noted in provenance).</li>
+      <li><code>proper_g</code>: derived felt acceleration along the flight path in units of g.</li>
+      <li><code>q_kpa</code>: derived dynamic pressure in kPa (U.S. Standard Atmosphere 1976, zero wind).</li>
+      <li><code>tainted</code>: 1 if speed or altitude is filled, modelled, frozen, or recovering; 0 if clean read.</li>
+      <li><code>provenance</code>: per-sample status tags (<code>speed:read|missing|filled|model;alt:read|missing|filled|model</code>).</li>
+      <li><code>video_t_s</code>: corresponding source webcast video timestamp in seconds (empty when no synced video).</li>
+    </ul>
+  </details>
 
   <h2>How this is calculated</h2>
   <p class="sub">
@@ -316,20 +369,32 @@ dl.cols dd { margin: 0; }
     derivatives because webcast overlays do not display a G channel. Post-SECO coast is labelled "coast to apogee" whenever computed perigee is below 100 km.
   </p>
 
+    <p class="sub">
+    <strong>Tag definitions:</strong>
+    <strong>DETECTED</strong> = milestone detected automatically from clean telemetry;
+    <strong>DERIVED</strong> = computed from read speed and altitude (USSA76 standard atmosphere, no wind; Starship derived Max Q typically runs 4 to 10.5 s later than nominal callouts due to standard-atmosphere density and 1 Hz overlay quantization);
+    <strong>&gt;= LOWER BOUND</strong> = largest or earliest value present in readable telemetry (true peak or cutoff may lie in a gap or after data ends);
+    <strong>WITHHELD</strong> = omitted because telemetry coverage or quality did not meet the reporting rule.
+    Telemetry data is licensed under <strong>CC-BY-4.0</strong>; pipeline and site code under <strong>MIT</strong>.
+  </p>
+
   <h2>Cite this dataset</h2>
   <div class="cite-box">
     <pre id="cite-bib">@dataset{flightreplay_ss16_2026,
   author = {Erik Hill},
-  title = {Flight Replay: Starship Flight 16 (Dec 21 2026 UTC) [Public Webcast Telemetry]},
+  title = {Flight Replay v1.2: Starship Flight 16 (Dec 21 2026 UTC) [Public Webcast Telemetry]},
   year = {2026},
-  url = {https://flightreplay.org/flights/ss16/}
+  url = {https://flightreplay.org/flights/ss16/},
+  version = {1.2},
+  urldate = {2026-12-30},
+  note = {Telemetry data CC-BY-4.0, code MIT. Independently extracted from public launch webcasts and NASA flight reports; not affiliated with any launch provider.}
 }</pre>
     <button type="button" class="btn" data-copy="cite-bib">Copy BibTeX</button>
     <span class="copy-status" aria-live="polite"></span>
   </div>
 
   <h2>Source Proof</h2>
-  <p class="sub">Automated OCR extraction + manual frame spot-check by Erik Hill matched <strong>18 of 19</strong> readable HUD fields against cropped frames from source video <code>p4PIplDxSOo</code> (channel: <strong>VideoFromSpace (SPACE.com re-stream of SpaceX webcast)</strong>). <a href="/verify/ss16.json">Inspect verify/ss16.json</a> or <a href="/?flight=ss16&amp;proof=1&amp;split=1">open frame-locked Proof Mode</a>.</p>
+  <p class="sub">Automated OCR extraction + automated frame comparison on static proof sheets matched <strong>25 of 27</strong> readable HUD fields against cropped frames from source video <code>p4PIplDxSOo</code> (channel: <strong>VideoFromSpace (SPACE.com re-stream of SpaceX webcast)</strong>). <a href="/verify/ss16.json">Inspect verify/ss16.json</a> or <a href="/?flight=ss16&amp;proof=1&amp;split=1">open frame-locked Proof Mode</a>.</p>
 
   <h2>Provenance &amp; Verification</h2>
   <p class="sub">

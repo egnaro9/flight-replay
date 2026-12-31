@@ -1,6 +1,6 @@
 // flightreplay viewer - 2D canvas sparkline charts (static layer cached, playhead layer per frame).
-import { isNum, clamp, fmtInt, niceCeil } from './hud.js?v=20261222h';
-import { readout, fmtT } from './readout.js?v=20261222h';
+import { isNum, clamp, fmtInt, niceCeil } from './hud.js?v=20261230y';
+import { readout, fmtT } from './readout.js?v=20261230y';
 
 const DEFS = [
   { key: 'speed_kmh', title: 'SPEED', unit: 'km/h', fmt: (v) => fmtInt(v) },
@@ -33,7 +33,7 @@ export class Charts {
       return {
         def, el, vals: el.querySelector('.ch-vals'), plot: el.querySelector('.ch-plot'),
         base: cv[0], over: cv[1], bctx: cv[0].getContext('2d'), octx: cv[1].getContext('2d'),
-        w: 0, h: 0, dpr: 1, max: 1, baseMax: 1, spans: [], ovSpan: null,
+        w: 0, h: 0, dpr: 1, min: 0, max: 1, baseMin: 0, baseMax: 1, spans: [], ovSpan: null,
       };
     });
     const mark = () => { this.dirty = true; };
@@ -100,6 +100,15 @@ export class Charts {
       else if (k === 'alt_km') c.max = F.altMax;
       else if (k === 'proper_g') c.max = 6;
       else c.max = niceCeil(Math.max(10, F.qPeak || 0) * 1.05);
+      let mn = 0;
+      if (k === 'proper_g') {
+        for (const v of F.vehicles) {
+          const a = v.d.proper_g;
+          if (Array.isArray(a)) for (let i = 0; i < a.length; i++) if (isNum(a[i]) && a[i] < mn) mn = a[i];
+        }
+      }
+      c.baseMin = mn < 0 ? -niceCeil(Math.abs(mn) * 1.15) : 0;
+      c.min = c.baseMin;
       c.baseMax = c.max;
       c.vals.innerHTML = '';
       c.ovSpan = null;
@@ -114,8 +123,11 @@ export class Charts {
     const t0 = document.getElementById('ch-t0'), t1 = document.getElementById('ch-t1');
     const lab = (t) => {
       const s = Math.abs(Math.round(t));
-      const m = Math.floor(s / 60), ss = s % 60;
-      return 'T' + (t < 0 ? '-' : '+') + (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss;
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+      const body = h > 0
+        ? ((h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss)
+        : ((m < 10 ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss);
+      return 'T' + (t < 0 ? '-' : '+') + body;
     };
     if (t0) t0.textContent = lab(F.tStart);
     if (t1) t1.textContent = lab(F.tEnd);
@@ -173,7 +185,8 @@ export class Charts {
     return ML + clamp((t - F.tStart) / span, 0, 1) * (c.w - ML - MR);
   }
   _y(c, v) {
-    return c.h - MB - clamp(v / c.max, 0, 1) * (c.h - MT - MB);
+    const span = Math.max(1e-6, c.max - (c.min || 0));
+    return c.h - MB - clamp((v - (c.min || 0)) / span, 0, 1) * (c.h - MT - MB);
   }
 
   _resize(c) {
@@ -202,13 +215,15 @@ export class Charts {
     ctx.font = '9px "JetBrains Mono", "SF Mono", Consolas, Menlo, monospace';
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(134, 150, 176, 0.75)';
-    const fr = [0, 0.5, 1];
-    for (const f of fr) {
-      const y = Math.round(this._y(c, f * c.max)) + 0.5;
-      ctx.strokeStyle = f === 0 ? 'rgba(150, 185, 255, 0.22)' : 'rgba(150, 185, 255, 0.08)';
+    const lo = c.min || 0, hi = c.max;
+    const ticks = lo < 0 ? [lo, 0, hi] : [0, hi * 0.5, hi];
+    for (let ti = 0; ti < ticks.length; ti++) {
+      const val = ticks[ti];
+      const y = Math.round(this._y(c, val)) + 0.5;
+      ctx.strokeStyle = val === 0 ? 'rgba(150, 185, 255, 0.28)' : 'rgba(150, 185, 255, 0.08)';
       ctx.beginPath(); ctx.moveTo(ML, y); ctx.lineTo(c.w - MR, y); ctx.stroke();
-      ctx.textBaseline = f === 1 ? 'top' : f === 0 ? 'bottom' : 'middle';
-      ctx.fillText(axisLabel(f * c.max), ML - 6, f === 1 ? y - 2 : f === 0 ? y + 2 : y);
+      ctx.textBaseline = ti === ticks.length - 1 ? 'top' : ti === 0 ? 'bottom' : 'middle';
+      ctx.fillText(axisLabel(val), ML - 6, ti === ticks.length - 1 ? y - 2 : ti === 0 ? y + 2 : y);
     }
 
     // event lines
@@ -220,6 +235,68 @@ export class Charts {
       ctx.beginPath(); ctx.moveTo(x, MT); ctx.lineTo(x, c.h - MB); ctx.stroke();
     }
     ctx.globalAlpha = 1;
+
+    // Partial replay gaps (amber shaded bands / cutoff line) and confirmed final orbit marker
+    if (F.meta && Array.isArray(F.meta.partial_gaps) && F.meta.partial_gaps.length) {
+      for (const g of F.meta.partial_gaps) {
+        const x0 = Math.max(ML, Math.min(c.w - MR, this._x(c, g.t_start)));
+        if (g.t_end != null) {
+          const x1 = Math.max(ML, Math.min(c.w - MR, this._x(c, g.t_end)));
+          if (x1 > x0) {
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+            ctx.fillRect(x0, MT, x1 - x0, c.h - MT - MB);
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(Math.round(x0) + 0.5, MT); ctx.lineTo(Math.round(x0) + 0.5, c.h - MB);
+            ctx.moveTo(Math.round(x1) + 0.5, MT); ctx.lineTo(Math.round(x1) + 0.5, c.h - MB);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (x1 - x0 >= 18) {
+              ctx.fillStyle = 'rgba(251, 191, 36, 0.9)';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              ctx.fillText('GAP', (x0 + x1) * 0.5, MT + 2);
+            }
+          }
+        } else {
+          const nearGap = F.meta.partial_gaps.some((o) => o.t_end != null && Math.abs(o.t_start - g.t_start) <= 5);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(Math.round(x0) + 0.5, MT); ctx.lineTo(Math.round(x0) + 0.5, c.h - MB);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (!nearGap) {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.95)';
+            ctx.textAlign = x0 > c.w - MR - 48 ? 'right' : 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('CUTOFF', x0 > c.w - MR - 48 ? x0 - 4 : x0 + 4, MT + 2);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (def.key === 'alt_km' && F.meta && F.meta.final_orbit && F.meta.final_orbit.confirmed) {
+      const fo = F.meta.final_orbit;
+      const midAlt = (fo.perigee_km + fo.apogee_km) * 0.5;
+      if (midAlt <= c.max) {
+        const yo = Math.round(this._y(c, midAlt)) + 0.5;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(ML, yo); ctx.lineTo(c.w - MR, yo); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const oLbl = 'ORBIT ' + fo.perigee_km + 'x' + fo.apogee_km + ' km (GCAT)';
+      const ow = ctx.measureText(oLbl).width + 6;
+      const ox = c.w - MR - ow - 2, oy = c.h - MB - 12;
+      ctx.fillStyle = 'rgba(8, 13, 24, 0.82)';
+      ctx.fillRect(ox, oy, ow, 11);
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.95)';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(oLbl, c.w - MR - 5, c.h - MB - 2);
+    }
 
     // series
     ctx.lineJoin = 'round';
@@ -239,6 +316,7 @@ export class Charts {
         let pen = false, prevModel = false;
         for (let i = 0; i < v.n; i++) {
           if (!isNum(a[i]) || v.t[i] < from) { pen = false; continue; }
+          if (pen && i > 0 && (v.t[i] - v.t[i - 1]) > 3) pen = false;
           const x = this._x(c, v.t[i]), y = this._y(c, a[i]);
           const isModel = !!st && st[i] === 'model';
           if (pen && (isModel || prevModel) === dashed) ctx.lineTo(x, y);

@@ -18,3 +18,10 @@ dev/gate/runs_*.log
 PROGRESS.md
 runs_frozen/
 site_build/
+.wrangler/
+node_modules/
+.venv/
+viewer_patches/*/frames/
+*.bak_*
+.env
+.env.*

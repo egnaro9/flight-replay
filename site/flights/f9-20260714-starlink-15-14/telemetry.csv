@@ -359,7 +359,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 357,stage1,7858,73.5,0.005,0.12,0,speed:read;alt:read,1056
 358,stage1,7872,72.7,0.005,0.13,0,speed:read;alt:read,1057
 359,stage1,7885,71.8,0.004,0.15,0,speed:read;alt:read,1058
-360,stage1,7899,70.9,0.004,0.18,0,speed:read;alt:read,1059
+360,stage1,7899,70.9,,0.18,0,speed:read;alt:read,1059
 361,stage1,,70.1,,,1,speed:missing;alt:read,1060
 362,stage1,,69.2,,,1,speed:missing;alt:read,1061
 363,stage1,,68.3,,,1,speed:missing;alt:read,1062
@@ -390,7 +390,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 388,stage1,,47.2,,,1,speed:missing;alt:read,1087
 389,stage1,,46.4,,,1,speed:missing;alt:read,1088
 390,stage1,,45.7,,,1,speed:missing;alt:read,1089
-391,stage1,5347,44.9,-0.164,2.2,0,speed:read;alt:read,1090
+391,stage1,5347,44.9,,2.2,0,speed:read;alt:read,1090
 392,stage1,5358,44.2,-0.185,2.43,0,speed:read;alt:read,1091
 393,stage1,5368,43.4,-0.206,2.73,0,speed:read;alt:read,1092
 394,stage1,5377,42.7,-0.228,3.02,0,speed:read;alt:read,1093
@@ -463,7 +463,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 461,stage1,1068,6.5,-1.012,27.47,0,speed:read;alt:read,1160
 462,stage1,1056,6.3,-0.996,27.47,0,speed:read;alt:read,1161
 463,stage1,1045,6.1,-0.98,27.5,0,speed:read;alt:read,1162
-464,stage1,1035,5.9,-0.965,27.58,0,speed:read;alt:read,1163
+464,stage1,1035,5.9,,27.58,0,speed:read;alt:read,1163
 465,stage1,1025,5.7,,,1,speed:frozen;alt:read,1164
 466,stage1,1015,5.5,,,1,speed:frozen;alt:read,1165
 467,stage1,1006,5.3,,,1,speed:frozen;alt:read,1166
@@ -662,7 +662,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 149,stage2,7967,60.1,1.702,0.75,0,speed:read;alt:read,848
 150,stage2,7983,61.1,0.805,0.66,0,speed:read;alt:read,849
 151,stage2,7978,62,-0.091,0.59,0,speed:read;alt:read,850
-152,stage2,7961,63,-0.987,0.52,0,speed:read;alt:read,851
+152,stage2,7961,63,,0.52,0,speed:read;alt:read,851
 153,stage2,,,,,1,speed:missing;alt:missing,852
 154,stage2,,,,,1,speed:missing;alt:missing,853
 155,stage2,,,,,1,speed:missing;alt:missing,854
@@ -673,7 +673,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 160,stage2,,,,,1,speed:missing;alt:missing,859
 161,stage2,,,,,1,speed:missing;alt:missing,860
 162,stage2,,,,,1,speed:missing;alt:missing,861
-163,stage2,7934,73.4,0.752,0.12,0,speed:read;alt:read,862
+163,stage2,7934,73.4,,0.12,0,speed:read;alt:read,862
 164,stage2,7948,74.2,0.757,0.11,0,speed:read;alt:read,863
 165,stage2,7961,75.1,0.762,0.1,0,speed:read;alt:read,864
 166,stage2,7975,75.9,0.767,0.09,0,speed:read;alt:read,865
@@ -1020,11 +1020,11 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 507,stage2,25766,139,3.503,0,0,speed:read;alt:read,1206
 508,stage2,25890,139,3.549,0,0,speed:read;alt:read,1207
 509,stage2,26019,138,3.602,0,0,speed:read;alt:read,1208
-510,stage2,26147,138,3.642,0,0,speed:read;alt:read,1209
-511,stage2,26276.7,138,3.67,0,1,speed:filled;alt:filled,1210
-512,stage2,26407.4,138,3.68,0,1,speed:filled;alt:filled,1211
-513,stage2,26538.4,138,3.691,0,1,speed:filled;alt:filled,1212
-514,stage2,26669,138,3.704,0,0,speed:read;alt:read,1213
+510,stage2,26147,138,,0,0,speed:read;alt:read,1209
+511,stage2,26276.7,138,,0,1,speed:filled;alt:filled,1210
+512,stage2,26407.4,138,,0,1,speed:filled;alt:filled,1211
+513,stage2,26538.4,138,,0,1,speed:filled;alt:filled,1212
+514,stage2,26669,138,,0,0,speed:read;alt:read,1213
 515,stage2,26799,138,3.719,0,0,speed:read;alt:read,1214
 516,stage2,26930,138,3.735,0,0,speed:read;alt:read,1215
 517,stage2,27064,138,3.757,0,0,speed:read;alt:read,1216
@@ -1032,7 +1032,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 519,stage2,27330,138,3.677,0,0,speed:read;alt:read,1218
 520,stage2,27465,138,3.556,0,0,speed:read;alt:read,1219
 521,stage2,27601,138,3.434,0,0,speed:read;alt:read,1220
-522,stage2,27695,138,3.313,0,0,speed:read;alt:read,1221
+522,stage2,27695,138,,0,0,speed:read;alt:read,1221
 523,stage2,27736,138,,,1,speed:frozen;alt:read,1222
 524,stage2,27750,138,,,1,speed:frozen;alt:read,1223
 525,stage2,27755,138,,,1,speed:frozen;alt:read,1224

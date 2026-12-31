@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
-import { Globe } from './globe.js?v=20261222h';
-import { initSkyUi } from './sim_sky_ui.js?v=20261222h';
-import { Charts } from './charts.js?v=20261222h';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261222h';
-import { eventInfo } from './readout.js?v=20261222h';
-import { SimHud } from './sim_hud.js?v=20261222h';
-import { V10Hud } from './sim_v10_hud.js?v=20261222h';
-import { SimAudio } from './sim_audio.js?v=20261222h';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261222h';
-import { TlmPanel } from './tlm_panel.js?v=20261222h';
-import { SimOverlay } from './sim_overlay.js?v=20261222h';
-import { initProof } from './proof.js?v=20261222h';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261222h';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261222h';
+import { Globe } from './globe.js?v=20261230y';
+import { initSkyUi } from './sim_sky_ui.js?v=20261230y';
+import { Charts } from './charts.js?v=20261230y';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261230y';
+import { eventInfo } from './readout.js?v=20261230y';
+import { SimHud } from './sim_hud.js?v=20261230y';
+import { V10Hud } from './sim_v10_hud.js?v=20261230y';
+import { SimAudio } from './sim_audio.js?v=20261230y';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261230y';
+import { TlmPanel } from './tlm_panel.js?v=20261230y';
+import { SimOverlay } from './sim_overlay.js?v=20261230y';
+import { initProof } from './proof.js?v=20261230y';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261230y';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261230y';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -29,10 +29,18 @@ const COLORS = {
   newglenn: { first: '#4ea3ff', upper: '#a6e3ff' },
   sls:      { first: '#f07828', upper: '#d8eeff' },
   saturnv:  { first: '#ffaa44', upper: '#7ad4ff' },
+  shuttle:  { first: '#ffaa44', upper: '#7ad4ff' },
+  saturn1:  { first: '#ffaa44', upper: '#7ad4ff' },
+  saturnib: { first: '#ffaa44', upper: '#7ad4ff' },
+  gemini:   { first: '#ffaa44', upper: '#7ad4ff' },
+  atlascentaur: { first: '#ffaa44', upper: '#7ad4ff' },
+  h3:       { first: '#ff9838', upper: '#38bdff' },
+  pslv:     { first: '#ff9838', upper: '#38bdff' },
+  atlasv:   { first: '#ff9838', upper: '#38bdff' },
 };
 const SHORT = {
   liftoff: 'LIFTOFF', max_q: 'MAX Q', meco: 'MECO', stage_sep: 'STAGING', fairing_sep: 'FAIRING',
-  ses1: 'SES-1', boostback_start: 'BB START', boostback_end: 'BB END', apogee: 'APOGEE',
+  ses1: 'SES-1', boostback_start: 'BB START', boostback_end: 'BB END', apogee: 'APOGEE', tower_catch: 'CATCH',
   seco: 'SECO', landing: 'LANDING', peak_speed: 'V MAX',
   srb_sep: 'SRB SEP', las_sep: 'LAS SEP', s1_ceco: 'S-IC CECO', s2_sep: 'S-II SEP', orbit_ins: 'ORBIT',
 };
@@ -44,7 +52,10 @@ const qNum = (k, def) => { const v = parseFloat(Q.get(k)); return isFinite(v) ? 
 
 const DEFAULT_CAM = Q.has('cam') ? Q.get('cam') : 'chase';
 const S = {
+// ENDINGS BEGIN state ICBpbmRleDogW10sIGZsaWdodDogbnVsbCwgdDogMCwgcGxheWluZzogZmFsc2UsIGVuZGVkOiBmYWxzZSwgcmVhZHk6IGZhbHNlLAo=
   index: [], flight: null, t: 0, playing: false, ended: false, ready: false,
+  endings: {}, epilogue: -1, preEpilogueCam: null, endDismissed: false,
+// ENDINGS END state
   speed: clamp(qNum('speed', DEFAULT_CAM === 'globe' ? 10 : 1), 0.1, 500),
   exag: clamp(qNum('exag', 6), 0.5, 50),
   follow: null,
@@ -119,12 +130,13 @@ function makeVehicle(id, d, role, color, customLabel) {
   };
 
   v.firstT = t1; v.maxSpeed = 0; v.maxAlt = 0; v.maxAltT = t0; v.maxAltModel = false; v.maxQ = 0;
-  const sp = d.speed_kmh || [], al = d.alt_km || [], qq = d.q_kpa || [], st = d.alt_status || [];
+  const sp = d.speed_kmh || [], al = d.alt_km || [], qq = d.q_kpa || [], st = d.alt_status || [], sst = d.speed_status || [];
   let seen = false;
   for (let i = 0; i < n; i++) {
     const hasS = isNum(sp[i]), hasA = isNum(al[i]);
+    const spRead = !sst.length || sst[i] === 'read';
     if (!seen && (hasS || hasA)) { seen = true; v.firstT = t[i]; }
-    if (hasS && sp[i] > v.maxSpeed) v.maxSpeed = sp[i];
+    if (hasS && spRead && sp[i] > v.maxSpeed) v.maxSpeed = sp[i];
     if (hasA && al[i] > v.maxAlt) { v.maxAlt = al[i]; v.maxAltT = t[i]; v.maxAltModel = st[i] === 'model'; }
     if (isNum(qq[i]) && qq[i] > v.maxQ) v.maxQ = qq[i];
   }
@@ -136,7 +148,7 @@ function eventValueText(ev) {
   switch (ev.key) {
     case 'max_q': return ev.value.toFixed(1) + ' kPa';
     case 'meco': case 'seco': case 'peak_speed': return fmtInt(ev.value) + ' km/h';
-    case 'apogee': return ev.value.toFixed(1) + ' km';
+    case 'apogee': case 'tower_catch': return ev.value.toFixed(1) + ' km';
     default: return '';
   }
 }
@@ -147,7 +159,7 @@ function buildFlight(raw, entry) {
   }
   const meta = raw.meta || {};
   const rawFam = String(meta.family || entry.family || 'falcon').toLowerCase();
-  const family = (rawFam === 'starship' || rawFam === 'electron' || rawFam === 'newglenn' || rawFam === 'sls' || rawFam === 'saturnv') ? rawFam : 'falcon';
+  const family = (rawFam === 'starship' || rawFam === 'electron' || rawFam === 'newglenn' || rawFam === 'sls' || rawFam === 'shuttle' || rawFam === 'saturnv' || rawFam === 'saturn1' || rawFam === 'saturnib' || rawFam === 'gemini' || rawFam === 'atlascentaur' || rawFam === 'h3' || rawFam === 'pslv' || rawFam === 'atlasv') ? rawFam : 'falcon';
   const pal = COLORS[family];
   const vehicles = [];
   Object.keys(raw.vehicles).forEach((id, k) => {
@@ -164,7 +176,11 @@ function buildFlight(raw, entry) {
   const first = vehicles.find((v) => v.role === 'first') || null;
   const upper = vehicles.find((v) => v.role === 'upper') || null;
   const tMin = Math.min(...vehicles.map((v) => v.t0));
-  const tEnd = Math.max(...vehicles.map((v) => v.t1));
+// SHUTTLE ETSEP BEGIN timeline ICBjb25zdCB0RW5kID0gTWF0aC5tYXgoLi4udmVoaWNsZXMubWFwKCh2KSA9PiB2LnQxKSk7Cg==
+  const shDataEnd = Math.max(...vehicles.map((v) => v.t1));
+  const shEt = family === 'shuttle' && meta.et_sep && isNum(meta.et_sep.t) && isNum(meta.et_sep.timeline_end_t) ? meta.et_sep : null;
+  const tEnd = shEt ? Math.max(shDataEnd, shEt.timeline_end_t) : shDataEnd;
+// SHUTTLE ETSEP END timeline
   const tStart = Math.min(-5, tMin);
 
   const events = (Array.isArray(raw.events) ? raw.events : [])
@@ -174,20 +190,41 @@ function buildFlight(raw, entry) {
       const ev = { key: String(e.key || ''), label: String(e.label || e.key || 'Event'), t: e.t, value: e.value, veh };
       ev.vid = e.vehicle == null ? null : e.vehicle;      // raw vehicle id, for the insights lookup
       ev.bound = e.bound == null ? null : e.bound;
+      ev.time_uncertainty_s = e.time_uncertainty_s === undefined ? undefined : e.time_uncertainty_s;
+      ev.time_uncertainty_basis = e.time_uncertainty_basis;
       ev.title = ev.label.toUpperCase();
+// SHUTTLE ETSEP BEGIN event-label ICAgICAgZXYuc2hvcnQgPSBTSE9SVFtldi5rZXldIHx8IGV2LnRpdGxlLnNsaWNlKDAsIDEwKTsK
       ev.short = SHORT[ev.key] || ev.title.slice(0, 10);
+      if (shEt && ev.key === 'et_sep') { ev.short = 'ET SEP'; ev.title = 'ET SEP'; }
+// SHUTTLE ETSEP END event-label
+// SHUTTLE ORBIT BEGIN event-label ICAgICAgaWYgKGV2LmtleSA9PT0gJ2Fwb2dlZScgJiYgZXYudmlkKSB7Cg==
+      if (ev.key === 'oms1') { ev.short = 'OMS-1'; ev.title = 'OMS-1'; }
+      if (ev.key === 'oms2') { ev.short = 'OMS-2'; ev.title = 'OMS-2'; }
+      if (ev.key === 'oms1_cutoff') { ev.short = 'OMS-1 CO'; ev.title = 'OMS-1 cutoff'; }
+      if (ev.key === 'oms2_cutoff') { ev.short = 'OMS-2 CO'; ev.title = 'OMS-2 cutoff'; }
+      if (ev.key === 'orbit') { ev.short = 'ORBIT'; ev.title = 'ORBIT'; }
       if (ev.key === 'apogee' && ev.vid) {
+// SHUTTLE ORBIT END event-label
         const isBound = ev.bound === 'lower';
-        if (ev.vid === 'booster') ev.short = isBound ? 'B PEAK ALT' : 'B APOGEE';
+        if (ev.vid === 'booster') ev.short = isBound ? 'B LAST ALT' : 'B APOGEE';
         else if (ev.vid === 'ship') ev.short = isBound ? 'LAST ALT READ' : 'SHIP APOGEE';
-        else if (ev.vid === 'stage1') ev.short = isBound ? 'S1 PEAK ALT' : 'S1 APOGEE';
-        else if (ev.vid === 'stage2') ev.short = isBound ? 'S2 PEAK ALT' : 'S2 APOGEE';
+        else if (ev.vid === 'stage1') ev.short = isBound ? 'S1 LAST ALT' : 'S1 APOGEE';
+        else if (ev.vid === 'stage2') ev.short = isBound ? 'S2 LAST ALT' : 'S2 APOGEE';
+        if (isBound) {
+          ev.label = ev.label.replace(/^Apogee/i, 'Last altitude read (>=)');
+          ev.title = ev.label.toUpperCase();
+        }
       }
       if (ev.key === 'peak_speed' && ev.vid) {
-        if (ev.vid === 'booster') ev.short = 'B V MAX';
-        else if (ev.vid === 'ship') ev.short = 'SHIP V MAX';
-        else if (ev.vid === 'stage1') ev.short = 'S1 V MAX';
-        else if (ev.vid === 'stage2') ev.short = 'S2 V MAX';
+        const isBound = ev.bound === 'lower';
+        if (ev.vid === 'booster') ev.short = isBound ? 'B >= V MAX' : 'B V MAX';
+        else if (ev.vid === 'ship') ev.short = isBound ? 'SHIP >= V MAX' : 'SHIP V MAX';
+        else if (ev.vid === 'stage1') ev.short = isBound ? 'S1 >= V MAX' : 'S1 V MAX';
+        else if (ev.vid === 'stage2') ev.short = isBound ? 'S2 >= V MAX' : 'S2 V MAX';
+        if (isBound) {
+          ev.label = ev.label.replace(/^Peak speed/i, 'Max read speed (>=)');
+          ev.title = ev.label.toUpperCase();
+        }
       }
       if (family === 'saturnv') {
         if (ev.key === 'las_sep') { ev.short = 'LES JETTISON'; ev.title = 'LES TOWER JETTISON'; }
@@ -210,11 +247,32 @@ function buildFlight(raw, entry) {
   if (s2v && ses && ses.t === s2v.t) { ses.quiet = true; s2v.title = 'STAGE 2 VIEW, SES-1'; }
   const find = (k) => events.find((e) => e.key === k) || null;
 
+// R6FIX BEGIN w01-staging ICBjb25zdCBzZXAgPSBmaW5kKCdzdGFnZV9zZXAnKSB8fCBmaW5kKCdtZWNvJyk7CiAgY29uc3Qgc3RhZ2luZ1QgPSBzZXAgPyBzZXAudCA6IEluZmluaXR5OwogIGlmIChmaXJzdCAmJiB1cHBlciAmJiBpc0Zpbml0ZShzdGFnaW5nVCkgJiYgZmlyc3QudDAgPD0gc3RhZ2luZ1QpIHsKICAgIHVwcGVyLnNob3dGcm9tID0gY2xhbXAoc3RhZ2luZ1QsIHVwcGVyLnQwLCB1cHBlci50MSk7CiAgfQo=
   const sep = find('stage_sep') || find('meco');
-  const stagingT = sep ? sep.t : Infinity;
+  let stagingT = sep ? sep.t : Infinity;
+// R7FIX BEGIN x01-ss1-no-sep ICBpZiAoIWlzRmluaXRlKHN0YWdpbmdUKSAmJiBmaXJzdCAmJiB1cHBlcikgewo=
+  const flightId = (meta && meta.name) || (entry && entry.name) || '';
+  if (!isFinite(stagingT) && first && upper && flightId !== 'ss1') {
+// R7FIX END x01-ss1-no-sep
+    if (upper.t0 > first.t0 + 10) {
+      stagingT = upper.t0;
+    } else {
+      // Find hot-staging / separation where upper and first stage speeds diverge (>150 km/h)
+      const fm = new Map();
+      for (let i = 0; i < first.n; i++) { if (isNum(first.d.speed_kmh[i])) fm.set(Math.round(first.t[i]), first.d.speed_kmh[i]); }
+      for (let i = 0; i < upper.n; i++) {
+        const ti = Math.round(upper.t[i]);
+        if (ti >= 60 && isNum(upper.d.speed_kmh[i]) && fm.has(ti) && Math.abs(upper.d.speed_kmh[i] - fm.get(ti)) > 150) {
+          stagingT = upper.t[i]; break;
+        }
+      }
+      if (!isFinite(stagingT) && isNum(first.t1) && upper.t1 > first.t1 + 5) stagingT = first.t1;
+    }
+  }
   if (first && upper && isFinite(stagingT) && first.t0 <= stagingT) {
     upper.showFrom = clamp(stagingT, upper.t0, upper.t1);
   }
+// R6FIX END w01-staging
 
   let peakAltV = vehicles[0], peakSpV = vehicles[0];
   for (const v of vehicles) {
@@ -226,7 +284,10 @@ function buildFlight(raw, entry) {
     : { name: 'Launch site', lat: firstNum(vehicles[0].d.lat, 0), lon: firstNum(vehicles[0].d.lon, 0) };
 
   return {
+// SHUTTLE ETSEP BEGIN flight-field ICAgIG5hbWU6IG1ldGEubmFtZSB8fCBlbnRyeS5uYW1lLCB0aXRsZTogbWV0YS50aXRsZSB8fCBlbnRyeS50aXRsZSB8fCBlbnRyeS5uYW1lLCBmYW1pbHksIG1ldGEsIHNpdGUsCg==
     name: meta.name || entry.name, title: meta.title || entry.title || entry.name, family, meta, site,
+    shuttleEt: shEt ? { ...shEt, dataEnd: shDataEnd } : null,
+// SHUTTLE ETSEP END flight-field
     azimuth: isNum(meta.azimuth_deg) ? meta.azimuth_deg : 90,
     assumptions: Array.isArray(meta.assumptions) ? meta.assumptions.map(String) : [],
     fills: Array.isArray(raw.fills) ? raw.fills : [],
@@ -236,15 +297,45 @@ function buildFlight(raw, entry) {
     engineCues: Array.isArray(raw.engine_cues) ? raw.engine_cues : null,
     attitudeCues: Array.isArray(raw.attitude_cues) ? raw.attitude_cues : null,
     insights: null,
+// ENDINGS BEGIN normalize-ending ICAgIHZlaGljbGVzLCBieUlkLCBmaXJzdCwgdXBwZXIsIGV2ZW50cywgc3RhZ2luZ1QsIHRTdGFydCwgdEVuZCwK
+    ending: (() => {
+      const fid = (entry && entry.name) || meta.name || ''; const isCatchLeg = !!(meta.catch_leg || meta.segment === 'ship_reentry_catch' || Q.get('leg') === 'catch'); const end = isCatchLeg ? { type: 'caught', headline: 'SHIP CAUGHT', detail: 'Ship 43 caught by the launch tower arms at Starbase Pad, Texas (T+22:31:21).', source: 'Webcast overlay (SpaceX Starship Flight 16)', source_kind: 'webcast' } : ((family !== 'shuttle' && S.endings) ? (S.endings[fid] || null) : null);
+      if (end && end.booster_ending && isNum(end.booster_ending.t)) {
+        const be = end.booster_ending;
+        const hasBe = events.some((e) => (e.key === 'landing' || e.key === 'splashdown' || e.key === 'catch') && (!e.vid || e.vid === be.vehicle));
+        if (!hasBe && be.t >= tStart && be.t <= tEnd) {
+          const k = be.type === 'catch' ? 'catch' : (be.type === 'splashdown' ? 'splashdown' : 'landing');
+          const sh = be.type === 'catch' ? 'CATCH' : (be.type === 'splashdown' ? 'SPLASHDOWN' : 'LANDED');
+          events.push({ key: k, label: be.label, title: be.label, short: sh, t: be.t, value: null, veh: byId[be.vehicle] || null, vid: be.vehicle, bound: null });
+          events.sort((a, b) => a.t - b.t);
+        }
+      }
+      return end;
+    })(),
     vehicles, byId, first, upper, events, stagingT, tStart, tEnd,
+// ENDINGS END normalize-ending
     speedMax: niceCeil(Math.max(1000, peakSpV.maxSpeed) * 1.02),
     altMax: niceCeil(Math.max(50, peakAltV.maxAlt) * 1.02),
-    qPeak: Math.max(...vehicles.map((v) => v.maxQ)),
+// R6FIX BEGIN w09-ascent-q ICAgIHFQZWFrOiBNYXRoLm1heCguLi52ZWhpY2xlcy5tYXAoKHYpID0+IHYubWF4USkpLAo=
+    qPeak: (() => {
+      const maxAscT = isFinite(stagingT) ? Math.min(stagingT + 5, 220) : 180;
+      let best = 0;
+      for (const v of vehicles) {
+        const qArr = (v.d && v.d.q_kpa) || [];
+        for (let i = 0; i < v.n; i++) {
+          if (v.t[i] <= maxAscT && isNum(qArr[i]) && qArr[i] > best) best = qArr[i];
+        }
+      }
+      return best;
+    })(),
+// R6FIX END w09-ascent-q
     stats: {
       maxQ: find('max_q'), meco: find('meco'), seco: find('seco'),
       peakSpeed: { value: peakSpV.maxSpeed, veh: peakSpV },
-      peakAlt: { value: peakAltV.maxAlt, veh: peakAltV, t: peakAltV.maxAltT, model: peakAltV.maxAltModel },
-      duration: tEnd,
+      peakAlt: { value: peakAltV.maxAlt, veh: peakAltV, t: peakAltV.maxAltT, model: peakAltV.maxAltModel, lowerBound: !!events.find((e) => e.key === 'apogee' && (!e.veh || e.veh === peakAltV) && e.bound === 'lower') },
+// SHUTTLE ETSEP BEGIN duration ICAgICAgZHVyYXRpb246IHRFbmQsCg==
+      duration: shEt ? shDataEnd : tEnd,
+// SHUTTLE ETSEP END duration
     },
   };
 }
@@ -262,7 +353,7 @@ function evItems() {
   const list = F.insights && Array.isArray(F.insights.events) ? F.insights.events : [];
   const same = (a, b) => (a == null ? null : a) === (b == null ? null : b);
   const items = F.events.map((ev) => ({
-    ev: { key: ev.key, label: ev.label, t: ev.t, value: ev.value, vehicle: ev.vid, bound: ev.bound },
+    ev: { key: ev.key, label: ev.label, t: ev.t, value: ev.value, vehicle: ev.vid, bound: ev.bound, time_uncertainty_s: ev.time_uncertainty_s, time_uncertainty_basis: ev.time_uncertainty_basis },
     ins: list.find((x) => x && x.key === ev.key && same(x.vehicle, ev.vid)),
     color: ev.color,
   }));
@@ -313,6 +404,8 @@ function syncTlmButton() { const b = $('btn-tlm'); if (b) { b.classList.toggle('
 function syncSimOvButton() { const on = !!(simOv && (simOv.isOpen() || simOv.hasOverlay())); for (const id of ['btn-simover', 'btn-simover-ch']) { const b = $(id); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } } }
 function setTlm(on, byUser) {
   if (!tlm) return;
+  // BH-120c: on phones the header band fits one readable panel, so opening Live Data closes the phone NAVBALL
+  if (on && byUser && window.innerWidth <= 720 && nbPhoneOpen) nbPhoneOpen = false;
   if (byUser) S.tlmChoice = on ? 1 : 0;
   tlm.setVisible(on);
   syncTlmButton();
@@ -329,6 +422,116 @@ function applyTlmDefault(F) {
   setTlm(want, false);
 }
 
+// BH-120: fallback placement for the live data panel when it does not fit under the NAVBALL.
+function placeTlmFallbackBH120(pe, topPx, AO, limit, nav) {
+  const root = document.documentElement;
+  const phone = window.innerWidth <= 720;
+  if (phone) {
+    pe.classList.remove('tlm-nofit', 'tlm-compact');
+    pe.classList.add('tlm-phone-ov');
+    return;
+  }
+  // desktop: put it to the right of the NAVBALL (or the SIM HUD card), aligned with the NAVBALL top
+  let left = 16;
+  let top = topPx + 6;
+  if (nav && isElementVisuallyShown(nav)) { const nr = nav.getBoundingClientRect(); left = Math.ceil(nr.right - AO.x) + 12; top = Math.floor(nr.top - AO.y); }
+  const shc = $('sh-card'), shw = $('sim-hud');
+  if (shc && shw && shw.classList.contains('on') && isElementVisuallyShown(shc)) left = Math.max(left, Math.ceil(shc.getBoundingClientRect().right - AO.x) + 12);
+  const charts = $('charts');
+  const appEl = $('app');
+  if (charts && appEl && appEl.classList.contains('charts-open') && isElementVisuallyShown(charts)) {
+    const cr = charts.getBoundingClientRect();
+    if (cr.left - AO.x - left < 230) return;
+  }
+  pe.classList.remove('tlm-compact', 'tlm-short');
+  pe.classList.add('tlm-side');
+  root.style.setProperty('--tlm-left', left + 'px');
+  root.style.setProperty('--tlm-top', top + 'px');
+  let b = pe.getBoundingClientRect().bottom - AO.y;
+  if (b > limit) { pe.classList.add('tlm-compact'); b = pe.getBoundingClientRect().bottom - AO.y; }
+  if (b > limit) { // BH-120c: still too tall beside the NAVBALL: use the short wide layout (3 value columns, rings in one row)
+    pe.classList.add('tlm-short');
+    b = pe.getBoundingClientRect().bottom - AO.y;
+  }
+  // BH-120c: keep the side panel off the rocket, which stands at the horizontal centre in the chase view
+  const pw = pe.getBoundingClientRect().width;
+  const cx = AO.w / 2;
+  if (left + pw > cx - 24 && cx + 24 + pw < AO.w - 90) {
+    left = Math.ceil(cx + 24);
+    root.style.setProperty('--tlm-left', left + 'px');
+  }
+  if (b <= limit + 4 && left + pw < AO.w - 90 && !(left < cx + 24 && left + pw > cx - 24)) pe.classList.remove('tlm-nofit');
+  else { pe.classList.remove('tlm-side', 'tlm-short'); root.style.removeProperty('--tlm-left'); }
+}
+
+// BH-120: phone NAVBALL overlay, opened from the LAYERS "Telemetry Navball" row, closed with its x or that row.
+let nbPhoneOpen = false;
+let nbPhoneTouched = false;
+function phoneNavballWanted() {
+  const nb = $('v10-navball');
+  const appEl = $('app');
+  if (!nb || window.innerWidth > 720) return false;
+  if (appEl && (appEl.classList.contains('split-proof') || appEl.classList.contains('clean') || appEl.classList.contains('hide-navball') || appEl.classList.contains('hide-cards'))) return false;
+  return nbPhoneOpen;
+}
+function syncPhoneNavball() {
+  const nb = $('v10-navball');
+  if (!nb) return;
+  const want = phoneNavballWanted();
+  if (nb.classList.contains('nb-phone-ov') !== want) nb.classList.toggle('nb-phone-ov', want);
+  const row = document.querySelector('#layers-pop input[data-layer="navball"]');
+  if (row && window.innerWidth <= 720) row.checked = want;
+  if (want && tlm && tlm.isOn() && tlm.el.classList.contains('tlm-phone-ov')) {
+    const tb = tlm.el.getBoundingClientRect().bottom - appOrigin().y;
+    document.documentElement.style.setProperty('--nb-phone-top', Math.ceil(tb + 4) + 'px');
+  }
+}
+function setPhoneNavball(on) {
+  nbPhoneOpen = !!on;
+  // BH-120c: opening the phone NAVBALL closes Live Data (one readable panel at a time in the header band)
+  if (on && window.innerWidth <= 720 && tlm && tlm.isOn()) { S.tlmChoice = 0; tlm.setVisible(false); syncTlmButton(); }
+  syncPhoneNavball(); requestAnimationFrame(updateHudLayout); }
+function initPhoneNavballBH120() {
+  const nb = $('v10-navball');
+  if (!nb) return;
+  const head = nb.querySelector('.v10-nb-head');
+  if (head && !head.querySelector('.nb-x')) {
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'nb-x'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Hide NAVBALL');
+    x.addEventListener('click', (e) => { e.stopPropagation(); setPhoneNavball(false); });
+    head.appendChild(x);
+  }
+  const row = document.querySelector('#layers-pop input[data-layer="navball"]');
+  if (row) { // read the new state on the input event (or click): the LAYERS change handler relays out the HUD, which syncs the row back
+    const onRow = () => {
+      if (window.innerWidth <= 720) {
+        nbPhoneOpen = row.checked; nbPhoneTouched = true;
+        if (row.checked && tlm && tlm.isOn()) { S.tlmChoice = 0; tlm.setVisible(false); syncTlmButton(); } // BH-120c: one phone panel at a time
+      }
+      setTimeout(syncPhoneNavball, 0);
+    };
+    row.addEventListener('input', onRow);
+    row.addEventListener('change', onRow);
+  }
+  window.addEventListener('resize', () => syncPhoneNavball());
+}
+
+// BH-121: phone toolbar buttons for NAVBALL and Live Data, so both panels open from the main phone screen.
+function syncPhonePanelButtonsBH121() {
+  const nb = $('btn-phone-nav'), tb = $('btn-phone-tlm');
+  if (nb) { const on = !!nbPhoneOpen; nb.classList.toggle('on', on); nb.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  if (tb) { const on = !!(tlm && tlm.isOn()); tb.classList.toggle('on', on); tb.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+}
+function initPhonePanelButtonsBH121() {
+  const nb = $('btn-phone-nav'), tb = $('btn-phone-tlm');
+  if (nb) nb.addEventListener('click', (e) => { e.stopPropagation(); closeAllSheets(); setPhoneNavball(!nbPhoneOpen); syncPhonePanelButtonsBH121(); });
+  if (tb) tb.addEventListener('click', (e) => { e.stopPropagation(); closeAllSheets(); setTlm(!(tlm && tlm.isOn()), true); syncPhonePanelButtonsBH121(); });
+  document.addEventListener('click', () => setTimeout(syncPhonePanelButtonsBH121, 60));
+  window.addEventListener('resize', () => syncPhonePanelButtonsBH121());
+  setInterval(syncPhonePanelButtonsBH121, 700);
+  syncPhonePanelButtonsBH121();
+}
+
 function layoutBH105(topPx, AO) {
   const root = document.documentElement;
   // left column stack: navball, SIM HUD card, then the live data panel; it never overlaps the deck (gauges) or hides behind it
@@ -339,13 +542,19 @@ function layoutBH105(topPx, AO) {
   if (shc && shw && shw.classList.contains('on') && isElementVisuallyShown(shc)) y = Math.max(y, Math.ceil(shc.getBoundingClientRect().bottom - AO.y) + 10);
   if (tlm && tlm.isOn()) {
     const pe = tlm.el;
-    pe.classList.remove('tlm-compact', 'tlm-nofit');
+    pe.classList.remove('tlm-compact', 'tlm-nofit', 'tlm-side', 'tlm-short', 'tlm-phone-ov');
+    root.style.removeProperty('--tlm-left');
     root.style.setProperty('--tlm-top', y + 'px');
     const deck = $('deck');
     const limit = (deck && isElementVisuallyShown(deck) ? Math.floor(deck.getBoundingClientRect().top - AO.y) : AO.h - 96) - 10;
     const split = document.body.classList.contains('split-on') || !!($('app') && $('app').classList.contains('split-proof'));
     if (pe.getBoundingClientRect().bottom - AO.y > limit) pe.classList.add('tlm-compact');
     if (pe.getBoundingClientRect().bottom - AO.y > limit || split) pe.classList.add('tlm-nofit');
+    // BH-120: when the stacked panel does not fit, try the space beside the left column on desktop, and on phones use a
+    // compact overlay in the header band above the flight selector (the rocket nose starts at the selector), closable.
+    // phones never get the stacked panel: even where it fits above the deck it would sit on the rocket and the clock
+    if (!split && window.innerWidth <= 720) { pe.classList.remove('tlm-nofit', 'tlm-compact'); pe.classList.add('tlm-phone-ov'); }
+    else if (pe.classList.contains('tlm-nofit') && !split) placeTlmFallbackBH120(pe, topPx, AO, limit, nav);
     if (pe.classList.contains('tlm-nofit')) pe.style.display = split ? 'none' : ''; else pe.style.display = '';
     const tr = pe.getBoundingClientRect();
     if (!pe.classList.contains('tlm-nofit') && tr.height > 0) y = Math.max(y, Math.ceil(tr.bottom - AO.y) + 10);
@@ -363,13 +572,53 @@ function layoutBH105(topPx, AO) {
   }
 }
 
+// BH-119: on taller phone pages, drop intro lines only when the clock would hit the badge.
+function fitPhoneHeader() {
+  const app = $('app'), clk = $('clock'), b = $('globe-exag-badge');
+  if (!app || !clk) return;
+  app.classList.remove('ph-fit1', 'ph-fit2');
+  if (window.innerWidth > 768 || window.innerHeight <= 700) return;
+  if (['split-proof', 'analysis-mode', 'clean', 'hud-clean'].some((c) => app.classList.contains(c))) return;
+  const cr = clk.getBoundingClientRect();
+  if (cr.width < 2) return;
+  const need = (b && !b.hidden ? b.offsetHeight + 6 : 0) + 4;
+  for (const c of ['ph-fit1', 'ph-fit2']) {
+    if (headerBottomPx() + need <= cr.top) return;
+    app.classList.add(c);
+  }
+}
+
+// BH-119: lift the badge into the gap under the button rows if it would touch the clock.
+function positionShortPhoneBadge() {
+  const b = $('globe-exag-badge'), clk = $('clock'), app = $('app');
+  if (!b) return;
+  b.style.top = '';
+  if (!clk || window.innerWidth > 768 || b.hidden) return;
+  if (app && (app.classList.contains('split-proof') || app.classList.contains('analysis-mode'))) return;
+  const br = b.getBoundingClientRect();
+  const cr = clk.getBoundingClientRect();
+  if (br.width < 2 || br.height < 2 || cr.width < 2) return;
+  const horiz = Math.min(br.right, cr.right) - Math.max(br.left, cr.left);
+  if (horiz <= 1 || br.bottom <= cr.top - 3) return;
+  let rowBottom = 0;
+  const bar = $('topbar');
+  if (bar) for (const ch of bar.children) {
+    const r = ch.getBoundingClientRect();
+    if (r.height > 0 && r.width > 0) rowBottom = Math.max(rowBottom, r.bottom);
+  }
+  b.style.top = Math.max(rowBottom + 1, Math.floor(cr.top - 3 - br.height)) + 'px';
+}
+
 function updateHudLayout() {
+  try { fitPhoneHeader(); } catch (e) { /* must never break the HUD */ }
   const root = document.documentElement;
   const appEl = $('app');
   const isClean = appEl && (appEl.classList.contains('clean') || appEl.classList.contains('hud-clean'));
   const topPx = isClean ? 16 : headerBottomPx();
   const AO = appOrigin();
   root.style.setProperty('--topbar-bottom', topPx + 'px');
+  try { positionShortPhoneBadge(); } catch (e) { /* must never break the HUD */ }
+  positionCatchLegNote();
 
   const exBadge = $('globe-exag-badge');
   const exShown = !isClean && exBadge && !exBadge.hidden && getComputedStyle(exBadge).display !== 'none';
@@ -377,6 +626,7 @@ function updateHudLayout() {
   const navTopPx = exBottom > 0 ? Math.max(topPx + 6, exBottom + 8) : (topPx + 6);
   root.style.setProperty('--navball-top', navTopPx + 'px');
   try { layoutBH105(topPx, AO); } catch (e) { /* layout helper must never break the HUD */ }
+  try { syncPhoneNavball(); } catch (e) { /* phone navball overlay must never break the HUD */ }
 
   const nav = $('v10-navball');
   const navShown = isElementVisuallyShown(nav);
@@ -841,13 +1091,14 @@ function buildCitation(F) {
   const title = F ? F.title : 'Flight Replay';
   const url = 'https://flightreplay.org/?flight=' + encodeURIComponent(id);
   const year = 2026;
-  const plain = 'Hill, E. (' + year + '). Flight Replay v1.1: ' + title + ' [Public Webcast Telemetry]. ' + url;
+  const accessed = new Date().toISOString().slice(0, 10);
+  const plain = 'Hill, E. (' + year + '). Flight Replay v1.2: ' + title + ' [Public Launch Telemetry, CC-BY-4.0]. ' + url + ' (Accessed ' + accessed + ').';
   const bib = '@misc{flightreplay_' + id.replace(/[^a-zA-Z0-9_]/g, '_') + ',\n' +
     '  author = {Hill, Erik},\n' +
-    '  title = {Flight Replay v1.1: ' + title.replace(/[{}]/g, '') + '},\n' +
+    '  title = {Flight Replay v1.2: ' + title.replace(/[{}]/g, '') + '},\n' +
     '  year = {' + year + '},\n' +
     '  howpublished = {\\url{' + url + '}},\n' +
-    '  note = {Reads public webcast overlays; not SpaceX data; trajectory credits: shahar603 and GCAT}\n' +
+    '  note = {Accessed ' + accessed + '; telemetry data CC-BY-4.0, code MIT. Inspired by shahar603 SpaceXtract and Telemetry-Data; independently extracted from public launch webcasts and NASA flight reports; launch UTC timestamps by Jonathan McDowell, GCAT (CC-BY-4.0). Not affiliated with any launch provider.}\n' +
     '}';
   return plain + '\n\n' + bib;
 }
@@ -864,6 +1115,7 @@ async function shareMoment() {
   let url = 'https://flightreplay.org/?flight=' + encodeURIComponent(F.name) +
     '&t=' + encodeURIComponent(String(tSec)) +
     '&cam=' + encodeURIComponent(S.camMode);
+  if (F.catchLeg) url += '&leg=catch';
   if (S.analysisMode) url += '&mode=analysis';
   else if (S.imageryMode === 'blue') url += '&imagery=blue';
   window.__fr.lastShareUrl = url;
@@ -913,10 +1165,25 @@ function explainAnomalyStatus(an, flags, inc, F) {
     out.push('This replay was loaded from a CSV file in your browser. It was not compared against the published flights, so it carries no verification status.');
     return out;
   }
-  if (an.status === 'unavailable') {
-    out.push('This flight was not compared against other flights of the same rocket family, so it is neither verified nor flagged. The replay numbers are still read from the public webcast overlay.');
+// R6FIX BEGIN w03-explain ICBpZiAoYW4uc3RhdHVzID09PSAndW5hdmFpbGFibGUnKSB7CiAgICBvdXQucHVzaCgnVGhpcyBmbGlnaHQgd2FzIG5vdCBjb21wYXJlZCBhZ2FpbnN0IG90aGVyIGZsaWdodHMgb2YgdGhlIHNhbWUgcm9ja2V0IGZhbWlseSwgc28gaXQgaXMgbmVpdGhlciB2ZXJpZmllZCBub3IgZmxhZ2dlZC4gVGhlIHJlcGxheSBudW1iZXJzIGFyZSBzdGlsbCByZWFkIGZyb20gdGhlIHB1YmxpYyB3ZWJjYXN0IG92ZXJsYXkuJyk7CiAgICByZXR1cm4gb3V0OwogIH0K
+  if (F && F.meta && F.meta.planned_trajectory) {
+    out.push('This replay is built from NASA pre-launch press kit planned trajectory tables, not measured flight telemetry or a public webcast overlay. It is not compared against webcast baselines.');
+    if (F.meta.planned_consistency_note) out.push(String(F.meta.planned_consistency_note));
     return out;
   }
+  if (F && F.meta && F.meta.data_source_type === 'nasa_flight_report') {
+    out.push('This replay is built from published NASA post-flight report tables, not a public webcast overlay. It is not compared against webcast baselines, so it carries no webcast baseline status.');
+    return out;
+  }
+  if (F && F.meta && F.meta.partial_replay) {
+    out.push('This is a Partial Replay: webcast telemetry ends early or contains an unfilled blackout gap. Gaps are marked on the timeline and are never interpolated.');
+    return out;
+  }
+  if (an.status === 'unavailable') {
+    out.push('This flight was not compared against other flights of the same rocket family, so it is neither verified nor flagged. The replay numbers are read from the public webcast overlay.');
+    return out;
+  }
+// R6FIX END w03-explain
   const nCmp = isNum(an.n_event_compared) ? an.n_event_compared : null;
   if (flags.length) {
     const details = flags.map((fl) => {
@@ -967,13 +1234,28 @@ function renderProvPanel() {
   const allFlags = Array.isArray(an.flags) ? an.flags : [];
   const flags = allFlags.filter(f => f && (f.n || 0) >= 5);
   const lowFlags = allFlags.filter(f => f && (f.n || 0) < 5);
-  const inc = Array.isArray(an.incomplete) ? an.incomplete : [];
+  let inc = Array.isArray(an.incomplete) ? an.incomplete : [];
+  // U-07: a listed span that lies entirely outside the vehicle's own data is not part of this flight
+  const incInFlight = inc.filter((x) => {
+    if (x && x.vehicle && F.byId && F.byId[x.vehicle] && isNum(x.t0) && isNum(x.t1)) {
+      const vv = F.byId[x.vehicle];
+      if (isNum(vv.t1) && x.t0 > vv.t1) return false;
+      if (isNum(vv.t0) && x.t1 < vv.t0) return false;
+    }
+    return true;
+  });
+  inc = incInFlight;
   const isSingleFlight = (F.family === 'electron' || F.family === 'newglenn');
+// R6FIX BEGIN w03-status-label ICBsZXQgc3RhdHVzTGFiZWwgPSAnVkVSSUZJRUQnOwogIGlmIChhbi5zdGF0dXMgPT09ICdsb2NhbF9jc3YnKSBzdGF0dXNMYWJlbCA9ICdMT0NBTCBDU1YgUkVQTEFZJzsKICBlbHNlIGlmIChhbi5zdGF0dXMgPT09ICd1bmF2YWlsYWJsZScpIHN0YXR1c0xhYmVsID0gJ05PVCBGVUxMWSBBU1NFU1NFRCc7CiAgZWxzZSBpZiAoZmxhZ3MubGVuZ3RoKSBzdGF0dXNMYWJlbCA9ICdGTEFHR0VEICgnICsgZmxhZ3MubGVuZ3RoICsgJyknOwogIGVsc2UgaWYgKGluYy5sZW5ndGggfHwgbG93RmxhZ3MubGVuZ3RoIHx8IGlzU2luZ2xlRmxpZ2h0KSBzdGF0dXNMYWJlbCA9ICdOT1QgRlVMTFkgQVNTRVNTRUQnOwo=
   let statusLabel = 'VERIFIED';
-  if (an.status === 'local_csv') statusLabel = 'LOCAL CSV REPLAY';
-  else if (an.status === 'unavailable') statusLabel = 'NOT FULLY ASSESSED';
+  if (F && F.meta && F.meta.planned_trajectory) statusLabel = 'NASA PLANNED TRAJECTORY';
+  else if (F && F.meta && F.meta.data_source_type === 'nasa_flight_report') statusLabel = 'NASA FLIGHT REPORT';
+  else if (F && F.meta && F.meta.partial_replay) statusLabel = 'PARTIAL REPLAY';
+  else if (an.status === 'local_csv') statusLabel = 'LOCAL CSV REPLAY';
+  else if (an.status === 'unavailable' || an.ok === false || (!flags.length && !inc.length && (!isNum(an.n_event_compared) || an.n_event_compared <= 0))) statusLabel = 'NOT FULLY ASSESSED';
   else if (flags.length) statusLabel = 'FLAGGED (' + flags.length + ')';
   else if (inc.length || lowFlags.length || isSingleFlight) statusLabel = 'NOT FULLY ASSESSED';
+// R6FIX END w03-status-label
 
   // Compute exact sample counts from loaded vehicle data (no fabricated metrics)
   let totalSamples = 0, readAlt = 0, modelAlt = 0, readSp = 0;
@@ -985,11 +1267,11 @@ function renderProvPanel() {
     const sp = v.d.speed_kmh || [];
     for (let i = 0; i < v.n; i++) {
       if (as[i] === 'model') modelAlt++;
-      else if (isNum(al[i])) readAlt++;
-      if (ss[i] !== 'model' && isNum(sp[i])) readSp++;
+      else if (isNum(al[i]) && (!as.length || as[i] === 'read')) readAlt++;
+      if (isNum(sp[i]) && (!ss.length || ss[i] === 'read')) readSp++;
     }
   }
-  const coveragePct = totalSamples > 0 ? Math.round(((readAlt + modelAlt) / totalSamples) * 100) : 0;
+  const coveragePct = totalSamples > 0 ? Math.round((readAlt / totalSamples) * 100) : 0;
   const meta = F.meta || {};
   const tb = meta.timebase || null;
   const tbClocked = tb && Array.isArray(tb.segments)
@@ -1033,7 +1315,7 @@ function renderProvPanel() {
   };
   addStat('STATUS', statusLabel);
   addStat('DURATION', fmtClock(F.tEnd, false));
-  addStat('SAMPLES', fmtInt(totalSamples) + ' (' + coveragePct + '% alt)');
+  addStat('SAMPLES', fmtInt(totalSamples) + ' (' + coveragePct + '% read alt)');
   if (meta.isLocalCsv && meta.csvStats) {
     addStat('CSV UNITS', meta.csvStats.altUnit + ', ' + meta.csvStats.velUnit);
   } else if (isNum(meta.n_strips)) {
@@ -1245,13 +1527,13 @@ function ensureExportPanel() {
     hud.notice('JSON DOWNLOADED', 'flight-replay_' + F.name + '.json', '#6df2b4', S.wall);
   });
 
-  addItem('exp-cite', 'Copy Citation', 'Plain text + BibTeX (v1.1)', async () => {
+  addItem('exp-cite', 'Copy Citation', 'Plain text + BibTeX (v1.2)', async () => {
     const F = S.flight;
     if (!F) return;
     const cite = buildCitation(F);
     window.__fr.lastCitation = cite;
     await copyText(cite);
-    hud.notice('CITATION COPIED', 'Flight Replay v1.1 (' + F.name + ')', '#54c7ff', S.wall);
+    hud.notice('CITATION COPIED', 'Flight Replay v1.2 (' + F.name + ')', '#54c7ff', S.wall);
   });
 
   addItem('exp-load-csv', 'Load Local CSV...', 'Replay your own telemetry file', () => {
@@ -1364,6 +1646,14 @@ function setImageryMode(mode, opts) {
   return true;
 }
 
+// BH-122: keep the phone Analysis Mode LIVE DATA button in sync, and close the panel view if the panel was closed elsewhere (its x).
+let analysisTlmSavedBH122 = null;
+function syncAnalysisTlmBH122() {
+  const app = $('app'), b = $('analysis-tlm');
+  if (!app) return;
+  if (app.classList.contains('analysis-tlm-open') && !(app.classList.contains('analysis-mode') && tlm && tlm.isOn())) app.classList.remove('analysis-tlm-open');
+  if (b) { const on = app.classList.contains('analysis-tlm-open'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+}
 function setAnalysisMode(on, opts) {
   const want = !!on;
   const silent = opts && opts.silent;
@@ -1396,6 +1686,12 @@ function setAnalysisMode(on, opts) {
       });
     }
     $('app').classList.add('analysis-mode');
+    $('app').classList.remove('analysis-tlm-open');
+    analysisTlmSavedBH122 = null;
+    if (window.innerWidth <= 768 && tlm) { // BH-122: phone Analysis Mode starts with Live Data closed
+      analysisTlmSavedBH122 = tlm.isOn();
+      if (tlm.isOn()) setTlm(false, false);
+    }
     if (btn) {
       btn.classList.add('on');
       btn.setAttribute('aria-pressed', 'true');
@@ -1420,6 +1716,8 @@ function setAnalysisMode(on, opts) {
       syncImageryState({ persist: false });
     }
     $('app').classList.remove('analysis-mode');
+    $('app').classList.remove('analysis-tlm-open');
+    if (analysisTlmSavedBH122 != null && tlm) { setTlm(analysisTlmSavedBH122, false); analysisTlmSavedBH122 = null; } // BH-122: restore the Live Data state from before phone Analysis Mode
     if (btn) {
       btn.classList.remove('on');
       btn.setAttribute('aria-pressed', 'false');
@@ -1810,8 +2108,18 @@ function bindCsvDrop() {
 function activeVehicle() {
   const F = S.flight;
   const hasPos = (v) => v && v.sample('lat', S.t) != null;
-  if (S.follow && hasPos(F.byId[S.follow])) return F.byId[S.follow];
+  // T-03: When the user explicitly selects a vehicle, keep it active even after its telemetry ends so NAVBALL/caption blank instead of showing the other vehicle's data.
+// R7FIX BEGIN w16-booster-catch-follow ICBpZiAoUy5mb2xsb3cgJiYgRi5ieUlkW1MuZm9sbG93XSkgcmV0dXJuIEYuYnlJZFtTLmZvbGxvd107Cg==
+  if (S.follow && F.byId[S.follow]) return F.byId[S.follow];
+  if (F && F.family === 'starship' && F.first && F.ending && F.ending.booster_ending && F.ending.booster_ending.type === 'catch') {
+    const ct = F.ending.booster_ending.t;
+    if (isNum(ct) && S.t >= ct - 25 && S.t <= ct + 10) return F.first;
+  }
+// R7FIX END w16-booster-catch-follow
+// SHUTTLE ETSEP BEGIN active ICBpZiAoRi51cHBlciAmJiBTLnQgPj0gRi5zdGFnaW5nVCAmJiBoYXNQb3MoRi51cHBlcikpIHJldHVybiBGLnVwcGVyOwo=
+  if (F.shuttleEt && F.upper && S.t > F.upper.t1 && S.t <= F.tEnd) return F.upper;
   if (F.upper && S.t >= F.stagingT && hasPos(F.upper)) return F.upper;
+// SHUTTLE ETSEP END active
   if (hasPos(F.first)) return F.first;
   if (hasPos(F.upper)) return F.upper;
   return F.first || F.upper || F.vehicles[0];
@@ -1829,9 +2137,15 @@ function toggle() { if (S.playing) pause(); else play(); }
 function seek(t) {
   const F = S.flight;
   if (!F || !isFinite(t)) return;
+// ENDINGS BEGIN seek-reset ICBTLnQgPSBjbGFtcCh0LCBGLnRTdGFydCwgRi50RW5kKTsKICBTLmVuZGVkID0gZmFsc2U7CiAgaHVkLmhpZGVFbmQoKTsK
   S.t = clamp(t, F.tStart, F.tEnd);
   S.ended = false;
+  if (S.t < F.tEnd - 0.5) {
+    S.epilogue = -1; S.endDismissed = false;
+    if (S.preEpilogueCam) { const pc = S.preEpilogueCam; S.preEpilogueCam = null; setCamMode(pc, false); }
+  }
   hud.hideEnd();
+// ENDINGS END seek-reset
   globe.snapCamera();
   if (proofApi && proofApi.onUserSeek) proofApi.onUserSeek(S.t);
 }
@@ -1967,16 +2281,30 @@ function frameBody(now) {
         if (!ev.quiet) { positionToasts(); hud.toast(ev, S.wall); globe.kick(); }
       }
     }
+// ENDINGS BEGIN frame-epilogue ICAgIGlmIChkb25lKSB7CiAgICAgIFMucGxheWluZyA9IGZhbHNlOyBTLmVuZGVkID0gdHJ1ZTsKICAgICAgaHVkLnNldFBsYXlpbmcoZmFsc2UpOyBodWQuc2hvd0VuZChGLCBTLndhbGwpOwogICAgfQogIH0KICBpZiAocHJvb2ZBcGkgJiYgcHJvb2ZBcGkuc3luY01hc3RlckNsb2NrKSBwcm9vZkFwaS5zeW5jTWFzdGVyQ2xvY2soKTsKICBjb25zdCBzbmFwID0gewogICAgdDogUy50LCBkdCwgd2FsbDogUy53YWxsLCBwbGF5aW5nOiBTLnBsYXlpbmcsIHNwZWVkOiBTLnNwZWVkLAogICAgYWN0aXZlOiBhY3RpdmVWZWhpY2xlKCksIGZvbGxvdzogUy5mb2xsb3csIGludHJvOiBTLmludHJvLAogIH07Cg==
     if (done) {
-      S.playing = false; S.ended = true;
+      S.playing = false; S.ended = true; S.endDismissed = false;
+      if (F.ending) {
+        S.epilogue = 0;
+        if (F.ending.type === 'orbit' && S.camMode !== 'globe') { S.preEpilogueCam = S.camMode; setCamMode('globe', false); }
+      }
       hud.setPlaying(false); hud.showEnd(F, S.wall);
     }
   }
+  if (!S.playing && F.ending && S.t >= F.tEnd - 1e-3 && !S.endDismissed) {
+    if (S.epilogue < 0) {
+      S.ended = true; S.epilogue = 0;
+      if (F.ending.type === 'orbit' && S.camMode !== 'globe') { S.preEpilogueCam = S.camMode; setCamMode('globe', false); }
+      hud.showEnd(F, S.wall);
+    }
+  }
+  if (S.epilogue >= 0 && S.epilogue < 1) S.epilogue = Math.min(1, S.epilogue + dt / 2.6);
   if (proofApi && proofApi.syncMasterClock) proofApi.syncMasterClock();
   const snap = {
     t: S.t, dt, wall: S.wall, playing: S.playing, speed: S.speed,
-    active: activeVehicle(), follow: S.follow, intro: S.intro,
+    active: activeVehicle(), follow: S.follow, intro: S.intro, epilogue: S.epilogue,
   };
+// ENDINGS END frame-epilogue
   globe.update(snap);
   snap.phase = globe.simInfo ? globe.simInfo.phase : null;
   if (skyUi) skyUi.update();
@@ -2045,6 +2373,183 @@ function fail(msg) {
   $('error').hidden = false;
 }
 
+// Ship 43 reentry and catch leg of Starship Flight 16 (ss16). A separate segment: the viewer
+// shows either the ascent (unchanged) or this leg, never a line drawn across the coast gap.
+const CATCH_LEG_FILE = 'data/ss16_catch.json';
+let catchLegDoc = null;
+function catchLegWanted(entry) {
+  return !!entry && entry.name === 'ss16' && Q.get('leg') === 'catch';
+}
+async function applyCatchLeg(F) {
+  if (!catchLegDoc) catchLegDoc = await fetchJSON(CATCH_LEG_FILE);
+  const L = buildFlight(catchLegDoc, { name: 'ss16', family: 'starship' });
+  const t0 = Math.min(...L.vehicles.map((v) => v.t0));
+  L.tStart = t0;
+  L.catchLeg = true;
+  L.name = F.name;
+  L.title = catchLegDoc.meta.title;
+  L.insights = null;
+  if (F && F.raw && F.raw.anomalies) {
+    L.anomalies = F.anomalies;
+    if (L.raw) L.raw.anomalies = F.raw.anomalies;
+  }
+  return L;
+}
+function ensureCatchLegButton(entry) {
+  let b = document.getElementById('btn-catch-leg');
+  const show = !!entry && entry.name === 'ss16';
+  if (!show) { if (b) b.hidden = true; return; }
+  if (!b) {
+    b = document.createElement('button');
+    b.id = 'btn-catch-leg';
+    b.type = 'button';
+    b.className = 'btn';
+    const sel = $('flight-select');
+    sel.parentNode.insertBefore(b, sel.nextSibling);
+    b.addEventListener('click', () => {
+      const on = Q.get('leg') === 'catch';
+      try {
+        const u = new URL(location.href);
+        if (on) u.searchParams.delete('leg'); else u.searchParams.set('leg', 'catch');
+        u.searchParams.delete('t');
+        history.replaceState(null, '', u);
+      } catch (e) { /* ignore */ }
+      if (on) Q.delete('leg'); else Q.set('leg', 'catch');
+      const ent = S.index.find((e) => e.name === 'ss16');
+      if (ent) loadFlight(ent, false);
+    });
+  }
+  b.hidden = false;
+  const on = Q.get('leg') === 'catch';
+  b.textContent = on ? 'ASCENT' : 'SHIP CATCH LEG';
+  b.title = on ? 'Back to the Flight 16 ascent telemetry' : 'Ship 43 reentry, landing burn and tower catch (T+22:00:20 to T+22:31:29). The roughly 21 hour coast between the ascent and this leg is a gap with no telemetry.';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function positionCatchLegNote() {
+  const n = document.getElementById('catch-leg-note');
+  if (!n || n.hidden) return;
+  const mobile = window.innerWidth <= 640;
+  if (mobile) {
+    const exBadge = $('globe-exag-badge');
+    let topPx = 136;
+    if (exBadge && !exBadge.hidden) {
+      const r = exBadge.getBoundingClientRect();
+      if (r.bottom > 0) topPx = Math.ceil(r.bottom + 8);
+    } else {
+      const tb = $('topbar');
+      if (tb) {
+        const r = tb.getBoundingClientRect();
+        if (r.bottom > 0) topPx = Math.ceil(r.bottom + 8);
+      }
+    }
+    let rightCss = '74px';
+    const clk = $('clock'), cap = $('caption');
+    const cr = clk ? clk.getBoundingClientRect() : null;
+    const clkShown = !!cr && cr.width > 2;
+    // BH-119: go below the clock and caption when there is no room above the clock.
+    const modeApp = $('app');
+    const specialMode = !!modeApp && (modeApp.classList.contains('split-proof') || modeApp.classList.contains('analysis-mode'));
+    // BH-119: split Proof Mode and Analysis Mode keep the HEAD note placement.
+    const under = !specialMode && (window.innerHeight <= 700 ||
+      (clkShown && cr.bottom > topPx && cr.top - topPx < 84));
+    if (under) {
+      if (clkShown) {
+        const capBottom = cap ? cap.getBoundingClientRect().bottom : 0;
+        topPx = Math.max(topPx, Math.ceil(Math.max(cr.bottom, capBottom) + 4));
+      }
+      let leftEdge = window.innerWidth;
+      for (const e of document.querySelectorAll('#zoom-ctl, #deck .gauge, #deck .gmeter, #deck .chip')) {
+        const r = e.getBoundingClientRect();
+        if (r.width < 2 || r.left <= window.innerWidth / 2) continue;
+        if (r.bottom <= topPx) continue;   // entirely above the note
+        const cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const veh = e.closest('.veh');
+        if (veh && (veh.classList.contains('off') || getComputedStyle(veh).visibility === 'hidden')) continue;
+        leftEdge = Math.min(leftEdge, r.left);
+      }
+      if (leftEdge < window.innerWidth) rightCss = Math.ceil(window.innerWidth - leftEdge + 6) + 'px';
+    }
+    const txt = under ? n.dataset.short : n.dataset.full;
+    if (txt && n.textContent !== txt) n.textContent = txt;
+    // Phone catch framing: the band under the control rows is where Ship 43 and the tower are drawn,
+    // so the note goes below the ship, just above the clock, instead of across the ship.
+    const clkTop = clkShown ? cr.top : window.innerHeight;
+    if (!specialMode && clkShown && clkTop - 70 > 440) {
+      n.style.position = 'fixed';
+      n.style.left = '8px';
+      n.style.right = rightCss;
+      n.style.bottom = Math.ceil(window.innerHeight - clkTop + 6) + 'px';
+      n.style.top = 'auto';
+      n.style.maxWidth = 'none';
+      n.style.margin = '0';
+      n.style.padding = '4px 7px';
+      n.style.fontSize = '9.5px';
+      n.style.lineHeight = '1.22';
+      if (n.dataset.short && n.textContent !== n.dataset.short) n.textContent = n.dataset.short;
+      return;
+    }
+    n.style.position = 'fixed';
+    n.style.left = '8px';
+    n.style.right = rightCss;
+    n.style.top = topPx + 'px';
+    n.style.bottom = 'auto';
+    n.style.maxWidth = 'none';
+    n.style.margin = '0';
+    n.style.padding = '4px 7px';
+    n.style.fontSize = '9.5px';
+    n.style.lineHeight = '1.22';
+  } else {
+    n.style.position = 'absolute';
+    n.style.left = '8px';
+    n.style.right = '8px';
+    n.style.top = 'auto';
+    n.style.bottom = '225px';
+    n.style.maxWidth = '720px';
+    n.style.margin = '0 auto';
+    n.style.padding = '6px 10px';
+    n.style.fontSize = '12px';
+    n.style.lineHeight = '1.35';
+  }
+}
+function ensureCatchLegNote(on, errMsg) {
+  let n = document.getElementById('catch-leg-note');
+  const show = !!(on || errMsg);
+  if (!show) { if (n) n.hidden = true; return; }
+  if (!n) {
+    n = document.createElement('div');
+    n.id = 'catch-leg-note';
+    n.style.fontFamily = 'system-ui,sans-serif';
+    n.style.borderRadius = '6px';
+    n.style.pointerEvents = 'none';
+    n.style.zIndex = '20';
+    ($('app') || document.body).appendChild(n);
+  }
+  n.hidden = false;
+  if (errMsg) {
+    n.setAttribute('role', 'alert');
+    n.style.color = '#ffd6d6';
+    n.style.background = 'rgba(42,10,16,0.92)';
+    n.style.border = '1px solid rgba(255,110,110,0.6)';
+    n.textContent = 'Could not load Ship 43 catch leg (' + errMsg + '). Showing Flight 16 ascent telemetry instead.';
+  } else {
+    n.setAttribute('role', 'note');
+    n.style.color = '#e8f1ff';
+    n.style.background = 'rgba(6,12,24,0.82)';
+    n.style.border = '1px solid rgba(120,170,255,0.35)';
+    const fullCatchTxt = 'ILLUSTRATION, NOT TELEMETRY (NO GROUND TRACK): Ship 43 held above Starbase pad at webcast altitude. T+22:00:20 to T+22:31:29 (21 h 50 min coast gap from T+00:10:06, not interpolated). Speed withheld from T+22:30:37.';
+    const shortCatchTxt = 'ILLUSTRATION (NO GROUND TRACK): Ship 43 at webcast altitude, T+22:00:20 to T+22:31:29.';
+    n.dataset.full = fullCatchTxt;
+    n.dataset.short = shortCatchTxt;
+    n.style.borderLeft = '3px solid #ffb03a';
+    const isMob = Math.min(window.innerWidth || 999, document.documentElement.clientWidth || 999) <= 640;
+    n.textContent = isMob ? shortCatchTxt : fullCatchTxt;
+    if (isMob) { n.style.fontSize = '10px'; n.style.padding = '4px 8px'; n.style.maxWidth = 'calc(100vw - 24px)'; }
+  }
+  positionCatchLegNote();
+  requestAnimationFrame(positionCatchLegNote);
+}
+
 async function loadFlight(entry, initial) {
   const token = ++S.loadToken;
   S.ready = false;
@@ -2053,6 +2558,9 @@ async function loadFlight(entry, initial) {
   try {
     const raw = await fetchJSON('data/' + entry.file);
     F = buildFlight(raw, entry);
+    if (catchLegWanted(entry)) {
+      try { F = await applyCatchLeg(F); } catch (e) { F.catchLegError = String(e && e.message ? e.message : e); }
+    }
   } catch (e) {
     if (token === S.loadToken) fail('Flight "' + (entry.name || '?') + '" could not be loaded (' + (e && e.message ? e.message : e) + ').');
     return;
@@ -2063,7 +2571,11 @@ async function loadFlight(entry, initial) {
   clearCustomPlotter();
   S.prevCatalogEntry = entry;
   S.flight = F;
-  S.follow = null; S.ended = false;
+  ensureCatchLegButton(entry);
+  ensureCatchLegNote(!!F.catchLeg, F.catchLegError || '');
+// ENDINGS BEGIN load-reset ICBTLmZvbGxvdyA9IG51bGw7IFMuZW5kZWQgPSBmYWxzZTsK
+  S.follow = null; S.ended = false; S.epilogue = -1; S.endDismissed = false; S.preEpilogueCam = null;
+// ENDINGS END load-reset
   S.evSel = -1;
   renderEvPanel();
   if (proofApi) proofApi.onFlightChanged();
@@ -2071,7 +2583,7 @@ async function loadFlight(entry, initial) {
   closeProvPanel();
   closeExportPanel();
   closeImageryPanel();
-  loadInsights(entry, F, token);
+  if (!F.catchLeg) loadInsights(entry, F, token);
   const defT = F.tStart;
   S.t = initial ? clamp(qNum('t', defT), F.tStart, F.tEnd) : F.tStart;
   globe.setFlight(F);
@@ -2185,7 +2697,7 @@ function initResetPanelsButton() {
   window.__fr.refreshResetButton = refresh;
 }
 
-window.__fr = {
+window.__fr = { setFollow,
   lastShareUrl: null,
   lastCitation: null,
   lastSnapshotDataUrl: null,
@@ -2202,11 +2714,24 @@ window.__fr = {
   captureSnapshot: () => captureSnapshot(),
   loadCsvText: (text, name) => loadLocalCsvText(text, name),
   exitLocalCsv: () => exitLocalCsv(),
+// ENDINGS BEGIN fr-api ICBzdGVwOiAoZHQpID0+IG5ldyBQcm9taXNlKChyKSA9PiB7IHBlbmRpbmdEdCArPSArZHQ7IHN0ZXBXYWl0ZXJzLnB1c2gocik7IH0pLAogIHN0YXRlOiAoKSA9PiB7CiAgICBjb25zdCBGID0gUy5mbGlnaHQ7CiAgICByZXR1cm4gewogICAgICByZWFkeTogUy5yZWFkeSwgZmxpZ2h0OiBGID8gRi5uYW1lIDogbnVsbCwgdDogUy50LCBwbGF5aW5nOiBTLnBsYXlpbmcsIHNwZWVkOiBTLnNwZWVkLCBlbmRlZDogUy5lbmRlZCwK
+  showEnding: () => {
+    const F = S.flight; if (!F) return;
+    S.playing = false; S.t = F.tEnd; S.ended = true; S.endDismissed = false;
+    if (F.ending) {
+      S.epilogue = 1;
+      if (F.ending.type === 'orbit' && S.camMode !== 'globe') { S.preEpilogueCam = S.camMode; setCamMode('globe', false); }
+    }
+    hud.setPlaying(false); hud.showEnd(F, S.wall);
+  },
+  _dismissEnd: () => { S.endDismissed = true; },
   step: (dt) => new Promise((r) => { pendingDt += +dt; stepWaiters.push(r); }),
   state: () => {
     const F = S.flight;
     return {
       ready: S.ready, flight: F ? F.name : null, t: S.t, playing: S.playing, speed: S.speed, ended: S.ended,
+      epilogue: S.epilogue, ending: F ? (F.ending || null) : null,
+// ENDINGS END fr-api
       tStart: F ? F.tStart : null, tEnd: F ? F.tEnd : null,
       camera: globe ? globe.mode : null, camMode: S.camMode, simHud: S.simHudOpen, follow: S.follow, active: F ? activeVehicle().id : null,
       exag: S.exag, charts: S.chartsOpen, wall: S.wall, intro: S.intro >= 0, warm: !!S.warmDone,
@@ -2256,7 +2781,7 @@ async function boot() {
   simAudio = new SimAudio();
   // BH-105: compact live data panel (with Raptor engine ring) and the Sim vs Real overlay
   tlm = new TlmPanel();
-  tlm.onClose = () => { syncTlmButton(); requestAnimationFrame(updateHudLayout); };
+  tlm.onClose = () => { syncTlmButton(); syncAnalysisTlmBH122(); requestAnimationFrame(updateHudLayout); };
   simOv = new SimOverlay({
     charts, globe,
     notice: (a, b, c) => hud.notice(a, b, c, S.wall),
@@ -2295,6 +2820,8 @@ async function boot() {
   if (Q.get('tlm') === '1') setTlm(true, false);
   ensureEvPanel();
   registerPanel({ name: 'NAVBALL', el: $('v10-navball'), head: document.querySelector('#v10-navball .v10-nb-head') });
+  initPhoneNavballBH120();
+  try { initPhonePanelButtonsBH121(); } catch (e) { /* phone panel buttons must never break the viewer */ }
   registerPanel({ name: 'TELEMETRY', el: $('charts'), head: document.querySelector('#charts .ch-top') });
   proofApi = initProof({
     app: $('app'),
@@ -2324,7 +2851,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20261222h').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20261230y').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));
@@ -2400,6 +2927,18 @@ async function boot() {
   if ($('analysis-exit')) {
     $('analysis-exit').addEventListener('click', (e) => { e.stopPropagation(); setAnalysisMode(false); });
   }
+  // BH-122: phone Analysis Mode is mostly the charts, and the phone LIVE DATA toolbar button is hidden there.
+  // A LIVE DATA button in the charts header opens and closes the Live Data panel. It starts closed, and while it is
+  // open the panel takes the place of the chart plots inside the charts sheet, so it never sits on top of them.
+  if ($('analysis-tlm')) {
+    $('analysis-tlm').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !$('app').classList.contains('analysis-tlm-open');
+      $('app').classList.toggle('analysis-tlm-open', open);
+      setTlm(open, true);
+      syncAnalysisTlmBH122();
+    });
+  }
   window.__fr.updateHudLayout = updateHudLayout;
   window.__fr.setAnalysisMode = setAnalysisMode;
   window.__fr.setImageryMode = setImageryMode;
@@ -2426,12 +2965,16 @@ async function boot() {
   bindCsvDrop();
   bindKeys();
 
-  let index, verifyDoc = null;
+// ENDINGS BEGIN boot-load ICBsZXQgaW5kZXgsIHZlcmlmeURvYyA9IG51bGw7CiAgdHJ5IHsKICAgIFtpbmRleCwgdmVyaWZ5RG9jXSA9IGF3YWl0IFByb21pc2UuYWxsKFsKICAgICAgZmV0Y2hKU09OKCdkYXRhL2luZGV4Lmpzb24nKSwKICAgICAgZmV0Y2hKU09OKCd2ZXJpZnkvaW5kZXguanNvbicpLmNhdGNoKCgpID0+IG51bGwpLAogICAgXSk7Cg==
+  let index, verifyDoc = null, endingsDoc = null;
   try {
-    [index, verifyDoc] = await Promise.all([
+    [index, verifyDoc, endingsDoc] = await Promise.all([
       fetchJSON('data/index.json'),
       fetchJSON('verify/index.json').catch(() => null),
+      fetchJSON('data/endings.json').catch(() => ({})),
     ]);
+    S.endings = endingsDoc || {};
+// ENDINGS END boot-load
   } catch (e) {
     fail('data/index.json could not be fetched (' + (e && e.message ? e.message : e) + ').');
     return;
@@ -2442,9 +2985,27 @@ async function boot() {
   const verifiedSet = new Set((verifyDoc && Array.isArray(verifyDoc.flights) ? verifyDoc.flights : []).map((f) => f && f.flight_id).filter(Boolean));
   hud.setIndex(S.index, verifiedSet);
   fetchJSON('vendor/coastline50.json').then((c) => globe.setCoastlines(c)).catch(() => {});
-  const want = Q.get('flight');
-  const entry = S.index.find((e) => e.name === want) || S.index[0];
+// R7FIX BEGIN nrol-alias ICBjb25zdCB3YW50ID0gUS5nZXQoJ2ZsaWdodCcpOwo=
+  const FLIGHT_ALIASES = { nrol: 'f9-20261122-nrol-136' };
+  const rawWant = Q.get('flight');
+  const want = rawWant && FLIGHT_ALIASES[rawWant] ? FLIGHT_ALIASES[rawWant] : rawWant;
+// R7FIX END nrol-alias
+  const matched = want ? S.index.find((e) => e.name === want) : null;
+  const entry = matched || S.index[0];
   await loadFlight(entry, true);
+  if (want && !matched) {
+    const msg = 'Flight "' + want + '" not found in catalog. Showing ' + entry.name + ' instead.';
+    hud.notice('FLIGHT NOT FOUND', msg, '#ffb03a', S.wall);
+    let ub = document.getElementById('unknown-flight-banner');
+    if (!ub) {
+      ub = document.createElement('div');
+      ub.id = 'unknown-flight-banner';
+      ub.setAttribute('role', 'status');
+      ub.style.cssText = 'position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:900;background:rgba(30,18,6,0.94);color:#ffd27a;border:1px solid rgba(255,176,58,0.65);border-radius:6px;padding:7px 12px;font:500 12px/1.35 var(--mono,monospace);max-width:min(92vw,520px);text-align:center;box-shadow:0 4px 16px rgba(0,0,0,0.45);';
+      document.body.appendChild(ub);
+    }
+    ub.textContent = msg;
+  }
   // BH-87: restore Proof Mode from the URL after a refresh. proof=1 (or split=1) reopens the split-screen Proof Mode,
   // proof=hud or proof=video reopens the floating window. Only flights with verify data reopen; otherwise the params are dropped.
   if (proofApi && proofApi.restoreFromUrl) {

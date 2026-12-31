@@ -5,13 +5,13 @@
   "youtube_video_id": "OARw-flyNQ4",
   "source_url": "https://www.youtube.com/watch?v=OARw-flyNQ4",
   "layout": "falcon",
-  "video_base_s": 1560.0,
-  "json_clock_offset_s": 74.0,
-  "t0_video_s": 1634.0,
+  "video_base_s": 1560,
+  "json_clock_offset_s": 74,
+  "t0_video_s": 1634,
   "phase_s": 0.45,
   "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t + phase_s",
-  "matches": 12,
-  "compared": 18,
+  "matches": 24,
+  "compared": 32,
   "rows_checked": 9,
   "clock_offset_note": "0 s offset, every row and T+1..T+25 match through T+516 (08:36)",
   "clock_badge": "0 s clock offset (T+1 to T+516)",
@@ -84,7 +84,7 @@
     }
   ],
   "not_comparable": [],
-  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and manual frame spot-check (Erik Hill) on static proof sheets. For matched fields the HUD digits equal the JSON value; hud_values lists the HUD value only where it differs.",
+  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and automated frame comparison on static proof sheets. For matched fields the HUD digits equal the JSON value; hud_values lists the HUD value only where it differs.",
   "generated": "2026-12-19T22:59:48-0500",
   "milestones": [
     {
@@ -239,7 +239,7 @@
       "note": null,
       "fields_compared": 4,
       "fields_matched": 2,
-      "match_label": "PARTIAL (2 of 4 fields)"
+      "match_label": "DIFFERENCE (2 of 4 fields)"
     },
     {
       "idx": 4,
@@ -296,8 +296,8 @@
       ],
       "note": null,
       "fields_compared": 4,
-      "fields_matched": 4,
-      "match_label": "MATCH (4 of 4 fields)"
+      "fields_matched": 2,
+      "match_label": "DIFFERENCE (2 of 4 fields)"
     },
     {
       "idx": 5,
@@ -361,8 +361,8 @@
       ],
       "note": null,
       "fields_compared": 2,
-      "fields_matched": 2,
-      "match_label": "MATCH (2 of 2 fields)"
+      "fields_matched": 0,
+      "match_label": "DIFFERENCE (0 of 2 fields)"
     },
     {
       "idx": 6,
@@ -514,8 +514,8 @@
       ],
       "note": null,
       "fields_compared": 4,
-      "fields_matched": 4,
-      "match_label": "MATCH (4 of 4 fields)"
+      "fields_matched": 3,
+      "match_label": "DIFFERENCE (3 of 4 fields)"
     },
     {
       "idx": 9,
@@ -560,8 +560,8 @@
       "note": null,
       "fields_compared": 2,
       "fields_matched": 1,
-      "match_label": "PARTIAL (1 of 2 fields)"
+      "match_label": "DIFFERENCE (1 of 2 fields)"
     }
   ],
-  "checker": "Automated OCR pipeline + manual frame spot-check by Erik Hill"
+  "checker": "Automated OCR extraction + automated frame comparison on static proof sheets"
 }

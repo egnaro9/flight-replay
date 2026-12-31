@@ -11,6 +11,25 @@ the flight back on a 3D globe.
 
 *Starship Flight 15, replayed from numbers read off the webcast in the Flight Replay viewer (recorded Dec 17, 2026). Speed and the booster altitude are read; the ship altitude for <!-- gen:model_span -->273 s (T+2:20 to T+6:52)<!-- /gen:model_span --> is modelled because the overlay hides it (dashed), the booster boostback span is dimmed where altitude is not read, and the ground track is modelled from an assumed azimuth. [Full quality video (MP4)](docs/demo.mp4) | [Hero still (JPG)](docs/hero.jpg).*
 
+## Current flight library (Dec 30, 2026)
+
+The live site, [Flight Replay](https://flightreplay.org/), has **427 replay flights**:
+
+- 368 flights read from public launch webcasts, including 7 H3 launches.
+- 34 flights reconstructed from public NASA flight reports, including Saturn, Apollo, Gemini and Atlas-Centaur missions.
+- 25 Space Shuttle flights based on NASA's planned pre-launch trajectories. These are labeled as planned, not measured. 22 continue through the planned orbital maneuvering system (OMS) burns to orbit insertion; STS-119, STS-121 and STS-135 end at external tank separation because their press kits do not print the burn times or the orbit.
+
+Where part of a recording could not be read, the replay is marked as partial and shows the gaps.
+
+- **Endings:** when the flight data ends, the viewer draws the orbit recorded in the satellite catalog or a NASA post-flight report and labels that source separately. Suborbital flights end at their peak height, and failed flights end with the recorded outcome. Booster endings mark a landing, catch or splashdown where the video shows it.
+- **Compare mode:** overlay two flights on the same globe and compare their altitude and speed charts. Each comparison has a shareable link, for example [Starlink 10-37 and Transporter 14](https://flightreplay.org/?flight=f9-20251029-starlink-10-37&compare=f9-20250623-transporter-14&autoplay=0).
+- **Home page:** six suggested replays explain what each one shows.
+- **Vehicle models:** dedicated 3D models for the Space Shuttle, Gemini, Saturn I, Saturn IB, Atlas-Centaur and H3.
+
+The complete deployed site is in `site/`. The scripts used to update it are in `viewer_patches/`, including [the archived scripts for this build](viewer_patches/archive_20261230/README.md). See [CHANGELOG.md](CHANGELOG.md) for release changes.
+
+Flight Replay is an independent project. It is not affiliated with or endorsed by SpaceX, StarDash, JAXA or NASA.
+
 ## Web app and study materials
 
 Live web app (reads public webcast overlays; not SpaceX data, not affiliated with or endorsed by SpaceX):
@@ -43,7 +62,7 @@ not affiliated with or endorsed by SpaceX. No webcast footage ships with this re
 
 ## Source Proof
 
-Source Proof compares the telemetry with the operator's own on-screen HUD. For 7 flights, a frame was taken from the public webcast at 9 to 10 milestones, the telemetry overlay was cropped, and the HUD digits were compared with the telemetry values for the same second: 124 of 134 fields match digit for digit. The 10 others are listed one by one, with cause and severity, in `proof/verify/<flight>.json` (served as `/verify/<flight>.json`). The frames were sampled by script from public streams and compared by eye on static proof sheets; no video was watched and no OCR was used for this check.
+Source Proof compares the extracted telemetry with the operator's own on-screen HUD. For 8 webcast-read flights (plus 1 timeline-sync flight for Artemis I), frames were sampled by script from public webcasts at 9 to 15 milestones, the telemetry overlay was cropped, and the HUD digits were compared against the JSON values for the same second (215 of 228 readable HUD fields match digit for digit under one uniform counting rule across the proof files, badges, and row labels). Differences are listed one by one, with cause and severity, in `site/verify/<flight>.json` (served as `/verify/<flight>.json`). Each flight's proof manifest states its exact checker (automated frame comparison / OCR extraction, and manual spot-check where performed).
 
 Open the viewer and press PROOF to see the stills beside the values, jump to each milestone, and play the official webcast in sync with the replay (or load your own MP4, which stays in the browser). Each verified flight page under `/flights/` has the same stills. The method, the dated history of the checks, the numbers for the other layers (the viewer suite, the critic reports, the phone runs) and the known limits are in [VERIFICATION_METHODOLOGY.md](VERIFICATION_METHODOLOGY.md).
 
@@ -102,7 +121,7 @@ python scripts/verify_all.py
 
 `scripts/verify_all.py` reruns every pipeline from the saved readings, then the accuracy
 evaluation, the frozen-code holdout, the timeline and orbit cross-checks, the mutation suite, the
-broken-reader fleet and the test suite (<!-- gen:test_count -->1386 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
+broken-reader fleet and the test suite (<!-- gen:test_count -->1394 tests<!-- /gen:test_count -->). It then rewrites the results block in "How
 well it works" and every generated sentence outside it. CI runs it with `--check`, which fails if
 the results block or a generated sentence differs from what the outputs give, if any file the run
 writes differs from the committed one, if an input or outside reference file differs from
@@ -692,7 +711,7 @@ A material fault is a truth value whose raw reading the member changed by a mate
 
 altitude-bias-2pct is a control: a smooth 2 percent altitude bias that the cleaning cannot see. It must come out not detected, which shows that the rule can fail. Members not detected (control aside): glyph-8-as-6, stale-frame.
 
-Test suite: 1386 tests.
+Test suite: 1394 tests.
 
 <!-- verify_all:end -->
 

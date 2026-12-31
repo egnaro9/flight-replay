@@ -26,10 +26,10 @@
   ],
   "phase_s": 0.45,
   "vt_formula": "video_t = segment_offset(mission_t) + mission_t + phase_s (35 s through T+06:35, 38 s from T+07:35 after webcast catch-window clock reset)",
-  "matches": 18,
-  "compared": 19,
+  "matches": 25,
+  "compared": 27,
   "rows_checked": 9,
-  "clock_offset_note": "0 s offset from T+0 to T+395 (video offset 35 s), followed by SpaceX broadcast clock reset during broadcast clock reset (T-12:00:00 and blank clock across video t=431..492), then 0 s offset from T+455 to T+606 (video offset 38 s).",
+  "clock_offset_note": "0 s offset from T+0 to T+395 (video offset 35 s), followed by a SpaceX broadcast clock reset (T-12:00:00 and blank clock across video t=431..492), then 0 s offset from T+455 to T+606 (video offset 38 s). Independent public recording sZ1Q-9AcoAs (SPACE AFFAIRS) shows the exact same 62.2 s video span between T+06:35 and T+07:35 (matching p4PIplDxSOo to 0.2 s), confirming the +2.2 s (+3 s integer offset) step is in the SpaceX webcast clock itself.",
   "clock_badge": "0 s clock offset (2 segments: +35 s / +38 s)",
   "discrepancies": [
     "T+67 (Max Q): HUD speed 1630 km/h at vt=102.45 s vs JSON 1631 km/h (1 km/h sub-frame phase tick during 25 km/h/s ascent)"
@@ -38,7 +38,7 @@
     "ship alt_km rows T+145, T+220, T+335: HUD shows an icon, JSON status is model (3 fields)",
     "booster T+145: JSON missing, HUD booster gauge greyed"
   ],
-  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and manual frame spot-check (Erik Hill) on static proof sheets.",
+  "method": "Single frames were grabbed programmatically from the public webcast stream at the video times above, the telemetry overlay was cropped, and the HUD digits were compared with the JSON values by automated OCR extraction and automated frame comparison on static proof sheets.",
   "generated": "2026-12-21T17:45:00-0500",
   "milestones": [
     {
@@ -52,14 +52,14 @@
       "hud_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 0.0,
+          "speed_kmh": 0,
           "alt_km": 0.1,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 0.0,
+          "speed_kmh": 0,
           "alt_km": 0.1,
           "speed_status": "read",
           "alt_status": "read"
@@ -68,14 +68,14 @@
       "json_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 0.0,
+          "speed_kmh": 0,
           "alt_km": 0.1,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 0.0,
+          "speed_kmh": 0,
           "alt_km": 0.1,
           "speed_status": "read",
           "alt_status": "read"
@@ -98,14 +98,14 @@
       "hud_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 501.0,
+          "speed_kmh": 501,
           "alt_km": 1.6,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 501.0,
+          "speed_kmh": 501,
           "alt_km": 1.6,
           "speed_status": "read",
           "alt_status": "read"
@@ -114,14 +114,14 @@
       "json_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 501.0,
+          "speed_kmh": 501,
           "alt_km": 1.6,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 501.0,
+          "speed_kmh": 501,
           "alt_km": 1.6,
           "speed_status": "read",
           "alt_status": "read"
@@ -160,14 +160,14 @@
       "json_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 1631.0,
+          "speed_kmh": 1631,
           "alt_km": 10.5,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 1631.0,
+          "speed_kmh": 1631,
           "alt_km": 10.5,
           "speed_status": "read",
           "alt_status": "read"
@@ -176,8 +176,8 @@
       "json_clock_expected": "T+00:01:07",
       "status": "near_match",
       "fields_compared": 4,
-      "fields_matched": 4,
-      "match_label": "MATCH (4 of 4 fields)"
+      "fields_matched": 2,
+      "match_label": "NEAR MATCH (2 of 4 fields)"
     },
     {
       "idx": 4,
@@ -190,14 +190,14 @@
       "hud_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 5764.0,
+          "speed_kmh": 5764,
           "alt_km": 54.6,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 5764.0,
+          "speed_kmh": 5764,
           "alt_km": 54.6,
           "speed_status": "read",
           "alt_status": "read"
@@ -206,14 +206,14 @@
       "json_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 5764.0,
+          "speed_kmh": 5764,
           "alt_km": 54.6,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 5764.0,
+          "speed_kmh": 5764,
           "alt_km": 54.6,
           "speed_status": "read",
           "alt_status": "read"
@@ -243,7 +243,7 @@
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 5816.0,
+          "speed_kmh": 5816,
           "alt_km": 60.51,
           "speed_status": "read",
           "alt_status": "model"
@@ -259,7 +259,7 @@
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 5816.0,
+          "speed_kmh": 5816,
           "alt_km": 60.51,
           "speed_status": "read",
           "alt_status": "model"
@@ -282,14 +282,14 @@
       "hud_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 1657.0,
+          "speed_kmh": 1657,
           "alt_km": 89.8,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 7373.0,
+          "speed_kmh": 7373,
           "alt_km": 111.32,
           "speed_status": "read",
           "alt_status": "model"
@@ -298,14 +298,14 @@
       "json_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 1657.0,
+          "speed_kmh": 1657,
           "alt_km": 89.8,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 7373.0,
+          "speed_kmh": 7373,
           "alt_km": 111.32,
           "speed_status": "read",
           "alt_status": "model"
@@ -328,14 +328,14 @@
       "hud_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 4151.0,
+          "speed_kmh": 4151,
           "alt_km": 27.3,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 12201.0,
+          "speed_kmh": 12201,
           "alt_km": 145.27,
           "speed_status": "read",
           "alt_status": "model"
@@ -344,14 +344,14 @@
       "json_values": {
         "booster": {
           "label": "Super Heavy",
-          "speed_kmh": 4151.0,
+          "speed_kmh": 4151,
           "alt_km": 27.3,
           "speed_status": "read",
           "alt_status": "read"
         },
         "ship": {
           "label": "Starship",
-          "speed_kmh": 12201.0,
+          "speed_kmh": 12201,
           "alt_km": 145.27,
           "speed_status": "read",
           "alt_status": "model"
@@ -374,8 +374,8 @@
       "hud_values": {
         "ship": {
           "label": "Starship",
-          "speed_kmh": 26506.0,
-          "alt_km": 162.0,
+          "speed_kmh": 26506,
+          "alt_km": 162,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -383,8 +383,8 @@
       "json_values": {
         "ship": {
           "label": "Starship",
-          "speed_kmh": 26506.0,
-          "alt_km": 162.0,
+          "speed_kmh": 26506,
+          "alt_km": 162,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -406,8 +406,8 @@
       "hud_values": {
         "ship": {
           "label": "Starship",
-          "speed_kmh": 26480.0,
-          "alt_km": 172.0,
+          "speed_kmh": 26480,
+          "alt_km": 172,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -415,8 +415,8 @@
       "json_values": {
         "ship": {
           "label": "Starship",
-          "speed_kmh": 26480.0,
-          "alt_km": 172.0,
+          "speed_kmh": 26480,
+          "alt_km": 172,
           "speed_status": "read",
           "alt_status": "read"
         }
@@ -481,7 +481,7 @@
         "frame": "world",
         "az": 14,
         "el": -12,
-        "dist": 18.0,
+        "dist": 18,
         "fov": 16,
         "sx": -0.03,
         "sy": -0.01,
@@ -559,5 +559,5 @@
       }
     }
   ],
-  "checker": "Automated OCR pipeline + manual frame spot-check by Erik Hill"
+  "checker": "Automated OCR extraction + automated frame comparison on static proof sheets"
 }

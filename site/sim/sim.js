@@ -1,7 +1,8 @@
 // Flight Replay /sim/ - 3D Scene, Ghost Overlay, Navball, and Controls
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/OrbitControls.js?v=20261222h";
-import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261222h";
+import { OrbitControls } from "three/addons/OrbitControls.js?v=20261230x";
+import { AscentSimulator, VEHICLE_PRESETS, R_E, atmosphere1976, P0 } from "./sim-physics.js?v=20261230x";
+import { SimVehicleRig } from "../sim_vehicles.js?v=20261230x";
 
 const DEG = Math.PI / 180;
 const EARTH_R = R_E / 1000.0; // 6371 scene units (1 unit = 1 km)
@@ -69,7 +70,20 @@ controls.enablePan = false;
 const sunLight = new THREE.DirectionalLight(0xfff6e8, 2.5);
 sunLight.position.set(18000, 12000, 16000);
 scene.add(sunLight);
-scene.add(new THREE.HemisphereLight(0x7aa8e8, 0x0b1220, 0.55));
+scene.add(new THREE.HemisphereLight(0x9ec4ff, 0x223048, 0.95));
+// T-09: Procedural PMREM environment map so metallic vehicle meshes show hull colour and markings
+try {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envSc = new THREE.Scene();
+  envSc.background = new THREE.Color(0x6b8ab8);
+  const envSun = new THREE.DirectionalLight(0xffffff, 2.4);
+  envSun.position.set(10, 12, 8);
+  envSc.add(envSun);
+  envSc.add(new THREE.HemisphereLight(0xdceaff, 0x3b495e, 1.4));
+  scene.environment = pmrem.fromScene(envSc, 0.04).texture;
+  if ("environmentIntensity" in scene) scene.environmentIntensity = 1.15;
+  pmrem.dispose();
+} catch (_) {}
 
 // Earth Sphere
 const texLoader = new THREE.TextureLoader();
@@ -258,6 +272,12 @@ const plumeMat = new THREE.ShaderMaterial({
   `,
 });
 
+// T-09: the Sim draws the same detailed vehicle models as the Replay viewer (SimVehicleRig in
+// sim_vehicles.js) instead of a plain cone on a cylinder. The models are built in Earth-radius
+// units (1 unit = 6371 km), so they are scaled by EARTH_R to the Sim scene (1 unit = 1 km).
+let vehicleRig = null;
+const RIG_FAMILY = { starship: "starship", falcon9: "falcon", electron: "electron", newglenn: "newglenn" };
+
 function buildRocketVisual(preset) {
   stage1Mesh.clear();
   stage2Mesh.clear();
@@ -266,40 +286,33 @@ function buildRocketVisual(preset) {
   detachedBooster.visible = false;
   detachedState = null;
 
-  // Base scale in km (1 unit = 1 km), slightly enlarged by visualScale during flight
   const hKm = preset.height_m / 1000.0;
   const rKm = (preset.diameter_m / 2.0) / 1000.0;
-  const s1H = hKm * 0.62;
-  const s2H = hKm * 0.38;
 
-  const isSteel = preset.id === "starship";
-  const bodyColor = isSteel ? 0xcfd8e3 : (preset.id === "electron" ? 0x1e293b : 0xf1f5f9);
-  const accentColor = preset.id === "newglenn" ? 0x1d4ed8 : (isSteel ? 0x1e293b : 0x0f172a);
+  const family = RIG_FAMILY[preset.id] || "falcon";
+  if (vehicleRig) vehicleRig.dispose();
+  vehicleRig = new SimVehicleRig(family, null);
+  const first = vehicleRig.first;
+  const upper = vehicleRig.upper;
+  // the viewer models are drawn larger than life (about 9 km tall for Starship); scale them so the
+  // stacked vehicle matches this preset's real height in km
+  const modelH = (first.height + upper.height) || 1;
+  const rigScale = hKm / modelH;
+  first.group.scale.setScalar(rigScale);
+  upper.group.scale.setScalar(rigScale);
+  first.group.position.set(0, 0, 0);
+  upper.group.position.set(0, first.height * 0.99 * rigScale, 0);
+  // the Sim drives its own altitude-adaptive plume below the active stage
+  if (first.plume && first.plume.group) first.plume.group.visible = false;
+  if (upper.plume && upper.plume.group) upper.plume.group.visible = false;
+  stage1Mesh.add(first.group);
+  stage2Mesh.add(upper.group);
 
-  const s1Mat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: isSteel ? 0.32 : 0.15, roughness: isSteel ? 0.32 : 0.42, emissive: isSteel ? 0x161c24 : 0x0e131b, emissiveIntensity: 0.35 });
-  const s2Mat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: isSteel ? 0.32 : 0.12, roughness: isSteel ? 0.30 : 0.38, emissive: isSteel ? 0x1a222c : 0x111824, emissiveIntensity: 0.35 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: accentColor, metalness: 0.25, roughness: 0.5 });
+  const s1H = first.height * 0.99 * rigScale;
 
-  // Stage 1 body
-  const s1Cyl = new THREE.Mesh(new THREE.CylinderGeometry(rKm, rKm, s1H, 24), s1Mat);
-  s1Cyl.position.y = s1H * 0.5;
-  stage1Mesh.add(s1Cyl);
-
-  const interstage = new THREE.Mesh(new THREE.CylinderGeometry(rKm * 1.01, rKm * 1.01, s1H * 0.12, 24), darkMat);
-  interstage.position.y = s1H * 0.94;
-  stage1Mesh.add(interstage);
-
-  // Clone Stage 1 geometry for detached booster animation
-  detachedBooster.add(s1Cyl.clone(), interstage.clone());
-
-  // Stage 2 body + nosecone
-  const s2Cyl = new THREE.Mesh(new THREE.CylinderGeometry(rKm * 0.98, rKm * 0.98, s2H * 0.65, 24), s2Mat);
-  s2Cyl.position.y = s1H + s2H * 0.325;
-  stage2Mesh.add(s2Cyl);
-
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(rKm * 0.98, s2H * 0.38, 24), s2Mat);
-  nose.position.y = s1H + s2H * 0.65 + s2H * 0.19;
-  stage2Mesh.add(nose);
+  // Detached booster after separation: a copy of the detailed first stage
+  const detachedFirst = first.group.clone(true);
+  detachedBooster.add(detachedFirst);
 
   // Exhaust Plume: bright inner core + outer expanding cone (nozzle at y=0, tail at -y)
   const plumeLen = hKm * 1.65;
@@ -319,6 +332,7 @@ function buildRocketVisual(preset) {
   const coreCone = new THREE.Mesh(coreGeo, coreMat);
   plumeMesh.add(outerCone, coreCone);
   plumeMesh.userData = { s1H, hKm, rKm, plumeLen, coreMat };
+  plumeMesh.position.y = 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -586,10 +600,23 @@ document.getElementById("rng-target-ap").addEventListener("input", (e) => {
   document.getElementById("val-target-ap").textContent = `${sim.apConfig.targetApogee_km} km`;
 });
 
-document.getElementById("btn-launch").addEventListener("click", () => {
+let speedUnitKmh = false;
+const speedUnitBtn = document.getElementById("btn-speed-unit");
+if (speedUnitBtn) {
+  speedUnitBtn.addEventListener("click", () => {
+    speedUnitKmh = !speedUnitKmh;
+    speedUnitBtn.textContent = speedUnitKmh ? "km/h" : "m/s";
+    updateHUD();
+  });
+}
+
+function triggerLaunchOrStage() {
   if (sim.status === "pad") sim.launch();
   else sim.stageSep();
-});
+}
+document.getElementById("btn-launch").addEventListener("click", triggerLaunchOrStage);
+const mobLaunchBtn = document.getElementById("btn-mob-launch");
+if (mobLaunchBtn) mobLaunchBtn.addEventListener("click", triggerLaunchOrStage);
 
 document.getElementById("btn-pause").addEventListener("click", () => {
   paused = !paused;
@@ -796,7 +823,19 @@ function updateGhostDeltaUI() {
   const mecoEl = document.getElementById("g-meco");
   const apEl = document.getElementById("g-ap");
   const missEl = document.getElementById("g-ap-miss");
+  const peakGEl = document.getElementById("g-peakg");
+  const swatchEl = document.getElementById("ghost-swatch");
   const tel = sim.telemetry;
+  // T-10: Update always-visible mobile flight bar
+  const mfT = document.getElementById("mf-t");
+  const mfAlt = document.getElementById("mf-alt");
+  const mfSpd = document.getElementById("mf-spd");
+  if (mfT) {
+    const mm = Math.floor(Math.max(0, tel.t) / 60), ss = Math.floor(Math.max(0, tel.t) % 60);
+    mfT.textContent = "T+" + String(mm).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+  }
+  if (mfAlt) mfAlt.textContent = (tel.alt_km || 0).toFixed(1) + " km";
+  if (mfSpd) mfSpd.textContent = speedUnitKmh ? (Math.round((tel.vel_rel_ms || 0) * 3.6) + " km/h") : (Math.round(tel.vel_rel_ms || 0) + " m/s");
   const r1 = (v) => (Math.round((Number(v) + 1e-9) * 10) / 10).toFixed(1);
 
   if (!ghostData) {
@@ -808,9 +847,16 @@ function updateGhostDeltaUI() {
     const tr = ghostData.track;
     const gAlt = interpArray(tr.t, tr.alt_km, tel.t);
     const gSpdKmh = interpArray(tr.t, tr.speed_kmh, tel.t);
+    let ghostAltModel = false;
+    if (Array.isArray(tr.alt_status) && tr.t && tr.t.length) {
+      let bi = 0;
+      while (bi + 1 < tr.t.length && tr.t[bi + 1] <= tel.t) bi++;
+      ghostAltModel = (tr.alt_status[bi] === "model");
+    }
+    if (swatchEl) swatchEl.textContent = ghostAltModel ? "MODELLED ALT" : "WEBCAST READ";
     if (gAlt != null) {
       const dAlt = tel.alt_km - gAlt;
-      dAltEl.textContent = (dAlt >= 0 ? "+" : "") + dAlt.toFixed(1) + " km";
+      dAltEl.textContent = (dAlt >= 0 ? "+" : "") + dAlt.toFixed(1) + " km" + (ghostAltModel ? " (mod)" : "");
       dAltEl.className = dAlt >= 0 ? "delta-pos" : "delta-neg";
     } else {
       dAltEl.textContent = "T+ out of range";
@@ -819,7 +865,9 @@ function updateGhostDeltaUI() {
     if (gSpdKmh != null) {
       const gVelMs = gSpdKmh / 3.6;
       const dVel = tel.vel_rel_ms - gVelMs;
-      dVelEl.textContent = (dVel >= 0 ? "+" : "") + Math.round(dVel) + " m/s";
+      dVelEl.textContent = speedUnitKmh
+        ? ((dVel >= 0 ? "+" : "") + Math.round(dVel * 3.6) + " km/h")
+        : ((dVel >= 0 ? "+" : "") + Math.round(dVel) + " m/s");
       dVelEl.className = dVel >= 0 ? "delta-pos" : "delta-neg";
     } else {
       dVelEl.textContent = "T+ out of range";
@@ -828,6 +876,13 @@ function updateGhostDeltaUI() {
   }
 
   maxQEl.textContent = r1(sim.maxQ_kpa) + " / " + (ghostData && ghostData.maxQ_kpa != null && ghostData.maxQ_kpa > 0 ? r1(ghostData.maxQ_kpa) : "--") + " kPa";
+  if (peakGEl) {
+    let gRealPeak = null;
+    if (ghostData && ghostData.track && Array.isArray(ghostData.track.proper_g)) {
+      for (const gv of ghostData.track.proper_g) if (typeof gv === "number" && isFinite(gv)) gRealPeak = gRealPeak == null ? gv : Math.max(gRealPeak, gv);
+    }
+    peakGEl.textContent = (sim.maxG || 1.0).toFixed(2) + " / " + (gRealPeak != null ? gRealPeak.toFixed(2) : "--") + " g";
+  }
   const simMeco = sim.meco_t != null ? ("T+" + sim.meco_t.toFixed(0) + "s") : "--";
   const realMeco = ghostData && ghostData.meco_t != null ? ((ghostData.meco_bound ? ">= " : "") + "T+" + ghostData.meco_t + "s") : "--";
   let mecoDelta = "";
@@ -860,11 +915,13 @@ function updateHUD() {
 
   document.getElementById("t-alt").textContent = `${tel.alt_km.toFixed(2)} km`;
   document.getElementById("t-dr").textContent = `${tel.downrange_km.toFixed(1)} km`;
-  document.getElementById("t-vrel").textContent = `${Math.round(tel.vel_rel_ms)} m/s`;
-  document.getElementById("t-veci").textContent = `${Math.round(tel.vel_eci_ms)} m/s`;
+  const fmtSpd = (ms) => speedUnitKmh ? `${Math.round(ms * 3.6).toLocaleString("en-US")} km/h` : `${Math.round(ms)} m/s`;
+  document.getElementById("t-vrel").textContent = fmtSpd(tel.vel_rel_ms);
+  document.getElementById("t-veci").textContent = fmtSpd(tel.vel_eci_ms);
   document.getElementById("t-mach").textContent = (tel.mach == null || !Number.isFinite(tel.mach)) ? "--" : tel.mach.toFixed(2);
   document.getElementById("t-q").textContent = `${tel.q_kpa.toFixed(1)} kPa`;
-  document.getElementById("t-g").textContent = `${tel.g_load.toFixed(2)} g`;
+  const feltG = sim.status === "pad" ? 1.0 : tel.g_load;
+  document.getElementById("t-g").textContent = `${feltG.toFixed(2)} g`;
   document.getElementById("t-dv").textContent = `${Math.round(tel.dv_ms)} m/s`;
   document.getElementById("t-ap").textContent = Number.isFinite(tel.apogee_km) ? `${tel.apogee_km.toFixed(1)} km` : "ESCAPE";
   document.getElementById("t-pe").textContent = (sim.t < 1 ? "--" : (tel.perigee_km <= 0 ? "Suborbital" : (tel.perigee_km.toFixed(1) + " km")));
@@ -874,12 +931,17 @@ function updateHUD() {
   document.getElementById("rng-throttle").value = thrPct;
 
   const launchBtn = document.getElementById("btn-launch");
+  const mobLaunch = document.getElementById("btn-mob-launch");
+  const isNarrow = window.innerWidth <= 640;
   if (sim.status === "pad") {
-    launchBtn.textContent = "LAUNCH [Space]";
+    launchBtn.textContent = isNarrow ? "LAUNCH" : "LAUNCH [Space]";
+    if (mobLaunch) mobLaunch.textContent = "LAUNCH";
   } else if (sim.stageIndex < sim.preset.stages.length - 1) {
-    launchBtn.textContent = "STAGE SEP [Space]";
+    launchBtn.textContent = isNarrow ? "STAGE SEP" : "STAGE SEP [Space]";
+    if (mobLaunch) mobLaunch.textContent = "STAGE SEP";
   } else {
     launchBtn.textContent = "STAGE 2 ACTIVE";
+    if (mobLaunch) mobLaunch.textContent = "STAGE 2";
   }
 
   const statusMap = {
@@ -1094,7 +1156,7 @@ loadGhost("ss15");
 requestAnimationFrame(updateScene);
 
 // F-40 & R-19: Export simulated run as 1 Hz CSV with full reproducible run settings and physics SHA-256
-const PHYSICS_SHA256 = "782922da1cb4c659c64fe3c820c40dad6d3bea6b2ae855d164822d786683002b";
+const PHYSICS_SHA256 = "cdaebdc86a957ade2f1faf2d947f408bbb3e4ca7ba79de1ca2b116a8c1b62308";
 let _simLog = [];
 let _lastLogSec = -1;
 const _origReset = sim.reset.bind(sim);
@@ -1110,7 +1172,8 @@ sim.step = function (dt) {
   if (sim.t >= 0 && sec > _lastLogSec && sim.telemetry) {
     _lastLogSec = sec;
     const t = sim.telemetry;
-    _simLog.push([sec, t.stage === 1 ? "booster" : "ship", ((t.vel_rel_ms || 0) * 3.6).toFixed(1), (t.alt_km || 0).toFixed(2), (t.g_load || 0).toFixed(3), (t.q_kpa || 0).toFixed(3), 0, "speed:sim;alt:sim", ""].join(","));
+    const logG = (sec === 0 && (t.vel_rel_ms || 0) <= 0.5) ? 1.0 : (t.g_load || 0);
+    _simLog.push([sec, t.stage === 1 ? "booster" : "ship", ((t.vel_rel_ms || 0) * 3.6).toFixed(1), (t.alt_km || 0).toFixed(2), logG.toFixed(3), (t.q_kpa || 0).toFixed(3), 0, "speed:sim;alt:sim", ""].join(","));
   }
   return res;
 };

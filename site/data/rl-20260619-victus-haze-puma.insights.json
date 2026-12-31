@@ -1,0 +1,19 @@
+{
+ "schema": "flightreplay-insights/1",
+ "name": "rl-20260619-victus-haze-puma",
+ "flight": "rl-20260619-victus-haze-puma",
+ "telemetry_sha256": "313d093dfab5df8f258a703ff1d9e1a7ee06a43354371371e8c5c43f482dac3c",
+ "partial_replay": true,
+ "partial_reason": "Rocket Lab webcast telemetry ends at T+06:29 (389 s, 15,576 km/h, 206.0 km) before SECO for this U.S. Space Force mission. The remaining Stage 2 burn to orbit insertion is not shown and is not interpolated.",
+ "final_orbit": {
+  "confirmed": true,
+  "object_id": "2026-142A",
+  "object_name": "VICTUS HAZE Puma",
+  "perigee_km": 347,
+  "apogee_km": 461,
+  "inclination_deg": 97.45,
+  "source": "GCAT 2026-142A (J. McDowell, planet4589.org/space/gcat)",
+  "secondary_source": "CelesTrak SATCAT 2026-142A (VICTUS HAZE PUMA: 489 x 511 km, 97.45 deg; Electron Stage 2 2026-142B: 169 x 395 km, 97.44 deg)",
+  "summary": "347 x 461 km, 97.45 deg inclination (GCAT 2026-142A)"
+ }
+}

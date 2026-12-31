@@ -494,13 +494,16 @@ input[type="range"] {
 }
 @media (max-width: 640px) {
   #topbar { padding: 6px 8px; gap: 4px; }
-  .sim-nav .nav-a { font-size: 10px; padding: 2px 4px; }
-  #sim-banner { display: none; }
-  .panel { display: none; position: fixed; left: 8px !important; right: 8px !important; top: auto !important; bottom: 52px !important; width: auto !important; max-height: 55vh; overflow-y: auto; z-index: 40; }
+  .sim-nav .nav-a { font-size: 11px; padding: 0 8px; height: 28px; }
+  #sim-banner { display: flex; font-size: 11px; padding: 4px 8px; width: 100%; justify-content: center; white-space: normal; text-align: center; line-height: 1.25; box-sizing: border-box; }
+  .kbd-hint { display: none; }
+  .kv span, .tiny-note, .slider-row span, .btn-primary, .btn-sec { font-size: 11px; }
+  .panel { display: none; position: fixed; left: 8px !important; right: 8px !important; top: auto !important; bottom: 58px !important; width: auto !important; max-height: 48vh; overflow-y: auto; z-index: 40; }
   .panel.mob-open { display: flex; }
   #navball-wrap { display: none; }
   .mob-dock { display: flex; position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); gap: 8px; z-index: 45; }
-  .mob-dock .pill { padding: 8px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 700; font-size: 11px; }
+  .mob-dock .pill { padding: 9px 14px; min-height: 38px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 700; font-size: 12px; }
+  .mob-dock .pill.btn-primary { background: rgba(245, 158, 11, 0.35); border-color: rgba(245, 158, 11, 0.9); color: #fef3c7; }
   .mob-dock .pill.active { border-color: var(--accent); color: var(--accent); }
 }
 
@@ -510,7 +513,8 @@ input[type="range"] {
 }
 
 @media (max-width: 640px) {
-  #bottom-hud { bottom: 64px !important; }
+  #bottom-hud { bottom: 60px !important; top: auto !important; z-index: 20; }
+  #status-pill { font-size: 11px; white-space: normal; text-align: center; max-width: calc(100vw - 24px); }
 }
 
 /* F-25: Sim site navigation uses the same buttons as Replay, Catalog, Compare and Sandbox */
@@ -523,3 +527,16 @@ input[type="range"] {
 }
 .sim-nav .nav-a:hover { background: rgba(40, 60, 95, 0.7); border-color: rgba(150, 185, 255, 0.42); }
 .sim-nav .nav-a.active { color: rgb(84, 199, 255); background: rgba(84, 199, 255, 0.14); border: 1px solid rgb(84, 199, 255); }
+
+/* T-10: Always-visible compact clock, altitude, and speed readout on phone without tapping TELEMETRY */
+.mob-flight-bar { display: none; }
+@media (max-width: 640px) {
+  .mob-flight-bar {
+    display: flex; position: fixed; left: 8px; right: 8px; top: 94px; z-index: 30;
+    justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 10px; border-radius: 8px;
+    background: rgba(10, 16, 29, 0.88); border: 1px solid rgba(150, 185, 255, 0.24);
+    color: #e6eefb; font-size: 12px; font-variant-numeric: tabular-nums;
+  }
+  .mob-flight-bar b { color: #54c7ff; font-weight: 700; }
+}
