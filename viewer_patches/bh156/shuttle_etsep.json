@@ -1,0 +1,221 @@
+{
+  "sts-1": {
+    "meco": 512,
+    "end": 531,
+    "t": 531,
+    "kind": "printed",
+    "printed": "External tank jettisoned +08:51",
+    "label": "NASA STS-1 Press Kit, table \"Space Shuttle Launch Events\", page 13",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-001-press-kit.pdf"
+  },
+  "sts-119": {
+    "meco": 504,
+    "end": 495,
+    "t": 524,
+    "kind": "printed",
+    "printed": "ET Separation MET 000/00:08:44",
+    "label": "NASA JSC Flight Design and Dynamics, \"STS-119 Ascent\" Google Earth trajectory tour (522604main_AscentTrajectory_Tour.kmz), placemarks",
+    "url": "https://www.nasa.gov/"
+  },
+  "sts-121": {
+    "meco": 520,
+    "end": 520,
+    "t": 538,
+    "kind": "nominal"
+  },
+  "sts-135": {
+    "meco": 504,
+    "end": 524,
+    "t": 524,
+    "kind": "printed",
+    "printed": "External Tank Separation MET 000/00:08:44",
+    "label": "NASA \"Space Shuttle Launch Replay\", STS-135 Ascent Replay (567335main_STS_135_Ascent_Replay.kmz), gx:Track altitude points and placemarks with MET, altitude and speed",
+    "url": "https://www.nasa.gov/"
+  },
+  "sts-2": {
+    "meco": 519,
+    "end": 531,
+    "t": 531.4,
+    "kind": "printed",
+    "printed": "External tank jettisoned 000:08:51.4",
+    "label": "NASA STS-2 Press Kit, table \"Space Shuttle Mission Events\", page 13",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-002-press-kit.pdf"
+  },
+  "sts-29": {
+    "meco": 512,
+    "end": 512,
+    "t": 530,
+    "kind": "nominal"
+  },
+  "sts-30": {
+    "meco": 511,
+    "end": 511,
+    "t": 525,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:45",
+    "label": "NASA STS-30 Press Kit, table \"STS-30 Trajectory Sequence of Events\", page 15",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-030r-press-kit.pdf"
+  },
+  "sts-31": {
+    "meco": 513,
+    "end": 519,
+    "t": 531,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:51",
+    "label": "NASA STS-31 Press Kit, table \"STS-31 Trajectory Sequence of Events\", page 9",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-031r-press-kit.pdf"
+  },
+  "sts-32": {
+    "meco": 514,
+    "end": 520,
+    "t": 532,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:52",
+    "label": "NASA STS-32 Press Kit, table \"STS-32 Trajectory Sequence of Events\", page 13",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-032r-press-kit.pdf"
+  },
+  "sts-34": {
+    "meco": 507,
+    "end": 513,
+    "t": 525,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:45",
+    "label": "NASA STS-34 Press Kit, table \"STS-34 Trajectory Sequence of Events\", page 13",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-034-press-kit.pdf"
+  },
+  "sts-35": {
+    "meco": 511,
+    "end": 517,
+    "t": 529,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:49",
+    "label": "NASA STS-35 Press Kit, table \"STS-35 Trajectory Sequence of Events\", page 11",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-035-press-kit.pdf"
+  },
+  "sts-37": {
+    "meco": 513,
+    "end": 519,
+    "t": 531,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:51",
+    "label": "NASA STS-37 Press Kit, table \"Trajectory Sequence of Events\", page 11",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-037-press-kit.pdf"
+  },
+  "sts-39": {
+    "meco": 510,
+    "end": 520,
+    "t": 530,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:50",
+    "label": "NASA STS-39 Press Kit, table \"STS-39 Trajectory Sequence of Events\", page 11",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-039-press-kit.pdf"
+  },
+  "sts-40": {
+    "meco": 513,
+    "end": 520,
+    "t": 530,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:50",
+    "label": "NASA STS-40 Press Kit, table \"STS-40 Flight Sequence of Events\", page 12",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-040-press-kit.pdf"
+  },
+  "sts-41": {
+    "meco": 510,
+    "end": 518,
+    "t": 530,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:50",
+    "label": "NASA STS-41 Press Kit, table \"STS-41 Trajectory Sequence of Events\", page 9",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-041-press-kit.pdf"
+  },
+  "sts-42": {
+    "meco": 514,
+    "end": 520,
+    "t": 532,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:52",
+    "label": "NASA STS-42 Press Kit, table \"STS-42 Trajectory Sequence of Events\", page 8",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-042-press-kit.pdf"
+  },
+  "sts-43": {
+    "meco": 519,
+    "end": 519,
+    "t": 532,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:52",
+    "label": "NASA STS-43 Press Kit, table \"STS-43 Trajectory Sequence of Events\", page 11",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-043-press-kit.pdf"
+  },
+  "sts-44": {
+    "meco": 509,
+    "end": 515,
+    "t": 527,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:47",
+    "label": "NASA STS-44 Press Kit, table \"STS-44 Trajectory Sequence of Events\", page 9",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-044-press-kit.pdf"
+  },
+  "sts-45": {
+    "meco": 515,
+    "end": 521,
+    "t": 533,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:53",
+    "label": "NASA STS-45 Press Kit, table \"STS-45 Trajectory Sequence of Events\", page 10",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-045-press-kit.pdf"
+  },
+  "sts-46": {
+    "meco": 509,
+    "end": 515,
+    "t": 528,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:48",
+    "label": "NASA STS-46 Press Kit, table \"STS-46 Trajectory Sequence of Events\", page 12",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-046-press-kit.pdf"
+  },
+  "sts-47": {
+    "meco": 514,
+    "end": 520,
+    "t": 532,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:52",
+    "label": "NASA STS-47 Press Kit, table \"STS-47 Trajectory Sequence of Events\", page 13",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-047-press-kit.pdf"
+  },
+  "sts-48": {
+    "meco": 517,
+    "end": 523,
+    "t": 535,
+    "kind": "printed",
+    "printed": "ET Separation 00/00:08:55",
+    "label": "NASA STS-48 Press Kit, table \"STS-48 Trajectory Sequence of Events\", page 12",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-048-press-kit.pdf"
+  },
+  "sts-49": {
+    "meco": 510,
+    "end": 516,
+    "t": 528,
+    "kind": "printed",
+    "printed": "External Tank Separation 00/00:08:48",
+    "label": "NASA STS-49 Press Kit, table \"STS-49 Trajectory Sequence of Events\", page 12",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-049-press-kit.pdf"
+  },
+  "sts-52": {
+    "meco": 511,
+    "end": 517,
+    "t": 530,
+    "kind": "printed",
+    "printed": "Fuel Tank Separation 00/00:08:50",
+    "label": "NASA STS-52 Press Kit, table \"STS-52 Trajectory Sequence of Events\", page 11",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-052-press-kit.pdf"
+  },
+  "sts-53": {
+    "meco": 516,
+    "end": 522,
+    "t": 534,
+    "kind": "printed",
+    "printed": "Fuel Tank Separation 00/00:08:54",
+    "label": "NASA STS-53 Press Kit, table \"STS-53 Trajectory Sequence of Events\", page 10",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/05/sts-053-press-kit.pdf"
+  }
+}
