@@ -4,7 +4,14 @@
 
 Flight Replay is an independent open-source project by Erik Hill. It extracts speed, altitude, G-load, dynamic pressure (USSA76), and mission events (Max Q, MECO, hot staging / stage separation, SECO, apogee) from public SpaceX webcast video overlays, cross-checks them against physics and CelesTrak / NOAA sounding data, and fails closed by tagging lower bounds or withholding corrupted spans. Vehicle pitch attitude and ground-track coordinates are modelled, not SpaceX telemetry. Flight Replay reads public webcast overlays, is not official launch provider data, and is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA. Webcast telemetry extraction builds on the idea of shahar603's SpaceXtract and Telemetry-Data. Orbital cross-checks use Jonathan McDowell's GCAT (CC-BY-4.0).
 
-## Key Links
+<!-- FR-SEO-LLMS -->## Current catalog summary
+
+Flight Replay currently has 483 flights: 424 webcast-read flights, 34 NASA flight-report replays and 25 Space Shuttle planned-ascent replays.
+Latest flight: Falcon 9 Starlink 15-21 (Dec 26 2026 UTC) on 2026-12-26 UTC. https://flightreplay.org/flights/f9-20261226-starlink-15-21/
+Site build date: 2026-12-31
+Catalog summary JSON: https://flightreplay.org/api/summary.json
+
+<!-- /FR-SEO-LLMS -->## Key Links
 - Interactive 3D Viewer & Flight Simulator: https://flightreplay.org/
 - Flight Catalog (static HTML): https://flightreplay.org/flights/
 - JSON Flight Index: https://flightreplay.org/data/index.json

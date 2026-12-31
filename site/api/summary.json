@@ -1,0 +1,19 @@
+{
+  "total": 483,
+  "counts_by_provenance": {
+    "nasa_flight_report": 34,
+    "nasa_shuttle_planned": 25,
+    "public_webcast_ocr": 424
+  },
+  "webcast_read": 424,
+  "nasa_flight_report": 34,
+  "shuttle_planned": 25,
+  "latest_flight": {
+    "id": "f9-20261226-starlink-15-21",
+    "name": "Falcon 9 Starlink 15-21 (Dec 26 2026 UTC)",
+    "date": "2026-12-26",
+    "launch_utc": "2026-12-26T22:28:02Z"
+  },
+  "build": "20261231e",
+  "updated_at": "2026-12-31T12:41:30-05:00"
+}
