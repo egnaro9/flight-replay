@@ -134,33 +134,44 @@ def test_replay_viewer_t05_f35_t03_f33(base_url, pw_browser):
     assert page.locator("#site-tagline").is_visible()
     assert len(tagline) > 20 and "telemetry" in tagline.lower()
 
+    # Software WebGL can render a seek several seconds late on a busy runner.
+    # Pause playback and wait until the viewer clock shows the requested time.
+    def seek_and_wait(t, clock):
+        page.evaluate("(t) => window.__fr.seek(t)", t)
+        if clock is not None:
+            page.wait_for_function("(c) => document.getElementById('clock')?.textContent === c", arg=clock, timeout=30000)
+        page.wait_for_timeout(350)
+
+    page.evaluate("() => window.__fr.pause()")
+
     # F-35 / R-04: at T+20 (alt ~0.6 km < 3 km), NAVBALL FPA must be blank '--'
-    page.evaluate("() => window.__fr.seek(20)")
-    page.wait_for_timeout(250)
+    seek_and_wait(20, "T+00:00:20")
     fpa20 = page.locator("#v10-nb-pitch").inner_text().strip()
     assert fpa20 == "--", f"Expected blank FPA '--' at T+20 (below 1 km), got {fpa20!r}"
 
     # At T+67 (Max Q, alt 10.5 km), FPA is resolved and displayed
-    page.evaluate("() => { window.__fr.pause(); window.__fr.seek(67); }")
-    # Rendering can lag behind a seek on a busy runner; still require the resolved value.
-    page.wait_for_function("() => (document.getElementById('v10-nb-pitch')?.textContent || '').includes('deg')", timeout=5000)
+    seek_and_wait(67, "T+00:01:07")
+    page.wait_for_function("() => (document.getElementById('v10-nb-pitch')?.textContent || '').includes('deg')", timeout=30000)
     fpa67 = page.locator("#v10-nb-pitch").inner_text().strip()
     assert "deg" in fpa67, f"Expected resolved FPA at T+67, got {fpa67!r}"
+    assert abs(float(fpa67.split()[0]) - 52.12) <= 5.0, f"Expected FPA at T+67 near 52.12 deg, got {fpa67!r}"
 
     # T-03: At T+385 (T+6:25) with booster (Super Heavy) selected, NAVBALL must be '--', caption blank, and illustration badge visible
-    page.evaluate("() => { window.__fr.setFollow('booster'); window.__fr.seek(385); }")
-    page.wait_for_timeout(350)
+    page.evaluate("() => window.__fr.setFollow('booster')")
+    seek_and_wait(385, "T+00:06:25")
     assert page.locator("#v10-nb-pitch").inner_text().strip() == "--"
     assert page.locator("#v10-nb-g").inner_text().strip() == "--"
     assert page.locator("#cap-now").inner_text().strip() == ""
     assert page.locator("#v10-illus-badge").is_visible()
     # T-07: pad G reads 1.00 g at rest (T-5)
     page.evaluate("() => { window.__fr.setFollow('booster'); window.__fr.seek(-5); }")
+    page.wait_for_function("() => !(document.getElementById('clock')?.textContent || '').startsWith('T+00:06:25')", timeout=30000)
     page.wait_for_timeout(300)
+    page.wait_for_function("() => document.getElementById('v10-nb-g')?.textContent == '1.00 g'", timeout=30000)
     assert page.locator("#v10-nb-g").inner_text().strip() == "1.00 g"
     # F-35/R-04: FPA at T+50 within 5 deg of 58.0 deg line fit
-    page.evaluate("() => { window.__fr.seek(50); }")
-    page.wait_for_timeout(300)
+    seek_and_wait(50, "T+00:00:50")
+    page.wait_for_function("() => (document.getElementById('v10-nb-pitch')?.textContent || '').includes('deg')", timeout=30000)
     fpa50_txt = page.locator("#v10-nb-pitch").inner_text().strip()
     assert fpa50_txt.endswith("deg") and abs(float(fpa50_txt.split()[0]) - 58.0) <= 5.0, f"Expected FPA at T+50 near 58 deg, got {fpa50_txt!r}"
     assert "ILLUSTRATION, NOT TELEMETRY" in page.locator("#v10-illus-badge").inner_text()
