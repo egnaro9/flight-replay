@@ -5,6 +5,7 @@
 - Updated build and integrity checks for the current library of 427 replays and 368 report pages.
 - Updated the build check to recognize the separate cache tag used by the deployed simulator and comparison assets.
 - Updated citation metadata to version 2.0.0.
+- Installed Playwright in CI so the browser tests run, and made the replay browser test wait for the viewer clock.
 
 
 ## v2.0.0: Flight Replay 2026-12-30
