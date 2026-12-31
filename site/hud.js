@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261231f';
+import { createFeedback } from './feedback.js?v=20261231g';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -1033,7 +1033,11 @@ export class Hud {
       const climbTag = (shown && typeof v.status === 'function') ? v.status('climb_tag', tRead) : null;
       const checkpoint = !!(F.meta && F.meta.checkpoint_replay);
       function bh166Tag(st) {
-        if (climbTag === 'rejected') return 'REJECTED';
+        if (climbTag === 'rejected') {
+          if (st === 'planned' || st === 'report') return "INCONSISTENT IN NASA'S SOURCE";
+          if (st === 'interpolated') return 'INTERPOLATED';
+          return 'REJECTED';
+        }
         if (st === 'interpolated') return checkpoint ? 'BETWEEN REPORT POINTS' : 'INTERPOLATED';
         if (st === 'rejected') return 'REJECTED';
         return null;
@@ -1050,7 +1054,7 @@ export class Hud {
         p.al.tagEl.style.opacity = '1';
         p.al.el.classList.add('filled');
       }
-      const ours = ['BETWEEN REPORT POINTS', 'INTERPOLATED', 'REJECTED'];
+      const ours = ['BETWEEN REPORT POINTS', 'INTERPOLATED', 'REJECTED', "INCONSISTENT IN NASA'S SOURCE"];
       if (p.sp.tagEl && !spTagNew && ours.indexOf(p.sp.tagEl.textContent) >= 0) {
         p.sp.tagEl.textContent = p.sp.filled ? 'FILLED' : '';
         p.sp.tagEl.style.opacity = '';
@@ -1065,12 +1069,12 @@ export class Hud {
       // BH167 TAG FIT: constrain each between-report-points label to its own gauge.
       for (const panel of [p.sp, p.al]) {
         if (!panel.tagEl) continue;
-        const fit = panel.tagEl.textContent === 'BETWEEN REPORT POINTS';
-        if (panel.tagEl.classList.contains('g-tag-between') !== fit) {
-          panel.tagEl.classList.toggle('g-tag-between', fit);
-          if (fit) panel.tagEl.title = 'BETWEEN REPORT POINTS: interpolated between printed NASA report points';
-          else panel.tagEl.removeAttribute('title');
-        }
+        const txt = panel.tagEl.textContent;
+        const fit = txt === 'BETWEEN REPORT POINTS' || txt === "INCONSISTENT IN NASA'S SOURCE";
+        panel.tagEl.classList.toggle('g-tag-between', fit);
+        if (txt === 'BETWEEN REPORT POINTS') panel.tagEl.title = 'BETWEEN REPORT POINTS: interpolated between printed NASA report points';
+        else if (txt === "INCONSISTENT IN NASA'S SOURCE") panel.tagEl.title = "INCONSISTENT IN NASA'S SOURCE: printed NASA values imply vertical climb faster than speed";
+        else panel.tagEl.removeAttribute('title');
         const row = panel.el.closest('.veh-row');
         if (row) row.classList.toggle('has-between-tags', !!row.querySelector('.g-tag-between'));
       }

@@ -1029,7 +1029,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 532,stage2,,,,,1,speed:missing;alt:missing,1790
 533,stage2,,,,,1,speed:missing;alt:missing,1791
 534,stage2,,,,,1,speed:missing;alt:missing,1792
-535,stage2,26945,64,,5.21,0,speed:read;alt:read,1793
+535,stage2,26945,,,,0,speed:read;alt:read,1793
 536,stage2,26945,64,,5.21,0,speed:read;alt:read,1794
 537,stage2,,,,,1,speed:missing;alt:missing,1795
 538,stage2,,,,,1,speed:missing;alt:missing,1796

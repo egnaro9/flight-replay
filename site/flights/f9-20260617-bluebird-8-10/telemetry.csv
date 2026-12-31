@@ -2280,11 +2280,11 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 1732,stage2,26735,283.19,0.623,0,1,speed:read;alt:model,2812
 1733,stage2,26734,288.56,0.63,0,1,speed:read;alt:model,2813
 1734,stage2,26733,294,0.631,0,0,speed:read;alt:read,2814
-1735,stage2,26732,296.92,0.617,0,1,speed:read;alt:filled,2815
+1735,stage2,26732,,0.617,,1,speed:read;alt:filled,2815
 1736,stage2,26731,,,,1,rejected,2816
 1737,stage2,26730,,,,1,rejected,2817
 1738,stage2,26729,324.16,0.528,0,1,speed:read;alt:filled,2818
-1739,stage2,26728,332.83,0.488,0,1,speed:read;alt:filled,2819
+1739,stage2,26728,,0.488,,1,speed:read;alt:filled,2819
 1740,stage2,26727,338,0.445,0,0,speed:read;alt:read,2820
 1741,stage2,26726,340,0.399,0,0,speed:read;alt:read,2821
 1742,stage2,26725,341,0.35,0,0,speed:read;alt:read,2822

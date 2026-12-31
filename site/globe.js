@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261231f';
-import { padLiftFor } from './pad_lift.js?v=20261231f';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261231f';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261231f';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261231g';
+import { padLiftFor } from './pad_lift.js?v=20261231g';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261231g';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261231g';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261231f';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261231f';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261231f';
-import { SimVRController } from './sim_vr.js?v=20261231f';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261231f';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261231f';
+} from './sim_shaders.js?v=20261231g';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261231g';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261231g';
+import { SimVRController } from './sim_vr.js?v=20261231g';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261231g';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261231g';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261231f';
+const PAD_ASSET_VER = '?v=20261231g';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {
@@ -3853,6 +3853,11 @@ void main() {
     const oneTrackUpper = !!(F && F.vehicles && F.vehicles.length === 1 && tvFirst && tvFirst.valid && tvFirst.v && tvFirst.v.id === 'rocket' && separated);
 
 // R7FIX BEGIN x01-stack-tv-first ICAgIC8vIEZpcnN0IHN0YWdlCiAgICBsZXQgYWx0RkhlbGQgPSAwOwogICAgaWYgKHR2Rmlyc3QgJiYgdHZGaXJzdC52YWxpZCAmJiAhb25lVHJhY2tVcHBlciAmJiAhaXNTaGlwQ2F0Y2hMZWcpIHsKICAgICAgbGlmdFBvcyh0dkZpcnN0LnBvcywgX3NpbVBvcyk7CiAgICAgIGNvbnN0IG54dCA9IHNhbXBsZU5leHQodHZGaXJzdCwgdCwgX3NpbU5leHQpOwogICAgICBjb25zdCBnRGVnID0gdGhpcy5fZ2FtbWFBdCh0dkZpcnN0LnYsIHQpOwo=
+    // R10FIX Z-02: detect leading altitude dropout from liftoff (t >= 0 before first real altitude sample)
+    const _z02ActiveV = (!separated && tvFirst && tvFirst.v) ? tvFirst.v : ((tvUpper && tvUpper.v) ? tvUpper.v : (tvFirst ? tvFirst.v : null));
+    const _z02RawAlt = (_z02ActiveV && t >= _z02ActiveV.t0 && t <= _z02ActiveV.t1) ? _z02ActiveV.sample('alt_km', clamp(t, _z02ActiveV.t0, _z02ActiveV.t1)) : null;
+    const _z02LastAlt = (_z02ActiveV && !isNum(_z02RawAlt) && t >= _z02ActiveV.t0) ? this._lastKnownAlt(_z02ActiveV, clamp(t, _z02ActiveV.t0, _z02ActiveV.t1)) : null;
+    const leadingNoData = !!(_z02ActiveV && t >= 0 && !separated && !isShipCatchLeg && !isNum(_z02RawAlt) && !isNum(_z02LastAlt) && (t < _z02ActiveV.t0 || t <= _z02ActiveV.t1));
     // First stage (X-01: fall back to tvUpper when unseparated full stack loses booster telemetry)
     const stackTv = (!separated && (!tvFirst || !tvFirst.valid) && tvUpper && tvUpper.valid) ? tvUpper : tvFirst;
     let altFHeld = 0;
@@ -4092,6 +4097,28 @@ void main() {
       if (rig.first.hotStage) rig.first.hotStage.update(0, wall);
       if (rig.first.rcs) rig.first.rcs.update(0, wall, t);
       rig.first.group.visible = true;
+    } else if (leadingNoData) {
+      this._boosterCatchFlight = !!(F && F.family === 'starship' && F.ending && F.ending.booster_ending && F.ending.booster_ending.type === 'catch');
+      this._inBoosterCatchScene = false;
+      const _peL = new THREE.Vector3().crossVectors(Y_AXIS, this.siteDir).normalize();
+      const _pnL = new THREE.Vector3().crossVectors(this.siteDir, _peL).normalize();
+      const _pfwL = _pnL.clone().multiplyScalar(Math.cos(this.az)).addScaledVector(_peL, Math.sin(this.az)).normalize();
+      const _prL = new THREE.Vector3().crossVectors(_pfwL, this.siteDir).normalize();
+      rig.first.group.position.copy(this.siteDir).multiplyScalar(1.00014);
+      rig.first.group.quaternion.setFromUnitVectors(Y_AXIS, this.siteDir);
+      rig.firstAtt.up.copy(this.siteDir);
+      rig.firstAtt.nose.copy(this.siteDir);
+      rig.firstAtt.fwdH.copy(_pfwL);
+      rig.firstAtt.right.copy(_prL);
+      rig.firstAtt.back.copy(_pfwL).negate();
+      rig.firstAtt.quat.copy(rig.first.group.quaternion);
+      rig.firstAtt.pitchDeg = 90;
+      altFHeld = 0;
+      rig.first.plume.update(0, 0, wall, 0);
+      lightFirstNozzles(0, 0);
+      if (rig.first.hotStage) rig.first.hotStage.update(0, wall);
+      if (rig.first.rcs) rig.first.rcs.update(0, wall, t);
+      rig.first.group.visible = true;
     } else {
       this._boosterCatchFlight = !!(F && F.family === 'starship' && F.ending && F.ending.booster_ending && F.ending.booster_ending.type === 'catch');
       this._inBoosterCatchScene = false;
@@ -4163,7 +4190,7 @@ void main() {
       rig.upper.group.visible = true;
 // R7FIX BEGIN x01-stack-tv-upper ICAgIH0gZWxzZSBpZiAoIXNlcGFyYXRlZCkgewogICAgICBpZiAodHZGaXJzdCAmJiB0dkZpcnN0LnZhbGlkKSB7Cg==
     } else if (!separated) {
-      if (stackTv && stackTv.valid) {
+      if ((stackTv && stackTv.valid) || leadingNoData) {
 // R7FIX END x01-stack-tv-upper
         rig.upper.group.position.copy(rig.first.group.position).addScaledVector(rig.firstAtt.nose, rig.first.height * 0.99);
         rig.upper.group.quaternion.copy(rig.firstAtt.quat);
@@ -4177,7 +4204,7 @@ void main() {
         // Starship hot-staging pre-ignition 1s before sep
         const hotPre = F.family === 'starship' && isFinite(F.stagingT) && t >= F.stagingT - 1.2;
 // R7FIX BEGIN x01-stack-tv-upper-alt ICAgICAgICBjb25zdCBhbHRGID0gdHZGaXJzdC52LnNhbXBsZSgnYWx0X2ttJywgdCkgfHwgMDsK
-        const altF = stackTv.v.sample('alt_km', t) || 0;
+        const altF = (stackTv && stackTv.v) ? (stackTv.v.sample('alt_km', t) || 0) : 0;
 // R7FIX END x01-stack-tv-upper-alt
         rig.upper.plume.update(hotPre ? 0.55 : 0, altF, wall, 33, hotPre ? hotShape(0) : undefined);
         if (rig.upper.updateSubStages) rig.upper.updateSubStages(t, F, altF, wall, hotPre ? 0.55 : 0);
@@ -4336,16 +4363,13 @@ void main() {
     if (t <= 0) this._lastKnownAltKm = 0;
     else if (isNum(_rawActiveAlt)) this._lastKnownAltKm = _rawActiveAlt;
     const _isBcNow = !!(this._inBoosterCatchScene && !useUpper);
-    const altMissing = !!(hasVehData && t > 0 && !isNum(_rawActiveAlt) && !isCatchIllustration && !isShipCatchLeg && !_isBcNow);
+    const altMissing = !!(leadingNoData || (hasVehData && t > 0 && !isNum(_rawActiveAlt) && !isCatchIllustration && !isShipCatchLeg && !_isBcNow));
     const _lastAlt = altMissing ? this._lastKnownAlt(activeV, tSample) : null;
-    const altKm = hasVehData
-      ? (t <= 0 ? 0 : (isNum(_rawActiveAlt) ? _rawActiveAlt : (isNum(_lastAlt) ? _lastAlt : (isNum(this._lastKnownAltKm) && this._lastKnownAltKm > 0 ? this._lastKnownAltKm : 100))))
-      : (F && F.shuttleEt && F.upper && t > F.upper.t1 ? (F.upper.sample('alt_km', F.upper.t1) || 0) : ((wantBoosterCatch || _isBcNow) ? altFHeld : (isNum(this._lastKnownAltKm) ? this._lastKnownAltKm : 100)));
-    // Leading altitude dropout after liftoff (e.g. LOX'd & Loaded T+1..76): do not draw the rocket standing on its pad.
-    if (altMissing && !isNum(_lastAlt)) {
-      if (rig.first && rig.first.group) rig.first.group.visible = false;
-      if (rig.upper && rig.upper.group) rig.upper.group.visible = false;
-    }
+    const altKm = leadingNoData
+      ? 0
+      : (hasVehData
+        ? (t <= 0 ? 0 : (isNum(_rawActiveAlt) ? _rawActiveAlt : (isNum(_lastAlt) ? _lastAlt : (isNum(this._lastKnownAltKm) && this._lastKnownAltKm > 0 ? this._lastKnownAltKm : 100))))
+        : (F && F.shuttleEt && F.upper && t > F.upper.t1 ? (F.upper.sample('alt_km', F.upper.t1) || 0) : ((wantBoosterCatch || _isBcNow) ? altFHeld : (isNum(this._lastKnownAltKm) ? this._lastKnownAltKm : 100))));
 // R8FIX END y02-alt-fallback
 // SHUTTLE ETSEP END visual-lighting
     const speedKmh = hasVehData ? ((activeV && t >= activeV.t0) ? activeV.sample('speed_kmh', tSample) : (t <= 0 ? 0 : null)) : null;
@@ -4463,7 +4487,7 @@ void main() {
     // Launchpad & liftoff steam visibility keyed to real altitude (km) so exaggerated pad never
     // lingers beneath high-altitude Max-Q ONBOARD or CHASE views.
 // R8FIX BEGIN y02-y01-pad-visible ICAgIHJpZy5wYWRHcm91cC52aXNpYmxlID0gdGhpcy5jYW1Nb2RlID09PSAncGFkJyB8fCAoaXNTaGlwQ2F0Y2hMZWcgJiYgYWx0S20gPCAxMi4wKSB8fCBhbHRLbSA8ICh0aGlzLmNhbU1vZGUgPT09ICdvbmJvYXJkJyA/IDguNSA6IDMuNyk7Cg==
-    rig.padGroup.visible = !altMissing && (this.camMode === 'pad' || (isShipCatchLeg && altKm < 12.0) || (!!this._inBoosterCatchScene && altFHeld < 12.0) || altKm < (this.camMode === 'onboard' ? 8.5 : 3.7));
+    rig.padGroup.visible = (leadingNoData || !altMissing) && (this.camMode === 'pad' || (isShipCatchLeg && altKm < 12.0) || (!!this._inBoosterCatchScene && altFHeld < 12.0) || altKm < (this.camMode === 'onboard' ? 8.5 : 3.7));
 // R8FIX END y02-y01-pad-visible
     this._applyPadRecession(rig, activeGroup);
     // SHUTTLE MODEL HOOK BEGIN (apply_shuttle_model.py): shuttle family only.
