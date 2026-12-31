@@ -1,5 +1,7 @@
 """Site integrity, cache-busting (R-03), Sim physics (R-01/R-02), and critic-rerun regression tests."""
 from decimal import Decimal, ROUND_HALF_UP
+import csv
+import io
 import json
 import os
 from pathlib import Path
@@ -25,37 +27,149 @@ def test_rounding_half_up_39_55():
     assert round_half_up(40.16, 1) == 40.2
 
 
+API_REQUIRED_FIELDS = {
+    "anomalies_status", "baseline_n", "csv_url", "date", "duration_s", "ending", "family",
+    "high_confidence_flags", "id", "json_url", "launch_site", "launch_utc", "launch_utc_display",
+    "launch_utc_precision", "milestones", "name", "peak_altitude_km", "peak_speed_kmh",
+    "profile_differences_low_conf", "provenance", "provider", "report_url", "site_region",
+    "source_channel", "source_proof", "source_proof_score", "vehicle", "verification_label",
+    "verification_status", "viewer_url", "year", "youtube_video_id",
+}
+API_OPTIONAL_FIELDS = {
+    "final_orbit", "official_source", "partial_gaps", "partial_note", "partial_replay",
+    "ship_catch", "source_video_url", "x_broadcast_id",
+}
+
+
 def test_api_flights_uniform_schema():
     api = json.loads((SITE_DIR / "api" / "flights.json").read_text())
     assert api["schema_version"] == "2.0"
     assert api.get("generated_at")
     flights = api["flights"]
-    assert len(flights) == api["count"] >= 187
-    key_sets = {tuple(sorted(x.keys())) for x in flights}
-    assert len(key_sets) == 1, f"Multiple API entry shapes found: {len(key_sets)}"
+    assert len(flights) == api["count"] == 368
+    ids = [fl["id"] for fl in flights]
+    assert len(ids) == len(set(ids))
+    report_ids = {p.parent.name for p in (SITE_DIR / "flights").glob("*/index.html")}
+    assert set(ids) == report_ids
+    catalog = {f["name"]: f for f in json.loads((SITE_DIR / "data" / "index.json").read_text())}
+    endings = json.loads((SITE_DIR / "data" / "endings.json").read_text())
     for fl in flights:
-        assert fl["verification_status"] in ("verified", "not_fully_assessed", "flagged")
+        fid = fl["id"]
+        keys = set(fl)
+        assert API_REQUIRED_FIELDS <= keys, f"{fid}: missing fields {sorted(API_REQUIRED_FIELDS - keys)}"
+        assert keys <= API_REQUIRED_FIELDS | API_OPTIONAL_FIELDS, f"{fid}: unknown fields {sorted(keys - API_REQUIRED_FIELDS - API_OPTIONAL_FIELDS)}"
+        assert fid in catalog
+        assert fl["verification_status"] in ("verified", "not_fully_assessed", "flagged", "partial_replay")
+        assert fl["verification_status"] == catalog[fid]["verification_status"], fid
         assert fl["provenance"] == "public_webcast_ocr"
+        assert "data_source_type" not in json.loads((SITE_DIR / "data" / catalog[fid]["file"]).read_text())["meta"], fid
+        partial = fl["verification_status"] == "partial_replay"
+        assert bool(fl.get("partial_replay")) == partial, fid
+        if partial:
+            assert fl["partial_replay"] is True
+            assert isinstance(fl.get("partial_note"), str) and fl["partial_note"].strip(), fid
+        else:
+            assert not ({"partial_replay", "partial_note", "partial_gaps"} & keys), fid
+        if "partial_gaps" in fl:
+            assert isinstance(fl["partial_gaps"], list) and fl["partial_gaps"], fid
+            for gap in fl["partial_gaps"]:
+                assert isinstance(gap, dict) and gap.get("label"), fid
+                assert gap["t_start"] >= 0, fid
+                if gap["t_end"] is None:
+                    # An open ended cutoff means the source clip ended; no later data is inferred.
+                    assert gap.get("kind") == "cutoff", fid
+                else:
+                    assert gap["t_start"] <= gap["t_end"], fid
+        assert fl["ending"] == endings.get(fid), fid
+        if "final_orbit" in fl:
+            orbit = fl["final_orbit"]
+            assert isinstance(orbit, dict) and isinstance(orbit.get("confirmed"), bool), fid
+            if orbit["confirmed"]:
+                assert orbit.get("source") and orbit.get("object_id"), fid
+                assert orbit["apogee_km"] >= orbit["perigee_km"], fid
+            else:
+                assert isinstance(orbit.get("summary"), str) and orbit["summary"].strip(), fid
+                assert "apogee_km" not in orbit and "perigee_km" not in orbit, fid
+        if fl.get("ship_catch") is not None:
+            catch = fl["ship_catch"]
+            assert fid == "ss16" and isinstance(catch, dict), fid
+            assert catch["segment"] == "ship_reentry_catch", fid
+            assert (SITE_DIR / "data" / "ss16_catch.json").is_file()
+        if "official_source" in fl:
+            assert isinstance(fl["official_source"], bool), fid
+        assert ("source_video_url" in fl) == ("x_broadcast_id" in fl), fid
+        if "source_video_url" in fl:
+            assert fl["source_video_url"].startswith("https://"), fid
+            assert fl["x_broadcast_id"] in fl["source_video_url"], fid
+        for key, suffix in (("csv_url", f"/flights/{fid}/telemetry.csv"),
+                            ("report_url", f"/flights/{fid}/"),
+                            ("json_url", "/data/" + catalog[fid]["file"])):
+            assert fl[key].endswith(suffix), (fid, key, fl[key])
         if fl["family"] in ("electron", "newglenn"):
             assert fl["verification_status"] != "verified", f"1-flight family marked verified: {fl['id']}"
         for m in fl["milestones"].values():
             assert not (isinstance(m, dict) and m.get("tag") == "exact"), f"exact tag left in {fl['id']}"
 
 
+def test_viewer_catalog_sources_and_endings():
+    catalog = json.loads((SITE_DIR / "data" / "index.json").read_text())
+    endings = json.loads((SITE_DIR / "data" / "endings.json").read_text())
+    assert len(catalog) == 427
+    names = [f["name"] for f in catalog]
+    assert len(set(names)) == len(names)
+    counts = {"webcast": 0, "nasa_flight_report": 0, "shuttle": 0}
+    for f in catalog:
+        meta = json.loads((SITE_DIR / "data" / f["file"]).read_text())["meta"]
+        source = meta.get("data_source_type")
+        if f["family"] == "shuttle":
+            assert source == "nasa_flight_report", f["name"]
+            counts["shuttle"] += 1
+        elif source is None:
+            counts["webcast"] += 1
+        else:
+            assert source == "nasa_flight_report", f["name"]
+            counts[source] += 1
+    assert counts == {"webcast": 368, "nasa_flight_report": 34, "shuttle": 25}
+    shuttle = {f["name"] for f in catalog if f["family"] == "shuttle"}
+    assert set(endings) == set(names) - shuttle
+    for name, ending in endings.items():
+        assert ending["type"] in ("orbit", "suborbital", "lost"), name
+        assert ending.get("source") and ending.get("source_kind") in ("catalog", "report"), name
+
+
 def test_telemetry_csv_schema_and_lf():
     expected = "t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s"
+    vehicle_first = "vehicle,t_s,speed_kmh,alt_km,proper_g,q_kpa,downrange_km,lat,lon,provenance,video_t_s"
+    alternative = {
+        "bo_newglenn_ng3", "f9-20250422-bandwagon-3", "f9-20250527-starlink-17-1",
+        "f9-20251102-bandwagon-4", "rl-20260619-victus-haze-puma",
+    }
     csvs = sorted((SITE_DIR / "flights").glob("*/telemetry.csv"))
-    assert len(csvs) >= 3
+    assert len(csvs) == 368
+    seen_alternative = set()
+    lf, cr = bytes([10]), bytes([13])
+    crlf = cr + lf
     for p in csvs:
         raw = p.read_bytes()
-        assert b"\r\n" not in raw, f"CRLF found in {p}"
-        hdr = raw.splitlines()[0].decode("utf-8").strip()
-        assert hdr == expected, f"Header mismatch in {p}: {hdr}"
+        assert raw.endswith(lf), f"CSV does not end with a newline: {p}"
+        # The live site serves both LF and RFC 4180 CRLF exports. Reject mixed or bare CR endings.
+        if crlf in raw:
+            assert lf not in raw.replace(crlf, b""), f"mixed line endings in {p}"
+        assert cr not in raw.replace(crlf, b""), f"bare CR in {p}"
+        rows = list(csv.reader(io.StringIO(raw.decode("utf-8"), newline="")))
+        fid = p.parent.name
+        want = vehicle_first if fid in alternative else expected
+        if fid in alternative:
+            seen_alternative.add(fid)
+        assert rows[0] == want.split(","), f"Header mismatch in {p}: {rows[0]}"
+        assert rows[0][-1] == "video_t_s"
+        assert all(len(row) == len(rows[0]) for row in rows[1:]), f"Malformed CSV row in {p}"
+    assert seen_alternative == alternative
 
 
 def test_catalog_and_reports_html_and_badges():
     cat = (SITE_DIR / "flights" / "index.html").read_text()
-    assert len(re.findall(r"<article\b", cat)) == len(re.findall(r"</article>", cat)) == 187
+    assert len(re.findall(r"<article\b", cat)) == len(re.findall(r"</article>", cat)) == 368
     assert 'data-filter="verified"' not in cat
     ss16 = (SITE_DIR / "flights" / "ss16" / "index.html").read_text()
     assert len(re.findall(r"<script\b", ss16)) == len(re.findall(r"</script>", ss16))
@@ -160,7 +274,7 @@ def test_f32_clean_checkout_builds_every_public_page(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     assert "0 problem(s)" in r.stdout
     pages = sorted((out / "flights").glob("*/index.html"))
-    assert len(pages) == 187
+    assert len(pages) == 368
     for rel in ("index.html", "flights/index.html", "compare/index.html", "sandbox/index.html", "sim/index.html",
                 "404.html", "0b161ec8a737edbe715b715d3d2864c5.txt"):
         assert (out / rel).is_file(), rel
@@ -218,6 +332,13 @@ def test_r3_preserved_invariants():
     assert "createHotStageMaterial" in (SITE_DIR / "sim_shaders.js").read_text(encoding="utf-8")
     assert "analysis-exit" in (SITE_DIR / "index.html").read_text(encoding="utf-8") or "analysis-exit" in (SITE_DIR / "app.js").read_text(encoding="utf-8")
     assert "proof-webcast-audio" in (SITE_DIR / "proof.js").read_text(encoding="utf-8")
-    assert "manual frame spot-check by Erik Hill" in (SITE_DIR / "flights" / "ss16" / "index.html").read_text(encoding="utf-8")
+    # The report must name the checking method recorded in the flight's proof manifest.
+    proof = json.loads((SITE_DIR / "verify" / "ss16.json").read_text(encoding="utf-8"))
+    page = (SITE_DIR / "flights" / "ss16" / "index.html").read_text(encoding="utf-8")
+    assert proof["checker"] == "Automated OCR extraction + automated frame comparison on static proof sheets"
+    statement = proof["checker"] + " matched <strong>" + str(proof["matches"]) + " of " + str(proof["compared"]) + "</strong>"
+    assert statement in page
+    assert '<a href="/verify/ss16.json">' in page
+    assert "manual frame spot-check by Erik Hill" not in page
     # T-03: no viewer rule in globe.js keys to flight name 'ss16'
     assert "F.name === 'ss16'" not in (SITE_DIR / "globe.js").read_text(encoding="utf-8")

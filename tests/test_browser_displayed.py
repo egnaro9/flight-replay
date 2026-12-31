@@ -141,8 +141,9 @@ def test_replay_viewer_t05_f35_t03_f33(base_url, pw_browser):
     assert fpa20 == "--", f"Expected blank FPA '--' at T+20 (below 1 km), got {fpa20!r}"
 
     # At T+67 (Max Q, alt 10.5 km), FPA is resolved and displayed
-    page.evaluate("() => window.__fr.seek(67)")
-    page.wait_for_timeout(250)
+    page.evaluate("() => { window.__fr.pause(); window.__fr.seek(67); }")
+    # Rendering can lag behind a seek on a busy runner; still require the resolved value.
+    page.wait_for_function("() => (document.getElementById('v10-nb-pitch')?.textContent || '').includes('deg')", timeout=5000)
     fpa67 = page.locator("#v10-nb-pitch").inner_text().strip()
     assert "deg" in fpa67, f"Expected resolved FPA at T+67, got {fpa67!r}"
 
