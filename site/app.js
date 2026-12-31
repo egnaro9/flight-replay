@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
-import { Globe } from './globe.js?v=20261231a';
-import { initSkyUi } from './sim_sky_ui.js?v=20261231a';
-import { Charts } from './charts.js?v=20261231a';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261231a';
-import { eventInfo } from './readout.js?v=20261231a';
-import { SimHud } from './sim_hud.js?v=20261231a';
-import { V10Hud } from './sim_v10_hud.js?v=20261231a';
-import { SimAudio } from './sim_audio.js?v=20261231a';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261231a';
-import { TlmPanel } from './tlm_panel.js?v=20261231a';
-import { SimOverlay } from './sim_overlay.js?v=20261231a';
-import { initProof } from './proof.js?v=20261231a';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261231a';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261231a';
+import { Globe } from './globe.js?v=20261231b';
+import { initSkyUi } from './sim_sky_ui.js?v=20261231b';
+import { Charts } from './charts.js?v=20261231b';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261231b';
+import { eventInfo } from './readout.js?v=20261231b';
+import { SimHud } from './sim_hud.js?v=20261231b';
+import { V10Hud } from './sim_v10_hud.js?v=20261231b';
+import { SimAudio } from './sim_audio.js?v=20261231b';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261231b';
+import { TlmPanel } from './tlm_panel.js?v=20261231b';
+import { SimOverlay } from './sim_overlay.js?v=20261231b';
+import { initProof } from './proof.js?v=20261231b';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261231b';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261231b';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -1197,12 +1197,25 @@ function explainAnomalyStatus(an, flags, inc, F) {
       return label;
     });
     out.push(flags.length + ' measurement(s) differ from comparable flights of the same rocket family (' + details.join('; ') + '). This is a data and trajectory flag, not a statement that the mission failed.');
-  } else if (inc.length) {
-    out.push('Nothing looked wrong: no measurement was flagged as different from comparable flights.' +
-      (nCmp != null ? ' ' + nCmp + ' event comparison(s) were completed.' : ''));
+// R8FIX BEGIN y05-status-panel ICB9IGVsc2UgaWYgKGluYy5sZW5ndGgpIHsKICAgIG91dC5wdXNoKCdOb3RoaW5nIGxvb2tlZCB3cm9uZzogbm8gbWVhc3VyZW1lbnQgd2FzIGZsYWdnZWQgYXMgZGlmZmVyZW50IGZyb20gY29tcGFyYWJsZSBmbGlnaHRzLicgKwogICAgICAobkNtcCAhPSBudWxsID8gJyAnICsgbkNtcCArICcgZXZlbnQgY29tcGFyaXNvbihzKSB3ZXJlIGNvbXBsZXRlZC4nIDogJycpKTsKICB9IGVsc2UgewogICAgb3V0LnB1c2goJ0V2ZXJ5IGJhc2VsaW5lIGNoZWNrIHJhbiBhbmQgbm9uZSBmb3VuZCBhIGRpZmZlcmVuY2UgZnJvbSBjb21wYXJhYmxlIGZsaWdodHMgb2YgdGhlIHNhbWUgcm9ja2V0IGZhbWlseS4nKTsKICB9Cg==
   } else {
-    out.push('Every baseline check ran and none found a difference from comparable flights of the same rocket family.');
+    const pg = F && F.meta && F.meta.physics_gate;
+    const rejTot = pg && isNum(pg.rejected_total) ? pg.rejected_total : 0;
+    if (rejTot > 0) {
+      const parts = [];
+      if (pg.rejected_alt > 0) parts.push(pg.rejected_alt + ' altitude');
+      if (pg.rejected_speed > 0) parts.push(pg.rejected_speed + ' speed');
+      out.push(rejTot + ' impossible telemetry reading' + (rejTot === 1 ? '' : 's') + ' rejected by the physics gate' +
+        (parts.length ? ' (' + parts.join(', ') + ')' : '') + ' and blanked as missing.' +
+        (nCmp != null ? ' No remaining measurement was flagged across ' + nCmp + ' event comparison(s).' : ''));
+    } else if (inc.length) {
+      out.push('Nothing looked wrong: no measurement was flagged as different from comparable flights.' +
+        (nCmp != null ? ' ' + nCmp + ' event comparison(s) were completed.' : ''));
+    } else {
+      out.push('Every baseline check ran and none found a difference from comparable flights of the same rocket family.');
+    }
   }
+// R8FIX END y05-status-panel
   if (inc.length) {
     const ev = inc.filter((x) => x && x.kind === 'event');
     const pr = inc.filter((x) => x && x.kind === 'profile');
@@ -2851,7 +2864,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20261231a').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20261231b').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));

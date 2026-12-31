@@ -72,7 +72,10 @@ export class V10Hud {
     this.elG = document.getElementById('v10-nb-g');
     this.elCallTitle = document.getElementById('v10-co-title');
     this.elCallSub = document.getElementById('v10-co-sub');
+// R8FIX BEGIN y02-nodata-init ICAgIHRoaXMuaWxsdXNFbCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd2MTAtaWxsdXMtYmFkZ2UnKTsK
     this.illusEl = document.getElementById('v10-illus-badge');
+    this.noDataEl = document.getElementById('v10-nodata-badge');
+// R8FIX END y02-nodata-init
 
     this.navEnabled = true;
     this.calloutsEnabled = true;
@@ -207,6 +210,7 @@ export class V10Hud {
     // T-03: Show on-screen illustration banner when vehicle moves after its telemetry ends; blank NAVBALL when no data.
     const isIllustration = !!(simInfo && simInfo.isIllustration);
     const isCatchLeg = !!(F && F.catchLeg);
+// R8FIX BEGIN y02-nodata-update ICAgIGlmICh0aGlzLmlsbHVzRWwpIHsKICAgICAgaWYgKGlzSWxsdXN0cmF0aW9uICYmICFpc0NhdGNoTGVnICYmIHNpbUluZm8uaWxsdXN0cmF0aW9uTm90ZSkgewogICAgICAgIHRoaXMuaWxsdXNFbC50ZXh0Q29udGVudCA9IHNpbUluZm8uaWxsdXN0cmF0aW9uTm90ZTsKICAgICAgICB0aGlzLmlsbHVzRWwuaGlkZGVuID0gZmFsc2U7CiAgICAgIH0gZWxzZSB7CiAgICAgICAgdGhpcy5pbGx1c0VsLmhpZGRlbiA9IHRydWU7CiAgICAgIH0KICAgIH0K
     if (this.illusEl) {
       if (isIllustration && !isCatchLeg && simInfo.illustrationNote) {
         this.illusEl.textContent = simInfo.illustrationNote;
@@ -215,6 +219,11 @@ export class V10Hud {
         this.illusEl.hidden = true;
       }
     }
+    if (this.noDataEl) {
+      const showNoData = !!(simInfo && simInfo.altMissing && !isIllustration && !isCatchLeg);
+      this.noDataEl.hidden = !showNoData;
+    }
+// R8FIX END y02-nodata-update
     const vehInRange = (t <= 0) || (t >= veh.t0 && t <= veh.t1);
     const hasData = (isCatchLeg || !isIllustration) && vehInRange && (!simInfo || simInfo.hasData !== false);
 

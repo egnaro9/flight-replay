@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script type="importmap">
-{"imports": {"three": "/vendor/three.module.js?v=20261231a", "three/addons/": "/vendor/addons/"}}
+{"imports": {"three": "/vendor/three.module.js?v=20261231b", "three/addons/": "/vendor/addons/"}}
 </script>
 <style>
 :root {
@@ -321,6 +321,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     <label><input type="checkbox" id="tg-events" checked> Show event markers</label>
   </div>
   <div id="sim-csv-status" style="margin:6px 0 10px;color:#c084fc;font-size:12px;font-family:'JetBrains Mono',monospace;min-height:16px" aria-live="polite"></div>
+  <div id="compare-url-notice" role="status" style="display:none;margin:0 0 10px;padding:8px 12px;border-radius:8px;border:1px solid rgba(251,191,36,0.65);background:rgba(120,53,15,0.28);color:#fde68a;font-size:13px;"></div>
   <div class="status" id="status" role="status"></div>
   <section class="c3d-panel" id="compare-3d-panel" aria-label="3D dual-vehicle comparison globe">
     <div class="c3d-head">
@@ -828,6 +829,9 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     });
   }
 
+// R8FIX BEGIN y04-compare-alias ICBmdW5jdGlvbiB2YWxpZE5hbWUobikgeyByZXR1cm4gc3RhdGUuaW5kZXguc29tZShmdW5jdGlvbiAoZSkgeyByZXR1cm4gZS5uYW1lID09PSBuOyB9KTsgfQoKICBmdW5jdGlvbiBpbml0KCkgewogICAgYnVpbGRDaGFydERvbSgpOwogICAgZ2V0SlNPTignL2RhdGEvaW5kZXguanNvbicpLnRoZW4oZnVuY3Rpb24gKGlkeCkgewogICAgICBzdGF0ZS5pbmRleCA9IGlkeDsKICAgICAgdmFyIHBhcmFtcyA9IG5ldyBVUkxTZWFyY2hQYXJhbXMod2luZG93LmxvY2F0aW9uLnNlYXJjaCk7CiAgICAgIHZhciBhID0gcGFyYW1zLmdldCgnYScpLCBiID0gcGFyYW1zLmdldCgnYicpOwogICAgICBzdGF0ZS5hID0gdmFsaWROYW1lKGEpID8gYSA6ICh2YWxpZE5hbWUoJ3NzMTYnKSA/ICdzczE2JyA6IGlkeFswXS5uYW1lKTsKICAgICAgc3RhdGUuYiA9IHZhbGlkTmFtZShiKSA/IGIgOiAodmFsaWROYW1lKCdzczE1JykgPyAnc3MxNScgOiBpZHhbTWF0aC5taW4oMSwgaWR4Lmxlbmd0aCAtIDEpXS5uYW1lKTsKICAgICAgaWYgKChhICYmICF2YWxpZE5hbWUoYSkpIHx8IChiICYmICF2YWxpZE5hbWUoYikpKSAkKCdzdGF0dXMnKS50ZXh0Q29udGVudCA9ICdVbmtub3duIGZsaWdodCBpbiBVUkw7IHNob3dpbmcgZGVmYXVsdHMuJzsK
+  var FLIGHT_ALIASES = { nrol: 'f9-20261122-nrol-136' };
+  function resolveAlias(n) { return (n && FLIGHT_ALIASES[n]) ? FLIGHT_ALIASES[n] : n; }
   function validName(n) { return state.index.some(function (e) { return e.name === n; }); }
 
   function init() {
@@ -835,10 +839,25 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
     getJSON('/data/index.json').then(function (idx) {
       state.index = idx;
       var params = new URLSearchParams(window.location.search);
-      var a = params.get('a'), b = params.get('b');
-      state.a = validName(a) ? a : (validName('ss16') ? 'ss16' : idx[0].name);
-      state.b = validName(b) ? b : (validName('ss15') ? 'ss15' : idx[Math.min(1, idx.length - 1)].name);
-      if ((a && !validName(a)) || (b && !validName(b))) $('status').textContent = 'Unknown flight in URL; showing defaults.';
+      var rawA = params.get('a'), rawB = params.get('b');
+      var a = resolveAlias(rawA), b = resolveAlias(rawB);
+      var bad = [];
+      if (a && !validName(a)) bad.push(rawA);
+      if (b && !validName(b)) bad.push(rawB);
+      var defA = validName('ss16') ? 'ss16' : idx[0].name;
+      var defB = validName('ss15') ? 'ss15' : idx[Math.min(1, idx.length - 1)].name;
+      state.a = validName(a) ? a : defA;
+      state.b = validName(b) ? b : (state.a === defB ? defA : defB);
+      var noticeEl = $('compare-url-notice');
+      if (noticeEl) {
+        if (bad.length) {
+          noticeEl.textContent = 'Unknown flight id ' + bad.map(function (x) { return '"' + x + '"'; }).join(', ') + ' in URL; showing default flight instead.';
+          noticeEl.style.display = 'block';
+        } else {
+          noticeEl.style.display = 'none';
+        }
+      }
+// R8FIX END y04-compare-alias
       ['sel-a', 'sel-b'].forEach(function (id) {
         var sel = $(id);
         sel.innerHTML = idx.map(function (e) { return '<option value="' + esc(e.name) + '">' + esc(e.title) + '</option>'; }).join('');
@@ -862,7 +881,7 @@ footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--l
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<script type="module" src="/compare/compare3d.js?v=20261231a"></script>
+<script type="module" src="/compare/compare3d.js?v=20261231b"></script>
 
 <script>
 (function(){

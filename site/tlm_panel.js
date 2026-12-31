@@ -3,7 +3,7 @@
 // Mach is derived from the shown speed and altitude with a standard atmosphere and is always tagged MODEL.
 // Propellant is deliberately not shown: no flight carries an observed propellant channel, so any bar would be invented.
 // The engine ring shows the webcast engine COUNT (engine_cues in the flight JSON), held at the last observed value.
-import { readout } from './readout.js?v=20261231a';
+import { readout } from './readout.js?v=20261231b';
 
 const NS = 'http://www.w3.org/2000/svg';
 const isNum = (x) => typeof x === 'number' && isFinite(x);

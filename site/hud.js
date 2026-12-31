@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261231a';
+import { createFeedback } from './feedback.js?v=20261231b';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -1163,8 +1163,39 @@ export class Hud {
     const cell = (l, v, unit, sub) => '<div class="ec-cell"><div class="ec-l">' + l + '</div><div class="ec-v">' + v +
       (unit ? '<i>' + unit + '</i>' : '') + '</div><div class="ec-s">' + (sub || '&nbsp;') + '</div></div>';
     let g = '';
+// R8FIX BEGIN y03-endcard-maxq ICAgIGlmIChzdC5tYXhRICYmIGlzTnVtKHN0Lm1heFEudmFsdWUpKSBnICs9IGNlbGwoJ01BWCBRJywgc3QubWF4US52YWx1ZS50b0ZpeGVkKDEpLCAna1BhJywgZm10Q2xvY2soc3QubWF4US50LCBmYWxzZSkpOwogICAgZWxzZSBpZiAoRi5xUGVhayA+IDApIGcgKz0gY2VsbCgnTUFYIFEnLCBGLnFQZWFrLnRvRml4ZWQoMSksICdrUGEnLCAncGVhayBpbiBkYXRhJyk7Cg==
+    const _ascentQAllowed = () => {
+      if (F.isHistoric || F.family === 'historic' || (F.meta && (F.meta.planned_trajectory || F.meta.data_source_type === 'nasa_flight_report'))) return true;
+      // Same coverage rule as the report page: in T+0..150 s, peak usable (read/filled) q_kpa must have
+      // >=10 s of usable coverage before and after the >=99% peak window with no gap > 2 s, and not touch the first sample.
+      const usable = new Map();
+      for (const v of (F.vehicles || [])) {
+        const d = v.d || {}, t = v.t || [], q = d.q_kpa || [], ast = d.alt_status || [], sst = d.speed_status || [];
+        for (let i = 0; i < v.n; i++) {
+          if (t[i] < 0 || t[i] > 150 || !isNum(q[i])) continue;
+          const aOk = !ast.length || ast[i] === 'read' || ast[i] === 'filled';
+          const sOk = !sst.length || sst[i] === 'read' || sst[i] === 'filled';
+          if (!aOk || !sOk) continue;
+          const prev = usable.get(t[i]);
+          if (prev == null || q[i] > prev) usable.set(t[i], q[i]);
+        }
+      }
+      const ts = Array.from(usable.keys()).sort((a, b) => a - b);
+      if (ts.length < 20) return false;
+      let peak = 0;
+      for (const tt of ts) if (usable.get(tt) > peak) peak = usable.get(tt);
+      if (peak <= 0) return false;
+      const win = ts.filter((tt) => usable.get(tt) >= 0.99 * peak);
+      const w0 = win[0], w1 = win[win.length - 1];
+      if (w0 <= ts[0] || w0 - ts[0] < 10 || ts[ts.length - 1] - w1 < 10) return false;
+      const span = ts.filter((tt) => tt >= w0 - 10 && tt <= w1 + 10);
+      for (let i = 1; i < span.length; i++) if (span[i] - span[i - 1] > 2) return false;
+      return true;
+    };
     if (st.maxQ && isNum(st.maxQ.value)) g += cell('MAX Q', st.maxQ.value.toFixed(1), 'kPa', fmtClock(st.maxQ.t, false));
-    else if (F.qPeak > 0) g += cell('MAX Q', F.qPeak.toFixed(1), 'kPa', 'peak in data');
+    else if (F.qPeak > 0 && _ascentQAllowed()) g += cell('MAX Q', F.qPeak.toFixed(1), 'kPa', 'peak in data');
+    else if (F.qPeak > 0) g += cell('MAX Q', 'Withheld', '', 'coverage rule');
+// R8FIX END y03-endcard-maxq
     if (st.meco && isNum(st.meco.value)) g += cell('MECO', fmtInt(st.meco.value), 'km/h', fmtClock(st.meco.t, false));
     else if (st.meco) g += cell('MECO', fmtClock(st.meco.t, false), '', '');
     if (st.seco && isNum(st.seco.value)) g += cell('SECO', fmtInt(st.seco.value), 'km/h', fmtClock(st.seco.t, false));
