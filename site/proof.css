@@ -274,3 +274,10 @@ body:has(#app.clean) .proof-panel, #app.clean #btn-proof { display: none; }
 .proof-panel .proof-head { flex-wrap: wrap; row-gap: 6px; }
 .proof-disclaimer { display: block; width: 100%; clear: both; margin-top: 6px; position: static; }
 body.split-on #disclaimer-bar, body.split-on .site-disclaimer { position: static; margin-top: 4px; }
+
+/* BH-151: optional Center rocket display crop */
+.proof-center-wrap { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.proof-center-label { position: absolute; left: 6px; bottom: 6px; top: auto; z-index: 4; max-width: calc(100% - 12px); padding: 2px 6px; border-radius: 4px; background: rgba(5, 8, 15, 0.72); color: #dbe6ff; font-size: 11px; line-height: 1.3; pointer-events: none; }
+.proof-center-label[hidden] { display: none; }
+#proof-center-rocket[hidden] { display: none; }
+@media (max-width: 480px) { .proof-center-label { font-size: 10px; left: 4px; bottom: 4px; top: auto; } }

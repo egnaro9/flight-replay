@@ -2,9 +2,10 @@
 // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
 // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
 // the browser (URL.createObjectURL, no upload).
-import { fmtClock, isNum } from './hud.js?v=20261231h';
-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261231h';
-import { createFeedback } from './feedback.js?v=20261231h';
+import { fmtClock, isNum } from './hud.js?v=20261231i';
+import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261231i';
+import { createFeedback } from './feedback.js?v=20261231i';
+import { initCenterRocket } from './proof_center.js?v=20261231i';
 
 const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
@@ -104,6 +105,8 @@ export function initProof(api) {
   const reportBtn = hbtn('REPORT ACCURACY', 'proof-report', 'Tell us how close this replay looks to the webcast at this exact moment (no login)');
   reportBtn.setAttribute('aria-expanded', 'false');
   acts.append(autoBtn, layoutBtn, fitBtn, swapBtn, floatBtn, audioBtn, reportBtn);
+  // BH-151: optional Center rocket display crop, only for flights with a precomputed track
+  const centerRocket = initCenterRocket({ panel, acts, before: reportBtn, getStage: () => vUI.stage, getVideoTime: () => adTime() });
   const autoCap = el('div', 'proof-autocap'); autoCap.hidden = true; autoCap.id = 'proof-autocap';
   autoCap.setAttribute('role', 'status'); autoCap.setAttribute('aria-live', 'polite');
   head.append(title, sub, exitBtn, closeBtn, acts, autoCap);
@@ -1082,6 +1085,7 @@ export function initProof(api) {
     const F = api.getFlight();
     const id = F ? F.name : null;
     S.flightId = id;
+    centerRocket.setFlight(id);
     S.man = await getManifest(id);
     if (api.getFlight() !== F) return;
     if (F && F.catchLeg) S.man = null;   // catch leg: no checked YouTube sync offset, so no synced embed
@@ -1319,6 +1323,7 @@ export function initProof(api) {
     },
     syncUrl: syncUrlState,
     state: () => ({ open: !panel.hidden, split: S.split && !panel.hidden, layout: S.layout, stacked: isStacked(), videoFit: S.videoFit, splitWPct: S.splitWPct, splitHPct: S.splitHPct, swap: S.swap, autoCam: V.autoCam, tab: S.tab, flight: S.flightId, hasManifest: !!S.man, muted: V.muted, ytMuted: (V.player && V.player.isMuted ? (function () { try { return !!V.player.isMuted(); } catch (e) { return null; } })() : null), mode: V.mode, ready: V.ready, sync: V.sync, fine: V.fine, t0: V.t0, err: V.err,
+      centerRocket: centerRocket.state(),
       videoTime: adTime(), playing: adPlaying(), ytState: (V.player && V.player.getPlayerState ? V.player.getPlayerState() : null), indexCount: S.index.size }),
     setFine: (v) => { V.fine = v; forceResync(); if (vUI.fineRange) { vUI.fineRange.value = String(v); vUI.fineOut.textContent = fmtFine(v); } },
     setSync: (on) => { V.sync = !!on; const c = document.getElementById('proof-sync'); if (c) c.checked = V.sync; },
