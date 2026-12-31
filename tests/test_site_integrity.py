@@ -41,6 +41,11 @@ API_OPTIONAL_FIELDS = {
 }
 
 
+def is_redirect_stub(text: str) -> bool:
+    """A page that only forwards an old URL to its canonical page."""
+    return '<meta http-equiv="refresh"' in text
+
+
 def test_api_flights_uniform_schema():
     api = json.loads((SITE_DIR / "api" / "flights.json").read_text())
     assert api["schema_version"] == "2.0"
@@ -49,7 +54,10 @@ def test_api_flights_uniform_schema():
     assert len(flights) == api["count"] == 387
     ids = [fl["id"] for fl in flights]
     assert len(ids) == len(set(ids))
-    report_ids = {p.parent.name for p in (SITE_DIR / "flights").glob("*/index.html")}
+    report_ids = {
+        p.parent.name for p in (SITE_DIR / "flights").glob("*/index.html")
+        if not is_redirect_stub(p.read_text(encoding="utf-8", errors="ignore"))
+    }
     assert set(ids) == report_ids
     catalog = {f["name"]: f for f in json.loads((SITE_DIR / "data" / "index.json").read_text())}
     endings = json.loads((SITE_DIR / "data" / "endings.json").read_text())
@@ -293,6 +301,12 @@ def test_f25_same_nav_on_every_page_with_current_page_highlighted():
     missing = []
     for p in sorted(SITE_DIR.rglob("*.html")):
         text = p.read_text(encoding="utf-8")
+        if is_redirect_stub(text):
+            target = re.search(r'<link rel="canonical" href="https://flightreplay[.]org/flights/([^/"]+)/">', text)
+            assert target and (SITE_DIR / "flights" / target.group(1) / "index.html").is_file(), p
+            canonical = SITE_DIR / "flights" / target.group(1) / "index.html"
+            assert not is_redirect_stub(canonical.read_text(encoding="utf-8")), p
+            continue
         m = re.search(r'<nav[^>]*aria-label="Site navigation"[^>]*>(.*?)</nav>', text, re.S)
         if not m:
             missing.append(p.relative_to(SITE_DIR).as_posix())
