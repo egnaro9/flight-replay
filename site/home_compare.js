@@ -52,7 +52,10 @@ async function loadIndex() {
   return HC.index;
 }
 async function loadFlight(name) {
+// R7FIX BEGIN nrol-compare-alias ICBpZiAoIUhDLmNhY2hlW25hbWVdKSBIQy5jYWNoZVtuYW1lXSA9IGF3YWl0IGdldEpTT04oJy9kYXRhLycgKyBlbmNvZGVVUklDb21wb25lbnQobmFtZSkgKyAnLmpzb24nKTsK
+  if (name === 'nrol') name = 'f9-20261122-nrol-136';
   if (!HC.cache[name]) HC.cache[name] = await getJSON('/data/' + encodeURIComponent(name) + '.json');
+// R7FIX END nrol-compare-alias
   return HC.cache[name];
 }
 
@@ -67,7 +70,9 @@ function buildHome() {
     '<div class="hc-pitch">' +
       '<button type="button" class="hc-x" id="hc-dismiss" aria-label="Hide this introduction" title="Hide this introduction">&times;</button>' +
       '<div class="hc-hero">See where the rocket actually went.</div>' +
-      '<div class="hc-sub">Replays rebuild each flight\'s path over the Earth from public launch telemetry on a 3D globe. Compare flights and download the data.</div>' +
+// R7FIX BEGIN home-heading-assumed ICAgICAgJzxkaXYgY2xhc3M9ImhjLXN1YiI+UmVwbGF5cyByZWJ1aWxkIGVhY2ggZmxpZ2h0XCdzIHBhdGggb3ZlciB0aGUgRWFydGggZnJvbSBwdWJsaWMgbGF1bmNoIHRlbGVtZXRyeSBvbiBhIDNEIGdsb2JlLiBDb21wYXJlIGZsaWdodHMgYW5kIGRvd25sb2FkIHRoZSBkYXRhLjwvZGl2PicgKwo=
+      '<div class="hc-sub">Replays rebuild each flight\'s path over the Earth from public launch telemetry on a 3D globe (ground track uses an assumed launch heading). Compare flights and download the data.</div>' +
+// R7FIX END home-heading-assumed
     '</div>' +
     '<div class="hc-actions">' +
       '<button type="button" class="hc-btn" id="hc-picks-toggle" aria-expanded="true" aria-controls="hc-picks">Start here</button>' +

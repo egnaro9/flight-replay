@@ -297,7 +297,7 @@ dl.cols dd { margin: 0; }
         <tr><td>Max Q</td><td>T+00:01:11 (plateau +/-2 s; +1.5..5.5 s bias)</td><td>32 kPa (standard atmosphere, no wind)</td><td><span class="badge tag-withheld" title="Computed from read speed and altitude using USSA76 standard atmosphere (no wind)." data-def="Computed from read speed and altitude using USSA76 standard atmosphere (no wind).">DERIVED</span></td><td>Peak USSA76 dynamic pressure from read speed and altitude (32.2 kPa in CSV); +/-2 s is the largest distance from the reported midpoint to an edge of this flight's own window where q stays within 1 percent of its peak (T+69 s to T+72 s); Falcon 9 derived Max Q runs 1.5 to 5.5 s later than callouts on exact window midpoints</td></tr>
         <tr><td>Booster MECO</td><td>T+00:02:31 (+/-2 s)</td><td>8,294 km/h</td><td><span class="badge tag-exact" title="Mission milestone detected automatically from clean telemetry." data-def="Mission milestone detected automatically from clean telemetry.">DETECTED</span></td><td>Booster main engine cutoff from proper-G transition</td></tr>
         <tr><td>Observed Apogee</td><td>T+00:06:58 (+/-1 s)</td><td>167 km</td><td><span class="badge tag-exact" title="Peak altitude observed before telemetry descends">Observed</span></td><td>Peak altitude observed before telemetry descends; time from the 1 Hz overlay samples (+/-1 s)</td></tr>
-            <tr><td>Flight Outcome (Achieved Orbit)</td><td>Post-insertion</td><td>5020 x 7537 km, 4.65&deg;</td><td><span class="badge tag-exact">Catalog Data</span></td><td>Object: O3b mPOWER 9. Source: GCAT 2025-153A (catalog data, not webcast telemetry).</td></tr>
+            <tr><td>Flight Outcome (Payload final orbit)</td><td>Post-insertion</td><td>5020 x 7537 km, 4.65&deg;</td><td><span class="badge tag-exact">Catalog Data</span></td><td>Object: O3b mPOWER 9. Source: GCAT 2025-153A (catalog data, not webcast telemetry).</td></tr>
     </tbody>
     </table>
   </div>
@@ -360,7 +360,7 @@ dl.cols dd { margin: 0; }
 
   <h2>Provenance &amp; Verification</h2>
   <p class="sub">
-    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=303</strong> (selected flight excluded; anomaly flags require N&gt;=5).
+    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=322</strong> (selected flight excluded; anomaly flags require N&gt;=5).
     Inputs: YouTube video ID <code>87YYusvzJz4</code> (channel: SPACE AFFAIRS (re-stream of SpaceX webcast)), <a href="/data/f9-20250722-o3b-mpower-9-10.json">data/f9-20250722-o3b-mpower-9-10.json</a>, <a href="/flights/f9-20250722-o3b-mpower-9-10/telemetry.csv">telemetry.csv</a>.
     Inspired by <a href="https://github.com/shahar603" rel="noopener">shahar603</a>'s SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.
   </p>

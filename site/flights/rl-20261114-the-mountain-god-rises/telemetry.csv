@@ -32,7 +32,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 30,rocket,,,,6.766,1,speed:filled;alt:filled,81
 31,rocket,498,2,,9.631,0,speed:read;alt:read,82
 32,rocket,17,2,2.891,0.011,0,speed:read;alt:read,83
-33,rocket,540,2,2.691,11.324,0,speed:read;alt:read,84
+33,rocket,,2,,,1,rejected,84
 34,rocket,960,3,2.423,32.329,0,speed:read;alt:read,85
 35,rocket,581,3,2.73,11.841,0,speed:read;alt:read,86
 36,rocket,604,3,0.457,12.797,0,speed:read;alt:read,87
@@ -153,8 +153,8 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 151,rocket,7725,77,-1.419,0.068,0,speed:read;alt:read,202
 152,rocket,7731,78,-1.587,0.058,0,speed:read;alt:read,203
 153,rocket,7739,79,-0.589,0.05,0,speed:read;alt:read,204
-154,rocket,7146,80,,0.036,0,speed:read;alt:read,205
-155,rocket,7454,81,,0.034,1,speed:filled;alt:read,206
+154,rocket,,80,,,1,rejected,205
+155,rocket,,81,,,1,rejected,206
 156,rocket,7762,82,,0.031,0,speed:read;alt:read,207
 157,rocket,7771,84,,0.023,1,speed:filled;alt:read,208
 158,rocket,7780,85,,0.019,0,speed:read;alt:read,209

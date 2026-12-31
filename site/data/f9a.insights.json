@@ -185,7 +185,7 @@
     "names": [
      "f9b",
      "ng25",
-     "nrol",
+     "f9-20261122-nrol-136",
      "old23",
      "u432"
     ],
@@ -218,7 +218,7 @@
     "names": [
      "f9b",
      "ng25",
-     "nrol",
+     "f9-20261122-nrol-136",
      "old23",
      "u432"
     ],
@@ -251,7 +251,7 @@
     "names": [
      "f9b",
      "ng25",
-     "nrol",
+     "f9-20261122-nrol-136",
      "old23",
      "u432"
     ],
@@ -284,7 +284,7 @@
     "names": [
      "f9b",
      "ng25",
-     "nrol",
+     "f9-20261122-nrol-136",
      "old23",
      "u432"
     ],
@@ -582,7 +582,7 @@
     "status": "assessed"
    },
    {
-    "flight": "nrol",
+    "flight": "f9-20261122-nrol-136",
     "launch_date": "2026-11-22",
     "source": "runs/nrol/telemetry.json",
     "status": "assessed"
@@ -683,7 +683,7 @@
       "value": 36.0
      },
      {
-      "flight": "nrol",
+      "flight": "f9-20261122-nrol-136",
       "t": 68.0,
       "tag": "exact",
       "value": 34.47
@@ -752,7 +752,7 @@
       "value": 7960.0
      },
      {
-      "flight": "nrol",
+      "flight": "f9-20261122-nrol-136",
       "t": 135.0,
       "tag": "lower bound",
       "value": 6111.0
@@ -884,7 +884,7 @@
       "value": 116.0
      },
      {
-      "flight": "nrol",
+      "flight": "f9-20261122-nrol-136",
       "t": 242.0,
       "tag": "exact",
       "value": 116.0

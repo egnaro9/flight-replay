@@ -348,7 +348,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 346,stage1,6793,127.14,-0.571,0,0,speed:read;alt:read,6543
 347,stage1,6793,127.14,-0.738,0,0,speed:read;alt:read,6544
 348,stage1,6793,127.14,-0.875,0,0,speed:read;alt:read,6545
-349,stage1,6793,117.48,-0.919,0,0,speed:read;alt:read,6546
+349,stage1,6793,,,,1,rejected,6546
 350,stage1,6793,117.48,-0.864,0,0,speed:read;alt:read,6547
 351,stage1,6793,117.48,-0.768,0,0,speed:read;alt:read,6548
 352,stage1,6793,115.87,-0.562,0,0,speed:read;alt:read,6549
@@ -796,7 +796,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 230,stage2,7625.1,109.44,0.494,0,0,speed:read;alt:read,6427
 231,stage2,7636.3,109.44,0.575,0,0,speed:read;alt:read,6428
 232,stage2,7644.4,101.39,0.645,0,0,speed:read;alt:read,6429
-233,stage2,7655.6,111.04,0.723,0,0,speed:read;alt:read,6430
+233,stage2,7655.6,,,,1,rejected,6430
 234,stage2,7666.9,112.65,0.754,0,0,speed:read;alt:read,6431
 235,stage2,7676.6,112.65,0.84,0,0,speed:read;alt:read,6432
 236,stage2,7684.6,114.26,0.881,0,0,speed:read;alt:read,6433
@@ -846,7 +846,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 280,stage2,8239.8,141.62,0.542,0,0,speed:read;alt:read,6477
 281,stage2,8254.3,141.62,0.605,0,0,speed:read;alt:read,6478
 282,stage2,8272,133.58,0.69,0,0,speed:read;alt:read,6479
-283,stage2,8284.9,143.23,0.735,0,0,speed:read;alt:read,6480
+283,stage2,8284.9,,,,1,rejected,6480
 284,stage2,8302.6,143.23,0.797,0,0,speed:read;alt:read,6481
 285,stage2,8313.9,144.84,0.863,0,0,speed:read;alt:read,6482
 286,stage2,8330,144.84,0.892,0,0,speed:read;alt:read,6483
@@ -1205,8 +1205,8 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 639,stage2,17921.7,186.68,3.479,0,0,speed:read;alt:read,6836
 640,stage2,17921.7,186.68,4.622,0,0,speed:read;alt:read,6837
 641,stage2,17921.7,186.68,5.317,0,0,speed:read;alt:read,6838
-642,stage2,18972.6,181.86,5.545,0,0,speed:read;alt:read,6839
-643,stage2,19032.1,181.86,5.287,0,0,speed:read;alt:read,6840
+642,stage2,,181.86,,,1,rejected,6839
+643,stage2,,181.86,,,1,rejected,6840
 644,stage2,19083.6,181.86,4.499,0,0,speed:read;alt:read,6841
 645,stage2,19128.7,181.86,3.2,0,0,speed:read;alt:read,6842
 646,stage2,19170.5,181.86,1.33,0,0,speed:read;alt:read,6843

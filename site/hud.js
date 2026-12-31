@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261230w';
+import { createFeedback } from './feedback.js?v=20261230y';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -66,7 +66,10 @@ export const GLOSSARY = [
   ['MECO', 'Main engine cutoff: the first stage or booster shuts down its main engines near the end of its burn.'],
   ['SECO', 'Second stage engine cutoff: the upper stage shuts down its engine at the end of its burn.'],
   ['G-LOAD', 'Felt acceleration (proper G) along the flight path, in units of Earth gravity (g). 1 g is the felt acceleration standing on the pad.'],
+// R7FIX BEGIN w11-partial-glossary ICBbJ05PVCBGVUxMWSBBU1NFU1NFRCcsICdGdWxsIGJhc2VsaW5lIGFzc2Vzc21lbnQgY291bGQgbm90IGJlIGNvbXBsZXRlZCAoZmV3ZXIgdGhhbiA1IGNvbXBhcmFibGUgYmFzZWxpbmUgZmxpZ2h0cyBvciBvdmVybGF5IGdhcHMpLiBJdCBpcyBub3QgYSBtaXNzaW9uIGZhaWx1cmUgYW5kIG5vdCBhIGZ1bGwgcGFzcy4nXSwK
+  ['PARTIAL REPLAY', 'Webcast telemetry ends early or contains an unfilled blackout gap. Gaps are marked on the timeline and are never interpolated.'],
   ['NOT FULLY ASSESSED', 'Full baseline assessment could not be completed (fewer than 5 comparable baseline flights or overlay gaps). It is not a mission failure and not a full pass.'],
+// R7FIX END w11-partial-glossary
   ['ANOMALY', 'A data-quality or trajectory baseline deviation flag (not a mission failure): one or more checks found a deviation from comparable flights of the same family.'],
   ['ALTITUDE x6', 'Altitude is drawn 6 times larger than true scale relative to Earth radius so the arc is visible above the globe. HUD and chart values are real km.'],
   ['Savitzky-Golay', 'A smoothing filter that fits a small polynomial to neighbouring samples over a 7 s window to estimate acceleration from speed while reducing OCR jitter.'],
@@ -919,7 +922,16 @@ export class Hud {
       capNow = snap.phase;
     }
 // ENDINGS BEGIN end-caption ICAgIC8vIFQtMDM6IEJsYW5rIHRoZSBjYXB0aW9uIHdoZW4gdGhlIHNlbGVjdGVkIHZlaGljbGUgaGFzIG5vIHRlbGVtZXRyeSBhdCB0aW1lIHQuCiAgICBpZiAoc25hcC5hY3RpdmUgJiYgdCA+IDAgJiYgKHQgPCBzbmFwLmFjdGl2ZS50MCB8fCB0ID4gc25hcC5hY3RpdmUudDEpKSB7CiAgICAgIGNhcE5vdyA9ICcnOwogICAgfQo=
+// R7FIX BEGIN x03-shuttle-caption ICAgIC8vIFQtMDM6IEJsYW5rIHRoZSBjYXB0aW9uIHdoZW4gdGhlIHNlbGVjdGVkIHZlaGljbGUgaGFzIG5vIHRlbGVtZXRyeSBhdCB0aW1lIHQuCg==
     // T-03: Blank the caption when the selected vehicle has no telemetry at time t.
+    const shOrb = F.meta && F.meta.orbit_insert && !F.meta.orbit_insert.held ? F.meta.orbit_insert : null;
+    if (shOrb && t > shOrb.base_end_t) {
+      const burns = shOrb.burns || [];
+      const burning = burns.find((b) => t >= b.ign && t <= b.cut);
+      const lastCut = burns.length ? burns[burns.length - 1].cut : 1e12;
+      capNow = burning ? (burning.name + ', PLANNED') : (t >= lastCut ? 'ORBIT, PLANNED' : 'PLANNED, COMPUTED COAST');
+    }
+// R7FIX END x03-shuttle-caption
     if (snap.active && t > 0 && t < F.tEnd - 0.5 && (t < snap.active.t0 || t > snap.active.t1)) {
       capNow = '';
     }

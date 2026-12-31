@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261230w';
-import { padLiftFor } from './pad_lift.js?v=20261230w';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261230w';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261230w';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261230y';
+import { padLiftFor } from './pad_lift.js?v=20261230y';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261230y';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261230y';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261230w';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261230w';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261230w';
-import { SimVRController } from './sim_vr.js?v=20261230w';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261230w';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261230w';
+} from './sim_shaders.js?v=20261230y';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261230y';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261230y';
+import { SimVRController } from './sim_vr.js?v=20261230y';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261230y';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261230y';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261230w';
+const PAD_ASSET_VER = '?v=20261230y';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {
@@ -3833,12 +3833,15 @@ void main() {
     const isShipCatchLeg = !!(F && F.catchLeg && tvUpper && tvUpper.valid);
     const oneTrackUpper = !!(F && F.vehicles && F.vehicles.length === 1 && tvFirst && tvFirst.valid && tvFirst.v && tvFirst.v.id === 'rocket' && separated);
 
-    // First stage
+// R7FIX BEGIN x01-stack-tv-first ICAgIC8vIEZpcnN0IHN0YWdlCiAgICBsZXQgYWx0RkhlbGQgPSAwOwogICAgaWYgKHR2Rmlyc3QgJiYgdHZGaXJzdC52YWxpZCAmJiAhb25lVHJhY2tVcHBlciAmJiAhaXNTaGlwQ2F0Y2hMZWcpIHsKICAgICAgbGlmdFBvcyh0dkZpcnN0LnBvcywgX3NpbVBvcyk7CiAgICAgIGNvbnN0IG54dCA9IHNhbXBsZU5leHQodHZGaXJzdCwgdCwgX3NpbU5leHQpOwogICAgICBjb25zdCBnRGVnID0gdGhpcy5fZ2FtbWFBdCh0dkZpcnN0LnYsIHQpOwo=
+    // First stage (X-01: fall back to tvUpper when unseparated full stack loses booster telemetry)
+    const stackTv = (!separated && (!tvFirst || !tvFirst.valid) && tvUpper && tvUpper.valid) ? tvUpper : tvFirst;
     let altFHeld = 0;
-    if (tvFirst && tvFirst.valid && !oneTrackUpper && !isShipCatchLeg) {
-      liftPos(tvFirst.pos, _simPos);
-      const nxt = sampleNext(tvFirst, t, _simNext);
-      const gDeg = this._gammaAt(tvFirst.v, t);
+    if (stackTv && stackTv.valid && !oneTrackUpper && !isShipCatchLeg) {
+      liftPos(stackTv.pos, _simPos);
+      const nxt = sampleNext(stackTv, t, _simNext);
+      const gDeg = this._gammaAt(stackTv.v, t);
+// R7FIX END x01-stack-tv-first
       const stackRoll = !separated ? this._shipRollAt(F, t) : 0;
       computeAttitude(_simPos, nxt, this.az, gDeg, rig.firstAtt, stackRoll);
       rig.first.group.position.copy(_simPos);
@@ -3911,8 +3914,10 @@ void main() {
       this._telFirstPos.copy(rig.first.group.position);
       this._telFirstQuat.copy(rig.first.group.quaternion);
 
-      firstThrust = computeThrustAndPhase(F, tvFirst.v, t);
-      const rawAltF = tvFirst.v.sample('alt_km', t);
+// R7FIX BEGIN x01-stack-tv-thrust ICAgICAgZmlyc3RUaHJ1c3QgPSBjb21wdXRlVGhydXN0QW5kUGhhc2UoRiwgdHZGaXJzdC52LCB0KTsKICAgICAgY29uc3QgcmF3QWx0RiA9IHR2Rmlyc3Qudi5zYW1wbGUoJ2FsdF9rbScsIHQpOwo=
+      firstThrust = computeThrustAndPhase(F, stackTv.v, t);
+      const rawAltF = stackTv.v.sample('alt_km', t);
+// R7FIX END x01-stack-tv-thrust
       if (isNum(rawAltF)) { this._lastValidAltF = rawAltF; this._lastValidAltFT = t; }
       const altF = isNum(rawAltF)
         ? rawAltF
@@ -3920,7 +3925,9 @@ void main() {
           ? this._lastValidAltF
           : (tvUpper && tvUpper.valid ? (tvUpper.v.sample('alt_km', t) || 65) : 0));
       altFHeld = altF;
-      const rawSpdF = tvFirst.v.sample('speed_kmh', t);
+// R7FIX BEGIN x01-stack-tv-spd ICAgICAgY29uc3QgcmF3U3BkRiA9IHR2Rmlyc3Qudi5zYW1wbGUoJ3NwZWVkX2ttaCcsIHQpOwo=
+      const rawSpdF = stackTv.v.sample('speed_kmh', t);
+// R7FIX END x01-stack-tv-spd
       if (isNum(rawSpdF)) { this._lastValidSpdF = rawSpdF; this._lastValidSpdFT = t; }
       const spdF = isNum(rawSpdF)
         ? rawSpdF
@@ -4074,8 +4081,10 @@ void main() {
       if (rig.upper.rcs) rig.upper.rcs.update(0, wall, t);
       if (rig.upper.reentry) rig.upper.reentry.update(0, wall);
       rig.upper.group.visible = true;
+// R7FIX BEGIN x01-stack-tv-upper ICAgIH0gZWxzZSBpZiAoIXNlcGFyYXRlZCkgewogICAgICBpZiAodHZGaXJzdCAmJiB0dkZpcnN0LnZhbGlkKSB7Cg==
     } else if (!separated) {
-      if (tvFirst && tvFirst.valid) {
+      if (stackTv && stackTv.valid) {
+// R7FIX END x01-stack-tv-upper
         rig.upper.group.position.copy(rig.first.group.position).addScaledVector(rig.firstAtt.nose, rig.first.height * 0.99);
         rig.upper.group.quaternion.copy(rig.firstAtt.quat);
         rig.upperAtt.up.copy(rig.firstAtt.up);
@@ -4087,7 +4096,9 @@ void main() {
         rig.upperAtt.pitchDeg = rig.firstAtt.pitchDeg;
         // Starship hot-staging pre-ignition 1s before sep
         const hotPre = F.family === 'starship' && isFinite(F.stagingT) && t >= F.stagingT - 1.2;
-        const altF = tvFirst.v.sample('alt_km', t) || 0;
+// R7FIX BEGIN x01-stack-tv-upper-alt ICAgICAgICBjb25zdCBhbHRGID0gdHZGaXJzdC52LnNhbXBsZSgnYWx0X2ttJywgdCkgfHwgMDsK
+        const altF = stackTv.v.sample('alt_km', t) || 0;
+// R7FIX END x01-stack-tv-upper-alt
         rig.upper.plume.update(hotPre ? 0.55 : 0, altF, wall, 33, hotPre ? hotShape(0) : undefined);
         if (rig.upper.updateSubStages) rig.upper.updateSubStages(t, F, altF, wall, hotPre ? 0.55 : 0);
         if (rig.upper.nozzleMat) rig.upper.nozzleMat.emissive.setRGB(0, 0, 0);

@@ -1,7 +1,7 @@
 // flightreplay viewer - client-side drag-and-drop telemetry CSV parser and converter.
 // Supports Flight Replay CSVs, student rocketry logs, and GNC/flight-dynamics CSVs
 // (WGS-84 ECEF, quaternions/Euler, throttle, discrete events, and sanitized custom_channels).
-import { ecefToGeodetic } from './sim_private_telemetry.js?v=20261230v';
+import { ecefToGeodetic } from './sim_private_telemetry.js?v=20261230y';
 
 const G0 = 9.80665;
 const R_EARTH_KM = 6371.0;

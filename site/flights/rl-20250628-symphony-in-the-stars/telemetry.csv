@@ -30,7 +30,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 28,rocket,,,,2.201,1,speed:filled;alt:filled,958
 29,rocket,,,,2.197,1,speed:filled;alt:filled,959
 30,rocket,,14,,2.184,1,speed:filled;alt:read,960
-31,rocket,515,2.2,,10.094,0,speed:read;alt:read,961
+31,rocket,515,,,,1,rejected,961
 32,rocket,538,2.3,-0.412,10.905,0,speed:read;alt:read,962
 33,rocket,559,2.5,-0.373,11.537,0,speed:read;alt:read,963
 34,rocket,582,2.6,1.623,12.379,0,speed:read;alt:read,964

@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
-import { Globe } from './globe.js?v=20261230w';
-import { initSkyUi } from './sim_sky_ui.js?v=20261230w';
-import { Charts } from './charts.js?v=20261230w';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261230w';
-import { eventInfo } from './readout.js?v=20261230w';
-import { SimHud } from './sim_hud.js?v=20261230w';
-import { V10Hud } from './sim_v10_hud.js?v=20261230w';
-import { SimAudio } from './sim_audio.js?v=20261230w';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261230w';
-import { TlmPanel } from './tlm_panel.js?v=20261230w';
-import { SimOverlay } from './sim_overlay.js?v=20261230w';
-import { initProof } from './proof.js?v=20261230w';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261230w';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261230w';
+import { Globe } from './globe.js?v=20261230y';
+import { initSkyUi } from './sim_sky_ui.js?v=20261230y';
+import { Charts } from './charts.js?v=20261230y';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20261230y';
+import { eventInfo } from './readout.js?v=20261230y';
+import { SimHud } from './sim_hud.js?v=20261230y';
+import { V10Hud } from './sim_v10_hud.js?v=20261230y';
+import { SimAudio } from './sim_audio.js?v=20261230y';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20261230y';
+import { TlmPanel } from './tlm_panel.js?v=20261230y';
+import { SimOverlay } from './sim_overlay.js?v=20261230y';
+import { initProof } from './proof.js?v=20261230y';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20261230y';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20261230y';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -250,7 +250,10 @@ function buildFlight(raw, entry) {
 // R6FIX BEGIN w01-staging ICBjb25zdCBzZXAgPSBmaW5kKCdzdGFnZV9zZXAnKSB8fCBmaW5kKCdtZWNvJyk7CiAgY29uc3Qgc3RhZ2luZ1QgPSBzZXAgPyBzZXAudCA6IEluZmluaXR5OwogIGlmIChmaXJzdCAmJiB1cHBlciAmJiBpc0Zpbml0ZShzdGFnaW5nVCkgJiYgZmlyc3QudDAgPD0gc3RhZ2luZ1QpIHsKICAgIHVwcGVyLnNob3dGcm9tID0gY2xhbXAoc3RhZ2luZ1QsIHVwcGVyLnQwLCB1cHBlci50MSk7CiAgfQo=
   const sep = find('stage_sep') || find('meco');
   let stagingT = sep ? sep.t : Infinity;
-  if (!isFinite(stagingT) && first && upper) {
+// R7FIX BEGIN x01-ss1-no-sep ICBpZiAoIWlzRmluaXRlKHN0YWdpbmdUKSAmJiBmaXJzdCAmJiB1cHBlcikgewo=
+  const flightId = (meta && meta.name) || (entry && entry.name) || '';
+  if (!isFinite(stagingT) && first && upper && flightId !== 'ss1') {
+// R7FIX END x01-ss1-no-sep
     if (upper.t0 > first.t0 + 10) {
       stagingT = upper.t0;
     } else {
@@ -2106,7 +2109,13 @@ function activeVehicle() {
   const F = S.flight;
   const hasPos = (v) => v && v.sample('lat', S.t) != null;
   // T-03: When the user explicitly selects a vehicle, keep it active even after its telemetry ends so NAVBALL/caption blank instead of showing the other vehicle's data.
+// R7FIX BEGIN w16-booster-catch-follow ICBpZiAoUy5mb2xsb3cgJiYgRi5ieUlkW1MuZm9sbG93XSkgcmV0dXJuIEYuYnlJZFtTLmZvbGxvd107Cg==
   if (S.follow && F.byId[S.follow]) return F.byId[S.follow];
+  if (F && F.family === 'starship' && F.first && F.ending && F.ending.booster_ending && F.ending.booster_ending.type === 'catch') {
+    const ct = F.ending.booster_ending.t;
+    if (isNum(ct) && S.t >= ct - 25 && S.t <= ct + 10) return F.first;
+  }
+// R7FIX END w16-booster-catch-follow
 // SHUTTLE ETSEP BEGIN active ICBpZiAoRi51cHBlciAmJiBTLnQgPj0gRi5zdGFnaW5nVCAmJiBoYXNQb3MoRi51cHBlcikpIHJldHVybiBGLnVwcGVyOwo=
   if (F.shuttleEt && F.upper && S.t > F.upper.t1 && S.t <= F.tEnd) return F.upper;
   if (F.upper && S.t >= F.stagingT && hasPos(F.upper)) return F.upper;
@@ -2842,7 +2851,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20261230w').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20261230y').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));
@@ -2976,7 +2985,11 @@ async function boot() {
   const verifiedSet = new Set((verifyDoc && Array.isArray(verifyDoc.flights) ? verifyDoc.flights : []).map((f) => f && f.flight_id).filter(Boolean));
   hud.setIndex(S.index, verifiedSet);
   fetchJSON('vendor/coastline50.json').then((c) => globe.setCoastlines(c)).catch(() => {});
-  const want = Q.get('flight');
+// R7FIX BEGIN nrol-alias ICBjb25zdCB3YW50ID0gUS5nZXQoJ2ZsaWdodCcpOwo=
+  const FLIGHT_ALIASES = { nrol: 'f9-20261122-nrol-136' };
+  const rawWant = Q.get('flight');
+  const want = rawWant && FLIGHT_ALIASES[rawWant] ? FLIGHT_ALIASES[rawWant] : rawWant;
+// R7FIX END nrol-alias
   const matched = want ? S.index.find((e) => e.name === want) : null;
   const entry = matched || S.index[0];
   await loadFlight(entry, true);
