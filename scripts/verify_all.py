@@ -504,6 +504,16 @@ def main():
 
     rc, out, dt = sh([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
     passed = pytest_passed(out)
+    if not pytest_ok(rc, out, a.allow_skips):
+        # The generated report only stores counts. Show the failing tests in the CI log.
+        lines = out.splitlines()
+        for line in lines:
+            if line.startswith(("FAILED ", "ERROR ")):
+                print(line[:2000], flush=True)
+        start = next((i for i, line in enumerate(lines)
+                      if line.startswith("=") and line.strip("= ") in ("FAILURES", "ERRORS")), None)
+        details = lines[start:] if start is not None else lines[-80:]
+        print("\n".join(details)[:30000], flush=True)
     step("pytest", pytest_ok(rc, out, a.allow_skips),
          f"{passed} passed, {pytest_skipped(out)} skipped"
          f"{' (allowed by --allow-skips)' if a.allow_skips and pytest_skipped(out) else ''} ({dt:.0f} s)")
