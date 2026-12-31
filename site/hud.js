@@ -1,5 +1,5 @@
 // flightreplay viewer - HUD: title block, gauges, clock, toasts, timeline, end card, info panel.
-import { createFeedback } from './feedback.js?v=20261231g';
+import { createFeedback } from './feedback.js?v=20261231h';
 
 export const isNum = (x) => typeof x === 'number' && isFinite(x);
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
