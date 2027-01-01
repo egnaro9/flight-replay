@@ -1,30 +1,30 @@
 {
   "version": 1,
-  "build": "20261231o",
+  "build": "20270101a",
   "urls": {
     "https://flightreplay.org/": {
-      "hash": "f8cc04bcd8998a25736ce49618f8af531462916506cc976853fa8177830dde75",
-      "lastmod": "2026-12-31"
+      "hash": "7657e74c9281ff8a95fb36d97bb5b7cd4ef33d86a43f3e7429f65b43152d0524",
+      "lastmod": "2027-01-01"
     },
     "https://flightreplay.org/flights/": {
-      "hash": "9ce232587079609b5843abb0162936525fe053144b78f05bfe4c25e1a8b28f5f",
-      "lastmod": "2026-12-31"
+      "hash": "a665ab022fcce5e305d470cd848998fb6a70c92c3aa6e2dda37df920f74d7e4d",
+      "lastmod": "2027-01-01"
     },
     "https://flightreplay.org/compare/": {
-      "hash": "a3ec8959644eb08fb349cc0f1fec67b042092c45d6c7f288207282f4fd650a66",
-      "lastmod": "2026-12-31"
+      "hash": "c21b22149d91227f1bd1494d9751a6aaf62ec6c62375482cc3285b188a6552ac",
+      "lastmod": "2027-01-01"
     },
     "https://flightreplay.org/sandbox/": {
-      "hash": "873bcb156cc2248b94f227396b96ae557f345222bfdad814adbe9126625d174d",
-      "lastmod": "2026-12-31"
+      "hash": "e313c310b254f7ea3d374b2bfbace746e94513dd407c33231472623691e5309b",
+      "lastmod": "2027-01-01"
     },
     "https://flightreplay.org/sim/": {
-      "hash": "c48073bc82fbd9e0fcf771d9b5a5274f6f7e12b03c15f2186bb2309f159db7ff",
-      "lastmod": "2026-12-31"
+      "hash": "4e4639d46e289f46bb62db5274df108de1046803d2507925ce8c3fb396c38d2e",
+      "lastmod": "2027-01-01"
     },
     "https://flightreplay.org/llms.txt": {
-      "hash": "236c9302cfbbbf1318173880662aea90f16f518195c6f2bb70a92dfb35fe2d85",
-      "lastmod": "2026-12-31"
+      "hash": "a31b1eb07a3bc586ad220a944ef250203cc845ab1127b928cfe8c1f53a016411",
+      "lastmod": "2027-01-01"
     },
     "https://flightreplay.org/flights/ss16/": {
       "hash": "8d50fc4fb6727e4362f857c27a008a4df994f11e7cecf6af9e74d4af6bc2c872",
@@ -1981,6 +1981,18 @@
     "https://flightreplay.org/flights/f9-20240229-starlink-6-40/": {
       "hash": "7b255266e9ef8dd36d8312ebcc6223a233e4a33ea7d34df9faff3aefe0bbc0fe",
       "lastmod": "2026-12-31"
+    },
+    "https://flightreplay.org/flights/f9-20240304-starlink-6-41/": {
+      "hash": "86d599783bcee17049c21c5321b050be1c346aa233903ffcc038674afd136c16",
+      "lastmod": "2027-01-01"
+    },
+    "https://flightreplay.org/flights/f9-20240310-starlink-6-43/": {
+      "hash": "ea6a7b7173fb7864f4847f7878921a0e6e64814b337d19a45dbc749eaa08471d",
+      "lastmod": "2027-01-01"
+    },
+    "https://flightreplay.org/flights/f9-20240321-dragon-crs-2-spx-30/": {
+      "hash": "03d0c0422ac82ddbb19852beb6010c514de903273939c9e0bbf9825562ec1abc",
+      "lastmod": "2027-01-01"
     }
   }
 }

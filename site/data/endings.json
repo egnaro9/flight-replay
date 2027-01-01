@@ -451,6 +451,42 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20240304-starlink-6-41": {
+    "apogee_km": 292.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 494,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-044A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-41-01",
+    "perigee_km": 284.0,
+    "source": "GCAT 2024-044A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240310-starlink-6-43": {
+    "apogee_km": 292.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 503,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-045A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-43-01",
+    "perigee_km": 284.0,
+    "source": "GCAT 2024-045A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20240311-starlink-7-17": {
     "apogee_km": 280.0,
     "booster_ending": {
@@ -484,6 +520,24 @@
     "payload": "Starlink Group 6-44-01",
     "perigee_km": 279.0,
     "source": "GCAT 2024-049A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240321-dragon-crs-2-spx-30": {
+    "apogee_km": 211.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 479,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-054A",
+    "inclination_deg": 51.65,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Dragon C209.4",
+    "perigee_km": 193.0,
+    "source": "GCAT 2024-054A",
     "source_kind": "catalog",
     "type": "orbit"
   },

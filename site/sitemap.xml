@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://flightreplay.org/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://flightreplay.org/flights/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://flightreplay.org/compare/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://flightreplay.org/sandbox/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://flightreplay.org/sim/</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://flightreplay.org/llms.txt</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://flightreplay.org/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/flights/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/compare/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/sandbox/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/sim/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/llms.txt</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://flightreplay.org/flights/ss16/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://flightreplay.org/flights/ss15/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://flightreplay.org/flights/ss14/</loc><lastmod>2026-12-31</lastmod></url>
@@ -495,4 +495,7 @@
   <url><loc>https://flightreplay.org/flights/f9-20240214-ussf-124/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://flightreplay.org/flights/f9-20240215-nova-c-im-1/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://flightreplay.org/flights/f9-20240229-starlink-6-40/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://flightreplay.org/flights/f9-20240304-starlink-6-41/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/flights/f9-20240310-starlink-6-43/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/flights/f9-20240321-dragon-crs-2-spx-30/</loc><lastmod>2027-01-01</lastmod></url>
 </urlset>
