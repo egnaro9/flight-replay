@@ -2,10 +2,10 @@
 // Static assets only: verify/index.json, verify/<flight>.json and verify/<flight>/*.webp. The YouTube player is the
 // official IFrame embed and is only requested when the SYNCED WEBCAST tab is opened. A local video file never leaves
 // the browser (URL.createObjectURL, no upload).
-import { fmtClock, isNum } from './hud.js?v=20261231i';
-import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261231i';
-import { createFeedback } from './feedback.js?v=20261231i';
-import { initCenterRocket } from './proof_center.js?v=20261231i';
+import { fmtClock, isNum } from './hud.js?v=20261231j';
+import { registerPanel, baseRect, isDesktop } from './panels.js?v=20261231j';
+import { createFeedback } from './feedback.js?v=20261231j';
+import { initCenterRocket } from './proof_center.js?v=20261231j';
 
 const DISCLAIMER = 'Flight Replay reads public webcast telemetry overlays via OCR only. Cropped overlay stills are shown strictly for independent verification, research, and educational reference. ' +
   'This is not official provider data, and Flight Replay is not affiliated with or endorsed by SpaceX, Rocket Lab, Blue Origin, ULA, or NASA.';
@@ -489,6 +489,8 @@ export function initProof(api) {
   function refreshButton() {
     const F = api.getFlight();
     const has = !!(F && S.index.has(F.name));
+    btn.hidden = !has;
+    const mb = document.querySelector('#more-grid [data-proxy="btn-proof"]'); if (mb) mb.hidden = !has;
     btn.classList.toggle('has-proof', has);
     btn.textContent = has ? 'PROOF \u2713' : 'PROOF';
     btn.title = has ? 'Split-screen webcast: the source webcast on one side, this 3D replay on the other (one click)' : 'Split-screen webcast: automated webcast proof is pending for this flight; you can still sync a local video';
@@ -503,10 +505,17 @@ export function initProof(api) {
     if (!m) { badges.append(badge('WEBCAST PROOF PENDING', 'pending')); return; }
     const all = m.matches === m.compared;
     const isTimelineSync = m.proof_mode === 'webcast_timeline_sync';
-    badges.append(badge(isTimelineSync ? (m.matches + '/' + m.compared + ' MET milestones synced') : (m.matches + '/' + m.compared + ' HUD fields matched'), all ? 'ok' : 'warn'));
+    const isClockSync = m.proof_mode === 'webcast_clock_sync';
+    const nStills = m.milestones.filter((ms) => typeof ms.img === 'string' && ms.img).length;
+    const matchText = isTimelineSync
+      ? (m.matches + '/' + m.compared + ' MET milestones synced')
+      : isClockSync
+        ? (m.matches + '/' + m.compared + ' clock checks matched')
+        : (m.matches + '/' + m.compared + ' HUD fields matched');
+    badges.append(badge(matchText, (all || (isClockSync && m.compared > 0 && m.matches / m.compared >= 0.95)) ? 'ok' : 'warn'));
     badges.append(badge(m.clock_badge || (m.clock_offset_note ? 'clock checked' : ''), 'ok'));
-    badges.append(badge('frame phase +' + m.phase_s + ' s'));
-    badges.append(badge(m.milestones.length + ' HUD stills'));
+    if (m.phase_s) badges.append(badge('frame phase +' + m.phase_s + ' s'));
+    badges.append(badge(nStills > 0 ? (nStills + ' HUD stills') : (m.milestones.length + ' sync checkpoints')));
   }
 
   function valueLines(m) {

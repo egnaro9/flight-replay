@@ -1,0 +1,147 @@
+{
+  "schema": "flightreplay-source-proof/1",
+  "flight_id": "f9-20250826-naos",
+  "title": "Falcon 9 NAOS (Aug 26 2025 UTC)",
+  "youtube_video_id": "a6WLibFqhwM",
+  "source_url": "https://www.youtube.com/watch?v=a6WLibFqhwM",
+  "layout": "falcon",
+  "proof_mode": "webcast_clock_sync",
+  "video_base_s": 0,
+  "json_clock_offset_s": 1715,
+  "t0_video_s": 1715,
+  "phase_s": 0,
+  "vt_formula": "video_t = video_base_s + json_clock_offset_s + mission_t",
+  "matches": 931,
+  "compared": 931,
+  "rows_checked": 6,
+  "clock_offset_note": "Verified against archived 1 Hz OCR mission-clock readings: 931 of 931 compared seconds match telemetry T+ within 1 s across T+00:00:07 to T+00:09:12.",
+  "clock_badge": "0 s clock sync (931/931 OCR checks)",
+  "discrepancies": [],
+  "not_comparable": [
+    "Cropped HUD still images were not saved during batch ingest for this flight; synchronization was verified directly against the archived 1 Hz OCR mission-clock readings."
+  ],
+  "method": "Mission-clock OCR readings from the archived 1 Hz extraction of public YouTube webcast a6WLibFqhwM were compared against the published telemetry CSV video_t_s mapping. 931 of 931 readable clock seconds matched telemetry T+ within 1 s across T+00:00:07 to T+00:09:12.",
+  "generated": "2026-12-31T18:31:39-0500",
+  "milestones": [
+    {
+      "idx": 1,
+      "t_s": 7,
+      "label": "Early Ascent Checkpoint",
+      "raw_label": "clock_sync_1",
+      "video_t_s": 1722,
+      "img": null,
+      "hud_values": {
+        "clock": {
+          "read_t_s": 7,
+          "clock_txt": "000007"
+        }
+      },
+      "json_values": {},
+      "status": "match",
+      "note": "Archived 1 Hz OCR read T+00:00:07 at video 1722 s (telemetry T+00:00:07, diff 0.0 s).",
+      "fields_compared": 1,
+      "fields_matched": 1,
+      "match_label": "MATCH (clock sync)"
+    },
+    {
+      "idx": 2,
+      "t_s": 118,
+      "label": "Ascent Checkpoint 2",
+      "raw_label": "clock_sync_2",
+      "video_t_s": 1833,
+      "img": null,
+      "hud_values": {
+        "clock": {
+          "read_t_s": 118,
+          "clock_txt": "000158"
+        }
+      },
+      "json_values": {},
+      "status": "match",
+      "note": "Archived 1 Hz OCR read T+00:01:58 at video 1833 s (telemetry T+00:01:58, diff 0.0 s).",
+      "fields_compared": 1,
+      "fields_matched": 1,
+      "match_label": "MATCH (clock sync)"
+    },
+    {
+      "idx": 3,
+      "t_s": 226,
+      "label": "Ascent Checkpoint 3",
+      "raw_label": "clock_sync_3",
+      "video_t_s": 1941,
+      "img": null,
+      "hud_values": {
+        "clock": {
+          "read_t_s": 226,
+          "clock_txt": "000346"
+        }
+      },
+      "json_values": {},
+      "status": "match",
+      "note": "Archived 1 Hz OCR read T+00:03:46 at video 1941 s (telemetry T+00:03:46, diff 0.0 s).",
+      "fields_compared": 1,
+      "fields_matched": 1,
+      "match_label": "MATCH (clock sync)"
+    },
+    {
+      "idx": 4,
+      "t_s": 327,
+      "label": "Ascent Checkpoint 4",
+      "raw_label": "clock_sync_4",
+      "video_t_s": 2042,
+      "img": null,
+      "hud_values": {
+        "clock": {
+          "read_t_s": 327,
+          "clock_txt": "000527"
+        }
+      },
+      "json_values": {},
+      "status": "match",
+      "note": "Archived 1 Hz OCR read T+00:05:27 at video 2042 s (telemetry T+00:05:27, diff 0.0 s).",
+      "fields_compared": 1,
+      "fields_matched": 1,
+      "match_label": "MATCH (clock sync)"
+    },
+    {
+      "idx": 5,
+      "t_s": 427,
+      "label": "Ascent Checkpoint 5",
+      "raw_label": "clock_sync_5",
+      "video_t_s": 2142,
+      "img": null,
+      "hud_values": {
+        "clock": {
+          "read_t_s": 427,
+          "clock_txt": "000707"
+        }
+      },
+      "json_values": {},
+      "status": "match",
+      "note": "Archived 1 Hz OCR read T+00:07:07 at video 2142 s (telemetry T+00:07:07, diff 0.0 s).",
+      "fields_compared": 1,
+      "fields_matched": 1,
+      "match_label": "MATCH (clock sync)"
+    },
+    {
+      "idx": 6,
+      "t_s": 552,
+      "label": "Late Flight Checkpoint",
+      "raw_label": "clock_sync_6",
+      "video_t_s": 2267,
+      "img": null,
+      "hud_values": {
+        "clock": {
+          "read_t_s": 552,
+          "clock_txt": "000912"
+        }
+      },
+      "json_values": {},
+      "status": "match",
+      "note": "Archived 1 Hz OCR read T+00:09:12 at video 2267 s (telemetry T+00:09:12, diff 0.0 s).",
+      "fields_compared": 1,
+      "fields_matched": 1,
+      "match_label": "MATCH (clock sync)"
+    }
+  ]
+}

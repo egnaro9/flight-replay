@@ -1,10 +1,15 @@
 {
   "schema": "flightreplay-source-proof-index/1",
-  "generated": "2026-12-21T17:45:00-0500",
+  "generated": "2026-12-31T18:31:39-0500",
   "totals": {
-    "flights": 9,
+    "flights": 354,
+    "webcast_flights": 353,
+    "hud_still_flights": 9,
+    "clock_sync_flights": 345,
     "hud_fields_compared": 234,
-    "exact_matches": 221
+    "exact_matches": 221,
+    "clock_readings_compared": 433163,
+    "clock_readings_matched": 432490
   },
   "flights": [
     {
@@ -88,6 +93,3456 @@
       "youtube_video_id": "CMLD0Lp0JBg",
       "manifest": "/verify/artemis1.json",
       "stills": 6
+    },
+    {
+      "flight_id": "f9-20251128-transporter-15",
+      "title": "Falcon 9 Transporter 15 (Nov 28 2025 UTC)",
+      "matches": 990,
+      "compared": 996,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "K0C__BpMU1o",
+      "manifest": "/verify/f9-20251128-transporter-15.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251117-sentinel-6b",
+      "title": "Falcon 9 Sentinel-6B (Nov 17 2025 UTC)",
+      "matches": 2149,
+      "compared": 2149,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "B47r7vbti-U",
+      "manifest": "/verify/f9-20251117-sentinel-6b.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251029-starlink-10-37",
+      "title": "Falcon 9 Starlink 10-37 (Oct 29 2025 UTC)",
+      "matches": 1064,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "qP2o47xcYPk",
+      "manifest": "/verify/f9-20251029-starlink-10-37.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251024-spainsat-ng-ii",
+      "title": "Falcon 9 SpainSat NG II (Oct 24 2025 UTC)",
+      "matches": 641,
+      "compared": 641,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "_yc38EAnxco",
+      "manifest": "/verify/f9-20251024-spainsat-ng-ii.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250924-imap-others",
+      "title": "Falcon 9 IMAP & others (Sep 24 2025 UTC)",
+      "matches": 4614,
+      "compared": 4651,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "xz0GoLwp3z4",
+      "manifest": "/verify/f9-20250924-imap-others.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250914-cygnus-crs-2-ng-23",
+      "title": "Falcon 9 Cygnus CRS-2 NG-23 (Sep 14 2025 UTC)",
+      "matches": 1399,
+      "compared": 1417,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "5uypdu6MhfM",
+      "manifest": "/verify/f9-20250914-cygnus-crs-2-ng-23.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250912-nusantara-lima",
+      "title": "Falcon 9 Nusantara Lima (Sep 12 2025 UTC)",
+      "matches": 1405,
+      "compared": 1415,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "CE_rdDkZCZg",
+      "manifest": "/verify/f9-20250912-nusantara-lima.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250826-naos",
+      "title": "Falcon 9 NAOS (Aug 26 2025 UTC)",
+      "matches": 931,
+      "compared": 931,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "a6WLibFqhwM",
+      "manifest": "/verify/f9-20250826-naos.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250824-dragon-crs-2-spx-33",
+      "title": "Falcon 9 Dragon CRS-2 SpX-33 (Aug 24 2025 UTC)",
+      "matches": 1430,
+      "compared": 1430,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "tSfzsHeX8aw",
+      "manifest": "/verify/f9-20250824-dragon-crs-2-spx-33.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250822-starlink-17-6",
+      "title": "Falcon 9 Starlink 17-6 (Aug 22 2025 UTC)",
+      "matches": 1066,
+      "compared": 1066,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "8XEbdGURDDo",
+      "manifest": "/verify/f9-20250822-starlink-17-6.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250801-crew-11",
+      "title": "Falcon 9 Crew-11 (Aug 1 2025 UTC)",
+      "matches": 1746,
+      "compared": 1753,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "bA70fU17Eoo",
+      "manifest": "/verify/f9-20250801-crew-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250625-axiom-4",
+      "title": "Falcon 9 Axiom 4 (Jun 25 2025 UTC)",
+      "matches": 1020,
+      "compared": 1020,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "8xCx2HzmEjw",
+      "manifest": "/verify/f9-20250625-axiom-4.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250623-transporter-14",
+      "title": "Falcon 9 Transporter 14 (Jun 23 2025 UTC)",
+      "matches": 1074,
+      "compared": 1077,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "C6jjF7M9H0k",
+      "manifest": "/verify/f9-20250623-transporter-14.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250607-sirius-sxm-10",
+      "title": "Falcon 9 Sirius SXM-10 (Jun 7 2025 UTC)",
+      "matches": 2323,
+      "compared": 2324,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "2vylueJ951Y",
+      "manifest": "/verify/f9-20250607-sirius-sxm-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250524-starlink-12-22",
+      "title": "Falcon 9 Starlink 12-22 (May 24 2025 UTC)",
+      "matches": 933,
+      "compared": 933,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "419oXoaPTJU",
+      "manifest": "/verify/f9-20250524-starlink-12-22.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250523-starlink-11-16",
+      "title": "Falcon 9 Starlink 11-16 (May 23 2025 UTC)",
+      "matches": 1052,
+      "compared": 1052,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "4-bCWJOh-4Q",
+      "manifest": "/verify/f9-20250523-starlink-11-16.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250521-starlink-12-15",
+      "title": "Falcon 9 Starlink 12-15 (May 21 2025 UTC)",
+      "matches": 1035,
+      "compared": 1035,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "xmT7Egm5tNM",
+      "manifest": "/verify/f9-20250521-starlink-12-15.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250516-starlink-15-5",
+      "title": "Falcon 9 Starlink 15-5 (May 16 2025 UTC)",
+      "matches": 1058,
+      "compared": 1058,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "L4oXnbqYqtc",
+      "manifest": "/verify/f9-20250516-starlink-15-5.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250514-starlink-6-67",
+      "title": "Falcon 9 Starlink 6-67 (May 14 2025 UTC)",
+      "matches": 1043,
+      "compared": 1043,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "d9NDnJee0MI",
+      "manifest": "/verify/f9-20250514-starlink-6-67.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250513-starlink-6-83",
+      "title": "Falcon 9 Starlink 6-83 (May 13 2025 UTC)",
+      "matches": 795,
+      "compared": 801,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "bWdacZ2nDVM",
+      "manifest": "/verify/f9-20250513-starlink-6-83.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250513-starlink-15-4",
+      "title": "Falcon 9 Starlink 15-4 (May 13 2025 UTC)",
+      "matches": 1010,
+      "compared": 1040,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "yZAHE88UfCU",
+      "manifest": "/verify/f9-20250513-starlink-15-4.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250510-starlink-15-3",
+      "title": "Falcon 9 Starlink 15-3 (May 10 2025 UTC)",
+      "matches": 961,
+      "compared": 961,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "7l4kQRXuufY",
+      "manifest": "/verify/f9-20250510-starlink-15-3.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250507-starlink-6-93",
+      "title": "Falcon 9 Starlink 6-93 (May 7 2025 UTC)",
+      "matches": 1043,
+      "compared": 1043,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "sgRMV_wu_TE",
+      "manifest": "/verify/f9-20250507-starlink-6-93.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250504-starlink-6-84",
+      "title": "Falcon 9 Starlink 6-84 (May 4 2025 UTC)",
+      "matches": 918,
+      "compared": 918,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "58SRnAXmN0g",
+      "manifest": "/verify/f9-20250504-starlink-6-84.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250502-starlink-6-75",
+      "title": "Falcon 9 Starlink 6-75 (May 2 2025 UTC)",
+      "matches": 1014,
+      "compared": 1014,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Wfo5zPZQkUY",
+      "manifest": "/verify/f9-20250502-starlink-6-75.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250429-starlink-12-10",
+      "title": "Falcon 9 Starlink 12-10 (Apr 29 2025 UTC)",
+      "matches": 1039,
+      "compared": 1039,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "bI_9EzgA18A",
+      "manifest": "/verify/f9-20250429-starlink-12-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250428-starlink-11-9",
+      "title": "Falcon 9 Starlink 11-9 (Apr 28 2025 UTC)",
+      "matches": 1011,
+      "compared": 1011,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "bgs5mq7juGY",
+      "manifest": "/verify/f9-20250428-starlink-11-9.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250425-starlink-6-74",
+      "title": "Falcon 9 Starlink 6-74 (Apr 25 2025 UTC)",
+      "matches": 1057,
+      "compared": 1057,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "oq2DvxHvQiE",
+      "manifest": "/verify/f9-20250425-starlink-6-74.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250420-nrol-145",
+      "title": "Falcon 9 NROL-145 (Apr 20 2025 UTC)",
+      "matches": 498,
+      "compared": 498,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "p3Ov9W_GYZA",
+      "manifest": "/verify/f9-20250420-nrol-145.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250414-starlink-6-73",
+      "title": "Falcon 9 Starlink 6-73 (Apr 14 2025 UTC)",
+      "matches": 1027,
+      "compared": 1027,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "4jTCURM2ybc",
+      "manifest": "/verify/f9-20250414-starlink-6-73.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250413-starlink-12-17",
+      "title": "Falcon 9 Starlink 12-17 (Apr 13 2025 UTC)",
+      "matches": 1018,
+      "compared": 1018,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "eYUntT7mX7I",
+      "manifest": "/verify/f9-20250413-starlink-12-17.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250412-nrol-192",
+      "title": "Falcon 9 NROL-192 (Apr 12 2025 UTC)",
+      "matches": 491,
+      "compared": 491,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ytpwrSjVUDA",
+      "manifest": "/verify/f9-20250412-nrol-192.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250406-starlink-6-72",
+      "title": "Falcon 9 Starlink 6-72 (Apr 6 2025 UTC)",
+      "matches": 1011,
+      "compared": 1011,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "_U3PyK_CnnE",
+      "manifest": "/verify/f9-20250406-starlink-6-72.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250404-starlink-11-13",
+      "title": "Falcon 9 Starlink 11-13 (Apr 4 2025 UTC)",
+      "matches": 1040,
+      "compared": 1040,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "PsWR797oOsc",
+      "manifest": "/verify/f9-20250404-starlink-11-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250401-fram2",
+      "title": "Falcon 9 Fram2 (Apr 1 2025 UTC)",
+      "matches": 1169,
+      "compared": 1169,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "L70gWmwbQos",
+      "manifest": "/verify/f9-20250401-fram2.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250326-starlink-11-7",
+      "title": "Falcon 9 Starlink 11-7 (Mar 26 2025 UTC)",
+      "matches": 1031,
+      "compared": 1031,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "s9DLucz-1k8",
+      "manifest": "/verify/f9-20250326-starlink-11-7.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250324-nrol-69",
+      "title": "Falcon 9 NROL-69 (Mar 24 2025 UTC)",
+      "matches": 511,
+      "compared": 511,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "RcryPsLjTk8",
+      "manifest": "/verify/f9-20250324-nrol-69.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250321-nrol-57",
+      "title": "Falcon 9 NROL-57 (Mar 21 2025 UTC)",
+      "matches": 460,
+      "compared": 460,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "8vp8kZon5Nk",
+      "manifest": "/verify/f9-20250321-nrol-57.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250318-starlink-12-25",
+      "title": "Falcon 9 Starlink 12-25 (Mar 18 2025 UTC)",
+      "matches": 1035,
+      "compared": 1035,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "9mYrvNRKphM",
+      "manifest": "/verify/f9-20250318-starlink-12-25.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250315-transporter-13",
+      "title": "Falcon 9 Transporter 13 (Mar 15 2025 UTC)",
+      "matches": 1044,
+      "compared": 1044,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UqyhBLJy1Cs",
+      "manifest": "/verify/f9-20250315-transporter-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250313-starlink-12-21",
+      "title": "Falcon 9 Starlink 12-21 (Mar 13 2025 UTC)",
+      "matches": 999,
+      "compared": 1019,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "mktHQ1o2eww",
+      "manifest": "/verify/f9-20250313-starlink-12-21.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250312-spherex-punch",
+      "title": "Falcon 9 SPHEREx & PUNCH (Mar 12 2025 UTC)",
+      "matches": 2445,
+      "compared": 2445,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "vgy4dvqYqms",
+      "manifest": "/verify/f9-20250312-spherex-punch.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250303-starlink-12-20",
+      "title": "Falcon 9 Starlink 12-20 (Mar 3 2025 UTC)",
+      "matches": 1029,
+      "compared": 1029,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "O9j1MdlaRl0",
+      "manifest": "/verify/f9-20250303-starlink-12-20.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250227-starlink-12-13",
+      "title": "Falcon 9 Starlink 12-13 (Feb 27 2025 UTC)",
+      "matches": 1035,
+      "compared": 1035,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "k61k5btIK-Q",
+      "manifest": "/verify/f9-20250227-starlink-12-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250223-starlink-15-1",
+      "title": "Falcon 9 Starlink 15-1 (Feb 23 2025 UTC)",
+      "matches": 878,
+      "compared": 878,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "qAuCnc1WrPI",
+      "manifest": "/verify/f9-20250223-starlink-15-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250221-starlink-12-14",
+      "title": "Falcon 9 Starlink 12-14 (Feb 21 2025 UTC)",
+      "matches": 979,
+      "compared": 979,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "oyY_Qmemo0Y",
+      "manifest": "/verify/f9-20250221-starlink-12-14.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250218-starlink-10-12",
+      "title": "Falcon 9 Starlink 10-12 (Feb 18 2025 UTC)",
+      "matches": 1084,
+      "compared": 1084,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "4LE4HC23Oi0",
+      "manifest": "/verify/f9-20250218-starlink-10-12.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250215-starlink-12-8",
+      "title": "Falcon 9 Starlink 12-8 (Feb 15 2025 UTC)",
+      "matches": 977,
+      "compared": 977,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "a1JFfCWnIgk",
+      "manifest": "/verify/f9-20250215-starlink-12-8.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250211-starlink-12-18",
+      "title": "Falcon 9 Starlink 12-18 (Feb 11 2025 UTC)",
+      "matches": 1030,
+      "compared": 1030,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "2l_Cu1yWTsQ",
+      "manifest": "/verify/f9-20250211-starlink-12-18.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250211-starlink-11-10",
+      "title": "Falcon 9 Starlink 11-10 (Feb 11 2025 UTC)",
+      "matches": 1018,
+      "compared": 1018,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "aFq0rNVvIS8",
+      "manifest": "/verify/f9-20250211-starlink-11-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250204-starlink-12-3",
+      "title": "Falcon 9 Starlink 12-3 (Feb 4 2025 UTC)",
+      "matches": 1017,
+      "compared": 1017,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "D2h7LiGamyM",
+      "manifest": "/verify/f9-20250204-starlink-12-3.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250201-starlink-11-4",
+      "title": "Falcon 9 Starlink 11-4 (Feb 1 2025 UTC)",
+      "matches": 1003,
+      "compared": 1003,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "QrJc4xGu5_E",
+      "manifest": "/verify/f9-20250201-starlink-11-4.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250130-spainsat-ng-i",
+      "title": "Falcon 9 SpainSat NG I (Jan 30 2025 UTC)",
+      "matches": 2039,
+      "compared": 2039,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6LYugL0RCYY",
+      "manifest": "/verify/f9-20250130-spainsat-ng-i.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250127-starlink-12-7",
+      "title": "Falcon 9 Starlink 12-7 (Jan 27 2025 UTC)",
+      "matches": 1033,
+      "compared": 1033,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ONPo3yYdTx8",
+      "manifest": "/verify/f9-20250127-starlink-12-7.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250124-starlink-11-6",
+      "title": "Falcon 9 Starlink 11-6 (Jan 24 2025 UTC)",
+      "matches": 1038,
+      "compared": 1038,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "oqrN6Cd9Oww",
+      "manifest": "/verify/f9-20250124-starlink-11-6.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250121-starlink-11-8",
+      "title": "Falcon 9 Starlink 11-8 (Jan 21 2025 UTC)",
+      "matches": 1018,
+      "compared": 1018,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "oW4dah3mABw",
+      "manifest": "/verify/f9-20250121-starlink-11-8.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250115-blue-ghost-1-and-hakuto-r-m2",
+      "title": "Falcon 9 Blue Ghost 1 and Hakuto-R M2 (Jan 15 2025 UTC)",
+      "matches": 1117,
+      "compared": 1117,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "gOizIG3gSho",
+      "manifest": "/verify/f9-20250115-blue-ghost-1-and-hakuto-r-m2.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250114-transporter-12",
+      "title": "Falcon 9 Transporter 12 (Jan 14 2025 UTC)",
+      "matches": 1074,
+      "compared": 1074,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "BtK3SBbkXkU",
+      "manifest": "/verify/f9-20250114-transporter-12.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250113-starlink-12-4",
+      "title": "Falcon 9 Starlink 12-4 (Jan 13 2025 UTC)",
+      "matches": 1042,
+      "compared": 1042,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6YmFTnt8F_I",
+      "manifest": "/verify/f9-20250113-starlink-12-4.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250110-starlink-12-12",
+      "title": "Falcon 9 Starlink 12-12 (Jan 10 2025 UTC)",
+      "matches": 989,
+      "compared": 989,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IoAkoR-XgN8",
+      "manifest": "/verify/f9-20250110-starlink-12-12.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250110-nrol-153",
+      "title": "Falcon 9 NROL-153 (Jan 10 2025 UTC)",
+      "matches": 507,
+      "compared": 507,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UhDr6PsRfik",
+      "manifest": "/verify/f9-20250110-nrol-153.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250108-starlink-12-11",
+      "title": "Falcon 9 Starlink 12-11 (Jan 8 2025 UTC)",
+      "matches": 978,
+      "compared": 978,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "JxE4HeUH_YA",
+      "manifest": "/verify/f9-20250108-starlink-12-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250106-starlink-6-71",
+      "title": "Falcon 9 Starlink 6-71 (Jan 6 2025 UTC)",
+      "matches": 1024,
+      "compared": 1024,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "B-caeRktmlI",
+      "manifest": "/verify/f9-20250106-starlink-6-71.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250104-thuraya-4-ngs",
+      "title": "Falcon 9 Thuraya 4-NGS (Jan 4 2025 UTC)",
+      "matches": 1179,
+      "compared": 1179,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "JWvFLGnw2zE",
+      "manifest": "/verify/f9-20250104-thuraya-4-ngs.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241229-starlink-11-3",
+      "title": "Falcon 9 Starlink 11-3 (Dec 29 2024 UTC)",
+      "matches": 1046,
+      "compared": 1046,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "5OM57Dnjmqo",
+      "manifest": "/verify/f9-20241229-starlink-11-3.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241208-starlink-12-5",
+      "title": "Falcon 9 Starlink 12-5 (Dec 8 2024 UTC)",
+      "matches": 936,
+      "compared": 978,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "A6U-S04dnL0",
+      "manifest": "/verify/f9-20241208-starlink-12-5.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241130-nrol-126",
+      "title": "Falcon 9 NROL-126 (Nov 30 2024 UTC)",
+      "matches": 409,
+      "compared": 409,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "1igMQu0vUag",
+      "manifest": "/verify/f9-20241130-nrol-126.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241130-starlink-6-65",
+      "title": "Falcon 9 Starlink 6-65 (Nov 30 2024 UTC)",
+      "matches": 1021,
+      "compared": 1021,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "v2_K-iFPz-Q",
+      "manifest": "/verify/f9-20241130-starlink-6-65.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241127-starlink-6-76",
+      "title": "Falcon 9 Starlink 6-76 (Nov 27 2024 UTC)",
+      "matches": 1016,
+      "compared": 1016,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "lrOqfA5Ni7o",
+      "manifest": "/verify/f9-20241127-starlink-6-76.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241125-starlink-12-1",
+      "title": "Falcon 9 Starlink 12-1 (Nov 25 2024 UTC)",
+      "matches": 972,
+      "compared": 972,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "t1wTuXyhxzE",
+      "manifest": "/verify/f9-20241125-starlink-12-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241124-starlink-9-13",
+      "title": "Falcon 9 Starlink 9-13 (Nov 24 2024 UTC)",
+      "matches": 627,
+      "compared": 627,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "zkedmW4lyyo",
+      "manifest": "/verify/f9-20241124-starlink-9-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241121-starlink-6-66",
+      "title": "Falcon 9 Starlink 6-66 (Nov 21 2024 UTC)",
+      "matches": 996,
+      "compared": 996,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "N3JBoubQ7qY",
+      "manifest": "/verify/f9-20241121-starlink-6-66.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241118-gsat-20",
+      "title": "Falcon 9 GSAT-20 (Nov 18 2024 UTC)",
+      "matches": 2633,
+      "compared": 2633,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "AMwbJidG4BA",
+      "manifest": "/verify/f9-20241118-gsat-20.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241118-starlink-9-12",
+      "title": "Falcon 9 Starlink 9-12 (Nov 18 2024 UTC)",
+      "matches": 983,
+      "compared": 983,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "2cp0Pi6Krl4",
+      "manifest": "/verify/f9-20241118-starlink-9-12.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241117-optus-x-td7",
+      "title": "Falcon 9 Optus-X/TD7 (Nov 17 2024 UTC)",
+      "matches": 1077,
+      "compared": 1077,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "FUgL7P8LrOk",
+      "manifest": "/verify/f9-20241117-optus-x-td7.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241114-starlink-6-68",
+      "title": "Falcon 9 Starlink 6-68 (Nov 14 2024 UTC)",
+      "matches": 992,
+      "compared": 992,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "8dUVhPR3DNA",
+      "manifest": "/verify/f9-20241114-starlink-6-68.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241114-starlink-9-11",
+      "title": "Falcon 9 Starlink 9-11 (Nov 14 2024 UTC)",
+      "matches": 1014,
+      "compared": 1014,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "GJb1QtpOhKw",
+      "manifest": "/verify/f9-20241114-starlink-9-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241111-koreasat-6a",
+      "title": "Falcon 9 Koreasat 6A (Nov 11 2024 UTC)",
+      "matches": 2531,
+      "compared": 2531,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ZcG3fqE08RE",
+      "manifest": "/verify/f9-20241111-koreasat-6a.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241107-starlink-6-77",
+      "title": "Falcon 9 Starlink 6-77 (Nov 7 2024 UTC)",
+      "matches": 973,
+      "compared": 973,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "inuFXJO9jiE",
+      "manifest": "/verify/f9-20241107-starlink-6-77.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241030-starlink-10-13",
+      "title": "Falcon 9 Starlink 10-13 (Oct 30 2024 UTC)",
+      "matches": 1031,
+      "compared": 1031,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "-q3VLEa58os",
+      "manifest": "/verify/f9-20241030-starlink-10-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241030-starlink-9-9",
+      "title": "Falcon 9 Starlink 9-9 (Oct 30 2024 UTC)",
+      "matches": 944,
+      "compared": 944,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "NCuxk_Mmj-4",
+      "manifest": "/verify/f9-20241030-starlink-9-9.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241026-starlink-10-8",
+      "title": "Falcon 9 Starlink 10-8 (Oct 26 2024 UTC)",
+      "matches": 1016,
+      "compared": 1016,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UHoPxD-l1qg",
+      "manifest": "/verify/f9-20241026-starlink-10-8.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241024-nrol-167",
+      "title": "Falcon 9 NROL-167 (Oct 24 2024 UTC)",
+      "matches": 502,
+      "compared": 502,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "VccVHpw5LVI",
+      "manifest": "/verify/f9-20241024-nrol-167.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241023-starlink-6-61",
+      "title": "Falcon 9 Starlink 6-61 (Oct 23 2024 UTC)",
+      "matches": 1025,
+      "compared": 1025,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "YAjeY2iJpaY",
+      "manifest": "/verify/f9-20241023-starlink-6-61.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241020-oneweb-20",
+      "title": "Falcon 9 OneWeb 20 (Oct 20 2024 UTC)",
+      "matches": 5062,
+      "compared": 5062,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "-681Bx6XNJg",
+      "manifest": "/verify/f9-20241020-oneweb-20.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241018-starlink-8-19",
+      "title": "Falcon 9 Starlink 8-19 (Oct 18 2024 UTC)",
+      "matches": 1024,
+      "compared": 1024,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "q1jKKUMKs4Q",
+      "manifest": "/verify/f9-20241018-starlink-8-19.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241015-starlink-9-7",
+      "title": "Falcon 9 Starlink 9-7 (Oct 15 2024 UTC)",
+      "matches": 968,
+      "compared": 968,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "xu8J-ee8HNA",
+      "manifest": "/verify/f9-20241015-starlink-9-7.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20241015-starlink-10-10",
+      "title": "Falcon 9 Starlink 10-10 (Oct 15 2024 UTC)",
+      "matches": 1006,
+      "compared": 1006,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "YqzUHHt1iXQ",
+      "manifest": "/verify/f9-20241015-starlink-10-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240925-starlink-9-8",
+      "title": "Falcon 9 Starlink 9-8 (Sep 25 2024 UTC)",
+      "matches": 1034,
+      "compared": 1034,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "WRklRPky5tQ",
+      "manifest": "/verify/f9-20240925-starlink-9-8.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240920-starlink-9-17",
+      "title": "Falcon 9 Starlink 9-17 (Sep 20 2024 UTC)",
+      "matches": 1012,
+      "compared": 1012,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "hJrDoL5OA78",
+      "manifest": "/verify/f9-20240920-starlink-9-17.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240917-galileo-l13",
+      "title": "Falcon 9 Galileo L13 (Sep 17 2024 UTC)",
+      "matches": 1101,
+      "compared": 1101,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Ib_SNrBKOng",
+      "manifest": "/verify/f9-20240917-galileo-l13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240913-starlink-9-6",
+      "title": "Falcon 9 Starlink 9-6 (Sep 13 2024 UTC)",
+      "matches": 976,
+      "compared": 976,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "d1s13TgnWIk",
+      "manifest": "/verify/f9-20240913-starlink-9-6.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240912-bluebird-block-1",
+      "title": "Falcon 9 BlueBird Block 1 (Sep 12 2024 UTC)",
+      "matches": 991,
+      "compared": 991,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "CBL5U_wwYqw",
+      "manifest": "/verify/f9-20240912-bluebird-block-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240906-nrol-113",
+      "title": "Falcon 9 NROL-113 (Sep 6 2024 UTC)",
+      "matches": 520,
+      "compared": 520,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IEHplxmatco",
+      "manifest": "/verify/f9-20240906-nrol-113.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240905-starlink-8-11",
+      "title": "Falcon 9 Starlink 8-11 (Sep 5 2024 UTC)",
+      "matches": 1045,
+      "compared": 1045,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "R9yoHC-Uzp8",
+      "manifest": "/verify/f9-20240905-starlink-8-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240831-starlink-9-5",
+      "title": "Falcon 9 Starlink 9-5 (Aug 31 2024 UTC)",
+      "matches": 1011,
+      "compared": 1011,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "oBKBSjytSlc",
+      "manifest": "/verify/f9-20240831-starlink-9-5.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240831-starlink-8-10",
+      "title": "Falcon 9 Starlink 8-10 (Aug 31 2024 UTC)",
+      "matches": 1053,
+      "compared": 1053,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "82etoCgfwMM",
+      "manifest": "/verify/f9-20240831-starlink-8-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240828-starlink-8-6",
+      "title": "Falcon 9 Starlink 8-6 (Aug 28 2024 UTC)",
+      "matches": 1019,
+      "compared": 1019,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "4Qwc1T1kqUI",
+      "manifest": "/verify/f9-20240828-starlink-8-6.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240820-starlink-10-5",
+      "title": "Falcon 9 Starlink 10-5 (Aug 20 2024 UTC)",
+      "matches": 1032,
+      "compared": 1032,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ZqmaT4POtV4",
+      "manifest": "/verify/f9-20240820-starlink-10-5.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240816-transporter-11",
+      "title": "Falcon 9 Transporter 11 (Aug 16 2024 UTC)",
+      "matches": 984,
+      "compared": 984,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "7WVENEaFvvw",
+      "manifest": "/verify/f9-20240816-transporter-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240812-arctic-satellite-broadband-mission",
+      "title": "Falcon 9 Arctic Satellite Broadband Mission (Aug 12 2024 UTC)",
+      "matches": 2917,
+      "compared": 2926,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "lnuvVhWe0B0",
+      "manifest": "/verify/f9-20240812-arctic-satellite-broadband-mission.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240810-starlink-8-3",
+      "title": "Falcon 9 Starlink 8-3 (Aug 10 2024 UTC)",
+      "matches": 1020,
+      "compared": 1020,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "NRcBhGopk-0",
+      "manifest": "/verify/f9-20240810-starlink-8-3.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240804-starlink-11-1",
+      "title": "Falcon 9 Starlink 11-1 (Aug 4 2024 UTC)",
+      "matches": 982,
+      "compared": 982,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "JpLb0LNal-o",
+      "manifest": "/verify/f9-20240804-starlink-11-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240802-starlink-10-6",
+      "title": "Falcon 9 Starlink 10-6 (Aug 2 2024 UTC)",
+      "matches": 1017,
+      "compared": 1017,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "4ifVTqdf-mo",
+      "manifest": "/verify/f9-20240802-starlink-10-6.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240728-starlink-10-4",
+      "title": "Falcon 9 Starlink 10-4 (Jul 28 2024 UTC)",
+      "matches": 1003,
+      "compared": 1003,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "T9bMt4MpDVw",
+      "manifest": "/verify/f9-20240728-starlink-10-4.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240727-starlink-10-9",
+      "title": "Falcon 9 Starlink 10-9 (Jul 27 2024 UTC)",
+      "matches": 1006,
+      "compared": 1006,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6dP1XFBzDow",
+      "manifest": "/verify/f9-20240727-starlink-10-9.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240708-t-rksat-6a",
+      "title": "Falcon 9 Türksat 6A (Jul 8 2024 UTC)",
+      "matches": 2558,
+      "compared": 2558,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "EoKYdf7HJx4",
+      "manifest": "/verify/f9-20240708-t-rksat-6a.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240629-nrol-186",
+      "title": "Falcon 9 NROL-186 (Jun 29 2024 UTC)",
+      "matches": 492,
+      "compared": 492,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "L_PcPbDGC8U",
+      "manifest": "/verify/f9-20240629-nrol-186.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240627-starlink-10-3",
+      "title": "Falcon 9 Starlink 10-3 (Jun 27 2024 UTC)",
+      "matches": 986,
+      "compared": 986,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "_pAgcF7_Ztc",
+      "manifest": "/verify/f9-20240627-starlink-10-3.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240624-starlink-9-2",
+      "title": "Falcon 9 Starlink 9-2 (Jun 24 2024 UTC)",
+      "matches": 1002,
+      "compared": 1002,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Td_ab0AE1Y0",
+      "manifest": "/verify/f9-20240624-starlink-9-2.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240623-starlink-10-2",
+      "title": "Falcon 9 Starlink 10-2 (Jun 23 2024 UTC)",
+      "matches": 1022,
+      "compared": 1022,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "mUcEVCyyTmM",
+      "manifest": "/verify/f9-20240623-starlink-10-2.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240620-astra-1p-ses-24",
+      "title": "Falcon 9 Astra 1P/SES-24 (Jun 20 2024 UTC)",
+      "matches": 2675,
+      "compared": 2675,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Q0GbUpBRyZg",
+      "manifest": "/verify/f9-20240620-astra-1p-ses-24.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240619-starlink-9-1",
+      "title": "Falcon 9 Starlink 9-1 (Jun 19 2024 UTC)",
+      "matches": 967,
+      "compared": 967,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "cUtwTIckmtE",
+      "manifest": "/verify/f9-20240619-starlink-9-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240608-starlink-8-8",
+      "title": "Falcon 9 Starlink 8-8 (Jun 8 2024 UTC)",
+      "matches": 970,
+      "compared": 970,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "JTAwMpsriOU",
+      "manifest": "/verify/f9-20240608-starlink-8-8.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240608-starlink-10-1",
+      "title": "Falcon 9 Starlink 10-1 (Jun 8 2024 UTC)",
+      "matches": 1031,
+      "compared": 1031,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "sAlQvnnCGl4",
+      "manifest": "/verify/f9-20240608-starlink-10-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240605-starlink-8-5",
+      "title": "Falcon 9 Starlink 8-5 (Jun 5 2024 UTC)",
+      "matches": 1007,
+      "compared": 1007,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "GYgdd1HpKqQ",
+      "manifest": "/verify/f9-20240605-starlink-8-5.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240601-starlink-6-64",
+      "title": "Falcon 9 Starlink 6-64 (Jun 1 2024 UTC)",
+      "matches": 962,
+      "compared": 962,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "EPUD7A0a4Dc",
+      "manifest": "/verify/f9-20240601-starlink-6-64.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240528-starlink-6-60",
+      "title": "Falcon 9 Starlink 6-60 (May 28 2024 UTC)",
+      "matches": 1015,
+      "compared": 1015,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "MDHSTu9AE4U",
+      "manifest": "/verify/f9-20240528-starlink-6-60.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240524-starlink-6-63",
+      "title": "Falcon 9 Starlink 6-63 (May 24 2024 UTC)",
+      "matches": 952,
+      "compared": 952,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UjrgWPgCpNY",
+      "manifest": "/verify/f9-20240524-starlink-6-63.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240523-starlink-6-62",
+      "title": "Falcon 9 Starlink 6-62 (May 23 2024 UTC)",
+      "matches": 966,
+      "compared": 966,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "QkRsdmok1oI",
+      "manifest": "/verify/f9-20240523-starlink-6-62.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240518-starlink-6-59",
+      "title": "Falcon 9 Starlink 6-59 (May 18 2024 UTC)",
+      "matches": 1010,
+      "compared": 1010,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "jbAwHi67ZyM",
+      "manifest": "/verify/f9-20240518-starlink-6-59.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240514-starlink-8-7",
+      "title": "Falcon 9 Starlink 8-7 (May 14 2024 UTC)",
+      "matches": 969,
+      "compared": 969,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "jxIvZI0z_kA",
+      "manifest": "/verify/f9-20240514-starlink-8-7.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240513-starlink-6-58",
+      "title": "Falcon 9 Starlink 6-58 (May 13 2024 UTC)",
+      "matches": 1003,
+      "compared": 1003,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "1dytbHKQlUI",
+      "manifest": "/verify/f9-20240513-starlink-6-58.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240510-starlink-8-2",
+      "title": "Falcon 9 Starlink 8-2 (May 10 2024 UTC)",
+      "matches": 981,
+      "compared": 981,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "sOR7QFns_n0",
+      "manifest": "/verify/f9-20240510-starlink-8-2.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240506-starlink-6-57",
+      "title": "Falcon 9 Starlink 6-57 (May 6 2024 UTC)",
+      "matches": 1014,
+      "compared": 1014,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ZMiiodhovD8",
+      "manifest": "/verify/f9-20240506-starlink-6-57.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240503-starlink-6-55",
+      "title": "Falcon 9 Starlink 6-55 (May 3 2024 UTC)",
+      "matches": 1015,
+      "compared": 1015,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6l6AncFU0pU",
+      "manifest": "/verify/f9-20240503-starlink-6-55.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240428-starlink-6-54",
+      "title": "Falcon 9 Starlink 6-54 (Apr 28 2024 UTC)",
+      "matches": 1011,
+      "compared": 1011,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "DOaEurnrB3I",
+      "manifest": "/verify/f9-20240428-starlink-6-54.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240423-starlink-6-53",
+      "title": "Falcon 9 Starlink 6-53 (Apr 23 2024 UTC)",
+      "matches": 1048,
+      "compared": 1048,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "-gGzs9MSqq0",
+      "manifest": "/verify/f9-20240423-starlink-6-53.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240418-starlink-6-52",
+      "title": "Falcon 9 Starlink 6-52 (Apr 18 2024 UTC)",
+      "matches": 1092,
+      "compared": 1092,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "nUWehrNNBHM",
+      "manifest": "/verify/f9-20240418-starlink-6-52.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240417-starlink-6-51",
+      "title": "Falcon 9 Starlink 6-51 (Apr 17 2024 UTC)",
+      "matches": 1028,
+      "compared": 1028,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "WvZf2rYHF5s",
+      "manifest": "/verify/f9-20240417-starlink-6-51.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240411-ussf-62",
+      "title": "Falcon 9 USSF-62 (Apr 11 2024 UTC)",
+      "matches": 3837,
+      "compared": 3837,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "LMVBRa0diyg",
+      "manifest": "/verify/f9-20240411-ussf-62.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240407-starlink-8-1",
+      "title": "Falcon 9 Starlink 8-1 (Apr 7 2024 UTC)",
+      "matches": 1016,
+      "compared": 1016,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "-TEiQGiff_w",
+      "manifest": "/verify/f9-20240407-starlink-8-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240402-starlink-7-18",
+      "title": "Falcon 9 Starlink 7-18 (Apr 2 2024 UTC)",
+      "matches": 972,
+      "compared": 972,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "PNjFElHB0UE",
+      "manifest": "/verify/f9-20240402-starlink-7-18.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240325-starlink-6-46",
+      "title": "Falcon 9 Starlink 6-46 (Mar 25 2024 UTC)",
+      "matches": 1058,
+      "compared": 1058,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "jtPAa5ZwdnI",
+      "manifest": "/verify/f9-20240325-starlink-6-46.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240324-starlink-6-42",
+      "title": "Falcon 9 Starlink 6-42 (Mar 24 2024 UTC)",
+      "matches": 1045,
+      "compared": 1045,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UrYI4i_9Uxw",
+      "manifest": "/verify/f9-20240324-starlink-6-42.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240316-starlink-6-44",
+      "title": "Falcon 9 Starlink 6-44 (Mar 16 2024 UTC)",
+      "matches": 1039,
+      "compared": 1039,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IUhPlI9brUg",
+      "manifest": "/verify/f9-20240316-starlink-6-44.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240311-starlink-7-17",
+      "title": "Falcon 9 Starlink 7-17 (Mar 11 2024 UTC)",
+      "matches": 1002,
+      "compared": 1002,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "AmK5bltEm6I",
+      "manifest": "/verify/f9-20240311-starlink-7-17.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240215-starlink-7-14",
+      "title": "Falcon 9 Starlink 7-14 (Feb 15 2024 UTC)",
+      "matches": 1029,
+      "compared": 1029,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "SrFjOOLLK1I",
+      "manifest": "/verify/f9-20240215-starlink-7-14.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240210-starlink-7-13",
+      "title": "Falcon 9 Starlink 7-13 (Feb 10 2024 UTC)",
+      "matches": 1005,
+      "compared": 1005,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "jL8T9cNad00",
+      "manifest": "/verify/f9-20240210-starlink-7-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240114-starlink-7-10",
+      "title": "Falcon 9 Starlink 7-10 (Jan 14 2024 UTC)",
+      "matches": 963,
+      "compared": 963,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UMvgnrw1P2o",
+      "manifest": "/verify/f9-20240114-starlink-7-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20240103-starlink-7-9",
+      "title": "Falcon 9 Starlink 7-9 (Jan 3 2024 UTC)",
+      "matches": 1105,
+      "compared": 1105,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Uqby0Qq10Gg",
+      "manifest": "/verify/f9-20240103-starlink-7-9.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "ss11",
+      "title": "Starship Flight 11 (Oct 13 2025 UTC)",
+      "matches": 2756,
+      "compared": 2774,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "HfUbb3L4f0g",
+      "manifest": "/verify/ss11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261217-ussf-491",
+      "title": "Falcon 9 USSF-491 (Dec 17 2026 UTC)",
+      "matches": 512,
+      "compared": 512,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "-ViTRYm3coQ",
+      "manifest": "/verify/f9-20261217-ussf-491.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261214-ussf-321",
+      "title": "Falcon 9 USSF-321 (Dec 14 2026 UTC)",
+      "matches": 507,
+      "compared": 507,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UBjU6bTe1iw",
+      "manifest": "/verify/f9-20261214-ussf-321.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261211-nrol-53",
+      "title": "Falcon 9 NROL-53 (Dec 11 2026 UTC)",
+      "matches": 478,
+      "compared": 479,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "DJYyO35gLOk",
+      "manifest": "/verify/f9-20261211-nrol-53.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261207-oneweb-21",
+      "title": "Falcon 9 OneWeb 21 (Dec 7 2026 UTC)",
+      "matches": 5848,
+      "compared": 5850,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "oREOOdFlpJ8",
+      "manifest": "/verify/f9-20261207-oneweb-21.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261205-nrol-132",
+      "title": "Falcon 9 NROL-132 (Dec 5 2026 UTC)",
+      "matches": 511,
+      "compared": 521,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ojZZHkUU55g",
+      "manifest": "/verify/f9-20261205-nrol-132.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261204-chorus",
+      "title": "Falcon 9 CHORUS (Dec 4 2026 UTC)",
+      "matches": 7712,
+      "compared": 7721,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "O6nvg7We-Kg",
+      "manifest": "/verify/f9-20261204-chorus.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261130-ussf-380",
+      "title": "Falcon 9 USSF-380 (Nov 30 2026 UTC)",
+      "matches": 511,
+      "compared": 511,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "xpfmP-4EGIw",
+      "manifest": "/verify/f9-20261130-ussf-380.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261124-ussf-266",
+      "title": "Falcon 9 USSF-266 (Nov 24 2026 UTC)",
+      "matches": 507,
+      "compared": 512,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "oELkxR9uY8Q",
+      "manifest": "/verify/f9-20261124-ussf-266.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261121-ussf-317",
+      "title": "Falcon 9 USSF-317 (Nov 21 2026 UTC)",
+      "matches": 491,
+      "compared": 507,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Zi7vbfr5FPI",
+      "manifest": "/verify/f9-20261121-ussf-317.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261027-starlink-15-16",
+      "title": "Falcon 9 Starlink 15-16 (Oct 27 2026 UTC)",
+      "matches": 1058,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "DnPEZ8GAvOU",
+      "manifest": "/verify/f9-20261027-starlink-15-16.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261023-starlink-15-15",
+      "title": "Falcon 9 Starlink 15-15 (Oct 23 2026 UTC)",
+      "matches": 1056,
+      "compared": 1058,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "zGZUw70ASg0",
+      "manifest": "/verify/f9-20261023-starlink-15-15.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261020-bandwagon-5",
+      "title": "Falcon 9 Bandwagon 5 (Oct 20 2026 UTC)",
+      "matches": 4710,
+      "compared": 4710,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "GxvZk5YHfR4",
+      "manifest": "/verify/f9-20261020-bandwagon-5.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261016-ussf-481",
+      "title": "Falcon 9 USSF-481 (Oct 16 2026 UTC)",
+      "matches": 514,
+      "compared": 515,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "CYXidmyZlG4",
+      "manifest": "/verify/f9-20261016-ussf-481.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261013-crs-2-spx-35",
+      "title": "Falcon 9 CRS-2 SpX-35 (Oct 13 2026 UTC)",
+      "matches": 1759,
+      "compared": 1759,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "vU0vj5ZWQXs",
+      "manifest": "/verify/f9-20261013-crs-2-spx-35.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261013-starlink-15-25",
+      "title": "Falcon 9 Starlink 15-25 (Oct 13 2026 UTC)",
+      "matches": 1058,
+      "compared": 1063,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "tnX-_tmsNgU",
+      "manifest": "/verify/f9-20261013-starlink-15-25.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261010-sda-tranche-1-transport-layer-a",
+      "title": "Falcon 9 SDA Tranche 1 Transport Layer A (Oct 10 2026 UTC)",
+      "matches": 472,
+      "compared": 472,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "g2zSmp6e2Vs",
+      "manifest": "/verify/f9-20261010-sda-tranche-1-transport-layer-a.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20261001-transporter-18",
+      "title": "Falcon 9 Transporter 18 (Oct 1 2026 UTC)",
+      "matches": 4378,
+      "compared": 4383,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "9tmgAlQ33AM",
+      "manifest": "/verify/f9-20261001-transporter-18.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260926-ussf-385",
+      "title": "Falcon 9 USSF-385 (Sep 26 2026 UTC)",
+      "matches": 512,
+      "compared": 512,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "uS9AQj8z_XU",
+      "manifest": "/verify/f9-20260926-ussf-385.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260920-starlink-15-27",
+      "title": "Falcon 9 Starlink 15-27 (Sep 20 2026 UTC)",
+      "matches": 1068,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "7pawLth_KIk",
+      "manifest": "/verify/f9-20260920-starlink-15-27.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260917-ussf-259",
+      "title": "Falcon 9 USSF-259 (Sep 17 2026 UTC)",
+      "matches": 510,
+      "compared": 510,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "X0Rc1uf_6nw",
+      "manifest": "/verify/f9-20260917-ussf-259.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260913-o3b-mpower-11-13",
+      "title": "Falcon 9 O3b mPower 11-13 (Sep 13 2026 UTC)",
+      "matches": 3429,
+      "compared": 3429,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "2n8k4DZUln8",
+      "manifest": "/verify/f9-20260913-o3b-mpower-11-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260910-ussf-153",
+      "title": "Falcon 9 USSF-153 (Sep 10 2026 UTC)",
+      "matches": 518,
+      "compared": 519,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UboPGsLWIBI",
+      "manifest": "/verify/f9-20260910-ussf-153.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260906-starlink-15-24",
+      "title": "Falcon 9 Starlink 15-24 (Sep 6 2026 UTC)",
+      "matches": 1061,
+      "compared": 1067,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "pykl4k7D0GQ",
+      "manifest": "/verify/f9-20260906-starlink-15-24.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260902-starlink-15-23",
+      "title": "Falcon 9 Starlink 15-23 (Sep 2 2026 UTC)",
+      "matches": 1060,
+      "compared": 1070,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "C2M8CpEjHJk",
+      "manifest": "/verify/f9-20260902-starlink-15-23.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260826-starlink-15-22",
+      "title": "Falcon 9 Starlink 15-22 (Aug 26 2026 UTC)",
+      "matches": 1058,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "w6mni2p1Jqc",
+      "manifest": "/verify/f9-20260826-starlink-15-22.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260825-starlink-10-49",
+      "title": "Falcon 9 Starlink 10-49 (Aug 25 2026 UTC)",
+      "matches": 1050,
+      "compared": 1066,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6uhVimd_l2s",
+      "manifest": "/verify/f9-20260825-starlink-10-49.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260822-starlink-15-20",
+      "title": "Falcon 9 Starlink 15-20 (Aug 22 2026 UTC)",
+      "matches": 1052,
+      "compared": 1052,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "PE3fVHlNxko",
+      "manifest": "/verify/f9-20260822-starlink-15-20.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260821-starlink-10-39",
+      "title": "Falcon 9 Starlink 10-39 (Aug 21 2026 UTC)",
+      "matches": 1062,
+      "compared": 1062,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "O7AiY8J7iy8",
+      "manifest": "/verify/f9-20260821-starlink-10-39.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260819-starlink-17-50",
+      "title": "Falcon 9 Starlink 17-50 (Aug 19 2026 UTC)",
+      "matches": 1064,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Nsw6vYpjtaw",
+      "manifest": "/verify/f9-20260819-starlink-17-50.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260816-globalstar-2-r-mission-1",
+      "title": "Falcon 9 Globalstar 2-R Mission 1 (Aug 16 2026 UTC)",
+      "matches": 1025,
+      "compared": 1025,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "f760SB4MWjg",
+      "manifest": "/verify/f9-20260816-globalstar-2-r-mission-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260812-starlink-17-49",
+      "title": "Falcon 9 Starlink 17-49 (Aug 12 2026 UTC)",
+      "matches": 1059,
+      "compared": 1061,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "NoJMKlBOi5E",
+      "manifest": "/verify/f9-20260812-starlink-17-49.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260811-starlink-10-19",
+      "title": "Falcon 9 Starlink 10-19 (Aug 11 2026 UTC)",
+      "matches": 1069,
+      "compared": 1069,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "x6FNFhI98xw",
+      "manifest": "/verify/f9-20260811-starlink-10-19.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260808-starlink-17-38",
+      "title": "Falcon 9 Starlink 17-38 (Aug 8 2026 UTC)",
+      "matches": 1059,
+      "compared": 1063,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IKpbroR9kuk",
+      "manifest": "/verify/f9-20260808-starlink-17-38.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260805-bluebird-11-13",
+      "title": "Falcon 9 BlueBird 11-13 (Aug 5 2026 UTC)",
+      "matches": 1114,
+      "compared": 1114,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "xlb3ukMQ-Ec",
+      "manifest": "/verify/f9-20260805-bluebird-11-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260804-starlink-17-53",
+      "title": "Falcon 9 Starlink 17-53 (Aug 4 2026 UTC)",
+      "matches": 1063,
+      "compared": 1063,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "18lBZDObHp0",
+      "manifest": "/verify/f9-20260804-starlink-17-53.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260801-starlink-17-52",
+      "title": "Falcon 9 Starlink 17-52 (Aug 1 2026 UTC)",
+      "matches": 1061,
+      "compared": 1061,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "OMxBhQDCXts",
+      "manifest": "/verify/f9-20260801-starlink-17-52.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260730-nrol-95",
+      "title": "Falcon 9 NROL-95 (Jul 30 2026 UTC)",
+      "matches": 526,
+      "compared": 526,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "1-ScMofSZKQ",
+      "manifest": "/verify/f9-20260730-nrol-95.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260725-starlink-17-51",
+      "title": "Falcon 9 Starlink 17-51 (Jul 25 2026 UTC)",
+      "matches": 1060,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Hg9PlxfvN4k",
+      "manifest": "/verify/f9-20260725-starlink-17-51.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260721-starlink-17-39",
+      "title": "Falcon 9 Starlink 17-39 (Jul 21 2026 UTC)",
+      "matches": 1045,
+      "compared": 1049,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "cT5v36PmSDQ",
+      "manifest": "/verify/f9-20260721-starlink-17-39.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260716-sda-tranche-1-transport-layer-e",
+      "title": "Falcon 9 SDA Tranche 1 Transport Layer E (Jul 16 2026 UTC)",
+      "matches": 530,
+      "compared": 530,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "M0agOywbDIU",
+      "manifest": "/verify/f9-20260716-sda-tranche-1-transport-layer-e.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260714-starlink-10-45",
+      "title": "Falcon 9 Starlink 10-45 (Jul 14 2026 UTC)",
+      "matches": 1061,
+      "compared": 1061,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Cs8MhzKv3gA",
+      "manifest": "/verify/f9-20260714-starlink-10-45.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260714-starlink-15-14",
+      "title": "Falcon 9 Starlink 15-14 (Jul 14 2026 UTC)",
+      "matches": 1060,
+      "compared": 1060,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "A_2KK99wGRw",
+      "manifest": "/verify/f9-20260714-starlink-15-14.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260711-starlink-17-48",
+      "title": "Falcon 9 Starlink 17-48 (Jul 11 2026 UTC)",
+      "matches": 1064,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "-56tCCViN1A",
+      "manifest": "/verify/f9-20260711-starlink-17-48.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260709-starlink-10-42",
+      "title": "Falcon 9 Starlink 10-42 (Jul 9 2026 UTC)",
+      "matches": 1071,
+      "compared": 1071,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "1nqwTfqAHAw",
+      "manifest": "/verify/f9-20260709-starlink-10-42.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260707-transporter-17",
+      "title": "Falcon 9 Transporter 17 (Jul 7 2026 UTC)",
+      "matches": 9602,
+      "compared": 9602,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "kf6ZM4lFO5Q",
+      "manifest": "/verify/f9-20260707-transporter-17.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260705-starlink-10-50",
+      "title": "Falcon 9 Starlink 10-50 (Jul 5 2026 UTC)",
+      "matches": 1067,
+      "compared": 1071,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "dgpVSxrAPKc",
+      "manifest": "/verify/f9-20260705-starlink-10-50.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260702-starlink-17-46",
+      "title": "Falcon 9 Starlink 17-46 (Jul 2 2026 UTC)",
+      "matches": 1064,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "O1eT8GNVhU8",
+      "manifest": "/verify/f9-20260702-starlink-17-46.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260629-sirius-sxm-11",
+      "title": "Falcon 9 Sirius SXM-11 (Jun 29 2026 UTC)",
+      "matches": 2676,
+      "compared": 2676,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ZtYYSwPwMQ0",
+      "manifest": "/verify/f9-20260629-sirius-sxm-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260628-starlink-17-40",
+      "title": "Falcon 9 Starlink 17-40 (Jun 28 2026 UTC)",
+      "matches": 1048,
+      "compared": 1048,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6R1ZDNpbx1M",
+      "manifest": "/verify/f9-20260628-starlink-17-40.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260625-starlink-17-45",
+      "title": "Falcon 9 Starlink 17-45 (Jun 25 2026 UTC)",
+      "matches": 1063,
+      "compared": 1065,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "5Qw6nsZ6CXw",
+      "manifest": "/verify/f9-20260625-starlink-17-45.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260623-starfall-demo",
+      "title": "Falcon 9 Starfall Demo (Jun 23 2026 UTC)",
+      "matches": 537,
+      "compared": 539,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IrVeYmLouSU",
+      "manifest": "/verify/f9-20260623-starfall-demo.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260621-starlink-17-28",
+      "title": "Falcon 9 Starlink 17-28 (Jun 21 2026 UTC)",
+      "matches": 1062,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "mC_L0wUT_gs",
+      "manifest": "/verify/f9-20260621-starlink-17-28.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260619-nrol-179",
+      "title": "Falcon 9 NROL-179 (Jun 19 2026 UTC)",
+      "matches": 470,
+      "compared": 471,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "QoA12hmA3co",
+      "manifest": "/verify/f9-20260619-nrol-179.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260617-bluebird-8-10",
+      "title": "Falcon 9 BlueBird 8-10 (Jun 17 2026 UTC)",
+      "matches": 4452,
+      "compared": 4452,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "VfU7BI6EeQE",
+      "manifest": "/verify/f9-20260617-bluebird-8-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260612-starlink-10-54",
+      "title": "Falcon 9 Starlink 10-54 (Jun 12 2026 UTC)",
+      "matches": 1068,
+      "compared": 1070,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "fT2eKalCAc8",
+      "manifest": "/verify/f9-20260612-starlink-10-54.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260611-starlink-17-44",
+      "title": "Falcon 9 Starlink 17-44 (Jun 11 2026 UTC)",
+      "matches": 1060,
+      "compared": 1060,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "2Tb0CnxldCI",
+      "manifest": "/verify/f9-20260611-starlink-17-44.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260608-starlink-10-35",
+      "title": "Falcon 9 Starlink 10-35 (Jun 8 2026 UTC)",
+      "matches": 1019,
+      "compared": 1063,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "pGDQkw3Bevg",
+      "manifest": "/verify/f9-20260608-starlink-10-35.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260607-starlink-17-43",
+      "title": "Falcon 9 Starlink 17-43 (Jun 7 2026 UTC)",
+      "matches": 1058,
+      "compared": 1058,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "aT0ZZo9aNyM",
+      "manifest": "/verify/f9-20260607-starlink-17-43.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260604-starlink-10-43",
+      "title": "Falcon 9 Starlink 10-43 (Jun 4 2026 UTC)",
+      "matches": 1064,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "531qU6x_3TQ",
+      "manifest": "/verify/f9-20260604-starlink-10-43.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260603-starlink-17-47",
+      "title": "Falcon 9 Starlink 17-47 (Jun 3 2026 UTC)",
+      "matches": 1057,
+      "compared": 1057,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "V_mdDclAkVM",
+      "manifest": "/verify/f9-20260603-starlink-17-47.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260530-starlink-17-41",
+      "title": "Falcon 9 Starlink 17-41 (May 30 2026 UTC)",
+      "matches": 1054,
+      "compared": 1054,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "PNTtpjYDYt8",
+      "manifest": "/verify/f9-20260530-starlink-17-41.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260529-starlink-10-53",
+      "title": "Falcon 9 Starlink 10-53 (May 29 2026 UTC)",
+      "matches": 1070,
+      "compared": 1072,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "_Lo1BwU-Yec",
+      "manifest": "/verify/f9-20260529-starlink-10-53.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260526-starlink-17-37",
+      "title": "Falcon 9 Starlink 17-37 (May 26 2026 UTC)",
+      "matches": 1062,
+      "compared": 1062,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "tVbDgGznY5s",
+      "manifest": "/verify/f9-20260526-starlink-17-37.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260525-starlink-10-47",
+      "title": "Falcon 9 Starlink 10-47 (May 25 2026 UTC)",
+      "matches": 1068,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "NIW2OWEnMoI",
+      "manifest": "/verify/f9-20260525-starlink-10-47.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260521-starlink-10-31",
+      "title": "Falcon 9 Starlink 10-31 (May 21 2026 UTC)",
+      "matches": 1038,
+      "compared": 1040,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "NBmIM7SwBak",
+      "manifest": "/verify/f9-20260521-starlink-10-31.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260520-starlink-17-42",
+      "title": "Falcon 9 Starlink 17-42 (May 20 2026 UTC)",
+      "matches": 1059,
+      "compared": 1059,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "dIoYFV1AURk",
+      "manifest": "/verify/f9-20260520-starlink-17-42.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260515-crs-2-spx-34",
+      "title": "Falcon 9 CRS-2 SpX-34 (May 15 2026 UTC)",
+      "matches": 1167,
+      "compared": 1169,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "RdCYRAj6PMI",
+      "manifest": "/verify/f9-20260515-crs-2-spx-34.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260512-nrol-172",
+      "title": "Falcon 9 NROL-172 (May 12 2026 UTC)",
+      "matches": 519,
+      "compared": 519,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "5GZdQ7WLF_U",
+      "manifest": "/verify/f9-20260512-nrol-172.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260506-starlink-17-29",
+      "title": "Falcon 9 Starlink 17-29 (May 6 2026 UTC)",
+      "matches": 1050,
+      "compared": 1050,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "yt5DGn7No6U",
+      "manifest": "/verify/f9-20260506-starlink-17-29.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260503-cas500-2-others",
+      "title": "Falcon 9 CAS500-2 & Others (May 3 2026 UTC)",
+      "matches": 9347,
+      "compared": 9375,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ULdQKEF9MyU",
+      "manifest": "/verify/f9-20260503-cas500-2-others.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260501-starlink-10-38",
+      "title": "Falcon 9 Starlink 10-38 (May 1 2026 UTC)",
+      "matches": 1067,
+      "compared": 1069,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "j9rwoPkCxpg",
+      "manifest": "/verify/f9-20260501-starlink-10-38.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260426-starlink-17-16",
+      "title": "Falcon 9 Starlink 17-16 (Apr 26 2026 UTC)",
+      "matches": 1048,
+      "compared": 1048,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "YKS9ITKdyL8",
+      "manifest": "/verify/f9-20260426-starlink-17-16.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260421-gps-iii-sv10",
+      "title": "Falcon 9 GPS III SV10 (Apr 21 2026 UTC)",
+      "matches": 5891,
+      "compared": 5944,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ZQA2q5dqly0",
+      "manifest": "/verify/f9-20260421-gps-iii-sv10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260419-starlink-17-22",
+      "title": "Falcon 9 Starlink 17-22 (Apr 19 2026 UTC)",
+      "matches": 1048,
+      "compared": 1048,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "FVpZ1n7sF9I",
+      "manifest": "/verify/f9-20260419-starlink-17-22.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260415-starlink-17-27",
+      "title": "Falcon 9 Starlink 17-27 (Apr 15 2026 UTC)",
+      "matches": 1115,
+      "compared": 1115,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "nlHLjrjGKRA",
+      "manifest": "/verify/f9-20260415-starlink-17-27.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260414-starlink-10-24",
+      "title": "Falcon 9 Starlink 10-24 (Apr 14 2026 UTC)",
+      "matches": 1055,
+      "compared": 1057,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "9Bza_nk8-1Q",
+      "manifest": "/verify/f9-20260414-starlink-10-24.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260411-ng-24",
+      "title": "Falcon 9 NG-24 (Apr 11 2026 UTC)",
+      "matches": 1473,
+      "compared": 1473,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Bhoar5wnMdo",
+      "manifest": "/verify/f9-20260411-ng-24.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260411-starlink-17-21",
+      "title": "Falcon 9 Starlink 17-21 (Apr 11 2026 UTC)",
+      "matches": 1057,
+      "compared": 1057,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IourIC98t0Y",
+      "manifest": "/verify/f9-20260411-starlink-17-21.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260407-starlink-17-35",
+      "title": "Falcon 9 Starlink 17-35 (Apr 7 2026 UTC)",
+      "matches": 1041,
+      "compared": 1041,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "SrfTD9fmz_8",
+      "manifest": "/verify/f9-20260407-starlink-17-35.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260402-starlink-10-58",
+      "title": "Falcon 9 Starlink 10-58 (Apr 2 2026 UTC)",
+      "matches": 1051,
+      "compared": 1051,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "0nyQognc8TA",
+      "manifest": "/verify/f9-20260402-starlink-10-58.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260330-starlink-10-44",
+      "title": "Falcon 9 Starlink 10-44 (Mar 30 2026 UTC)",
+      "matches": 1068,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Fn6zLTaqwRE",
+      "manifest": "/verify/f9-20260330-starlink-10-44.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260330-transporter-16",
+      "title": "Falcon 9 Transporter 16 (Mar 30 2026 UTC)",
+      "matches": 9508,
+      "compared": 9508,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "dreQumHRroA",
+      "manifest": "/verify/f9-20260330-transporter-16.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260326-starlink-17-17",
+      "title": "Falcon 9 Starlink 17-17 (Mar 26 2026 UTC)",
+      "matches": 1043,
+      "compared": 1043,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ynflw-treNE",
+      "manifest": "/verify/f9-20260326-starlink-17-17.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260322-starlink-10-62",
+      "title": "Falcon 9 Starlink 10-62 (Mar 22 2026 UTC)",
+      "matches": 1062,
+      "compared": 1062,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "7A-lzyXEqa4",
+      "manifest": "/verify/f9-20260322-starlink-10-62.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260320-starlink-17-15",
+      "title": "Falcon 9 Starlink 17-15 (Mar 20 2026 UTC)",
+      "matches": 1046,
+      "compared": 1046,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Teofs4m5-5I",
+      "manifest": "/verify/f9-20260320-starlink-17-15.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260319-starlink-10-33",
+      "title": "Falcon 9 Starlink 10-33 (Mar 19 2026 UTC)",
+      "matches": 1057,
+      "compared": 1057,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "wGSb-7iAd9E",
+      "manifest": "/verify/f9-20260319-starlink-10-33.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260317-starlink-10-46",
+      "title": "Falcon 9 Starlink 10-46 (Mar 17 2026 UTC)",
+      "matches": 1066,
+      "compared": 1066,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "cP0w5qFv2IU",
+      "manifest": "/verify/f9-20260317-starlink-10-46.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260317-starlink-17-24",
+      "title": "Falcon 9 Starlink 17-24 (Mar 17 2026 UTC)",
+      "matches": 1056,
+      "compared": 1056,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "PyxUnuG0nXo",
+      "manifest": "/verify/f9-20260317-starlink-17-24.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260314-starlink-10-48",
+      "title": "Falcon 9 Starlink 10-48 (Mar 14 2026 UTC)",
+      "matches": 1070,
+      "compared": 1070,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "d_g_YYUhtLU",
+      "manifest": "/verify/f9-20260314-starlink-10-48.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260313-starlink-17-31",
+      "title": "Falcon 9 Starlink 17-31 (Mar 13 2026 UTC)",
+      "matches": 1049,
+      "compared": 1049,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "pyO1ea_pIZc",
+      "manifest": "/verify/f9-20260313-starlink-17-31.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260308-starlink-17-18",
+      "title": "Falcon 9 Starlink 17-18 (Mar 8 2026 UTC)",
+      "matches": 1051,
+      "compared": 1051,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "pkGOc2mHYy8",
+      "manifest": "/verify/f9-20260308-starlink-17-18.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260304-starlink-10-40",
+      "title": "Falcon 9 Starlink 10-40 (Mar 4 2026 UTC)",
+      "matches": 1028,
+      "compared": 1032,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "d1z0QBD3_7o",
+      "manifest": "/verify/f9-20260304-starlink-10-40.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260302-starlink-10-41",
+      "title": "Falcon 9 Starlink 10-41 (Mar 2 2026 UTC)",
+      "matches": 1034,
+      "compared": 1042,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Y3N5NMaoq0w",
+      "manifest": "/verify/f9-20260302-starlink-10-41.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260301-starlink-17-23",
+      "title": "Falcon 9 Starlink 17-23 (Mar 1 2026 UTC)",
+      "matches": 1054,
+      "compared": 1054,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Kuiml6wF428",
+      "manifest": "/verify/f9-20260301-starlink-17-23.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260227-starlink-6-108",
+      "title": "Falcon 9 Starlink 6-108 (Feb 27 2026 UTC)",
+      "matches": 1072,
+      "compared": 1072,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "xv19X0mmQRg",
+      "manifest": "/verify/f9-20260227-starlink-6-108.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260225-starlink-17-26",
+      "title": "Falcon 9 Starlink 17-26 (Feb 25 2026 UTC)",
+      "matches": 1052,
+      "compared": 1052,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "J33msVC0hv0",
+      "manifest": "/verify/f9-20260225-starlink-17-26.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260224-starlink-6-110",
+      "title": "Falcon 9 Starlink 6-110 (Feb 24 2026 UTC)",
+      "matches": 1068,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "hgEByF7cDQ0",
+      "manifest": "/verify/f9-20260224-starlink-6-110.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260221-starlink-17-25",
+      "title": "Falcon 9 Starlink 17-25 (Feb 21 2026 UTC)",
+      "matches": 1023,
+      "compared": 1023,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ISsbI85skm4",
+      "manifest": "/verify/f9-20260221-starlink-17-25.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260216-starlink-6-103",
+      "title": "Falcon 9 Starlink 6-103 (Feb 16 2026 UTC)",
+      "matches": 1073,
+      "compared": 1073,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Gq7VmS2S4o8",
+      "manifest": "/verify/f9-20260216-starlink-6-103.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260213-crew-12",
+      "title": "Falcon 9 Crew-12 (Feb 13 2026 UTC)",
+      "matches": 1310,
+      "compared": 1312,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "_7k_5zOWL54",
+      "manifest": "/verify/f9-20260213-crew-12.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260211-starlink-17-34",
+      "title": "Falcon 9 Starlink 17-34 (Feb 11 2026 UTC)",
+      "matches": 1027,
+      "compared": 1027,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "u9ijY00aiUo",
+      "manifest": "/verify/f9-20260211-starlink-17-34.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260207-starlink-17-33",
+      "title": "Falcon 9 Starlink 17-33 (Feb 7 2026 UTC)",
+      "matches": 1047,
+      "compared": 1047,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "dnfjONmyGV4",
+      "manifest": "/verify/f9-20260207-starlink-17-33.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260202-starlink-17-32",
+      "title": "Falcon 9 Starlink 17-32 (Feb 2 2026 UTC)",
+      "matches": 1052,
+      "compared": 1058,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6DJfGUzVtLc",
+      "manifest": "/verify/f9-20260202-starlink-17-32.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260130-starlink-6-101",
+      "title": "Falcon 9 Starlink 6-101 (Jan 30 2026 UTC)",
+      "matches": 1067,
+      "compared": 1069,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "o-lY54XUxaw",
+      "manifest": "/verify/f9-20260130-starlink-6-101.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260129-starlink-17-19",
+      "title": "Falcon 9 Starlink 17-19 (Jan 29 2026 UTC)",
+      "matches": 1057,
+      "compared": 1057,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "hCsiEVy_v44",
+      "manifest": "/verify/f9-20260129-starlink-17-19.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260128-gps-iii-sv09",
+      "title": "Falcon 9 GPS III SV09 (Jan 28 2026 UTC)",
+      "matches": 5860,
+      "compared": 5864,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "AqoxVxXM1Io",
+      "manifest": "/verify/f9-20260128-gps-iii-sv09.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260125-starlink-17-20",
+      "title": "Falcon 9 Starlink 17-20 (Jan 25 2026 UTC)",
+      "matches": 1050,
+      "compared": 1056,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "DQxbRFJ2ins",
+      "manifest": "/verify/f9-20260125-starlink-17-20.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260122-starlink-17-30",
+      "title": "Falcon 9 Starlink 17-30 (Jan 22 2026 UTC)",
+      "matches": 1044,
+      "compared": 1046,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "_-1AZpYZ9s8",
+      "manifest": "/verify/f9-20260122-starlink-17-30.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260118-starlink-6-100",
+      "title": "Falcon 9 Starlink 6-100 (Jan 18 2026 UTC)",
+      "matches": 1061,
+      "compared": 1063,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "hx5Zw8HB7xE",
+      "manifest": "/verify/f9-20260118-starlink-6-100.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260117-nrol-105",
+      "title": "Falcon 9 NROL-105 (Jan 17 2026 UTC)",
+      "matches": 474,
+      "compared": 474,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "n49NOGyJlNQ",
+      "manifest": "/verify/f9-20260117-nrol-105.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260114-starlink-6-98",
+      "title": "Falcon 9 Starlink 6-98 (Jan 14 2026 UTC)",
+      "matches": 1069,
+      "compared": 1069,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IGbWElKVT-0",
+      "manifest": "/verify/f9-20260114-starlink-6-98.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260112-starlink-6-97",
+      "title": "Falcon 9 Starlink 6-97 (Jan 12 2026 UTC)",
+      "matches": 1062,
+      "compared": 1062,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ffP8zY1lAsk",
+      "manifest": "/verify/f9-20260112-starlink-6-97.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260109-starlink-6-96",
+      "title": "Falcon 9 Starlink 6-96 (Jan 9 2026 UTC)",
+      "matches": 1067,
+      "compared": 1067,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "NMvlhFFZoZc",
+      "manifest": "/verify/f9-20260109-starlink-6-96.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260104-starlink-6-88",
+      "title": "Falcon 9 Starlink 6-88 (Jan 4 2026 UTC)",
+      "matches": 1067,
+      "compared": 1067,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "S2KLYd-Ce3o",
+      "manifest": "/verify/f9-20260104-starlink-6-88.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20260103-csg-3",
+      "title": "Falcon 9 CSG-3 (Jan 3 2026 UTC)",
+      "matches": 1319,
+      "compared": 1319,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Jl2UBK2Q7hc",
+      "manifest": "/verify/f9-20260103-csg-3.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251217-starlink-6-99",
+      "title": "Falcon 9 Starlink 6-99 (Dec 17 2025 UTC)",
+      "matches": 1066,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6SGOvgqwzys",
+      "manifest": "/verify/f9-20251217-starlink-6-99.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251217-starlink-15-13",
+      "title": "Falcon 9 Starlink 15-13 (Dec 17 2025 UTC)",
+      "matches": 1082,
+      "compared": 1082,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "n4MU_0ATGOw",
+      "manifest": "/verify/f9-20251217-starlink-15-13.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251215-starlink-6-82",
+      "title": "Falcon 9 Starlink 6-82 (Dec 15 2025 UTC)",
+      "matches": 1063,
+      "compared": 1065,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "56LU0zOelL0",
+      "manifest": "/verify/f9-20251215-starlink-6-82.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251214-starlink-15-12",
+      "title": "Falcon 9 Starlink 15-12 (Dec 14 2025 UTC)",
+      "matches": 1063,
+      "compared": 1073,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "cLpU4IDPvO8",
+      "manifest": "/verify/f9-20251214-starlink-15-12.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251211-starlink-6-90",
+      "title": "Falcon 9 Starlink 6-90 (Dec 11 2025 UTC)",
+      "matches": 1052,
+      "compared": 1060,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IQlPxsDAoi0",
+      "manifest": "/verify/f9-20251211-starlink-6-90.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251210-starlink-15-11",
+      "title": "Falcon 9 Starlink 15-11 (Dec 10 2025 UTC)",
+      "matches": 1015,
+      "compared": 1017,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "y7m3YS5qJUY",
+      "manifest": "/verify/f9-20251210-starlink-15-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251209-nrol-77",
+      "title": "Falcon 9 NROL-77 (Dec 9 2025 UTC)",
+      "matches": 530,
+      "compared": 530,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "dj5_KkzJBvU",
+      "manifest": "/verify/f9-20251209-nrol-77.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251208-starlink-6-92",
+      "title": "Falcon 9 Starlink 6-92 (Dec 8 2025 UTC)",
+      "matches": 1059,
+      "compared": 1063,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "sOCnytxilOg",
+      "manifest": "/verify/f9-20251208-starlink-6-92.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251207-starlink-11-15",
+      "title": "Falcon 9 Starlink 11-15 (Dec 7 2025 UTC)",
+      "matches": 1064,
+      "compared": 1069,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "heuGPaydIPQ",
+      "manifest": "/verify/f9-20251207-starlink-11-15.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251204-starlink-11-25",
+      "title": "Falcon 9 Starlink 11-25 (Dec 4 2025 UTC)",
+      "matches": 1055,
+      "compared": 1055,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "H5ABuDe5jag",
+      "manifest": "/verify/f9-20251204-starlink-11-25.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251202-starlink-6-95",
+      "title": "Falcon 9 Starlink 6-95 (Dec 2 2025 UTC)",
+      "matches": 1066,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "7cLwR9F8pGY",
+      "manifest": "/verify/f9-20251202-starlink-6-95.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251202-starlink-15-10",
+      "title": "Falcon 9 Starlink 15-10 (Dec 2 2025 UTC)",
+      "matches": 1073,
+      "compared": 1074,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "fyUNrzkq9nc",
+      "manifest": "/verify/f9-20251202-starlink-15-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251201-starlink-6-86",
+      "title": "Falcon 9 Starlink 6-86 (Dec 1 2025 UTC)",
+      "matches": 1074,
+      "compared": 1074,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "GU_QjtGn8b8",
+      "manifest": "/verify/f9-20251201-starlink-6-86.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251123-starlink-11-30",
+      "title": "Falcon 9 Starlink 11-30 (Nov 23 2025 UTC)",
+      "matches": 1068,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "0JSoNA5JU4Y",
+      "manifest": "/verify/f9-20251123-starlink-11-30.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251122-starlink-6-79",
+      "title": "Falcon 9 Starlink 6-79 (Nov 22 2025 UTC)",
+      "matches": 1064,
+      "compared": 1064,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "maR-HKzNDUc",
+      "manifest": "/verify/f9-20251122-starlink-6-79.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251121-starlink-6-78",
+      "title": "Falcon 9 Starlink 6-78 (Nov 21 2025 UTC)",
+      "matches": 1054,
+      "compared": 1056,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "3jJvb8Ighv8",
+      "manifest": "/verify/f9-20251121-starlink-6-78.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251119-starlink-6-94",
+      "title": "Falcon 9 Starlink 6-94 (Nov 19 2025 UTC)",
+      "matches": 1049,
+      "compared": 1053,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "AqHZbkjXorQ",
+      "manifest": "/verify/f9-20251119-starlink-6-94.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251115-starlink-6-89",
+      "title": "Falcon 9 Starlink 6-89 (Nov 15 2025 UTC)",
+      "matches": 993,
+      "compared": 993,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "CmSXEHm4lok",
+      "manifest": "/verify/f9-20251115-starlink-6-89.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251115-starlink-6-85",
+      "title": "Falcon 9 Starlink 6-85 (Nov 15 2025 UTC)",
+      "matches": 994,
+      "compared": 996,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "iWRxgMu98Zo",
+      "manifest": "/verify/f9-20251115-starlink-6-85.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251111-starlink-6-87",
+      "title": "Falcon 9 Starlink 6-87 (Nov 11 2025 UTC)",
+      "matches": 1072,
+      "compared": 1074,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "hnlfq3QrHbs",
+      "manifest": "/verify/f9-20251111-starlink-6-87.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251109-starlink-10-51",
+      "title": "Falcon 9 Starlink 10-51 (Nov 9 2025 UTC)",
+      "matches": 1052,
+      "compared": 1056,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "SHLOHdKHZZQ",
+      "manifest": "/verify/f9-20251109-starlink-10-51.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251106-starlink-6-81",
+      "title": "Falcon 9 Starlink 6-81 (Nov 6 2025 UTC)",
+      "matches": 1120,
+      "compared": 1124,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "0gcYwUtA1Ks",
+      "manifest": "/verify/f9-20251106-starlink-6-81.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251106-starlink-11-14",
+      "title": "Falcon 9 Starlink 11-14 (Nov 6 2025 UTC)",
+      "matches": 989,
+      "compared": 989,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "YNzP5QUExt8",
+      "manifest": "/verify/f9-20251106-starlink-11-14.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251031-starlink-11-23",
+      "title": "Falcon 9 Starlink 11-23 (Oct 31 2025 UTC)",
+      "matches": 1058,
+      "compared": 1060,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UYFn2J-eA70",
+      "manifest": "/verify/f9-20251031-starlink-11-23.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251028-starlink-11-21",
+      "title": "Falcon 9 Starlink 11-21 (Oct 28 2025 UTC)",
+      "matches": 1050,
+      "compared": 1050,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "OUMuvK2Uj1E",
+      "manifest": "/verify/f9-20251028-starlink-11-21.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251026-starlink-10-21",
+      "title": "Falcon 9 Starlink 10-21 (Oct 26 2025 UTC)",
+      "matches": 1070,
+      "compared": 1070,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "I2KYSQmPQdM",
+      "manifest": "/verify/f9-20251026-starlink-10-21.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251025-starlink-11-12",
+      "title": "Falcon 9 Starlink 11-12 (Oct 25 2025 UTC)",
+      "matches": 1072,
+      "compared": 1074,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "9teOiWp47m8",
+      "manifest": "/verify/f9-20251025-starlink-11-12.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251022-starlink-11-5",
+      "title": "Falcon 9 Starlink 11-5 (Oct 22 2025 UTC)",
+      "matches": 1063,
+      "compared": 1065,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "w82AewYE2LU",
+      "manifest": "/verify/f9-20251022-starlink-11-5.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251019-starlink-11-19",
+      "title": "Falcon 9 Starlink 11-19 (Oct 19 2025 UTC)",
+      "matches": 1060,
+      "compared": 1060,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "L1S56D-9srA",
+      "manifest": "/verify/f9-20251019-starlink-11-19.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251019-starlink-10-17",
+      "title": "Falcon 9 Starlink 10-17 (Oct 19 2025 UTC)",
+      "matches": 1062,
+      "compared": 1062,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "f8C_5Gv57PQ",
+      "manifest": "/verify/f9-20251019-starlink-10-17.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251016-starlink-10-52",
+      "title": "Falcon 9 Starlink 10-52 (Oct 16 2025 UTC)",
+      "matches": 1029,
+      "compared": 1033,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "3kKnuu-204k",
+      "manifest": "/verify/f9-20251016-starlink-10-52.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251015-sda-tranche-1-transport-layer-c",
+      "title": "Falcon 9 SDA Tranche 1 Transport Layer C (Oct 15 2025 UTC)",
+      "matches": 571,
+      "compared": 575,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "IkEeUdH4pMM",
+      "manifest": "/verify/f9-20251015-sda-tranche-1-transport-layer-c.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251014-amazon-leo",
+      "title": "Falcon 9 Amazon Leo (Oct 14 2025 UTC)",
+      "matches": 878,
+      "compared": 882,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "eMBGvwjWreA",
+      "manifest": "/verify/f9-20251014-amazon-leo.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251008-starlink-11-17",
+      "title": "Falcon 9 Starlink 11-17 (Oct 8 2025 UTC)",
+      "matches": 922,
+      "compared": 926,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UPa84DmvCD4",
+      "manifest": "/verify/f9-20251008-starlink-11-17.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251007-starlink-10-59",
+      "title": "Falcon 9 Starlink 10-59 (Oct 7 2025 UTC)",
+      "matches": 1037,
+      "compared": 1039,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "uvZgu3BW7So",
+      "manifest": "/verify/f9-20251007-starlink-10-59.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20251003-starlink-11-39",
+      "title": "Falcon 9 Starlink 11-39 (Oct 3 2025 UTC)",
+      "matches": 1070,
+      "compared": 1070,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6pulR3j4JiA",
+      "manifest": "/verify/f9-20251003-starlink-11-39.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250929-starlink-11-20",
+      "title": "Falcon 9 Starlink 11-20 (Sep 29 2025 UTC)",
+      "matches": 1045,
+      "compared": 1045,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UW0NSTZdokY",
+      "manifest": "/verify/f9-20250929-starlink-11-20.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250926-starlink-17-11",
+      "title": "Falcon 9 Starlink 17-11 (Sep 26 2025 UTC)",
+      "matches": 1037,
+      "compared": 1037,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "BGTNTKNl9ac",
+      "manifest": "/verify/f9-20250926-starlink-17-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250925-starlink-10-15",
+      "title": "Falcon 9 Starlink 10-15 (Sep 25 2025 UTC)",
+      "matches": 1067,
+      "compared": 1067,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "UGUeE68DOVs",
+      "manifest": "/verify/f9-20250925-starlink-10-15.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250922-nrol-48",
+      "title": "Falcon 9 NROL-48 (Sep 22 2025 UTC)",
+      "matches": 471,
+      "compared": 473,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "RTeRi7EZsu0",
+      "manifest": "/verify/f9-20250922-nrol-48.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250921-starlink-10-27",
+      "title": "Falcon 9 Starlink 10-27 (Sep 21 2025 UTC)",
+      "matches": 1050,
+      "compared": 1050,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "26ZpXctU7oQ",
+      "manifest": "/verify/f9-20250921-starlink-10-27.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250919-starlink-17-12",
+      "title": "Falcon 9 Starlink 17-12 (Sep 19 2025 UTC)",
+      "matches": 1023,
+      "compared": 1023,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "V2_dHbePULM",
+      "manifest": "/verify/f9-20250919-starlink-17-12.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250918-starlink-10-61",
+      "title": "Falcon 9 Starlink 10-61 (Sep 18 2025 UTC)",
+      "matches": 1026,
+      "compared": 1026,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "9_Ln7S9V-SE",
+      "manifest": "/verify/f9-20250918-starlink-10-61.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250913-starlink-17-10",
+      "title": "Falcon 9 Starlink 17-10 (Sep 13 2025 UTC)",
+      "matches": 1032,
+      "compared": 1032,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "rUVTFjslnlc",
+      "manifest": "/verify/f9-20250913-starlink-17-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250910-sda-tranche-1-transport-layer-b",
+      "title": "Falcon 9 SDA Tranche 1 Transport Layer B (Sep 10 2025 UTC)",
+      "matches": 526,
+      "compared": 529,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "_i3mvsEWQE8",
+      "manifest": "/verify/f9-20250910-sda-tranche-1-transport-layer-b.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250906-starlink-17-9",
+      "title": "Falcon 9 Starlink 17-9 (Sep 6 2025 UTC)",
+      "matches": 1046,
+      "compared": 1046,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "1mWeFHJlL2A",
+      "manifest": "/verify/f9-20250906-starlink-17-9.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250905-starlink-10-57",
+      "title": "Falcon 9 Starlink 10-57 (Sep 5 2025 UTC)",
+      "matches": 1048,
+      "compared": 1052,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "MG8F7bIeEBQ",
+      "manifest": "/verify/f9-20250905-starlink-10-57.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250903-starlink-10-22",
+      "title": "Falcon 9 Starlink 10-22 (Sep 3 2025 UTC)",
+      "matches": 1054,
+      "compared": 1054,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "W2_TfIaDekg",
+      "manifest": "/verify/f9-20250903-starlink-10-22.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250903-starlink-17-8",
+      "title": "Falcon 9 Starlink 17-8 (Sep 3 2025 UTC)",
+      "matches": 1052,
+      "compared": 1052,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "b6E4BsVTtCw",
+      "manifest": "/verify/f9-20250903-starlink-17-8.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250831-starlink-10-14",
+      "title": "Falcon 9 Starlink 10-14 (Aug 31 2025 UTC)",
+      "matches": 1052,
+      "compared": 1052,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "jDPultLzFQc",
+      "manifest": "/verify/f9-20250831-starlink-10-14.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250830-starlink-17-7",
+      "title": "Falcon 9 Starlink 17-7 (Aug 30 2025 UTC)",
+      "matches": 1057,
+      "compared": 1061,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Yxl4Hq_NDE8",
+      "manifest": "/verify/f9-20250830-starlink-17-7.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250828-starlink-10-11",
+      "title": "Falcon 9 Starlink 10-11 (Aug 28 2025 UTC)",
+      "matches": 1050,
+      "compared": 1050,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "WsA_uLnCZCg",
+      "manifest": "/verify/f9-20250828-starlink-10-11.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250827-starlink-10-56",
+      "title": "Falcon 9 Starlink 10-56 (Aug 27 2025 UTC)",
+      "matches": 1067,
+      "compared": 1067,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "RB64HVA_hXA",
+      "manifest": "/verify/f9-20250827-starlink-10-56.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250818-starlink-17-5",
+      "title": "Falcon 9 Starlink 17-5 (Aug 18 2025 UTC)",
+      "matches": 958,
+      "compared": 964,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "2MmiUUuGCy4",
+      "manifest": "/verify/f9-20250818-starlink-17-5.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250814-starlink-17-4",
+      "title": "Falcon 9 Starlink 17-4 (Aug 14 2025 UTC)",
+      "matches": 1068,
+      "compared": 1068,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "LLBNtIV6o-Q",
+      "manifest": "/verify/f9-20250814-starlink-17-4.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250814-starlink-10-20",
+      "title": "Falcon 9 Starlink 10-20 (Aug 14 2025 UTC)",
+      "matches": 1050,
+      "compared": 1050,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "bXJkTZV-HXM",
+      "manifest": "/verify/f9-20250814-starlink-10-20.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250811-amazon-leo",
+      "title": "Falcon 9 Amazon Leo (Aug 11 2025 UTC)",
+      "matches": 1095,
+      "compared": 1095,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "gmLgVD_vLdI",
+      "manifest": "/verify/f9-20250811-amazon-leo.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250804-starlink-10-30",
+      "title": "Falcon 9 Starlink 10-30 (Aug 4 2025 UTC)",
+      "matches": 1070,
+      "compared": 1070,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "pppHX6D6iWU",
+      "manifest": "/verify/f9-20250804-starlink-10-30.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250731-starlink-13-4",
+      "title": "Falcon 9 Starlink 13-4 (Jul 31 2025 UTC)",
+      "matches": 1039,
+      "compared": 1039,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Y1WAe3Dv5vE",
+      "manifest": "/verify/f9-20250731-starlink-13-4.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250730-starlink-10-29",
+      "title": "Falcon 9 Starlink 10-29 (Jul 30 2025 UTC)",
+      "matches": 1072,
+      "compared": 1072,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "fP7YSYjxFr0",
+      "manifest": "/verify/f9-20250730-starlink-10-29.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250727-starlink-17-2",
+      "title": "Falcon 9 Starlink 17-2 (Jul 27 2025 UTC)",
+      "matches": 1060,
+      "compared": 1060,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "lyXPnGK_zk8",
+      "manifest": "/verify/f9-20250727-starlink-17-2.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250726-starlink-10-26",
+      "title": "Falcon 9 Starlink 10-26 (Jul 26 2025 UTC)",
+      "matches": 1069,
+      "compared": 1069,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "nM240ysQXdE",
+      "manifest": "/verify/f9-20250726-starlink-10-26.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250723-tracers",
+      "title": "Falcon 9 TRACERS (Jul 23 2025 UTC)",
+      "matches": 1018,
+      "compared": 1018,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Ylk4uw7GQys",
+      "manifest": "/verify/f9-20250723-tracers.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250722-o3b-mpower-9-10",
+      "title": "Falcon 9 O3b mPower 9-10 (Jul 22 2025 UTC)",
+      "matches": 1122,
+      "compared": 1122,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "87YYusvzJz4",
+      "manifest": "/verify/f9-20250722-o3b-mpower-9-10.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250719-starlink-17-3",
+      "title": "Falcon 9 Starlink 17-3 (Jul 19 2025 UTC)",
+      "matches": 1021,
+      "compared": 1021,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "hKGdAhm5zL4",
+      "manifest": "/verify/f9-20250719-starlink-17-3.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250716-starlink-15-2",
+      "title": "Falcon 9 Starlink 15-2 (Jul 16 2025 UTC)",
+      "matches": 1039,
+      "compared": 1039,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "g4C5Dqu9-no",
+      "manifest": "/verify/f9-20250716-starlink-15-2.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250716-amazon-leo",
+      "title": "Falcon 9 Amazon Leo (Jul 16 2025 UTC)",
+      "matches": 1044,
+      "compared": 1044,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "MvUpLlJAOR0",
+      "manifest": "/verify/f9-20250716-amazon-leo.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250713-dror-1",
+      "title": "Falcon 9 Dror-1 (Jul 13 2025 UTC)",
+      "matches": 513,
+      "compared": 514,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "A_2-Ai_36Cs",
+      "manifest": "/verify/f9-20250713-dror-1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250708-starlink-10-28",
+      "title": "Falcon 9 Starlink 10-28 (Jul 8 2025 UTC)",
+      "matches": 985,
+      "compared": 1012,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "AeXwBR3TbBg",
+      "manifest": "/verify/f9-20250708-starlink-10-28.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250702-starlink-10-25",
+      "title": "Falcon 9 Starlink 10-25 (Jul 2 2025 UTC)",
+      "matches": 996,
+      "compared": 1010,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Rz152SnpMHU",
+      "manifest": "/verify/f9-20250702-starlink-10-25.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250701-mtg-s1",
+      "title": "Falcon 9 MTG-S1 (Jul 1 2025 UTC)",
+      "matches": 2596,
+      "compared": 2596,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "MUims7kDjGg",
+      "manifest": "/verify/f9-20250701-mtg-s1.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250628-starlink-10-34",
+      "title": "Falcon 9 Starlink 10-34 (Jun 28 2025 UTC)",
+      "matches": 1003,
+      "compared": 1003,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "6vvWnioWIXc",
+      "manifest": "/verify/f9-20250628-starlink-10-34.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250628-starlink-15-7",
+      "title": "Falcon 9 Starlink 15-7 (Jun 28 2025 UTC)",
+      "matches": 1005,
+      "compared": 1005,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "OxxQZIyGk1c",
+      "manifest": "/verify/f9-20250628-starlink-15-7.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250625-starlink-10-16",
+      "title": "Falcon 9 Starlink 10-16 (Jun 25 2025 UTC)",
+      "matches": 994,
+      "compared": 994,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "vNZlEP_hQO0",
+      "manifest": "/verify/f9-20250625-starlink-10-16.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250623-starlink-10-23",
+      "title": "Falcon 9 Starlink 10-23 (Jun 23 2025 UTC)",
+      "matches": 996,
+      "compared": 998,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "fOFAMHKphHw",
+      "manifest": "/verify/f9-20250623-starlink-10-23.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250618-starlink-10-18",
+      "title": "Falcon 9 Starlink 10-18 (Jun 18 2025 UTC)",
+      "matches": 992,
+      "compared": 992,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "ewZIxPP4eF8",
+      "manifest": "/verify/f9-20250618-starlink-10-18.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250617-starlink-15-9",
+      "title": "Falcon 9 Starlink 15-9 (Jun 17 2025 UTC)",
+      "matches": 1011,
+      "compared": 1013,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Jzzz4o-UAcE",
+      "manifest": "/verify/f9-20250617-starlink-15-9.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250613-starlink-15-6",
+      "title": "Falcon 9 Starlink 15-6 (Jun 13 2025 UTC)",
+      "matches": 1007,
+      "compared": 1007,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "e_ytYP3acHQ",
+      "manifest": "/verify/f9-20250613-starlink-15-6.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250613-starlink-12-26",
+      "title": "Falcon 9 Starlink 12-26 (Jun 13 2025 UTC)",
+      "matches": 988,
+      "compared": 991,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "HUC5KAaqyIE",
+      "manifest": "/verify/f9-20250613-starlink-12-26.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250610-starlink-12-24",
+      "title": "Falcon 9 Starlink 12-24 (Jun 10 2025 UTC)",
+      "matches": 1025,
+      "compared": 1027,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "caMJFZ0e-Zw",
+      "manifest": "/verify/f9-20250610-starlink-12-24.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250608-starlink-15-8",
+      "title": "Falcon 9 Starlink 15-8 (Jun 8 2025 UTC)",
+      "matches": 1004,
+      "compared": 1005,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "-TumSmP6ztQ",
+      "manifest": "/verify/f9-20250608-starlink-15-8.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250604-starlink-11-22",
+      "title": "Falcon 9 Starlink 11-22 (Jun 4 2025 UTC)",
+      "matches": 989,
+      "compared": 990,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "X46DzH5DG54",
+      "manifest": "/verify/f9-20250604-starlink-11-22.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250603-starlink-12-19",
+      "title": "Falcon 9 Starlink 12-19 (Jun 3 2025 UTC)",
+      "matches": 848,
+      "compared": 850,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "HL34C2Ha4y0",
+      "manifest": "/verify/f9-20250603-starlink-12-19.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250531-starlink-11-18",
+      "title": "Falcon 9 Starlink 11-18 (May 31 2025 UTC)",
+      "matches": 996,
+      "compared": 996,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "89OSFmqA9og",
+      "manifest": "/verify/f9-20250531-starlink-11-18.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250530-gps-iii-sv08",
+      "title": "Falcon 9 GPS III SV08 (May 30 2025 UTC)",
+      "matches": 1277,
+      "compared": 1277,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "Zwu3nJsyUmQ",
+      "manifest": "/verify/f9-20250530-gps-iii-sv08.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250528-starlink-10-32",
+      "title": "Falcon 9 Starlink 10-32 (May 28 2025 UTC)",
+      "matches": 978,
+      "compared": 989,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "utN8NIqt7tc",
+      "manifest": "/verify/f9-20250528-starlink-10-32.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250421-dragon-crs-2-spx-32",
+      "title": "Falcon 9 Dragon CRS-2 SpX-32 (Apr 21 2025 UTC)",
+      "matches": 1102,
+      "compared": 1102,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "vej-BhQ1GDw",
+      "manifest": "/verify/f9-20250421-dragon-crs-2-spx-32.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250227-nova-c-im-2-others",
+      "title": "Falcon 9 Nova-C IM-2 & Others (Feb 27 2025 UTC)",
+      "matches": 3127,
+      "compared": 3127,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "gLkWulEOl_Y",
+      "manifest": "/verify/f9-20250227-nova-c-im-2-others.json",
+      "stills": 0
     }
   ]
 }

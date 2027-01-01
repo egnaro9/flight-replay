@@ -16,7 +16,7 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - Flight Catalog (static HTML): https://flightreplay.org/flights/
 - JSON Flight Index: https://flightreplay.org/data/index.json
 - Source Code & Verification Suite: https://github.com/egnaro9/flight-replay
-- Source Proof (webcast HUD stills compared with the telemetry JSON, 221 of 234 fields match across 9 flights): https://flightreplay.org/verify/index.json
+- Source Proof (synced public webcasts across 354 flights: 9 with HUD stills where 221 of 234 fields match, plus 345 verified by 1 Hz OCR mission-clock sync): https://flightreplay.org/verify/index.json
 - Verification methodology: https://github.com/egnaro9/flight-replay/blob/master/VERIFICATION_METHODOLOGY.md
 - Side-by-Side Flight Comparison: https://flightreplay.org/compare/ (URL params ?a=ss15&b=ss14)
 - Educational Ascent Sandbox & Family Envelope Detector: https://flightreplay.org/sandbox/ (and https://flightreplay.org/sandbox/?tab=envelope)
