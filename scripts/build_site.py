@@ -5,7 +5,7 @@ copies that tree into an output directory, so a clean checkout builds every publ
 checks the result:
 
   * every file in site/ is copied byte for byte (sha256 compared);
-  * the 387 flight report pages, the catalog, compare, sandbox and sim pages, the viewer and
+  * the 489 flight report pages, the catalog, compare, sandbox and sim pages, the viewer and
     the IndexNow key file are present;
   * every telemetry CSV ends with the video_t_s column;
   * every versioned same-origin script and stylesheet reference points to an existing file;
@@ -63,11 +63,11 @@ def check(root):
         if f.startswith("flights/") and f.endswith("/index.html") and f.count("/") == 2
         and 'http-equiv="refresh"' not in open(os.path.join(root, f), encoding="utf-8", errors="ignore").read()
     ]
-    if len(pages) != 387:
-        problems.append(f"expected 387 flight report pages, found {len(pages)}")
+    if len(pages) != 489:
+        problems.append(f"expected 489 flight report pages, found {len(pages)}")
     csvs = [f for f in files if f.startswith("flights/") and f.endswith("/telemetry.csv")]
-    if len(csvs) != 387:
-        problems.append(f"expected 387 telemetry CSVs, found {len(csvs)}")
+    if len(csvs) != 489:
+        problems.append(f"expected 489 telemetry CSVs, found {len(csvs)}")
     for rel in csvs:
         with open(os.path.join(root, rel), "rb") as fh:
             hdr = fh.readline().decode("utf-8").strip()

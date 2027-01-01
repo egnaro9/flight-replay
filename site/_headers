@@ -16,3 +16,24 @@
 
 /vendor/*
   Cache-Control: public, max-age=0, must-revalidate
+
+# BEGIN Flight Replay SEO cache rules
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/flights/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sitemap.xml
+  Cache-Control: public, max-age=0, must-revalidate
+
+/llms.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/data/index.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/api/*.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+# END Flight Replay SEO cache rules

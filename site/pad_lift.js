@@ -33,3 +33,17 @@ export function padLiftFor(vehR, visualH, stackKm, exag) {
   const lift = cap * (1 - h) + raw * h - k * h * (1 - h);
   return Math.max(0, lift);
 }
+
+// BH-175: the generic 149 m clamp held Saturn vehicles on the pad while their real altitude
+// already exceeded a full stack height, hiding the exhaust inside the pad.
+export function saturnEarlyLift(baseLift, vehR, visualH, stackKm, altKm) {
+  if (!(stackKm > 0)) return baseLift;
+  const a = altKm > 0 ? altKm : 0;
+  // Sit on top of the open steel deck before liftoff, and keep the pad in frame during the first climb.
+  const pedestal = Math.max(0, 0.1145 * visualH - (LIFTOFF_CLAMP_R - PAD_R));
+  const k = Math.min(1, Math.max(0, (a - 0.6) / 1.4));
+  const fade = 1 - k * k * (3 - 2 * k);
+  const eased = 0.40 * (1 - Math.exp(-0.95 * a / stackKm));
+  const wanted = (LIFTOFF_CLAMP_R - PAD_R) + pedestal * fade + eased * visualH;
+  return Math.max(baseLift, wanted - (vehR - PAD_R));
+}

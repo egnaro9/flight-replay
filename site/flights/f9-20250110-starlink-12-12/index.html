@@ -328,7 +328,7 @@ dl.cols dd { margin: 0; }
   <p class="sub">
     Speed and altitude digits are read at 1 Hz from public operator webcasts and third-party re-streams (source channel named on each flight page) using template-matching OCR.
     Dynamic pressure (Max Q) is derived from Earth-relative speed and USSA76 standard-atmosphere density with zero wind;
-    a 5% density change or 20 m/s wind shifts Max Q by roughly 2 kPa. Proper acceleration (G) is derived from speed and altitude
+    a 5% density change shifts Max Q by 5% (about 1.7 kPa), and a 20 m/s wind shifts it by roughly 3.1 kPa at this flight's Max Q speed (1,562 km/h). Proper acceleration (G) is derived from speed and altitude
     derivatives because webcast overlays do not display a G channel. Post-SECO coast is labelled "coast to apogee" whenever computed perigee is below 100 km.
   </p>
 
@@ -357,11 +357,11 @@ dl.cols dd { margin: 0; }
   </div>
 
   <h2>Source Proof</h2>
-  <p class="sub">Automated webcast HUD proof stills for this flight are pending; telemetry was extracted by template-matching OCR from the public webcast stream (channel: <strong>SPACE AFFAIRS (re-stream of SpaceX webcast)</strong>). Open <a href="/?flight=f9-20250110-starlink-12-12&amp;proof=1&amp;split=1">Proof Mode</a> to compare against a local video file.</p>
+  <p class="sub">Webcast clock synchronization verified against source video <code>IoAkoR-XgN8</code> (channel: <strong>SPACE AFFAIRS</strong>): <strong>989 of 989</strong> archived 1 Hz OCR mission-clock readings matched telemetry T+ within 1 s (video T+0 at 622 s). <a href="/verify/f9-20250110-starlink-12-12.json">Inspect verify/f9-20250110-starlink-12-12.json</a> or <a href="/?flight=f9-20250110-starlink-12-12&amp;proof=1&amp;split=1">open synced Proof Mode</a>.</p>
 
   <h2>Provenance &amp; Verification</h2>
   <p class="sub">
-    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=322</strong> (selected flight excluded; anomaly flags require N&gt;=5).
+    Status: <strong>Not Fully Assessed</strong>. Family baseline size: <strong>N=365</strong> (selected flight excluded; anomaly flags require N&gt;=5).
     Inputs: YouTube video ID <code>IoAkoR-XgN8</code> (channel: SPACE AFFAIRS (re-stream of SpaceX webcast)), <a href="/data/f9-20250110-starlink-12-12.json">data/f9-20250110-starlink-12-12.json</a>, <a href="/flights/f9-20250110-starlink-12-12/telemetry.csv">telemetry.csv</a>.
     Inspired by <a href="https://github.com/shahar603" rel="noopener">shahar603</a>'s SpaceXtract and Telemetry-Data; all telemetry here is independently extracted from public webcasts and NASA flight reports.
   </p>

@@ -307,6 +307,60 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20240118-axiom-space-mission-3": {
+    "apogee_km": 296.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 468,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-014A",
+    "inclination_deg": 51.64,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Dragon C212.3",
+    "perigee_km": 210.0,
+    "source": "GCAT 2024-014A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240129-starlink-6-38": {
+    "apogee_km": 291.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 502,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-019A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-38-01",
+    "perigee_km": 283.0,
+    "source": "GCAT 2024-019A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240130-cygnus-crs-2-ng-20": {
+    "apogee_km": 251.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 499,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-021A",
+    "inclination_deg": 51.7,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Cygnus NG-20",
+    "perigee_km": 242.0,
+    "source": "GCAT 2024-021A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20240210-starlink-7-13": {
     "apogee_km": 295.0,
     "booster_ending": {
@@ -325,6 +379,42 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20240214-ussf-124": {
+    "apogee_km": 1002.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 481,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-028A",
+    "inclination_deg": 40.0,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "HBTSS 2",
+    "perigee_km": 993.0,
+    "source": "GCAT 2024-028A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240215-nova-c-im-1": {
+    "apogee_km": 411633.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 458,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-030A",
+    "inclination_deg": 28.6,
+    "note": "Payload transfer orbit from satellite catalog.",
+    "orbit_kind": "transfer",
+    "payload": "Odysseus",
+    "perigee_km": 223.0,
+    "source": "GCAT 2024-030A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20240215-starlink-7-14": {
     "apogee_km": 294.0,
     "booster_ending": {
@@ -340,6 +430,24 @@
     "payload": "Starlink Group 7-14-01",
     "perigee_km": 286.0,
     "source": "GCAT 2024-031A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240229-starlink-6-40": {
+    "apogee_km": 292.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 504,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-041A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-40-01",
+    "perigee_km": 284.0,
+    "source": "GCAT 2024-041A",
     "source_kind": "catalog",
     "type": "orbit"
   },
@@ -824,6 +932,132 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20240624-starlink-9-2": {
+    "apogee_km": 295.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 489,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-118A",
+    "inclination_deg": 53.17,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 9-2-01",
+    "perigee_km": 284.0,
+    "source": "GCAT 2024-118A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240627-starlink-10-3": {
+    "apogee_km": 275.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 490,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-120A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 10-3-01",
+    "perigee_km": 264.0,
+    "source": "GCAT 2024-120A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240629-nrol-186": {
+    "apogee_km": 356.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 492,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-121A",
+    "inclination_deg": 70.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starshield PA A2-01",
+    "perigee_km": 293.0,
+    "source": "GCAT 2024-121A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240708-t-rksat-6a": {
+    "apogee_km": 69598.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 518,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-127A",
+    "inclination_deg": 24.1,
+    "note": "Payload transfer orbit from satellite catalog.",
+    "orbit_kind": "transfer",
+    "payload": "Turksat 6A",
+    "perigee_km": 383.0,
+    "source": "GCAT 2024-127A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240727-starlink-10-9": {
+    "apogee_km": 276.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 491,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-131A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 10-9-01",
+    "perigee_km": 265.0,
+    "source": "GCAT 2024-131A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240728-starlink-10-4": {
+    "apogee_km": 281.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 489,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-132A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 10-4-01",
+    "perigee_km": 271.0,
+    "source": "GCAT 2024-132A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240802-starlink-10-6": {
+    "apogee_km": 285.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 491,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-136A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 10-6-01",
+    "perigee_km": 273.0,
+    "source": "GCAT 2024-136A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20240804-starlink-11-1": {
     "apogee_km": 279.0,
     "booster_ending": {
@@ -839,6 +1073,60 @@
     "payload": "Starlink Group 11-1-01",
     "perigee_km": 267.0,
     "source": "GCAT 2024-138A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240810-starlink-8-3": {
+    "apogee_km": 297.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 499,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-141A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 8-3-01",
+    "perigee_km": 284.0,
+    "source": "GCAT 2024-141A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240812-arctic-satellite-broadband-mission": {
+    "apogee_km": 42946.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 526,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-143A",
+    "inclination_deg": 62.39,
+    "note": "Later catalog orbit after spacecraft orbit-raising; launch vehicle delivered a lower transfer orbit.",
+    "orbit_kind": "payload_final",
+    "payload": "ASBM 1",
+    "perigee_km": 8647.0,
+    "source": "GCAT 2024-143A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240816-transporter-11": {
+    "apogee_km": 517.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 465,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-149AA",
+    "inclination_deg": 97.45,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Dove 250a",
+    "perigee_km": 509.0,
+    "source": "GCAT 2024-149AA",
     "source_kind": "catalog",
     "type": "orbit"
   },
@@ -860,6 +1148,96 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20240828-starlink-8-6": {
+    "apogee_km": 296.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 499,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-152A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 8-6-01",
+    "perigee_km": 279.0,
+    "source": "GCAT 2024-152A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240831-starlink-8-10": {
+    "apogee_km": 300.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 498,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-154A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 8-10-01",
+    "perigee_km": 288.0,
+    "source": "GCAT 2024-154A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240831-starlink-9-5": {
+    "apogee_km": 292.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 494,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-155A",
+    "inclination_deg": 53.17,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 9-5-01",
+    "perigee_km": 283.0,
+    "source": "GCAT 2024-155A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240905-starlink-8-11": {
+    "apogee_km": 302.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 500,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-158A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 8-11-01",
+    "perigee_km": 288.0,
+    "source": "GCAT 2024-158A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240906-nrol-113": {
+    "apogee_km": 307.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 500,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-160A",
+    "inclination_deg": 70.0,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starshield 3-01",
+    "perigee_km": 299.0,
+    "source": "GCAT 2024-160A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20240912-bluebird-block-1": {
     "apogee_km": 523.0,
     "booster_ending": {
@@ -875,6 +1253,78 @@
     "payload": "BlueBird SM003",
     "perigee_km": 506.0,
     "source": "GCAT 2024-163A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240913-starlink-9-6": {
+    "apogee_km": 298.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 489,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-164A",
+    "inclination_deg": 53.17,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 9-6-01",
+    "perigee_km": 289.0,
+    "source": "GCAT 2024-164A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240917-galileo-l13": {
+    "apogee_km": 23228.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 511,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-167A",
+    "inclination_deg": 55.38,
+    "note": "Later catalog orbit after spacecraft orbit-raising; launch vehicle delivered a lower transfer orbit.",
+    "orbit_kind": "payload_final",
+    "payload": "Galileo FOC FM26",
+    "perigee_km": 23215.0,
+    "source": "GCAT 2024-167A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240920-starlink-9-17": {
+    "apogee_km": 295.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 494,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-171A",
+    "inclination_deg": 53.17,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 9-17-01",
+    "perigee_km": 285.0,
+    "source": "GCAT 2024-171A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240925-starlink-9-8": {
+    "apogee_km": 299.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 493,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-175A",
+    "inclination_deg": 53.17,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 9-8-01",
+    "perigee_km": 289.0,
+    "source": "GCAT 2024-175A",
     "source_kind": "catalog",
     "type": "orbit"
   },
@@ -896,6 +1346,132 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20241015-starlink-9-7": {
+    "apogee_km": 280.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 491,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-184A",
+    "inclination_deg": 53.17,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 9-7-01",
+    "perigee_km": 279.0,
+    "source": "GCAT 2024-184A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241018-starlink-8-19": {
+    "apogee_km": 295.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 500,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-187A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 8-19-01",
+    "perigee_km": 285.0,
+    "source": "GCAT 2024-187A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241020-oneweb-20": {
+    "apogee_km": 595.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 488,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-188A",
+    "inclination_deg": 86.51,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "OneWeb L20-001",
+    "perigee_km": 591.0,
+    "source": "GCAT 2024-188A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241023-starlink-6-61": {
+    "apogee_km": 291.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 492,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-191A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-61-01",
+    "perigee_km": 283.0,
+    "source": "GCAT 2024-191A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241024-nrol-167": {
+    "apogee_km": 516.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 495,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-192A",
+    "inclination_deg": 70.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starshield PA A4-01",
+    "perigee_km": 512.0,
+    "source": "GCAT 2024-192A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241026-starlink-10-8": {
+    "apogee_km": 302.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 490,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-193A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 10-8-01",
+    "perigee_km": 290.0,
+    "source": "GCAT 2024-193A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241030-starlink-10-13": {
+    "apogee_km": 279.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 496,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-196A",
+    "inclination_deg": 53.16,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 10-13-01",
+    "perigee_km": 269.0,
+    "source": "GCAT 2024-196A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20241030-starlink-9-9": {
     "apogee_km": 295.0,
     "booster_ending": {
@@ -911,6 +1487,60 @@
     "payload": "Starlink Group 9-9-01",
     "perigee_km": 286.0,
     "source": "GCAT 2024-195A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241107-starlink-6-77": {
+    "apogee_km": 291.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 488,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-202A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-77-01",
+    "perigee_km": 283.0,
+    "source": "GCAT 2024-202A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241111-koreasat-6a": {
+    "apogee_km": 35794.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 485,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-206A",
+    "inclination_deg": 0.06,
+    "note": "Later catalog orbit after spacecraft orbit-raising; launch vehicle delivered a lower transfer orbit.",
+    "orbit_kind": "payload_final",
+    "payload": "Koreasat 6A",
+    "perigee_km": 35778.0,
+    "source": "GCAT 2024-206A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241114-starlink-6-68": {
+    "apogee_km": 285.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 491,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-210A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-68-01",
+    "perigee_km": 277.0,
+    "source": "GCAT 2024-210A",
     "source_kind": "catalog",
     "type": "orbit"
   },
@@ -932,6 +1562,96 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20241117-optus-x-td7": {
+    "apogee_km": 35791.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 514,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-212A",
+    "inclination_deg": 0.01,
+    "note": "Later catalog orbit after spacecraft orbit-raising; launch vehicle delivered a lower transfer orbit.",
+    "orbit_kind": "payload_final",
+    "payload": "ADS-01",
+    "perigee_km": 35783.0,
+    "source": "GCAT 2024-212A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241118-gsat-20": {
+    "apogee_km": 35796.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 516,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-214A",
+    "inclination_deg": 0.05,
+    "note": "Later catalog orbit after spacecraft orbit-raising; launch vehicle delivered a lower transfer orbit.",
+    "orbit_kind": "payload_final",
+    "payload": "GSAT-N2",
+    "perigee_km": 35774.0,
+    "source": "GCAT 2024-214A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241118-starlink-9-12": {
+    "apogee_km": 290.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 487,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-213A",
+    "inclination_deg": 53.17,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 9-12-01",
+    "perigee_km": 280.0,
+    "source": "GCAT 2024-213A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241121-starlink-6-66": {
+    "apogee_km": 294.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 489,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-216A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-66-01",
+    "perigee_km": 287.0,
+    "source": "GCAT 2024-216A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241124-starlink-9-13": {
+    "apogee_km": 290.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 487,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-217A",
+    "inclination_deg": 53.17,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 9-13-01",
+    "perigee_km": 280.0,
+    "source": "GCAT 2024-217A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20241125-starlink-12-1": {
     "apogee_km": 331.0,
     "booster_ending": {
@@ -947,6 +1667,60 @@
     "payload": "Starlink Group 12-1-01",
     "perigee_km": 320.0,
     "source": "GCAT 2024-220A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241127-starlink-6-76": {
+    "apogee_km": 291.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 496,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-222A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-76-01",
+    "perigee_km": 284.0,
+    "source": "GCAT 2024-222A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241130-nrol-126": {
+    "apogee_km": 315.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 499,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-225A",
+    "inclination_deg": 70.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starshield PA B2-01",
+    "perigee_km": 305.0,
+    "source": "GCAT 2024-225A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20241130-starlink-6-65": {
+    "apogee_km": 290.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 486,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-224A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-65-01",
+    "perigee_km": 283.0,
+    "source": "GCAT 2024-224A",
     "source_kind": "catalog",
     "type": "orbit"
   },

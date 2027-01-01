@@ -914,11 +914,38 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
         $('env-flight').value = state.envFlight;
       }
 
+      // BH166 BASELINE: one baseline, the stored family baseline used by the catalog verdict.
+      function bh166BaselineNames(fl) {
+        var an = (fl && fl.anomalies) || {};
+        var names = [];
+        ['flags', 'incomplete'].forEach(function (k) {
+          (Array.isArray(an[k]) ? an[k] : []).forEach(function (x) {
+            if (x && Array.isArray(x.baseline_names)) x.baseline_names.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+          });
+        });
+        return names;
+      }
+      var baselineNames = bh166BaselineNames(selected);
+      if (!baselineNames.length) {
+        activeFlights.forEach(function (fl) {
+          bh166BaselineNames(fl).forEach(function (n) { if (baselineNames.indexOf(n) < 0) baselineNames.push(n); });
+        });
+      }
+      var baselineFlights;
+      if (baselineNames.length) {
+        baselineFlights = activeFlights.filter(function (fl) {
+          return fl.meta.name !== selected.meta.name && baselineNames.indexOf(fl.meta.name) >= 0;
+        });
+      } else {
+        baselineFlights = activeFlights.filter(function (fl) { return fl.meta.name !== selected.meta.name; });
+      }
+      var baselineN = baselineFlights.length;
+
       var tMax = stageKey === 'booster' ? 220 : stageKey === 'stage1' ? 200 : 560;
       if (stageKey === 'ship') tMax = 560;
 
       $('env-legend').innerHTML =
-        '<span class="item"><svg width="26" height="12"><rect x="0" y="2" width="26" height="8" fill="rgba(84,199,255,0.22)" stroke="rgba(84,199,255,0.5)" stroke-width="1"/></svg>Family Min-Max Envelope (N=' + Math.max(0, activeFlights.length - 1) + ' baseline flights, selected excluded)</span>' +
+        '<span class="item"><svg width="26" height="12"><rect x="0" y="2" width="26" height="8" fill="rgba(84,199,255,0.22)" stroke="rgba(84,199,255,0.5)" stroke-width="1"/></svg>Family Min-Max Envelope (N=' + baselineN + ' baseline flights, selected excluded)</span>' +
         '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#8fa0bc" stroke-width="1.8" stroke-dasharray="4 3"/></svg>Family Median</span>' +
         '<span class="item"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#ffa63d" stroke-width="2.6"/></svg>Selected Flight: ' + esc(selected.meta.title) + '</span>';
 
@@ -927,7 +954,9 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
 
       METRICS.forEach(function (m) {
         var bins = {};
-        var baselineFlights = activeFlights.filter(function (fl) { return fl.meta.name !== selected.meta.name; });
+        
+
+
         baselineFlights.forEach(function (fl) {
           var v = fl.vehicles[stageKey];
           for (var i = 0; i < v.t.length; i++) {
@@ -1027,7 +1056,7 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
           maxDev = bestPeak.absDiff; maxDevT = bestPeak.t; maxDevVal = bestPeak.val; maxDevMed = bestPeak.med; maxDevPct = bestPeak.pct;
         }
 
-        var nBaseline = activeFlights ? Math.max(0, activeFlights.length - 1) : 0;
+        var nBaseline = baselineN;
         var isElevated = (nBaseline >= 5) && (bestSpanLen >= 8);
         var badgeTxt = nBaseline < 5 ? ('INSUFFICIENT BASELINE (N=' + nBaseline + ')') : (isElevated ? 'PROFILE SHIFT' : 'NOMINAL BAND');
         if (maxDevT != null) {
@@ -1071,8 +1100,9 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
       });
 
       var famMaxQ = [], selMaxQ = null, famMeco = [], selMeco = null, selMecoBound = false;
-      var nBaseFam = Math.max(0, activeFlights.length - 1);
-      activeFlights.forEach(function (fl) {
+      var nBaseFam = baselineN;
+      var mecoPool = baselineFlights.concat(selected && activeFlights.indexOf(selected) >= 0 ? [selected] : []);
+      mecoPool.forEach(function (fl) {
         var isSel = fl.meta.name === selected.meta.name;
         (fl.events || []).forEach(function (ev) {
           if (ev.key === 'max_q' && ev.value != null) {
@@ -1147,7 +1177,10 @@ footer.foot { margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--l
         title: 'Catalog verdict for ' + (selected.meta.title || selected.meta.name),
         badge: vLabel,
         body: vBody,
-        meta: 'Family baseline N=' + (stored.family_baseline_n != null ? stored.family_baseline_n : Math.max(0, activeFlights.length - 1)) + ' (selected flight excluded) | same result as data/' + selected.meta.name + '.json, the API and the catalog'
+        // BH167 EARLY BASELINE: early partial replays store a count but no list of baseline flights.
+        meta: (!bh166BaselineNames(selected).length && baselineNames.length)
+          ? 'Envelope baseline N=' + baselineN + ' (selected flight excluded) | catalog verdict from data/' + selected.meta.name + '.json, the API and the catalog'
+          : 'Family baseline N=' + (stored.family_baseline_n != null ? stored.family_baseline_n : baselineN) + ' (selected flight excluded) | same result as data/' + selected.meta.name + '.json, the API and the catalog'
       });
       flags.forEach(function (fl) {
         if (fl.badge === 'PROFILE SHIFT') {

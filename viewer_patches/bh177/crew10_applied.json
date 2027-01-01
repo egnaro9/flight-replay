@@ -1,0 +1,28 @@
+{
+ "added": [
+  {
+   "flight": "f9-20250314-crew-10",
+   "category": "no_readings",
+   "youtube_video_id": "yf8uN4VGCCs",
+   "matched": 275,
+   "compared": 275,
+   "rate": 1.0,
+   "span": [
+    88,
+    562
+   ]
+  }
+ ],
+ "totals": {
+  "flights": 375,
+  "webcast_flights": 374,
+  "hud_still_flights": 9,
+  "clock_sync_flights": 366,
+  "hud_fields_compared": 234,
+  "exact_matches": 221,
+  "clock_readings_compared": 450480,
+  "clock_readings_matched": 449781
+ },
+ "reports_updated": 1,
+ "tag_files": 15
+}

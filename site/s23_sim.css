@@ -1,0 +1,5 @@
+
+/* BH-169 S23: on phones the compact flight bar covered the SANDBOX and SIM nav buttons. Move it below the nav. */
+@media (max-width: 640px) {
+  .mob-flight-bar { top: 122px; }
+}

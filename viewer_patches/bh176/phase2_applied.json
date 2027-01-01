@@ -1,0 +1,256 @@
+{
+ "added": [
+  {
+   "flight": "ss13",
+   "category": "no_readings",
+   "youtube_video_id": "crYwDja-FIE",
+   "matched": 1064,
+   "compared": 1068,
+   "rate": 0.9963,
+   "span": [
+    0,
+    643
+   ]
+  },
+  {
+   "flight": "ss14",
+   "category": "no_readings",
+   "youtube_video_id": "bEQPaCNdD68",
+   "matched": 839,
+   "compared": 845,
+   "rate": 0.9929,
+   "span": [
+    0,
+    652
+   ]
+  },
+  {
+   "flight": "f9-20261122-nrol-136",
+   "category": "no_readings",
+   "youtube_video_id": "CjN4lPx7mD8",
+   "matched": 457,
+   "compared": 457,
+   "rate": 1.0,
+   "span": [
+    0,
+    468
+   ]
+  },
+  {
+   "flight": "f9a",
+   "category": "no_readings",
+   "youtube_video_id": "1jhH0mR5ICA",
+   "matched": 510,
+   "compared": 510,
+   "rate": 1.0,
+   "span": [
+    0,
+    511
+   ]
+  },
+  {
+   "flight": "u432",
+   "category": "no_readings",
+   "youtube_video_id": "cANr44iNjd8",
+   "matched": 520,
+   "compared": 520,
+   "rate": 1.0,
+   "span": [
+    0,
+    519
+   ]
+  },
+  {
+   "flight": "old23",
+   "category": "no_readings",
+   "youtube_video_id": "iFY7mtzsNKo",
+   "matched": 1029,
+   "compared": 1029,
+   "rate": 1.0,
+   "span": [
+    0,
+    523
+   ]
+  },
+  {
+   "flight": "rl-20250611-the-mountain-god-guards",
+   "category": "no_readings",
+   "youtube_video_id": "PplSn4YNbz0",
+   "matched": 519,
+   "compared": 519,
+   "rate": 1.0,
+   "span": [
+    30,
+    548
+   ]
+  },
+  {
+   "flight": "rl-20250517-the-sea-god-sees",
+   "category": "no_readings",
+   "youtube_video_id": "5ikgtJOeDW4",
+   "matched": 522,
+   "compared": 522,
+   "rate": 1.0,
+   "span": [
+    30,
+    551
+   ]
+  },
+  {
+   "flight": "rl-20250318-high-five",
+   "category": "no_readings",
+   "youtube_video_id": "d-31hJeW1ec",
+   "matched": 515,
+   "compared": 517,
+   "rate": 0.9961,
+   "span": [
+    31,
+    547
+   ]
+  },
+  {
+   "flight": "bo_newglenn_ng1",
+   "category": "no_readings",
+   "youtube_video_id": "KXysNxbGdCg",
+   "matched": 1175,
+   "compared": 1177,
+   "rate": 0.9983,
+   "span": [
+    0,
+    800
+   ]
+  },
+  {
+   "flight": "f9-20251102-bandwagon-4",
+   "category": "no_video_t_s",
+   "youtube_video_id": "MSA__Vsotgo",
+   "matched": 606,
+   "compared": 606,
+   "rate": 1.0,
+   "span": [
+    0,
+    462
+   ]
+  },
+  {
+   "flight": "f9-20250422-bandwagon-3",
+   "category": "no_video_t_s",
+   "youtube_video_id": "o4DZrRbAUPA",
+   "matched": 1019,
+   "compared": 1021,
+   "rate": 0.998,
+   "span": [
+    0,
+    545
+   ]
+  },
+  {
+   "flight": "f9-20250510-starlink-6-91",
+   "category": "lt_3",
+   "youtube_video_id": "CybTopBDvJk",
+   "matched": 1019,
+   "compared": 1019,
+   "rate": 1.0,
+   "span": [
+    0,
+    512
+   ]
+  },
+  {
+   "flight": "f9-20250407-starlink-11-11",
+   "category": "lt_3",
+   "youtube_video_id": "s7G33nqIVSM",
+   "matched": 1040,
+   "compared": 1050,
+   "rate": 0.9905,
+   "span": [
+    0,
+    547
+   ]
+  },
+  {
+   "flight": "f9-20250331-starlink-6-80",
+   "category": "lt_3",
+   "youtube_video_id": "6Nn3URsMmrY",
+   "matched": 1011,
+   "compared": 1011,
+   "rate": 1.0,
+   "span": [
+    4,
+    512
+   ]
+  },
+  {
+   "flight": "f9-20250315-starlink-12-16",
+   "category": "lt_3",
+   "youtube_video_id": "HfzYlujOTxk",
+   "matched": 1033,
+   "compared": 1033,
+   "rate": 1.0,
+   "span": [
+    0,
+    529
+   ]
+  },
+  {
+   "flight": "f9-20250208-starlink-12-9",
+   "category": "lt_3",
+   "youtube_video_id": "etg6nq7iZp4",
+   "matched": 1038,
+   "compared": 1038,
+   "rate": 1.0,
+   "span": [
+    0,
+    531
+   ]
+  },
+  {
+   "flight": "f9-20250121-starlink-13-1",
+   "category": "lt_3",
+   "youtube_video_id": "iqQAb3p3uec",
+   "matched": 1015,
+   "compared": 1015,
+   "rate": 1.0,
+   "span": [
+    0,
+    510
+   ]
+  },
+  {
+   "flight": "f9-20261219-amazon-leo",
+   "category": "no_youtube",
+   "youtube_video_id": "XjiPXy16CPo",
+   "matched": 1014,
+   "compared": 1014,
+   "rate": 1.0,
+   "span": [
+    0,
+    506
+   ]
+  },
+  {
+   "flight": "f9-20261226-starlink-15-21",
+   "category": "no_youtube",
+   "youtube_video_id": "E2nk-HFXcGE",
+   "matched": 1071,
+   "compared": 1071,
+   "rate": 1.0,
+   "span": [
+    0,
+    559
+   ]
+  }
+ ],
+ "totals": {
+  "flights": 374,
+  "webcast_flights": 373,
+  "hud_still_flights": 9,
+  "clock_sync_flights": 365,
+  "hud_fields_compared": 234,
+  "exact_matches": 221,
+  "clock_readings_compared": 450205,
+  "clock_readings_matched": 449506
+ },
+ "reports_updated": 20,
+ "tag_files": 15
+}

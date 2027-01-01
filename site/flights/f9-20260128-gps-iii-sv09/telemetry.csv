@@ -2272,7 +2272,7 @@ t_s,stage,speed_kmh,alt_km,proper_g,q_kpa,tainted,provenance,video_t_s
 1740,stage2,27068,246.08,,,1,speed:frozen;alt:model,2742
 1741,stage2,27068,249.35,,,1,speed:frozen;alt:model,2743
 1742,stage2,27009,252.66,,,1,speed:frozen;alt:model,2744
-1743,stage2,26939,256,,0,0,speed:read;alt:read,2745
+1743,stage2,26939,,,,0,speed:read;alt:read,2745
 1744,stage2,26906,265,-0.083,0,0,speed:read;alt:read,2746
 1745,stage2,26893,273,0.051,0,0,speed:read;alt:read,2747
 1746,stage2,26889,279,0.184,0,0,speed:read;alt:read,2748

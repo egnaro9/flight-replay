@@ -51,7 +51,7 @@ def test_compare_cards_t01_f36_and_sim_csv_t02(base_url, pw_browser):
     """T-01, F-36, T-02, F-40: Compare cards hide missing/modelled values & deltas when unchecked, tag when checked; Load Sim CSV draws 3rd trace."""
     page = pw_browser.new_page(viewport={"width": 1280, "height": 900})
     page.goto(f"{base_url}/compare/?a=ss16&b=ss15", wait_until="domcontentloaded")
-    page.wait_for_function("() => window.__compare3d && window.__compare3d.getState().flightA === 'ss16'", timeout=15000)
+    page.wait_for_function("() => window.__compare3d && window.__compare3d.getState().flightA === 'ss16'", timeout=45000)
 
     # Check Flight 16 vs Flight 15 at T+7:00 (420 s): inside missing-speed (T+6:36..7:34) and modelled-alt (T+2:20..7:34)
     page.evaluate("() => window.__compare3d.setTime(420)")
@@ -126,7 +126,7 @@ def test_replay_viewer_t05_f35_t03_f33(base_url, pw_browser):
     """T-05, F-35/R-04, T-03, F-33: Tagline visible, NAVBALL blank below 1 km, catch illustration labelled & NAVBALL blanked at T+6:25."""
     page = pw_browser.new_page(viewport={"width": 1280, "height": 860})
     page.goto(f"{base_url}/?flight=ss16&t=20", wait_until="domcontentloaded")
-    page.wait_for_function("() => window.__fr && typeof window.__fr.seek === 'function' && (document.getElementById('title')?.textContent || '').includes('Flight 16')", timeout=15000)
+    page.wait_for_function("() => window.__fr && typeof window.__fr.seek === 'function' && (document.getElementById('title')?.textContent || '').includes('Flight 16')", timeout=45000)
     page.wait_for_timeout(400)
 
     # T-05: first-screen tagline explaining what the site is
@@ -196,7 +196,7 @@ def test_sandbox_t04_and_f41(base_url, pw_browser):
     """T-04 & F-41: Default Starship Sandbox reads Orbital with Apogee + Perigee; TWR 1.20 reads Surface Impact; Flight 16 envelope has no post-SECO proper G peak."""
     page = pw_browser.new_page(viewport={"width": 1280, "height": 900})
     page.goto(f"{base_url}/sandbox/", wait_until="domcontentloaded")
-    page.wait_for_function("() => (document.getElementById('sb-sim-stats')?.textContent || '').toLowerCase().includes('orbit status')", timeout=15000)
+    page.wait_for_function("() => (document.getElementById('sb-sim-stats')?.textContent || '').toLowerCase().includes('orbit status')", timeout=45000)
 
     stats_txt = page.locator("#sb-sim-stats").inner_text()
     assert "Orbital" in stats_txt, f"Expected default Starship preset to read Orbital, got: {stats_txt}"

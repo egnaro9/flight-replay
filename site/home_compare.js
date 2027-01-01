@@ -111,6 +111,7 @@ function viewerState() {
 function updateHome() {
   const box = HC.home;
   if (!box) return;
+  if (document.body.classList.contains('fr-intro-active')) return;
   const st = viewerState();
   // Compact only once the flight is well underway, so the pitch stays readable for the first seconds.
   const playing = !!(st && st.t != null && st.t > 20);

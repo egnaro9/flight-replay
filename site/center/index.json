@@ -1,0 +1,1 @@
+{"schema":"flightreplay-center-track-index/1","flights":[{"flight_id":"ss16","track":"/center/ss16.json","tracked_seconds":34,"coverage_pct":85.0},{"flight_id":"ss1","track":"/center/ss1.json","tracked_seconds":33,"coverage_pct":86.8},{"flight_id":"f9-20261226-starlink-15-21","track":"/center/f9-20261226-starlink-15-21.json","tracked_seconds":92,"coverage_pct":69.7}]}
