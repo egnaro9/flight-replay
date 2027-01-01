@@ -26945,5 +26945,5 @@
     }
   ],
   "verification_rule": "No flight is marked verified until multi-flight baseline checks (N>=5) and independent frame checks are both complete. Anomaly flags require N>=5 baseline flights; source-proofed scores are reported separately.",
-  "build": "20261231k"
+  "build": "20261231l"
 }

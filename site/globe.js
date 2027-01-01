@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261231k';
-import { padLiftFor, saturnEarlyLift } from './pad_lift.js?v=20261231k';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261231k';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261231k';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261231l';
+import { padLiftFor, saturnEarlyLift } from './pad_lift.js?v=20261231l';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261231l';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261231l';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261231k';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261231k';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261231k';
-import { SimVRController } from './sim_vr.js?v=20261231k';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261231k';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261231k';
+} from './sim_shaders.js?v=20261231l';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261231l';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261231l';
+import { SimVRController } from './sim_vr.js?v=20261231l';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261231l';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261231l';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261231k';
+const PAD_ASSET_VER = '?v=20261231l';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {
@@ -5106,7 +5106,33 @@ void main() {
         applyScreenShift(_simCamTgt, _simLookTgt, _simUpTgt, chaseFov, _shotTmp.asp, shotNum(shC.sx, 0), shotNum(shC.sy, 0), _shotTmp);
         rollUp(_simCamTgt, _simLookTgt, _simUpTgt, shotNum(shC.roll, 0), _shotTmp);
       }
-      this._shotFov = shC ? chaseFov : null;
+      /* HOME INTRO CAM BEGIN */
+      const hi = this._homeIntro;
+      if (hi && hi.active) {
+        const hiH = (!separated && rig.dim && rig.dim.totalH) ? rig.dim.totalH * 0.72 : camH;
+        const Dm = hiH * (isFinite(hi.distH) ? hi.distH : 2.5);
+        const azr = (isFinite(hi.azDeg) ? hi.azDeg : 40) * Math.PI / 180;
+        const elr = (isFinite(hi.elDeg) ? hi.elDeg : 17) * Math.PI / 180;
+        const noseShift = isFinite(hi.lookNose) ? hi.lookNose : (!separated ? 0.30 : 0.0);
+        _shotC.copy(vehCenter).addScaledVector(camAtt.nose, camH * noseShift);
+        // Three-quarter front camera: ahead (+fwdH) and starboard (+right) so rocket flies right to left
+        _shotD.copy(camAtt.fwdH).multiplyScalar(Math.cos(azr))
+          .addScaledVector(camAtt.right, Math.sin(azr))
+          .multiplyScalar(Math.cos(elr))
+          .addScaledVector(camAtt.up, Math.sin(elr))
+          .normalize();
+        _simCamTgt.copy(_shotC).addScaledVector(_shotD, Dm);
+        if (_simCamTgt.length() < 1.00028) _simCamTgt.setLength(1.00028);
+        _simLookTgt.copy(_shotC);
+        _simUpTgt.copy(camAtt.up);
+        chaseFov = isFinite(hi.fov) ? hi.fov : (narrow ? 56 : 44);
+        _shotTmp.asp = this.camera.aspect || 1.78;
+        applyScreenShift(_simCamTgt, _simLookTgt, _simUpTgt, chaseFov, _shotTmp.asp, hi.sx || 0, hi.sy || 0, _shotTmp);
+        if (hi.roll) rollUp(_simCamTgt, _simLookTgt, _simUpTgt, hi.roll, _shotTmp);
+        if (hi.snap !== false) this._snap = true;
+      }
+      /* HOME INTRO CAM END */
+      this._shotFov = (hi && hi.active) ? chaseFov : (shC ? chaseFov : null);
       if (this.camera.fov !== chaseFov) { this.camera.fov = chaseFov; this.camera.updateProjectionMatrix(); }
     } else if (this.camMode === 'onboard') {
       const rad = rig.dim.radius;

@@ -1,0 +1,192 @@
+/* HOME INTRO (home_intro.css): cinematic 3/4 front Earth-limb opening on the home page */
+body.fr-intro-active #app > :not(#stage),
+body.fr-intro-active > :not(#app):not(#fr-home-intro) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.45s ease;
+}
+
+body.fr-intro-settling #app > :not(#stage),
+body.fr-intro-settling > :not(#app):not(#fr-home-intro) {
+  transition: opacity 0.65s ease;
+}
+
+#fr-home-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(3, 6, 14, 0.42) 100%);
+  opacity: 0;
+  transition: opacity 0.55s ease;
+  font-family: inherit;
+  color: #eef4ff;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+#fr-home-intro.visible {
+  opacity: 1;
+}
+
+#fr-home-intro.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fri-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.fri-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(7, 12, 22, 0.52);
+  border: 1px solid rgba(154, 198, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #e6f0ff;
+}
+
+.fri-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ea8ff;
+  box-shadow: 0 0 10px rgba(78, 168, 255, 0.9);
+}
+
+.fri-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fri-caption {
+  pointer-events: none;
+  max-width: min(560px, 78vw);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(6, 11, 20, 0.58);
+  border: 1px solid rgba(154, 198, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.fri-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #f4f8ff;
+  line-height: 1.3;
+}
+
+.fri-meta {
+  margin-top: 3px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #a9c4e8;
+  line-height: 1.35;
+}
+
+.fri-note {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: rgba(190, 212, 240, 0.78);
+  line-height: 1.3;
+}
+
+.fri-skip {
+  pointer-events: auto;
+  flex: 0 0 auto;
+  appearance: none;
+  border: 1px solid rgba(170, 210, 255, 0.38);
+  background: rgba(8, 14, 26, 0.72);
+  color: #f2f7ff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.fri-skip:hover,
+.fri-skip:focus-visible {
+  background: rgba(34, 62, 108, 0.88);
+  border-color: rgba(180, 222, 255, 0.78);
+  outline: none;
+}
+
+.fri-skip:active {
+  transform: scale(0.97);
+}
+
+.fri-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.fri-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4ea8ff, #9ad4ff);
+}
+
+/* Clip capture mode (?intro_clip=1): hide Skip button and progress bar for clean X video */
+body.fr-intro-clip .fri-skip,
+body.fr-intro-clip .fri-bar {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  #fr-home-intro {
+    padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)) 14px;
+  }
+  .fri-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .fri-caption {
+    max-width: 100%;
+    padding: 9px 12px;
+  }
+  .fri-title {
+    font-size: 13px;
+  }
+  .fri-meta {
+    font-size: 11.5px;
+  }
+  .fri-skip {
+    align-self: flex-end;
+    padding: 9px 16px;
+  }
+}
