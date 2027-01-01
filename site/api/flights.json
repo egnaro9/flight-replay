@@ -3729,8 +3729,8 @@
       "anomalies_status": "incomplete",
       "high_confidence_flags": 0,
       "profile_differences_low_conf": 0,
-      "source_proof": false,
-      "source_proof_score": null,
+      "source_proof": true,
+      "source_proof_score": "275/275",
       "duration_s": 530,
       "peak_altitude_km": 200,
       "peak_speed_kmh": 27014,
@@ -26945,5 +26945,5 @@
     }
   ],
   "verification_rule": "No flight is marked verified until multi-flight baseline checks (N>=5) and independent frame checks are both complete. Anomaly flags require N>=5 baseline flights; source-proofed scores are reported separately.",
-  "build": "20261231m"
+  "build": "20261231n"
 }

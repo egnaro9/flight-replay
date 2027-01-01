@@ -1,15 +1,15 @@
 {
   "schema": "flightreplay-source-proof-index/1",
-  "generated": "2026-12-31T21:06:13-0500",
+  "generated": "2026-12-31T22:00:16-0500",
   "totals": {
-    "flights": 374,
-    "webcast_flights": 373,
+    "flights": 375,
+    "webcast_flights": 374,
     "hud_still_flights": 9,
-    "clock_sync_flights": 365,
+    "clock_sync_flights": 366,
     "hud_fields_compared": 234,
     "exact_matches": 221,
-    "clock_readings_compared": 450205,
-    "clock_readings_matched": 449506
+    "clock_readings_compared": 450480,
+    "clock_readings_matched": 449781
   },
   "flights": [
     {
@@ -3742,6 +3742,16 @@
       "proof_mode": "webcast_clock_sync",
       "youtube_video_id": "E2nk-HFXcGE",
       "manifest": "/verify/f9-20261226-starlink-15-21.json",
+      "stills": 0
+    },
+    {
+      "flight_id": "f9-20250314-crew-10",
+      "title": "Falcon 9 Crew-10 (Mar 14 2025 UTC)",
+      "matches": 275,
+      "compared": 275,
+      "proof_mode": "webcast_clock_sync",
+      "youtube_video_id": "yf8uN4VGCCs",
+      "manifest": "/verify/f9-20250314-crew-10.json",
       "stills": 0
     }
   ]
