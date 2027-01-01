@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "build": "20261231j",
+  "build": "20261231k",
   "urls": {
     "https://flightreplay.org/": {
-      "hash": "c000fb4ce3fbfe670a2b57d2a61a76cb7886dad1727a8a48d4a3dfd654b74128",
+      "hash": "9c1b502e4da7dc197f58e0bbf398eef28a9cc3717c1fddd3e4bb0a5ad30951f7",
       "lastmod": "2026-12-31"
     },
     "https://flightreplay.org/flights/": {
@@ -19,7 +19,7 @@
       "lastmod": "2026-12-31"
     },
     "https://flightreplay.org/sim/": {
-      "hash": "97cb3808ce8b72b80ca1b903daec19ab304f80fefed234e95c38fc0b3d9990f6",
+      "hash": "110fb21c5e2e3a7b2ae540b9ab1fd3e107d41879d493c1cd4984d0cdfe30f6ce",
       "lastmod": "2026-12-31"
     },
     "https://flightreplay.org/llms.txt": {

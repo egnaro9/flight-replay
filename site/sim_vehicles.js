@@ -1,7 +1,7 @@
 // flightreplay viewer - high-detail PBR 3D rockets, volumetric plumes, Max-Q vapor, launchpad architecture & shadows.
 import * as THREE from 'three';
-import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261231j';
-import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261231j';
+import { createPlumeMaterial, createVaporConeMaterial, createReentryPlasmaMaterial, createRcsPuffMaterial, createHotStageMaterial } from './sim_shaders.js?v=20261231k';
+import { createAllWearMaps, createStarshipHullMaps } from './sim_pbr_wear.js?v=20261231k';
 import {
   createStarshipSteelTextures,
   createHeatShieldTextures,
@@ -12,7 +12,7 @@ import {
   createConcreteApronTextures,
   createContactShadowTexture,
   createHorizonFadeAlphaMap,
-} from './sim_textures.js?v=20261231j';
+} from './sim_textures.js?v=20261231k';
 
 const DEG = Math.PI / 180;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
@@ -1892,11 +1892,52 @@ export function buildLaunchPad(family, dim) {
     g.add(farm);
   } else {
     // --- Falcon 9 Launch Pad (SLC-40 / SLC-4E): Mount + Trussed TEL Strongback + 4 Lightning Masts + Tanks ---
+    if (family === 'saturn1' || family === 'saturnib' || family === 'saturnv') {
+      // BH-175: open steel launch pedestal (the Milkstool at LC-39 A/B for Saturn IB).
+      // The Saturn base rests on this deck before liftoff.
+      const stool = new THREE.Group();
+      stool.name = family === 'saturnib' ? 'saturnMilkstool' : 'saturnLaunchPedestal';
+      const top = padBaseY + H * 0.0845;
+      const deckH = H * 0.015;
+      const under = top - deckH;
+      const red = new THREE.MeshStandardMaterial({ color: 0x8e5b45, metalness: 0.35, roughness: 0.72 });
+      const frame = new THREE.MeshStandardMaterial({ color: 0x777b7c, metalness: 0.45, roughness: 0.62 });
+      const half = family === 'saturnv' ? R * 2.15 : R * 1.85;
+      const beam = R * 0.34;
+      const box = (w, h, d, x, y, z, mat) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        stool.add(m);
+        return m;
+      };
+      // Open central exhaust hole framed by four deck plates.
+      const inner = R * 1.10;
+      const outer = half + beam * 0.65;
+      const plate = outer - inner;
+      const mid = (outer + inner) * 0.5;
+      for (const k of [-1, 1]) {
+        box(plate, deckH, outer * 2, k * mid, top - deckH * 0.5, 0, frame);
+        box(inner * 2, deckH, plate, 0, top - deckH * 0.5, k * mid, frame);
+      }
+      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      const v = (x, y, z) => new THREE.Vector3(x, y, z);
+      for (let i = 0; i < 4; i++) {
+        const [x, z] = corners[i], [x2, z2] = corners[(i + 1) % 4];
+        stool.add(makeStrutBetween(v(x * half * 1.12, padBaseY, z * half * 1.12), v(x * half, under, z * half), beam, red));
+        box(R * 0.85, H * 0.006, R * 0.85, x * half * 1.12, padBaseY + H * 0.003, z * half * 1.12, concreteDark);
+        const lo = padBaseY + H * 0.006;
+        stool.add(makeStrutBetween(v(x * half * 1.10, lo, z * half * 1.10), v(x2 * half, under, z2 * half), R * 0.13, red));
+        stool.add(makeStrutBetween(v(x2 * half * 1.10, lo, z2 * half * 1.10), v(x * half, under, z * half), R * 0.13, red));
+      }
+      enableShadows(stool, true, true);
+      g.add(stool);
+    } else {
     const mount = new THREE.Mesh(new THREE.CylinderGeometry(R * 2.3, R * 2.9, H * 0.085, 12), concreteDark);
     mount.position.y = padBaseY + H * 0.042;
     mount.castShadow = true;
     mount.receiveShadow = true;
     g.add(mount);
+    }
 
     // Trussed TEL Strongback Transporter-Erector tower
     const tel = new THREE.Group();
@@ -2782,6 +2823,54 @@ function buildSaturnVFirst(dim) {
   return { group: g, plume, nozzleMat: throatMat, rcs, reentry, height: H, isMethalox: false };
 }
 
+// BH-175 MODEL FIXES
+// Apollo launch escape tower: four titanium legs attached to the command module shoulders,
+// with horizontal and diagonal bracing up to the skirt below the escape motor.
+// Reference: NASA Apollo 15 CSM handbook, Launch Escape Subsystem, p. 137.
+function buildApolloLesTruss(top, cmH, smR, cmTopR, motorBase, motorR, mat) {
+  const truss = new THREE.Group();
+  truss.name = 'apolloLesTruss';
+  const length = motorBase - top;
+  const anchor = 0.40;
+  const baseR = cmTopR + (smR - cmTopR) * anchor;
+  const baseY = top - cmH * anchor - 0.03 * cmH;
+  const topR = motorR;
+  const legR = smR * 0.052;
+  const braceR = smR * 0.030;
+  const point = (f, i) => {
+    const a = i / 4 * Math.PI * 2 + Math.PI / 4;
+    const y = baseY + (motorBase - baseY) * f;
+    // Taper quickly near the capsule, then run nearly parallel toward the motor.
+    const q = Math.min(1, f / 0.34);
+    const shoulderR = Math.max(topR * 1.75, smR * 0.36);
+    const r = f < 0.34 ? baseR + (shoulderR - baseR) * q : shoulderR + (topR - shoulderR) * ((f - 0.34) / 0.66);
+    return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+  };
+  const tube = (a, b, radius, name) => {
+    const d = new THREE.Vector3().subVectors(b, a);
+    const len = d.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len + radius, 8), mat);
+    m.name = name;
+    m.position.addVectors(a, b).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    truss.add(m);
+  };
+  const levels = [0, 0.34, 0.67, 1];
+  for (let i = 0; i < 4; i++) {
+    for (let k = 0; k < levels.length - 1; k++) {
+      tube(point(levels[k], i), point(levels[k + 1], i), legR, 'apolloLesLeg');
+    }
+    for (let k = 1; k < levels.length; k++) {
+      tube(point(levels[k], i), point(levels[k], (i + 1) % 4), braceR, 'apolloLesBrace');
+    }
+    for (let k = 1; k < levels.length - 1; k++) {
+      tube(point(levels[k], i), point(levels[k + 1], (i + 1) % 4), braceR, 'apolloLesBrace');
+      tube(point(levels[k], (i + 1) % 4), point(levels[k + 1], i), braceR, 'apolloLesBrace');
+    }
+  }
+  return truss;
+}
+
 function buildSaturnVUpper(dim) {
   const g = new THREE.Group();
   const R = dim.radius, H = dim.upperH;
@@ -2848,9 +2937,18 @@ function buildSaturnVUpper(dim) {
   // Launch Escape System (LES) tower (jettisons cleanly at T+197s)
   const lesGroup = new THREE.Group();
   const lesY = s4Base + s4H + slaH + smH + cmH;
-  const lesTower = new THREE.Mesh(new THREE.CylinderGeometry(smR * 0.12, smR * 0.22, H * 0.11, 14), whiteMat);
-  lesTower.position.y = lesY + H * 0.055;
+  lesGroup.name = 'apolloLes';
+  const lesMotorBase = lesY + H * 0.045;
+  const lesHeight = H * 0.065;
+  lesGroup.add(buildApolloLesTruss(lesY, cmH, smR, smR * 0.28, lesMotorBase, smR * 0.16,
+    new THREE.MeshStandardMaterial({ color: 0xc8cdd2, metalness: 0.25, roughness: 0.55 })));
+  const lesTower = new THREE.Mesh(new THREE.CylinderGeometry(smR * 0.12, smR * 0.12, lesHeight, 14), whiteMat);
+  lesTower.name = 'apolloLesMotor';
+  lesTower.position.y = lesMotorBase + lesHeight * 0.5;
   lesGroup.add(lesTower);
+  const lesSkirt = new THREE.Mesh(new THREE.CylinderGeometry(smR * 0.12, smR * 0.20, H * 0.008, 16), whiteMat);
+  lesSkirt.position.y = lesMotorBase + H * 0.004;
+  lesGroup.add(lesSkirt);
   const lesTip = new THREE.Mesh(new THREE.ConeGeometry(smR * 0.12, H * 0.03, 14), blackMat);
   lesTip.position.y = lesY + H * 0.125;
   lesGroup.add(lesTip);
@@ -3479,9 +3577,12 @@ function buildShuttleOrbiterEt(dim) {
   const wingZ = fH * 0.48;
   for (const side of [-1, 1]) {
     const wg = side < 0 ? leftWingGeo : wingGeo;
+    // BH-175: the white and black slabs meet at one plane. Previously their side edges overlapped
+    // over 0.17 m on exactly the same planes, causing z-fighting as the camera moved.
     const wing = new THREE.Mesh(wg, whiteWingMat);
     wing.name = 'shuttleWing';
-    wing.position.set(0, tailY + 0.2 * U, wingZ);
+    wing.scale.z = 0.66;
+    wing.position.set(0, tailY + 0.2 * U, wingZ - 0.085 * U);
     orb.add(wing);
     const under = new THREE.Mesh(wg, blackMat);
     under.name = 'shuttleWingTiles';
@@ -3562,6 +3663,11 @@ function mbScaleFor(family, flightName) {
   if (family === 'saturn1' && (n === 'sa8' || n === 'sa9' || n === 'sa10')) totalM = 50.0;
   if (family === 'saturnib' && n === 'as203') totalM = 52.0;
   if (family === 'h3' && (n === 'h3f7' || n === 'h3f10')) { totalM = 63.0; firstM = 37.6; }
+  if (family === 'gemini') {
+    const existingGeometryM = 19.0 + 13.9;
+    const launcherM = existingGeometryM - (2.286 + 3.450);
+    firstM = 19.0 * launcherM / (19.0 + 5.8);
+  }
   const totalH = totalM * MB_U;
   const firstH = firstM * MB_U;
   return { totalH, firstH, upperH: totalH - firstH, radius: d.diaM * 0.5 * MB_U };
@@ -3623,6 +3729,61 @@ function mbFinish(g) {
 }
 
 // ---------------------------------------------------------------- Saturn I and Saturn IB clustered first stage
+function addSaturnSeaFlame(plume, R, length) {
+  // A normally blended inner flame keeps the kerosene exhaust readable against bright sky and steam.
+  const uniforms = { uStrength: { value: 0 }, uTime: { value: 0 } };
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.NormalBlending,
+    vertexShader: [
+      'uniform float uTime;',
+      'varying float vAlong;',
+      'varying float vFacing;',
+      'void main() {',
+      '  vAlong = clamp(1.0 - uv.y, 0.0, 1.0);',
+      '  vec3 p = position;',
+      '  p.xz *= 1.0 + 0.06 * sin(vAlong * 19.0 - uTime * 27.0) * vAlong;',
+      '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+      '  vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz)));',
+      '  gl_Position = projectionMatrix * mv;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'uniform float uStrength;',
+      'varying float vAlong;',
+      'varying float vFacing;',
+      'void main() {',
+      '  float side = smoothstep(0.0, 0.7, vFacing);',
+      '  float core = (1.0 - smoothstep(0.15, 0.85, vAlong)) * side;',
+      '  vec3 c = mix(vec3(1.0, 0.25, 0.02), vec3(1.0, 0.58, 0.08), smoothstep(0.0, 0.6, core));',
+      '  c = mix(c, vec3(1.0, 0.92, 0.62), smoothstep(0.65, 1.0, core));',
+      '  float a = side * (1.0 - smoothstep(0.45, 1.0, vAlong)) * uStrength;',
+      '  gl_FragColor = vec4(c, a);',
+      '  #include <colorspace_fragment>',
+      '}'
+    ].join('\n')
+  });
+  const geo = new THREE.CylinderGeometry(R * 0.72, R * 0.20, length, 24, 8, true);
+  geo.translate(0, -length * 0.5, 0);
+  const flame = new THREE.Mesh(geo, material);
+  flame.name = 'saturnSeaFlame';
+  flame.frustumCulled = false;
+  flame.renderOrder = 3.1;
+  plume.group.add(flame);
+  const original = plume.update;
+  plume.update = function(thrust, altKm, wall, engines, shape) {
+    const sea = 1 - smooth(1.0, 4.0, isNum(altKm) ? altKm : 0);
+    const shown = thrust > 0.01 && !(shape && shape.land) ? Math.max(thrust, Math.min(1, thrust + 0.4) * sea) : thrust;
+    original(shown, altKm, wall, engines, shape);
+    uniforms.uTime.value = wall || 0;
+    uniforms.uStrength.value = thrust > 0.01 ? sea * smooth(0.01, 0.2, thrust) * (shape && isNum(shape.op) ? shape.op : 1) : 0;
+    flame.visible = uniforms.uStrength.value > 0;
+  };
+}
+
 function mbBuildSaturnClusterFirst(dim, isIB) {
   const g = new THREE.Group();
   const R = dim.radius, H = dim.firstH, U = MB_U;
@@ -3713,6 +3874,7 @@ function mbBuildSaturnClusterFirst(dim, isIB) {
   mbFinish(g);
   const plume = makePlume(R * 1.05, H * 1.6, 0xfff1c4, 0xff7a1a, false, throat, 8);
   plume.group.position.y = -bellLen * 0.9;
+  addSaturnSeaFlame(plume, R, H * 0.85);
   g.add(plume.group);
   const rcs = makeRcsSystem(R, H, false);
   g.add(rcs.group);
@@ -3744,24 +3906,11 @@ function mbApolloTop(parent, y0, smR, U, withLes, bpOnly) {
   if (withLes) {
   // Lattice tower: four legs from the command module shoulders up to the escape motor, with cross braces
   const towerH = 3.1 * U;
-  const legBase = smR * 0.62, legTop = 0.3 * U;
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    const p0 = new THREE.Vector3(Math.cos(a) * legBase, top, Math.sin(a) * legBase);
-    const p1 = new THREE.Vector3(Math.cos(a) * legTop, top + towerH, Math.sin(a) * legTop);
-    parent.add(makeStrutBetween(p0, p1, 0.09 * U, white));
-  }
-  for (const fy of [0.36, 0.7]) {
-    const rr = legBase + (legTop - legBase) * fy;
-    for (let i = 0; i < 4; i++) {
-      const a0 = (i / 4) * Math.PI * 2 + Math.PI / 4, a1 = ((i + 1) / 4) * Math.PI * 2 + Math.PI / 4;
-      const q0 = new THREE.Vector3(Math.cos(a0) * rr, top + towerH * fy, Math.sin(a0) * rr);
-      const q1 = new THREE.Vector3(Math.cos(a1) * rr, top + towerH * fy, Math.sin(a1) * rr);
-      parent.add(makeStrutBetween(q0, q1, 0.06 * U, white));
-    }
-  }
+  parent.add(buildApolloLesTruss(top, cmH, smR, smR * 0.2, top + towerH, 0.43 * U,
+    mbMat(0xc8cdd2, 0.25, 0.55)));
     const motorH = 4.6 * U;
     const motor = mbCyl(0.38 * U, 0.38 * U, motorH, white, 14);
+    motor.name = 'apolloLesMotor';
     motor.position.y = top + towerH + motorH * 0.5;
     parent.add(motor);
     const skirt = mbCyl(0.33 * U, 0.5 * U, 0.6 * U, white, 14);
@@ -3929,37 +4078,44 @@ function mbBuildGeminiUpper(dim) {
   const nozzle = mbNozzleMat();
   const throat = mbThroatMat();
   let y = 0;
-  const s2H = 5.8 * U;
+  // NASA NSSDCA Gemini 12: adapter 228.6 cm high, 304.8 to 228.6 cm diameter;
+  // reentry module 345.0 cm high, 228.6 to 98.2 cm, short cylinder, then 74.6 cm nose.
+  const eqH = 2.286 * U;
+  const reentryH = 3.450 * U;
+  const s2H = (MB_DIMS.gemini.totalM - 0.3) * U - MB_DIMS.gemini.firstM * U
+    * ((MB_DIMS.gemini.totalM - 0.3 - 2.286 - 3.450) / (19.0 + 5.8)) - eqH - reentryH;
   const s2 = mbCyl(R, R, s2H, white, 32);
+  s2.name = 'geminiSecondStage';
   s2.position.y = y + s2H * 0.5;
   g.add(s2);
-  const s2b = mbCyl(R * 1.008, R * 1.008, s2H * 0.22, black, 32);
-  s2b.position.y = y + s2H * 0.14;
+  const s2b = mbCyl(R * 1.008, R * 1.008, 5.8 * U * 0.22, black, 32);
+  s2b.position.y = y + 5.8 * U * 0.14;
   g.add(s2b);
   const lr91 = mbBell(0.35 * U, 0.85 * U, 1.6 * U, nozzle, throat);
   lr91.position.y = y;
   g.add(lr91);
   y += s2H;
-  // Gemini equipment adapter (black), reentry module, RCS section and nose
-  const eqH = 2.3 * U;
-  const eq = mbCyl(R * 0.99, R, eqH, black, 32);
-  eq.position.y = y + eqH * 0.5;
-  g.add(eq);
-  y += eqH;
-  const rmH = 3.4 * U;
-  const rm = mbCyl(R * 0.5, R * 0.98, rmH, dark, 32);
-  rm.position.y = y + rmH * 0.5;
-  g.add(rm);
-  y += rmH;
-  const rcsH = 0.9 * U;
-  const rc = mbCyl(R * 0.42, R * 0.5, rcsH, white, 28);
-  rc.position.y = y + rcsH * 0.5;
-  g.add(rc);
-  y += rcsH;
-  const noseH = 1.5 * U;
-  const nose = mbCyl(R * 0.36, R * 0.42, noseH, white, 28);
-  nose.position.y = y + noseH * 0.5;
-  g.add(nose);
+  const payload = new THREE.Group();
+  payload.name = 'geminiPayload';
+  g.add(payload);
+  const adapterRadius = (f) => R * (1.0 - (1.0 - 2.286 / 3.048) * f);
+  const part = (name, rTop, rBot, h, mat) => {
+    const m = mbCyl(rTop, rBot, h, mat, 48);
+    m.name = name;
+    m.position.y = y + h * 0.5;
+    payload.add(m);
+    y += h;
+    return m;
+  };
+  const capsuleMat = mbMat(0x292b2e, 0.12, 0.72);
+  const rrMat = mbMat(0x3b3d40, 0.18, 0.65);
+  part('geminiAdapter', adapterRadius(1), R, eqH, white);
+  // Closed, shallow heat shield at the base of the reentry module.
+  part('geminiHeatShield', R * 2.286 / 3.048, R * 2.286 / 3.048, 0.12 * U, black);
+  part('geminiCapsule', R * 0.982 / 3.048, R * 2.286 / 3.048, 2.55 * U, capsuleMat);
+  part('geminiRendezvousRecovery', R * 0.982 / 3.048, R * 0.982 / 3.048, 0.48 * U, rrMat);
+  part('geminiNose', R * 0.746 / 3.048, R * 0.982 / 3.048, 0.30 * U, capsuleMat);
+
   mbFinish(g);
   const plume = makePlume(R * 0.9, H * 1.1, 0xffe2b0, 0xff6a1e, false, throat);
   plume.group.position.y = -1.5 * U;

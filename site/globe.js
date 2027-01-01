@@ -1,9 +1,9 @@
 // flightreplay viewer - three.js globe scene, trajectories and cinematic camera.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261231j';
-import { padLiftFor } from './pad_lift.js?v=20261231j';
-import { AscentWake, ExhaustSmoke } from './wake.js?v=20261231j';
-import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261231j';
+import { OrbitControls } from 'three/addons/OrbitControls.js?v=20261231k';
+import { padLiftFor, saturnEarlyLift } from './pad_lift.js?v=20261231k';
+import { AscentWake, ExhaustSmoke } from './wake.js?v=20261231k';
+import { SimVehicleRig, computeAttitude, computeThrustAndPhase, getSoftTexture } from './sim_vehicles.js?v=20261231k';
 import {
   createEarthMaterial,
   createCloudMaterial,
@@ -13,12 +13,12 @@ import {
   ORBITAL_EXPOSURE,
   createStarfieldMaterial,
   createBloomMaterials,
-} from './sim_shaders.js?v=20261231j';
-import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261231j';
-import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261231j';
-import { SimVRController } from './sim_vr.js?v=20261231j';
-import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261231j';
-import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261231j';
+} from './sim_shaders.js?v=20261231k';
+import { buildEarthMaskTexture, createDefaultEarthMaskTexture, createDaylightEnvTexture, createSpaceEnvTexture } from './sim_textures.js?v=20261231k';
+import { resolveShot, num as shotNum, applyScreenShift, rollUp } from './shots.js?v=20261231k';
+import { SimVRController } from './sim_vr.js?v=20261231k';
+import { computeSunForFlight, resolveSite } from './sim_sun.js?v=20261231k';
+import { computeSkyForFlight, NAV_STARS, galacticToRaDec } from './sim_sky_ephemeris.js?v=20261231k';
 
 const PAD_SAT_BOUNDS = {
   starbase: { latMin: 25.862275744, latMax: 26.132124256, lonMin: -97.291024256, lonMax: -97.021175744 },
@@ -71,7 +71,7 @@ function frLoadProgressive(loader, url, onLoad, onError) {
     frAfterInteraction(() => loader.load(url, (hi) => onLoad(hi), undefined, () => {}));
   }, undefined, () => loader.load(url, onLoad, undefined, onError));
 }
-const PAD_ASSET_VER = '?v=20261231j';
+const PAD_ASSET_VER = '?v=20261231k';
 
 // BH-93: pad-scale aerial tiles (+-1 km, about 1 m/px) centred on each launch pad, draped on the 3D pad terrain disc.
 const PAD_GROUND = {
@@ -1037,6 +1037,67 @@ void main() {
     const T = this._tn;
     if (m === 'chase') T.dist = clamp(T.dist / f, 0.05, 40);
     else { const base = T.fov !== null ? T.fov : (this._tuneState && this._tuneState.shot && isFinite(this._tuneState.shot.fov) ? this._tuneState.shot.fov : this.camera.fov); T.fov = clamp(base / f, 2, 110); }
+  }
+
+  // BH-175: stable chase heading during liftoff, when horizontal telemetry noise dominates direction.
+  _liftoffChaseAttitude(att, tv, s, separated) {
+    const t = s.t, F = this.F;
+    if (!att || !F || F.catchLeg || separated || t >= 60) {
+      this._liftoffChase = null;
+      this._chaseLiftDebug = null;
+      return att;
+    }
+    const up = att.up.clone().normalize();
+    const project = (v) => v.addScaledVector(up, -v.dot(up));
+    const east = new THREE.Vector3().crossVectors(Y_AXIS, up);
+    if (east.lengthSq() < 1e-12) {
+      east.crossVectors(Y_AXIS, this.siteDir);
+    }
+    east.normalize();
+    const north = new THREE.Vector3().crossVectors(up, east).normalize();
+    const launch = project(north.multiplyScalar(Math.cos(this.az)).addScaledVector(east, Math.sin(this.az))).normalize();
+
+    let horizontal = 0;
+    if (tv && t > 0) {
+      const a = new THREE.Vector3(), b = new THREE.Vector3();
+      const t0 = Math.max(0, t - 2.0), t1 = t + 2.0;
+      if (this._posAt(tv, t0, a) && this._posAt(tv, t1, b)) {
+        a.normalize(); b.normalize();
+        horizontal = b.sub(a).length() * R_KM * 1000 / Math.max(0.001, t1 - t0);
+      }
+    }
+    const heading = project(att.fwdH.clone());
+    if (heading.lengthSq() < 1e-12) return att;
+    heading.normalize();
+    const angle = (a, b) => Math.atan2(new THREE.Vector3().crossVectors(a, b).dot(up), a.dot(b));
+    const rotate = (v, q) => v.clone().applyAxisAngle(up, q);
+
+    // Hold the launch azimuth through the initial climb, then ease into heading following.
+    let weight = smooth(12, 34, t) * smooth(28, 48, horizontal);
+    if (t > 40) weight = Math.max(weight, smooth(40, 50, t));
+    const target = rotate(launch, angle(launch, heading) * weight).normalize();
+
+    const prev = this._liftoffChase;
+    let current = target.clone();
+    if (prev && prev.F === F && !this._snap && t >= prev.t - 1e-6 && t - prev.t <= 5) {
+      const previous = project(prev.dir.clone());
+      if (previous.lengthSq() > 1e-12) {
+        previous.normalize();
+        const elapsed = Math.max(0, t - prev.t);
+        const k = 1 - Math.exp(-elapsed / 1.5);
+        current = rotate(previous, angle(previous, target) * k).normalize();
+      }
+    }
+    if (weight <= 0) current.copy(launch);
+    this._liftoffChase = { F, t, dir: current.clone() };
+
+    // Return exactly to the existing chase camera before staging.
+    const restore = smooth(50, 60, t);
+    const delta = angle(heading, current) * (1 - restore);
+    this._chaseLiftDebug = { weight, horizontal, delta: delta / DEG };
+    const out = { ...att };
+    for (const key of ['nose', 'right', 'fwdH', 'back']) out[key] = rotate(att[key], delta);
+    return out;
   }
 
   // Apply the user drag offsets on top of the default sim camera framing.
@@ -3674,6 +3735,13 @@ void main() {
       this._padHeights = climbKm / stackKm;
       // BH-76: monotone lift (see pad_lift.js). Rendered radius vehR + lift never decreases with altitude.
       recess = padLiftFor(vehR, visualH, stackKm, this.exag);
+      // BH-175 SATURN LIFTOFF: raise Saturn I, IB and V from the first metres of the actual climb.
+      if (['saturn1', 'saturnib', 'saturnv'].includes(F.family) && this._saturnNow && this._saturnNow.F === F && this._saturnNow.active) {
+        const a = this._saturnNow.alt;
+        if (isNum(a) || !this._saturnNow.launched) {
+          recess = saturnEarlyLift(recess, vehR, visualH, stackKm, this._saturnNow.launched && isNum(a) ? a : 0);
+        }
+      }
       // BH-91: the monotone lift caps the rendered gap at ~2 stack heights, while the true gap at 1 km is ~8. Without a
       // correction the tower and OLM keep their full size right behind the exhaust (and in a zoomed out CHASE they
       // sit at the horizon beside the rocket). Shrink the standing structures toward their base by the ratio of
@@ -4489,6 +4557,12 @@ void main() {
 // R8FIX BEGIN y02-y01-pad-visible ICAgIHJpZy5wYWRHcm91cC52aXNpYmxlID0gdGhpcy5jYW1Nb2RlID09PSAncGFkJyB8fCAoaXNTaGlwQ2F0Y2hMZWcgJiYgYWx0S20gPCAxMi4wKSB8fCBhbHRLbSA8ICh0aGlzLmNhbU1vZGUgPT09ICdvbmJvYXJkJyA/IDguNSA6IDMuNyk7Cg==
     rig.padGroup.visible = (leadingNoData || !altMissing) && (this.camMode === 'pad' || (isShipCatchLeg && altKm < 12.0) || (!!this._inBoosterCatchScene && altFHeld < 12.0) || altKm < (this.camMode === 'onboard' ? 8.5 : 3.7));
 // R8FIX END y02-y01-pad-visible
+    this._saturnNow = {
+      F,
+      active: !separated && !F.catchLeg && !this._inBoosterCatchScene,
+      launched: t > 0,
+      alt: tvFirst && tvFirst.v ? tvFirst.v.sample('alt_km', t) : null,
+    };
     this._applyPadRecession(rig, activeGroup);
     // SHUTTLE MODEL HOOK BEGIN (apply_shuttle_model.py): shuttle family only.
     if (F && F.family === 'shuttle' && rig.first && rig.first.shuttle && rig.upper && rig.upper.shuttle) {
@@ -4871,7 +4945,11 @@ void main() {
             if (!this._posAt(wtv, tau, sp)) return -1;
             liftPos(sp, out);
             const vr = out.length();
-            out.addScaledVector(this.siteDir, padLiftFor(vr, visualH, stackKm, this.exag));
+            let wakeLift = padLiftFor(vr, visualH, stackKm, this.exag);
+            if (['saturn1', 'saturnib', 'saturnv'].includes(F.family) && tau > 0 && tau < F.stagingT) {
+              wakeLift = saturnEarlyLift(wakeLift, vr, visualH, stackKm, wtv.v.sample('alt_km', clamp(tau, wtv.v.t0, wtv.v.t1)));
+            }
+            out.addScaledVector(this.siteDir, wakeLift);
             const a = wtv.v.sample('alt_km', clamp(tau, wtv.v.t0, wtv.v.t1));
             return isNum(a) ? Math.max(0, a) : 0;
           };
@@ -4932,6 +5010,11 @@ void main() {
       _folAtt.right.copy(rig.firstAtt.right); _folAtt.up.copy(rig.firstAtt.up); _folAtt.fwdH.copy(rig.firstAtt.fwdH);
       _folAtt.back.crossVectors(_folAtt.right, _folAtt.nose).normalize();
       camAtt = _folAtt;
+    }
+    if (this.camMode === 'chase' && !folBoost && !isShipCatchLeg) {
+      camAtt = this._liftoffChaseAttitude(camAtt, activeTv, s, separated);
+    } else {
+      this._liftoffChase = null;
     }
     const camH = folBoost ? rig.first.height : activeH;
     const vehCenter = _v.copy(camGroup.position).addScaledVector(camAtt.nose, camH * 0.52);
