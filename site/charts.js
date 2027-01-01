@@ -1,6 +1,6 @@
 // flightreplay viewer - 2D canvas sparkline charts (static layer cached, playhead layer per frame).
-import { isNum, clamp, fmtInt, niceCeil } from './hud.js?v=20261231n';
-import { readout, fmtT } from './readout.js?v=20261231n';
+import { isNum, clamp, fmtInt, niceCeil } from './hud.js?v=20261231o';
+import { readout, fmtT } from './readout.js?v=20261231o';
 
 const DEFS = [
   { key: 'speed_kmh', title: 'SPEED', unit: 'km/h', fmt: (v) => fmtInt(v) },

@@ -307,6 +307,60 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20240118-axiom-space-mission-3": {
+    "apogee_km": 296.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 468,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-014A",
+    "inclination_deg": 51.64,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Dragon C212.3",
+    "perigee_km": 210.0,
+    "source": "GCAT 2024-014A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240129-starlink-6-38": {
+    "apogee_km": 291.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 502,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-019A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-38-01",
+    "perigee_km": 283.0,
+    "source": "GCAT 2024-019A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240130-cygnus-crs-2-ng-20": {
+    "apogee_km": 251.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 499,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-021A",
+    "inclination_deg": 51.7,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Cygnus NG-20",
+    "perigee_km": 242.0,
+    "source": "GCAT 2024-021A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20240210-starlink-7-13": {
     "apogee_km": 295.0,
     "booster_ending": {
@@ -325,6 +379,42 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20240214-ussf-124": {
+    "apogee_km": 1002.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 481,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-028A",
+    "inclination_deg": 40.0,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "HBTSS 2",
+    "perigee_km": 993.0,
+    "source": "GCAT 2024-028A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240215-nova-c-im-1": {
+    "apogee_km": 411633.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 458,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-030A",
+    "inclination_deg": 28.6,
+    "note": "Payload transfer orbit from satellite catalog.",
+    "orbit_kind": "transfer",
+    "payload": "Odysseus",
+    "perigee_km": 223.0,
+    "source": "GCAT 2024-030A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20240215-starlink-7-14": {
     "apogee_km": 294.0,
     "booster_ending": {
@@ -340,6 +430,24 @@
     "payload": "Starlink Group 7-14-01",
     "perigee_km": 286.0,
     "source": "GCAT 2024-031A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
+  "f9-20240229-starlink-6-40": {
+    "apogee_km": 292.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 504,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-041A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-40-01",
+    "perigee_km": 284.0,
+    "source": "GCAT 2024-041A",
     "source_kind": "catalog",
     "type": "orbit"
   },
