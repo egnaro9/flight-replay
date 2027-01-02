@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://flightreplay.org/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://flightreplay.org/flights/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://flightreplay.org/compare/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://flightreplay.org/sandbox/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://flightreplay.org/sim/</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://flightreplay.org/llms.txt</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://flightreplay.org/flights/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://flightreplay.org/compare/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://flightreplay.org/sandbox/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://flightreplay.org/sim/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://flightreplay.org/llms.txt</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://flightreplay.org/flights/ss16/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://flightreplay.org/flights/ss15/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://flightreplay.org/flights/ss14/</loc><lastmod>2026-12-31</lastmod></url>
@@ -523,4 +523,5 @@
   <url><loc>https://flightreplay.org/flights/f9-20241223-starlink-12-2/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://flightreplay.org/flights/f9-20241229-astranis-from-one-to-many/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://flightreplay.org/flights/f9-20241231-starlink-12-6/</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://flightreplay.org/flights/f9-20240508-starlink-6-56/</loc><lastmod>2027-01-02</lastmod></url>
 </urlset>

@@ -3242,6 +3242,13 @@
    "video_title": "SpaceX - Falcon 9 - Starlink 12-6 - LC-39A - Kennedy Space Center - December 31, 2024",
    "official": false,
    "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240508-starlink-6-56": {
+   "video_id": "gQjV_KSAVfs",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink Group 6-56 - LC-39A - Kennedy Space Center - May 8, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
   }
  }
 }

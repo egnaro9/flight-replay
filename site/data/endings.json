@@ -860,6 +860,24 @@
     "source_kind": "catalog",
     "type": "orbit"
   },
+  "f9-20240508-starlink-6-56": {
+    "apogee_km": 320.0,
+    "booster_ending": {
+      "label": "BOOSTER LANDED",
+      "t": 495,
+      "type": "landed",
+      "vehicle": "stage1"
+    },
+    "gcat_id": "2024-086A",
+    "inclination_deg": 43.01,
+    "note": null,
+    "orbit_kind": "insertion",
+    "payload": "Starlink Group 6-56-01",
+    "perigee_km": 313.0,
+    "source": "GCAT 2024-086A",
+    "source_kind": "catalog",
+    "type": "orbit"
+  },
   "f9-20240510-starlink-8-2": {
     "apogee_km": 296.0,
     "booster_ending": {

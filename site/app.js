@@ -1,18 +1,18 @@
 // flightreplay viewer - main module: data loading, playback clock, wiring.
-import { Globe } from './globe.js?v=20270101b';
-import { initSkyUi } from './sim_sky_ui.js?v=20270101b';
-import { Charts } from './charts.js?v=20270101b';
-import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20270101b';
-import { eventInfo } from './readout.js?v=20270101b';
-import { SimHud } from './sim_hud.js?v=20270101b';
-import { V10Hud } from './sim_v10_hud.js?v=20270101b';
-import { SimAudio } from './sim_audio.js?v=20270101b';
-import { parseTelemetryCsv } from './sim_csv_drop.js?v=20270101b';
-import { TlmPanel } from './tlm_panel.js?v=20270101b';
-import { SimOverlay } from './sim_overlay.js?v=20270101b';
-import { initProof } from './proof.js?v=20270101b';
-import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20270101b';
-import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20270101b';
+import { Globe } from './globe.js?v=20270102a';
+import { initSkyUi } from './sim_sky_ui.js?v=20270102a';
+import { Charts } from './charts.js?v=20270102a';
+import { Hud, isNum, clamp, fmtInt, fmtClock, niceCeil } from './hud.js?v=20270102a';
+import { eventInfo } from './readout.js?v=20270102a';
+import { SimHud } from './sim_hud.js?v=20270102a';
+import { V10Hud } from './sim_v10_hud.js?v=20270102a';
+import { SimAudio } from './sim_audio.js?v=20270102a';
+import { parseTelemetryCsv } from './sim_csv_drop.js?v=20270102a';
+import { TlmPanel } from './tlm_panel.js?v=20270102a';
+import { SimOverlay } from './sim_overlay.js?v=20270102a';
+import { initProof } from './proof.js?v=20270102a';
+import { registerPanel, baseRect, layoutRect, isDesktop, reclampAll, resetAll as resetAllPanels, hasModifiedPanels } from './panels.js?v=20270102a';
+import { showLocalDataBadge, connectLocalBridge, attachCustomChannelPlotter } from './sim_private_telemetry.js?v=20270102a';
 
 const SPEEDS = [1, 5, 10, 20, 50];
 const EXAGS = [1, 3, 6, 12];
@@ -2864,7 +2864,7 @@ async function boot() {
   // BH-92: hidden shot-tuning HUD. Nothing is loaded or run unless the URL has tune=1.
   if (globe && Q.get('tune') === '1') {
     globe.enableTune();
-    import('./tune.js?v=20270101b').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
+    import('./tune.js?v=20270102a').then((m) => m.initTune({ globe, proofApi, getT: () => S.t })).catch((e) => console.warn('tune hud failed', e));
   }
   window.addEventListener('fr:close-sheets', () => { if (isMobileViewport() && proofApi) proofApi.close(); });
   window.addEventListener('fr:panel-layout', () => requestAnimationFrame(updateHudLayout));
