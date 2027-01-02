@@ -3067,6 +3067,181 @@
    "video_title": "SpaceX - Falcon 9 - CRS SPX-30 - SLC-40 - Cape Canaveral SFS - March 21, 2024",
    "official": false,
    "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240304-transporter-10": {
+   "video_id": "cTrHZ56bPxI",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Transporter 10 - SLC-4E - Vandenberg SFB, March 4, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240330-eutelsat-36d": {
+   "video_id": "fSmIEWK5sfQ",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Eutelsat 36D - LC-39A - Kennedy Space Center - March 30, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240331-starlink-6-45": {
+   "video_id": "70lRkcDPfS0",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink Group 6-45 - SLC-40 - Cape Canaveral SFS - March 31, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240405-starlink-6-47": {
+   "video_id": "xiDS8rUUIKo",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink Group 6-47 - SLC-40 - Cape Canaveral SFS - April 5, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240407-bandwagon-1": {
+   "video_id": "A6K81DMn2e8",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Bandwagon-1 - LC-39A - Kennedy Space Center - April 8, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240410-starlink-6-48": {
+   "video_id": "82kr5L4F05A",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink Group 6-48 - SLC-40 - Cape Canaveral SFS - April 10, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240413-starlink-6-49": {
+   "video_id": "ngePgTnGUT4",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - 20th Booster Flight - Starlink Group 6-49 - SLC-40 - CCSFS - April 13, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240528-earthcare": {
+   "video_id": "JQF1Q_MZNWk",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - EarthCARE - SLC-4E - Vandenberg Space Force Base, CA - May 28, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240712-starlink-9-3": {
+   "video_id": "6br6_Q6qjWU",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Second Stage Engine Anomaly - Falcon 9 - Starlink 9-3 - SLC-4E - VSFB, CA - July 11, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240804-cygnus-crs-2-ng-21": {
+   "video_id": "7Aw8GziHrCQ",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "Northrop Grumman/SpaceX - Falcon 9 - Cygnus CRS NG-21 - SLC-40 - CCSFS - August 4, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240812-starlink-10-7": {
+   "video_id": "eGlOK_zBtQk",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink Group 10-7 - LC-39A - Kennedy Space Center, FL - August 12, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20240815-worldview-legion-3-and-4": {
+   "video_id": "o12UhwZY4gQ",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - WorldView Legion 3 & 4 - SLC-40 - Cape Canaveral SFB - August 15, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241105-dragon-crs-2-spx-31": {
+   "video_id": "ETTvygOAL2I",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - CRS SPX-31 - LC-39A - Kennedy Space Center - November 4, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241109-starlink-9-10": {
+   "video_id": "YLPkCv3kVuI",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink 9-10 - SLC-4E - Vandenberg Space Force Base - November 8, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241111-starlink-6-69": {
+   "video_id": "Zgam9W8vEHY",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink 6-69 - SLC-40 - Cape Canaveral SFS - November 11, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241204-starlink-6-70": {
+   "video_id": "05KZAj0mq9Y",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink 6-70 - SLC-40 - Cape Canaveral SFS - December 4, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241205-starlink-9-14": {
+   "video_id": "NQ7Xnn_XzaA",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink 9-14 - SLC-4E - Vandenberg Space Force Base - December 4, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241213-starlink-11-2": {
+   "video_id": "UfOYar4WidI",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink 11-2 - SLC-4E - Vandenberg Space Force Base - December 13, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241217-gps-iii-sv07": {
+   "video_id": "wvwfwtWB_18",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - GPS 3 10 - SLC-40 - Cape Canaveral SFS - December 16, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241217-nrol-149": {
+   "video_id": "yjbXgzT_hu4",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - NROL-149 - SLC-4E - Vandenberg Space Force Base - December 17, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241217-o3b-mpower-7-and-8": {
+   "video_id": "eEnFXW2p0OY",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - O3b mPOWER 7 & 8 - LC-39A - Kennedy Space Center - December 17, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241221-bandwagon-2": {
+   "video_id": "T0hdFic_KuA",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Bandwagon-2 - SLC-4E - Vandenberg Space Force Base - December 21, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241223-starlink-12-2": {
+   "video_id": "Dk_7Qy63AVQ",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink 12-2 - LC-39A - Kennedy Space Center - December 23, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241229-astranis-from-one-to-many": {
+   "video_id": "nHgWiLoW6SI",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Astranis Block 2 - SLC-40 - Cape Canaveral SFS - December 29, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
+  },
+  "f9-20241231-starlink-12-6": {
+   "video_id": "nmCGcTvWi-o",
+   "channel": "SPACE AFFAIRS",
+   "video_title": "SpaceX - Falcon 9 - Starlink 12-6 - LC-39A - Kennedy Space Center - December 31, 2024",
+   "official": false,
+   "video_id_record": "new_launches pipeline (Launch Library 2 vidURLs / channel listing, checked by oEmbed)"
   }
  }
 }

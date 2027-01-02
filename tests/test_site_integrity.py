@@ -51,7 +51,7 @@ def test_api_flights_uniform_schema():
     assert api["schema_version"] == "2.0"
     assert api.get("generated_at")
     flights = api["flights"]
-    assert len(flights) == api["count"] == 433
+    assert len(flights) == api["count"] == 458
     ids = [fl["id"] for fl in flights]
     assert len(ids) == len(set(ids))
     report_ids = {
@@ -124,7 +124,7 @@ def test_api_flights_uniform_schema():
 def test_viewer_catalog_sources_and_endings():
     catalog = json.loads((SITE_DIR / "data" / "index.json").read_text())
     endings = json.loads((SITE_DIR / "data" / "endings.json").read_text())
-    assert len(catalog) == 492
+    assert len(catalog) == 517
     names = [f["name"] for f in catalog]
     assert len(set(names)) == len(names)
     counts = {"webcast": 0, "nasa_flight_report": 0, "shuttle": 0}
@@ -139,7 +139,7 @@ def test_viewer_catalog_sources_and_endings():
         else:
             assert source == "nasa_flight_report", f["name"]
             counts[source] += 1
-    assert counts == {"webcast": 433, "nasa_flight_report": 34, "shuttle": 25}
+    assert counts == {"webcast": 458, "nasa_flight_report": 34, "shuttle": 25}
     shuttle = {f["name"] for f in catalog if f["family"] == "shuttle"}
     assert set(endings) == set(names) - shuttle
     for name, ending in endings.items():
@@ -155,7 +155,7 @@ def test_telemetry_csv_schema_and_lf():
         "f9-20251102-bandwagon-4", "rl-20260619-victus-haze-puma",
     }
     csvs = sorted((SITE_DIR / "flights").glob("*/telemetry.csv"))
-    assert len(csvs) == 492
+    assert len(csvs) == 517
     seen_alternative = set()
     lf, cr = bytes([10]), bytes([13])
     crlf = cr + lf
@@ -179,7 +179,7 @@ def test_telemetry_csv_schema_and_lf():
 
 def test_catalog_and_reports_html_and_badges():
     cat = (SITE_DIR / "flights" / "index.html").read_text()
-    assert len(re.findall(r"<article\b", cat)) == len(re.findall(r"</article>", cat)) == 492
+    assert len(re.findall(r"<article\b", cat)) == len(re.findall(r"</article>", cat)) == 517
     assert 'data-filter="verified"' not in cat
     ss16 = (SITE_DIR / "flights" / "ss16" / "index.html").read_text()
     assert len(re.findall(r"<script\b", ss16)) == len(re.findall(r"</script>", ss16))
@@ -285,7 +285,7 @@ def test_f32_clean_checkout_builds_every_public_page(tmp_path):
     assert "0 problem(s)" in r.stdout
     pages = sorted((out / "flights").glob("*/index.html"))
     pages = [p for p in pages if 'http-equiv="refresh"' not in p.read_text(encoding="utf-8", errors="ignore")]
-    assert len(pages) == 492
+    assert len(pages) == 517
     for rel in ("index.html", "flights/index.html", "compare/index.html", "sandbox/index.html", "sim/index.html",
                 "404.html", "0b161ec8a737edbe715b715d3d2864c5.txt"):
         assert (out / rel).is_file(), rel

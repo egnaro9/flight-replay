@@ -6,7 +6,7 @@ Flight Replay is an independent open-source project by Erik Hill. It extracts sp
 
 <!-- FR-SEO-LLMS -->## Current catalog summary
 
-Flight Replay currently has 492 flights: 433 webcast-read flights, 34 NASA flight-report replays and 25 Space Shuttle planned-ascent replays.
+Flight Replay currently has 517 flights: 458 webcast-read flights, 34 NASA flight-report replays and 25 Space Shuttle planned-ascent replays.
 Latest flight: Falcon 9 Starlink 15-21 (Dec 26 2026 UTC) on 2026-12-26 UTC. https://flightreplay.org/flights/f9-20261226-starlink-15-21/
 Site build date: 2027-01-01
 Catalog summary JSON: https://flightreplay.org/api/summary.json
@@ -27,7 +27,7 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - Each flight page has a Download CSV button, a Cite this dataset block (BibTeX and plain text; Version 1.2 (CC-BY-4.0 data, MIT code)), and a How this is calculated section (read vs derived vs modelled fields, exact / lower-bound / withheld badges).
 - Citation: Hill, E. (2026). Flight Replay v1.2. https://flightreplay.org/flights/ . Source code: https://github.com/egnaro9/flight-replay (MIT). GCAT by Jonathan C. McDowell (CC-BY-4.0).
 
-## Webcast Telemetry Catalog (433 webcast-read flights; plus 34 NASA flight-report replays (Artemis I, Saturn V, Saturn I, Saturn IB, Gemini-Titan II and Atlas-Centaur) and 25 NASA Space Shuttle planned-ascent replays in the 3D viewer, 492 total)
+## Webcast Telemetry Catalog (458 webcast-read flights; plus 34 NASA flight-report replays (Artemis I, Saturn V, Saturn I, Saturn IB, Gemini-Titan II and Atlas-Centaur) and 25 NASA Space Shuttle planned-ascent replays in the 3D viewer, 517 total)
 - [Starship Flight 16 (Dec 21 2026)](https://flightreplay.org/flights/ss16/): Starbase Pad 2, Max Q 40.2 kPa (T+01:07), hot staging T+02:25, Super Heavy booster ascent and return telemetry (ends T+05:45), Ship 43 SECO 26,506 km/h (T+08:07), apogee >= 184.0 km. CSV: https://flightreplay.org/flights/ss16/telemetry.csv
 - [Starship Flight 15 (Nov 13 2026)](https://flightreplay.org/flights/ss15/): STARSHIP from Starbase Pad, Texas, Max Q 39.5 kPa (T+00:01:04), SECO 26,508 km/h (T+00:08:11). [Chase Sim](https://flightreplay.org/?flight=ss15&cam=chase&speed=1)
 - [Starship Flight 14 (Sep 28 2026)](https://flightreplay.org/flights/ss14/): STARSHIP from Starbase Pad, Texas, Max Q 39.4 kPa (T+00:01:09), SECO 26,503 km/h (T+00:08:26). [Chase Sim](https://flightreplay.org/?flight=ss14&cam=chase&speed=1)
@@ -112,8 +112,18 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - [Falcon 9 Starlink 12-11 (Jan 8 2025)](https://flightreplay.org/flights/f9-20250108-starlink-12-11/): FALCON 9 from LC-39A, Kennedy, Max Q 33.2 kPa (T+00:01:10), MECO -- (--). [Chase Sim](https://flightreplay.org/?flight=f9-20250108-starlink-12-11&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-71 (Jan 6 2025)](https://flightreplay.org/flights/f9-20250106-starlink-6-71/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 34.6 kPa (T+00:01:08), MECO 7,960 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20250106-starlink-6-71&cam=chase&speed=1)
 - [Falcon 9 Thuraya 4-NGS (Jan 4 2025)](https://flightreplay.org/flights/f9-20250104-thuraya-4-ngs/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.8 kPa (T+00:01:09), MECO 8,148 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20250104-thuraya-4-ngs&cam=chase&speed=1)
+- [Falcon 9 Starlink 12-6 (Dec 31 2024)](https://flightreplay.org/flights/f9-20241231-starlink-12-6/): FALCON 9 from LC-39A, Kennedy, Max Q 33.5 kPa (T+00:01:08), MECO 7,784 km/h (T+00:02:27). [Chase Sim](https://flightreplay.org/?flight=f9-20241231-starlink-12-6&cam=chase&speed=1)
+- [Falcon 9 Astranis: From One to Many (Dec 29 2024)](https://flightreplay.org/flights/f9-20241229-astranis-from-one-to-many/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 30.1 kPa (T+00:01:11), MECO 8,317 km/h (T+00:02:31). [Chase Sim](https://flightreplay.org/?flight=f9-20241229-astranis-from-one-to-many&cam=chase&speed=1)
 - [Falcon 9 Starlink 11-3 (Dec 29 2024)](https://flightreplay.org/flights/f9-20241229-starlink-11-3/): FALCON 9 from SLC-4E, Vandenberg, Max Q 32.6 kPa (T+00:01:07), MECO 7,735 km/h (T+00:02:26). [Chase Sim](https://flightreplay.org/?flight=f9-20241229-starlink-11-3&cam=chase&speed=1)
+- [Falcon 9 Starlink 12-2 (Dec 23 2024)](https://flightreplay.org/flights/f9-20241223-starlink-12-2/): FALCON 9 from LC-39A, Kennedy, Max Q 31.3 kPa (T+00:01:08), MECO 7,945 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20241223-starlink-12-2&cam=chase&speed=1)
+- [Falcon 9 Bandwagon 2 (Dec 21 2024)](https://flightreplay.org/flights/f9-20241221-bandwagon-2/): FALCON 9 from SLC-4E, Vandenberg, Max Q 25.9 kPa (T+00:01:08), MECO 6,269 km/h (T+00:02:18). [Chase Sim](https://flightreplay.org/?flight=f9-20241221-bandwagon-2&cam=chase&speed=1)
+- [Falcon 9 O3b mPower 7 & 8 (Dec 17 2024)](https://flightreplay.org/flights/f9-20241217-o3b-mpower-7-and-8/): FALCON 9 from LC-39A, Kennedy, Max Q 30.5 kPa (T+00:01:09), MECO 8,264 km/h (T+00:02:33). [Chase Sim](https://flightreplay.org/?flight=f9-20241217-o3b-mpower-7-and-8&cam=chase&speed=1)
+- [Falcon 9 NROL-149 (Dec 17 2024)](https://flightreplay.org/flights/f9-20241217-nrol-149/): FALCON 9 from SLC-4E, Vandenberg, Max Q 33.7 kPa (T+00:01:06), MECO 8,142 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20241217-nrol-149&cam=chase&speed=1)
+- [Falcon 9 GPS III SV07 (Dec 17 2024)](https://flightreplay.org/flights/f9-20241217-gps-iii-sv07/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 26.2 kPa (T+00:01:13), MECO 8,192 km/h (T+00:02:36). [Chase Sim](https://flightreplay.org/?flight=f9-20241217-gps-iii-sv07&cam=chase&speed=1)
+- [Falcon 9 Starlink 11-2 (Dec 13 2024)](https://flightreplay.org/flights/f9-20241213-starlink-11-2/): FALCON 9 from SLC-4E, Vandenberg, Max Q 31.7 kPa (T+00:01:07), MECO 7,972 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20241213-starlink-11-2&cam=chase&speed=1)
 - [Falcon 9 Starlink 12-5 (Dec 8 2024)](https://flightreplay.org/flights/f9-20241208-starlink-12-5/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 34.6 kPa (T+00:01:09), MECO 7,898 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20241208-starlink-12-5&cam=chase&speed=1)
+- [Falcon 9 Starlink 9-14 (Dec 5 2024)](https://flightreplay.org/flights/f9-20241205-starlink-9-14/): FALCON 9 from SLC-4E, Vandenberg, Max Q -- (--), MECO -- (--). [Chase Sim](https://flightreplay.org/?flight=f9-20241205-starlink-9-14&cam=chase&speed=1)
+- [Falcon 9 Starlink 6-70 (Dec 4 2024)](https://flightreplay.org/flights/f9-20241204-starlink-6-70/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 34.8 kPa (T+00:01:07), MECO 7,973 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20241204-starlink-6-70&cam=chase&speed=1)
 - [Falcon 9 NROL-126 (Nov 30 2024)](https://flightreplay.org/flights/f9-20241130-nrol-126/): FALCON 9 from SLC-4E, Vandenberg, Max Q -- (--), MECO -- (--). [Chase Sim](https://flightreplay.org/?flight=f9-20241130-nrol-126&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-65 (Nov 30 2024)](https://flightreplay.org/flights/f9-20241130-starlink-6-65/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 34.9 kPa (T+00:01:08), MECO 7,980 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20241130-starlink-6-65&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-76 (Nov 27 2024)](https://flightreplay.org/flights/f9-20241127-starlink-6-76/): FALCON 9 from LC-39A, Kennedy, Max Q 33.3 kPa (T+00:01:07), MECO 7,985 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20241127-starlink-6-76&cam=chase&speed=1)
@@ -125,8 +135,11 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - [Falcon 9 Optus-X/TD7 (Nov 17 2024)](https://flightreplay.org/flights/f9-20241117-optus-x-td7/): FALCON 9 from LC-39A, Kennedy, Max Q 29.6 kPa (T+00:01:09), MECO 8,300 km/h (T+00:02:35). [Chase Sim](https://flightreplay.org/?flight=f9-20241117-optus-x-td7&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-68 (Nov 14 2024)](https://flightreplay.org/flights/f9-20241114-starlink-6-68/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 32.9 kPa (T+00:01:08), MECO 7,979 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20241114-starlink-6-68&cam=chase&speed=1)
 - [Falcon 9 Starlink 9-11 (Nov 14 2024)](https://flightreplay.org/flights/f9-20241114-starlink-9-11/): FALCON 9 from SLC-4E, Vandenberg, Max Q 31.8 kPa (T+00:01:07), MECO 7,999 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20241114-starlink-9-11&cam=chase&speed=1)
+- [Falcon 9 Starlink 6-69 (Nov 11 2024)](https://flightreplay.org/flights/f9-20241111-starlink-6-69/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 33.3 kPa (T+00:01:07), MECO 8,041 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20241111-starlink-6-69&cam=chase&speed=1)
 - [Falcon 9 Koreasat 6A (Nov 11 2024)](https://flightreplay.org/flights/f9-20241111-koreasat-6a/): FALCON 9 from LC-39A, Kennedy, Max Q 30.0 kPa (T+00:01:08), MECO 6,518 km/h (T+00:02:21). [Chase Sim](https://flightreplay.org/?flight=f9-20241111-koreasat-6a&cam=chase&speed=1)
+- [Falcon 9 Starlink 9-10 (Nov 9 2024)](https://flightreplay.org/flights/f9-20241109-starlink-9-10/): FALCON 9 from SLC-4E, Vandenberg, Max Q 31.3 kPa (T+00:01:08), MECO 7,987 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20241109-starlink-9-10&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-77 (Nov 7 2024)](https://flightreplay.org/flights/f9-20241107-starlink-6-77/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 32.1 kPa (T+00:01:08), MECO 7,982 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20241107-starlink-6-77&cam=chase&speed=1)
+- [Falcon 9 Dragon CRS-2 SpX-31 (Nov 5 2024)](https://flightreplay.org/flights/f9-20241105-dragon-crs-2-spx-31/): FALCON 9 from LC-39A, Kennedy, Max Q 29.1 kPa (T+00:01:08), MECO 6,539 km/h (T+00:02:22). [Chase Sim](https://flightreplay.org/?flight=f9-20241105-dragon-crs-2-spx-31&cam=chase&speed=1)
 - [Falcon 9 Starlink 10-13 (Oct 30 2024)](https://flightreplay.org/flights/f9-20241030-starlink-10-13/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 30.5 kPa (T+00:01:07), MECO 8,045 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20241030-starlink-10-13&cam=chase&speed=1)
 - [Falcon 9 Starlink 9-9 (Oct 30 2024)](https://flightreplay.org/flights/f9-20241030-starlink-9-9/): FALCON 9 from SLC-4E, Vandenberg, Max Q 32.7 kPa (T+00:01:07), MECO 7,921 km/h (T+00:02:27). [Chase Sim](https://flightreplay.org/?flight=f9-20241030-starlink-9-9&cam=chase&speed=1)
 - [Falcon 9 Starlink 10-8 (Oct 26 2024)](https://flightreplay.org/flights/f9-20241026-starlink-10-8/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 32.2 kPa (T+00:01:08), MECO 8,006 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20241026-starlink-10-8&cam=chase&speed=1)
@@ -148,12 +161,16 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - [Falcon 9 Starlink 8-6 (Aug 28 2024)](https://flightreplay.org/flights/f9-20240828-starlink-8-6/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.3 kPa (T+00:01:08), MECO 8,017 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20240828-starlink-8-6&cam=chase&speed=1)
 - [Falcon 9 Starlink 10-5 (Aug 20 2024)](https://flightreplay.org/flights/f9-20240820-starlink-10-5/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.2 kPa (T+00:01:09), MECO 7,824 km/h (T+00:02:32). [Chase Sim](https://flightreplay.org/?flight=f9-20240820-starlink-10-5&cam=chase&speed=1)
 - [Falcon 9 Transporter 11 (Aug 16 2024)](https://flightreplay.org/flights/f9-20240816-transporter-11/): FALCON 9 from SLC-4E, Vandenberg, Max Q 28.2 kPa (T+00:01:06), MECO 6,126 km/h (T+00:02:18). [Chase Sim](https://flightreplay.org/?flight=f9-20240816-transporter-11&cam=chase&speed=1)
+- [Falcon 9 WorldView Legion 3 & 4 (Aug 15 2024)](https://flightreplay.org/flights/f9-20240815-worldview-legion-3-and-4/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 27.1 kPa (T+00:01:09), MECO 5,969 km/h (T+00:02:19). [Chase Sim](https://flightreplay.org/?flight=f9-20240815-worldview-legion-3-and-4&cam=chase&speed=1)
+- [Falcon 9 Starlink 10-7 (Aug 12 2024)](https://flightreplay.org/flights/f9-20240812-starlink-10-7/): FALCON 9 from LC-39A, Kennedy, Max Q 31.5 kPa (T+00:01:08), MECO 7,929 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240812-starlink-10-7&cam=chase&speed=1)
 - [Falcon 9 Arctic Satellite Broadband Mission (Aug 12 2024)](https://flightreplay.org/flights/f9-20240812-arctic-satellite-broadband-mission/): FALCON 9 from SLC-4E, Vandenberg, Max Q 30.1 kPa (T+00:01:09), MECO 8,267 km/h (T+00:02:35). [Chase Sim](https://flightreplay.org/?flight=f9-20240812-arctic-satellite-broadband-mission&cam=chase&speed=1)
 - [Falcon 9 Starlink 8-3 (Aug 10 2024)](https://flightreplay.org/flights/f9-20240810-starlink-8-3/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.5 kPa (T+00:01:07), MECO 8,038 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240810-starlink-8-3&cam=chase&speed=1)
+- [Falcon 9 Cygnus CRS-2 NG-21 (Aug 4 2024)](https://flightreplay.org/flights/f9-20240804-cygnus-crs-2-ng-21/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 29.4 kPa (T+00:01:08), MECO 6,468 km/h (T+00:02:22). [Chase Sim](https://flightreplay.org/?flight=f9-20240804-cygnus-crs-2-ng-21&cam=chase&speed=1)
 - [Falcon 9 Starlink 11-1 (Aug 4 2024)](https://flightreplay.org/flights/f9-20240804-starlink-11-1/): FALCON 9 from SLC-4E, Vandenberg, Max Q 30.1 kPa (T+00:01:07), MECO 7,993 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240804-starlink-11-1&cam=chase&speed=1)
 - [Falcon 9 Starlink 10-6 (Aug 2 2024)](https://flightreplay.org/flights/f9-20240802-starlink-10-6/): FALCON 9 from LC-39A, Kennedy, Max Q 29.8 kPa (T+00:01:07), MECO 8,031 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20240802-starlink-10-6&cam=chase&speed=1)
 - [Falcon 9 Starlink 10-4 (Jul 28 2024)](https://flightreplay.org/flights/f9-20240728-starlink-10-4/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.2 kPa (T+00:01:09), MECO 8,087 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20240728-starlink-10-4&cam=chase&speed=1)
 - [Falcon 9 Starlink 10-9 (Jul 27 2024)](https://flightreplay.org/flights/f9-20240727-starlink-10-9/): FALCON 9 from LC-39A, Kennedy, Max Q 30.8 kPa (T+00:01:08), MECO 8,026 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240727-starlink-10-9&cam=chase&speed=1)
+- [Falcon 9 Starlink 9-3 (Jul 12 2024)](https://flightreplay.org/flights/f9-20240712-starlink-9-3/): FALCON 9 from SLC-4E, Vandenberg, Max Q 29.8 kPa (T+00:01:07), MECO 7,917 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20240712-starlink-9-3&cam=chase&speed=1)
 - [Falcon 9 Türksat 6A (Jul 8 2024)](https://flightreplay.org/flights/f9-20240708-t-rksat-6a/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 28.8 kPa (T+00:01:09), MECO 8,250 km/h (T+00:02:35). [Chase Sim](https://flightreplay.org/?flight=f9-20240708-t-rksat-6a&cam=chase&speed=1)
 - [Falcon 9 NROL-186 (Jun 29 2024)](https://flightreplay.org/flights/f9-20240629-nrol-186/): FALCON 9 from SLC-4E, Vandenberg, Max Q 30.3 kPa (T+00:01:07), MECO 8,110 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20240629-nrol-186&cam=chase&speed=1)
 - [Falcon 9 Starlink 10-3 (Jun 27 2024)](https://flightreplay.org/flights/f9-20240627-starlink-10-3/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.4 kPa (T+00:01:07), MECO 8,072 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20240627-starlink-10-3&cam=chase&speed=1)
@@ -165,6 +182,7 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - [Falcon 9 Starlink 10-1 (Jun 8 2024)](https://flightreplay.org/flights/f9-20240608-starlink-10-1/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 30.8 kPa (T+00:01:07), MECO 7,840 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20240608-starlink-10-1&cam=chase&speed=1)
 - [Falcon 9 Starlink 8-5 (Jun 5 2024)](https://flightreplay.org/flights/f9-20240605-starlink-8-5/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.0 kPa (T+00:01:08), MECO 7,855 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20240605-starlink-8-5&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-64 (Jun 1 2024)](https://flightreplay.org/flights/f9-20240601-starlink-6-64/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 30.4 kPa (T+00:01:09), MECO 7,877 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240601-starlink-6-64&cam=chase&speed=1)
+- [Falcon 9 EarthCARE (May 28 2024)](https://flightreplay.org/flights/f9-20240528-earthcare/): FALCON 9 from SLC-4E, Vandenberg, Max Q 24.8 kPa (T+00:01:07), MECO 6,175 km/h (T+00:02:22). [Chase Sim](https://flightreplay.org/?flight=f9-20240528-earthcare&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-60 (May 28 2024)](https://flightreplay.org/flights/f9-20240528-starlink-6-60/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.2 kPa (T+00:01:07), MECO 7,898 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20240528-starlink-6-60&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-63 (May 24 2024)](https://flightreplay.org/flights/f9-20240524-starlink-6-63/): FALCON 9 from LC-39A, Kennedy, Max Q 31.0 kPa (T+00:01:07), MECO 7,926 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240524-starlink-6-63&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-62 (May 23 2024)](https://flightreplay.org/flights/f9-20240523-starlink-6-62/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.4 kPa (T+00:01:10), MECO 7,916 km/h (T+00:02:33). [Chase Sim](https://flightreplay.org/?flight=f9-20240523-starlink-6-62&cam=chase&speed=1)
@@ -178,9 +196,15 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - [Falcon 9 Starlink 6-53 (Apr 23 2024)](https://flightreplay.org/flights/f9-20240423-starlink-6-53/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 31.8 kPa (T+00:01:08), MECO 7,936 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240423-starlink-6-53&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-52 (Apr 18 2024)](https://flightreplay.org/flights/f9-20240418-starlink-6-52/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 32.7 kPa (T+00:01:10), MECO 7,930 km/h (T+00:02:34). [Chase Sim](https://flightreplay.org/?flight=f9-20240418-starlink-6-52&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-51 (Apr 17 2024)](https://flightreplay.org/flights/f9-20240417-starlink-6-51/): FALCON 9 from LC-39A, Kennedy, Max Q 31.7 kPa (T+00:01:08), MECO 7,946 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240417-starlink-6-51&cam=chase&speed=1)
+- [Falcon 9 Starlink 6-49 (Apr 13 2024)](https://flightreplay.org/flights/f9-20240413-starlink-6-49/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 33.1 kPa (T+00:01:09), MECO 7,943 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240413-starlink-6-49&cam=chase&speed=1)
 - [Falcon 9 USSF-62 (Apr 11 2024)](https://flightreplay.org/flights/f9-20240411-ussf-62/): FALCON 9 from SLC-4E, Vandenberg, Max Q 21.3 kPa (T+00:00:54), MECO 6,084 km/h (T+00:02:23). [Chase Sim](https://flightreplay.org/?flight=f9-20240411-ussf-62&cam=chase&speed=1)
+- [Falcon 9 Starlink 6-48 (Apr 10 2024)](https://flightreplay.org/flights/f9-20240410-starlink-6-48/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 32.2 kPa (T+00:01:10), MECO 7,928 km/h (T+00:02:34). [Chase Sim](https://flightreplay.org/?flight=f9-20240410-starlink-6-48&cam=chase&speed=1)
+- [Falcon 9 Bandwagon 1 (Apr 7 2024)](https://flightreplay.org/flights/f9-20240407-bandwagon-1/): FALCON 9 from LC-39A, Kennedy, Max Q 28.1 kPa (T+00:01:08), MECO 5,999 km/h (T+00:02:18). [Chase Sim](https://flightreplay.org/?flight=f9-20240407-bandwagon-1&cam=chase&speed=1)
 - [Falcon 9 Starlink 8-1 (Apr 7 2024)](https://flightreplay.org/flights/f9-20240407-starlink-8-1/): FALCON 9 from SLC-4E, Vandenberg, Max Q 31.0 kPa (T+00:01:09), MECO 7,994 km/h (T+00:02:34). [Chase Sim](https://flightreplay.org/?flight=f9-20240407-starlink-8-1&cam=chase&speed=1)
+- [Falcon 9 Starlink 6-47 (Apr 5 2024)](https://flightreplay.org/flights/f9-20240405-starlink-6-47/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 32.8 kPa (T+00:01:08), MECO 7,951 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240405-starlink-6-47&cam=chase&speed=1)
 - [Falcon 9 Starlink 7-18 (Apr 2 2024)](https://flightreplay.org/flights/f9-20240402-starlink-7-18/): FALCON 9 from SLC-4E, Vandenberg, Max Q 31.8 kPa (T+00:01:07), MECO -- (--). [Chase Sim](https://flightreplay.org/?flight=f9-20240402-starlink-7-18&cam=chase&speed=1)
+- [Falcon 9 Starlink 6-45 (Mar 31 2024)](https://flightreplay.org/flights/f9-20240331-starlink-6-45/): FALCON 9 from SLC-40, Cape Canaveral, Max Q -- (--), MECO 7,960 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20240331-starlink-6-45&cam=chase&speed=1)
+- [Falcon 9 Eutelsat 36D (Mar 30 2024)](https://flightreplay.org/flights/f9-20240330-eutelsat-36d/): FALCON 9 from LC-39A, Kennedy, Max Q 30.9 kPa (T+00:01:10), MECO 8,146 km/h (T+00:02:34). [Chase Sim](https://flightreplay.org/?flight=f9-20240330-eutelsat-36d&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-46 (Mar 25 2024)](https://flightreplay.org/flights/f9-20240325-starlink-6-46/): FALCON 9 from SLC-40, Cape Canaveral, Max Q -- (--), MECO 7,959 km/h (T+00:02:30). [Chase Sim](https://flightreplay.org/?flight=f9-20240325-starlink-6-46&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-42 (Mar 24 2024)](https://flightreplay.org/flights/f9-20240324-starlink-6-42/): FALCON 9 from LC-39A, Kennedy, Max Q 31.7 kPa (T+00:01:09), MECO 7,942 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240324-starlink-6-42&cam=chase&speed=1)
 - [Falcon 9 Dragon CRS-2 SpX-30 (Mar 21 2024)](https://flightreplay.org/flights/f9-20240321-dragon-crs-2-spx-30/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 29.1 kPa (T+00:01:09), MECO 6,485 km/h (T+00:02:22). [Chase Sim](https://flightreplay.org/?flight=f9-20240321-dragon-crs-2-spx-30&cam=chase&speed=1)
@@ -188,6 +212,7 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - [Falcon 9 Starlink 7-17 (Mar 11 2024)](https://flightreplay.org/flights/f9-20240311-starlink-7-17/): FALCON 9 from SLC-4E, Vandenberg, Max Q 31.4 kPa (T+00:01:08), MECO 8,183 km/h (T+00:02:31). [Chase Sim](https://flightreplay.org/?flight=f9-20240311-starlink-7-17&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-43 (Mar 10 2024)](https://flightreplay.org/flights/f9-20240310-starlink-6-43/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 33.0 kPa (T+00:01:08), MECO 7,941 km/h (T+00:02:29). [Chase Sim](https://flightreplay.org/?flight=f9-20240310-starlink-6-43&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-41 (Mar 4 2024)](https://flightreplay.org/flights/f9-20240304-starlink-6-41/): FALCON 9 from SLC-40, Cape Canaveral, Max Q -- (--), MECO 7,945 km/h (T+00:02:28). [Chase Sim](https://flightreplay.org/?flight=f9-20240304-starlink-6-41&cam=chase&speed=1)
+- [Falcon 9 Transporter 10 (Mar 4 2024)](https://flightreplay.org/flights/f9-20240304-transporter-10/): FALCON 9 from SLC-4E, Vandenberg, Max Q 24.8 kPa (T+00:01:10), MECO 6,442 km/h (T+00:02:24). [Chase Sim](https://flightreplay.org/?flight=f9-20240304-transporter-10&cam=chase&speed=1)
 - [Falcon 9 Starlink 6-40 (Feb 29 2024)](https://flightreplay.org/flights/f9-20240229-starlink-6-40/): FALCON 9 from SLC-40, Cape Canaveral, Max Q 32.4 kPa (T+00:01:08), MECO -- (--). [Chase Sim](https://flightreplay.org/?flight=f9-20240229-starlink-6-40&cam=chase&speed=1)
 - [Falcon 9 Starlink 7-14 (Feb 15 2024)](https://flightreplay.org/flights/f9-20240215-starlink-7-14/): FALCON 9 from SLC-4E, Vandenberg, Max Q 30.0 kPa (T+00:01:10), MECO 7,959 km/h (T+00:02:34). [Chase Sim](https://flightreplay.org/?flight=f9-20240215-starlink-7-14&cam=chase&speed=1)
 - [Falcon 9 Nova-C IM-1 (Feb 15 2024)](https://flightreplay.org/flights/f9-20240215-nova-c-im-1/): FALCON 9 from LC-39A, Kennedy, Max Q 29.6 kPa (T+00:01:08), MECO 6,663 km/h (T+00:02:19). [Chase Sim](https://flightreplay.org/?flight=f9-20240215-nova-c-im-1&cam=chase&speed=1)
@@ -546,8 +571,18 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - Falcon 9 Starlink 12-11 (Jan 8 2025): https://flightreplay.org/flights/f9-20250108-starlink-12-11/telemetry.csv
 - Falcon 9 Starlink 6-71 (Jan 6 2025): https://flightreplay.org/flights/f9-20250106-starlink-6-71/telemetry.csv
 - Falcon 9 Thuraya 4-NGS (Jan 4 2025): https://flightreplay.org/flights/f9-20250104-thuraya-4-ngs/telemetry.csv
+- Falcon 9 Starlink 12-6 (Dec 31 2024): https://flightreplay.org/flights/f9-20241231-starlink-12-6/telemetry.csv
+- Falcon 9 Astranis: From One to Many (Dec 29 2024): https://flightreplay.org/flights/f9-20241229-astranis-from-one-to-many/telemetry.csv
 - Falcon 9 Starlink 11-3 (Dec 29 2024): https://flightreplay.org/flights/f9-20241229-starlink-11-3/telemetry.csv
+- Falcon 9 Starlink 12-2 (Dec 23 2024): https://flightreplay.org/flights/f9-20241223-starlink-12-2/telemetry.csv
+- Falcon 9 Bandwagon 2 (Dec 21 2024): https://flightreplay.org/flights/f9-20241221-bandwagon-2/telemetry.csv
+- Falcon 9 O3b mPower 7 & 8 (Dec 17 2024): https://flightreplay.org/flights/f9-20241217-o3b-mpower-7-and-8/telemetry.csv
+- Falcon 9 NROL-149 (Dec 17 2024): https://flightreplay.org/flights/f9-20241217-nrol-149/telemetry.csv
+- Falcon 9 GPS III SV07 (Dec 17 2024): https://flightreplay.org/flights/f9-20241217-gps-iii-sv07/telemetry.csv
+- Falcon 9 Starlink 11-2 (Dec 13 2024): https://flightreplay.org/flights/f9-20241213-starlink-11-2/telemetry.csv
 - Falcon 9 Starlink 12-5 (Dec 8 2024): https://flightreplay.org/flights/f9-20241208-starlink-12-5/telemetry.csv
+- Falcon 9 Starlink 9-14 (Dec 5 2024): https://flightreplay.org/flights/f9-20241205-starlink-9-14/telemetry.csv
+- Falcon 9 Starlink 6-70 (Dec 4 2024): https://flightreplay.org/flights/f9-20241204-starlink-6-70/telemetry.csv
 - Falcon 9 NROL-126 (Nov 30 2024): https://flightreplay.org/flights/f9-20241130-nrol-126/telemetry.csv
 - Falcon 9 Starlink 6-65 (Nov 30 2024): https://flightreplay.org/flights/f9-20241130-starlink-6-65/telemetry.csv
 - Falcon 9 Starlink 6-76 (Nov 27 2024): https://flightreplay.org/flights/f9-20241127-starlink-6-76/telemetry.csv
@@ -559,8 +594,11 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - Falcon 9 Optus-X/TD7 (Nov 17 2024): https://flightreplay.org/flights/f9-20241117-optus-x-td7/telemetry.csv
 - Falcon 9 Starlink 6-68 (Nov 14 2024): https://flightreplay.org/flights/f9-20241114-starlink-6-68/telemetry.csv
 - Falcon 9 Starlink 9-11 (Nov 14 2024): https://flightreplay.org/flights/f9-20241114-starlink-9-11/telemetry.csv
+- Falcon 9 Starlink 6-69 (Nov 11 2024): https://flightreplay.org/flights/f9-20241111-starlink-6-69/telemetry.csv
 - Falcon 9 Koreasat 6A (Nov 11 2024): https://flightreplay.org/flights/f9-20241111-koreasat-6a/telemetry.csv
+- Falcon 9 Starlink 9-10 (Nov 9 2024): https://flightreplay.org/flights/f9-20241109-starlink-9-10/telemetry.csv
 - Falcon 9 Starlink 6-77 (Nov 7 2024): https://flightreplay.org/flights/f9-20241107-starlink-6-77/telemetry.csv
+- Falcon 9 Dragon CRS-2 SpX-31 (Nov 5 2024): https://flightreplay.org/flights/f9-20241105-dragon-crs-2-spx-31/telemetry.csv
 - Falcon 9 Starlink 10-13 (Oct 30 2024): https://flightreplay.org/flights/f9-20241030-starlink-10-13/telemetry.csv
 - Falcon 9 Starlink 9-9 (Oct 30 2024): https://flightreplay.org/flights/f9-20241030-starlink-9-9/telemetry.csv
 - Falcon 9 Starlink 10-8 (Oct 26 2024): https://flightreplay.org/flights/f9-20241026-starlink-10-8/telemetry.csv
@@ -582,12 +620,16 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - Falcon 9 Starlink 8-6 (Aug 28 2024): https://flightreplay.org/flights/f9-20240828-starlink-8-6/telemetry.csv
 - Falcon 9 Starlink 10-5 (Aug 20 2024): https://flightreplay.org/flights/f9-20240820-starlink-10-5/telemetry.csv
 - Falcon 9 Transporter 11 (Aug 16 2024): https://flightreplay.org/flights/f9-20240816-transporter-11/telemetry.csv
+- Falcon 9 WorldView Legion 3 & 4 (Aug 15 2024): https://flightreplay.org/flights/f9-20240815-worldview-legion-3-and-4/telemetry.csv
+- Falcon 9 Starlink 10-7 (Aug 12 2024): https://flightreplay.org/flights/f9-20240812-starlink-10-7/telemetry.csv
 - Falcon 9 Arctic Satellite Broadband Mission (Aug 12 2024): https://flightreplay.org/flights/f9-20240812-arctic-satellite-broadband-mission/telemetry.csv
 - Falcon 9 Starlink 8-3 (Aug 10 2024): https://flightreplay.org/flights/f9-20240810-starlink-8-3/telemetry.csv
+- Falcon 9 Cygnus CRS-2 NG-21 (Aug 4 2024): https://flightreplay.org/flights/f9-20240804-cygnus-crs-2-ng-21/telemetry.csv
 - Falcon 9 Starlink 11-1 (Aug 4 2024): https://flightreplay.org/flights/f9-20240804-starlink-11-1/telemetry.csv
 - Falcon 9 Starlink 10-6 (Aug 2 2024): https://flightreplay.org/flights/f9-20240802-starlink-10-6/telemetry.csv
 - Falcon 9 Starlink 10-4 (Jul 28 2024): https://flightreplay.org/flights/f9-20240728-starlink-10-4/telemetry.csv
 - Falcon 9 Starlink 10-9 (Jul 27 2024): https://flightreplay.org/flights/f9-20240727-starlink-10-9/telemetry.csv
+- Falcon 9 Starlink 9-3 (Jul 12 2024): https://flightreplay.org/flights/f9-20240712-starlink-9-3/telemetry.csv
 - Falcon 9 Türksat 6A (Jul 8 2024): https://flightreplay.org/flights/f9-20240708-t-rksat-6a/telemetry.csv
 - Falcon 9 NROL-186 (Jun 29 2024): https://flightreplay.org/flights/f9-20240629-nrol-186/telemetry.csv
 - Falcon 9 Starlink 10-3 (Jun 27 2024): https://flightreplay.org/flights/f9-20240627-starlink-10-3/telemetry.csv
@@ -599,6 +641,7 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - Falcon 9 Starlink 10-1 (Jun 8 2024): https://flightreplay.org/flights/f9-20240608-starlink-10-1/telemetry.csv
 - Falcon 9 Starlink 8-5 (Jun 5 2024): https://flightreplay.org/flights/f9-20240605-starlink-8-5/telemetry.csv
 - Falcon 9 Starlink 6-64 (Jun 1 2024): https://flightreplay.org/flights/f9-20240601-starlink-6-64/telemetry.csv
+- Falcon 9 EarthCARE (May 28 2024): https://flightreplay.org/flights/f9-20240528-earthcare/telemetry.csv
 - Falcon 9 Starlink 6-60 (May 28 2024): https://flightreplay.org/flights/f9-20240528-starlink-6-60/telemetry.csv
 - Falcon 9 Starlink 6-63 (May 24 2024): https://flightreplay.org/flights/f9-20240524-starlink-6-63/telemetry.csv
 - Falcon 9 Starlink 6-62 (May 23 2024): https://flightreplay.org/flights/f9-20240523-starlink-6-62/telemetry.csv
@@ -612,9 +655,15 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - Falcon 9 Starlink 6-53 (Apr 23 2024): https://flightreplay.org/flights/f9-20240423-starlink-6-53/telemetry.csv
 - Falcon 9 Starlink 6-52 (Apr 18 2024): https://flightreplay.org/flights/f9-20240418-starlink-6-52/telemetry.csv
 - Falcon 9 Starlink 6-51 (Apr 17 2024): https://flightreplay.org/flights/f9-20240417-starlink-6-51/telemetry.csv
+- Falcon 9 Starlink 6-49 (Apr 13 2024): https://flightreplay.org/flights/f9-20240413-starlink-6-49/telemetry.csv
 - Falcon 9 USSF-62 (Apr 11 2024): https://flightreplay.org/flights/f9-20240411-ussf-62/telemetry.csv
+- Falcon 9 Starlink 6-48 (Apr 10 2024): https://flightreplay.org/flights/f9-20240410-starlink-6-48/telemetry.csv
+- Falcon 9 Bandwagon 1 (Apr 7 2024): https://flightreplay.org/flights/f9-20240407-bandwagon-1/telemetry.csv
 - Falcon 9 Starlink 8-1 (Apr 7 2024): https://flightreplay.org/flights/f9-20240407-starlink-8-1/telemetry.csv
+- Falcon 9 Starlink 6-47 (Apr 5 2024): https://flightreplay.org/flights/f9-20240405-starlink-6-47/telemetry.csv
 - Falcon 9 Starlink 7-18 (Apr 2 2024): https://flightreplay.org/flights/f9-20240402-starlink-7-18/telemetry.csv
+- Falcon 9 Starlink 6-45 (Mar 31 2024): https://flightreplay.org/flights/f9-20240331-starlink-6-45/telemetry.csv
+- Falcon 9 Eutelsat 36D (Mar 30 2024): https://flightreplay.org/flights/f9-20240330-eutelsat-36d/telemetry.csv
 - Falcon 9 Starlink 6-46 (Mar 25 2024): https://flightreplay.org/flights/f9-20240325-starlink-6-46/telemetry.csv
 - Falcon 9 Starlink 6-42 (Mar 24 2024): https://flightreplay.org/flights/f9-20240324-starlink-6-42/telemetry.csv
 - Falcon 9 Dragon CRS-2 SpX-30 (Mar 21 2024): https://flightreplay.org/flights/f9-20240321-dragon-crs-2-spx-30/telemetry.csv
@@ -622,6 +671,7 @@ Catalog summary JSON: https://flightreplay.org/api/summary.json
 - Falcon 9 Starlink 7-17 (Mar 11 2024): https://flightreplay.org/flights/f9-20240311-starlink-7-17/telemetry.csv
 - Falcon 9 Starlink 6-43 (Mar 10 2024): https://flightreplay.org/flights/f9-20240310-starlink-6-43/telemetry.csv
 - Falcon 9 Starlink 6-41 (Mar 4 2024): https://flightreplay.org/flights/f9-20240304-starlink-6-41/telemetry.csv
+- Falcon 9 Transporter 10 (Mar 4 2024): https://flightreplay.org/flights/f9-20240304-transporter-10/telemetry.csv
 - Falcon 9 Starlink 6-40 (Feb 29 2024): https://flightreplay.org/flights/f9-20240229-starlink-6-40/telemetry.csv
 - Falcon 9 Starlink 7-14 (Feb 15 2024): https://flightreplay.org/flights/f9-20240215-starlink-7-14/telemetry.csv
 - Falcon 9 Nova-C IM-1 (Feb 15 2024): https://flightreplay.org/flights/f9-20240215-nova-c-im-1/telemetry.csv
